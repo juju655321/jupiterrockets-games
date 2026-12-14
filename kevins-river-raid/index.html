@@ -62,23 +62,23 @@ const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); retu
 
 // ---------------------------------------------------------------- the gorge (river geometry)
 function widthAt(wy) {
-  let w = 360 + 45 * Math.sin(wy / 520 + .5) + 22 * Math.sin(wy / 173);
+  let w = 484 + 9 * Math.sin(wy / 520 + .5) + 6 * Math.sin(wy / 173);     // ~90% of the 540px playfield, a thin bank each side
   const start = 1 - smoothstep(0, 600, wy);
   const end = smoothstep(BOSS_DIST - 900, BOSS_DIST - 100, wy);
-  w += start * (400 - w) + end * (470 - w) * (1 - start);
+  w += start * (490 - w) + end * (496 - w) * (1 - start);
   return w;
 }
 function centerAt(wy) {
   const w = widthAt(wy);
-  let c = W / 2 + 40 * Math.sin(wy / 640) + 22 * Math.sin(wy / 251 + 1.3) + 8 * Math.sin(wy / 97 + .4);
+  let c = W / 2 + 7 * Math.sin(wy / 640) + 4 * Math.sin(wy / 251 + 1.3) + 1.5 * Math.sin(wy / 97 + .4);
   const f = smoothstep(0, 700, wy) * (1 - smoothstep(BOSS_DIST - 900, BOSS_DIST - 100, wy));
   c = W / 2 + (c - W / 2) * f;
-  return clamp(c, w / 2 + 30, W - w / 2 - 30);
+  return clamp(c, w / 2 + 16, W - w / 2 - 16);
 }
 const jag = wy => 3 * Math.sin(wy / 11) + 2 * Math.sin(wy / 5.3 + 1);
 const leftEdge = wy => centerAt(wy) - widthAt(wy) / 2 + jag(wy);
 const rightEdge = wy => centerAt(wy) + widthAt(wy) / 2 - jag(wy + 50);
-const cliffW = wy => 28 + 10 * Math.sin(wy / 41) + 6 * Math.sin(wy / 17);
+const cliffW = wy => 13 + 3 * Math.sin(wy / 41) + 2 * Math.sin(wy / 17);   // thin sandstone lip
 
 // ---------------------------------------------------------------- level content (seeded -> same level every run)
 function buildLevel() {
@@ -87,33 +87,33 @@ function buildLevel() {
   const END = BOSS_DIST - 500;
   const place = (wy, frac) => { const w = widthAt(wy); return centerAt(wy) + frac * (w / 2 - 34); };
   // cookies in lines, arcs, zigzags
-  for (let wy = 520; wy < END; wy += 230 + r() * 180) {
-    const kind = Math.floor(r() * 4), base = (r() - .5) * 1.4, n = 3 + Math.floor(r() * 3);
+  for (let wy = 520; wy < END; wy += 200 + r() * 160) {
+    const kind = Math.floor(r() * 4), base = (r() - .5) * 1.7, n = 3 + Math.floor(r() * 3);
     for (let i = 0; i < n; i++) {
       let frac = base, y = wy + i * 38;
       if (kind === 1) frac = base + (i - n / 2) * .16;
       if (kind === 2) frac = base + Math.sin(i * 1.3) * .35;
       if (kind === 3) { frac = base + Math.cos(i / (n - 1) * Math.PI) * .3; y = wy + Math.sin(i / (n - 1) * Math.PI) * 60 + i * 20; }
-      frac = clamp(frac, -.88, .88);
+      frac = clamp(frac, -.9, .9);
       cookies.push({ wy: y, x: place(y, frac), got: false, ph: r() * 6 });
     }
   }
   // seeds (fuel)
-  for (let wy = 430; wy < END; wy += 860 + r() * 180) seeds.push({ wy, x: place(wy, (r() - .5) * 1.3), got: false, ph: r() * 6 });
+  for (let wy = 430; wy < END; wy += 860 + r() * 180) seeds.push({ wy, x: place(wy, (r() - .5) * 1.7), got: false, ph: r() * 6 });
   // mechanical robot birds
-  for (let wy = 1000; wy < END - 200; wy += 420 + r() * 180 - (wy / LEVEL_LEN) * 120) {
+  for (let wy = 1000; wy < END - 200; wy += 340 + r() * 150 - (wy / LEVEL_LEN) * 100) {
     const type = r() < .5 + wy / LEVEL_LEN * .25 ? 'diver' : 'patrol';
     const n = (r() < .22 && wy > 5000) ? 2 : 1;
     for (let k = 0; k < n; k++) {
-      const y = wy + k * 70, x = place(y, (r() - .5) * 1.1 + (k ? .5 : 0));
-      robots.push({ type, wy: y, x, x0: x, ph: r() * 6, amp: 40 + r() * 40, fq: .9 + r() * .8, state: 'idle', carry: 0, active: false, vx: 0, hp: type === 'diver' ? 2 : 1, hurt: 0 });
+      const y = wy + k * 70, x = place(y, clamp((r() - .5) * 1.7 + (k ? .5 : 0), -.9, .9));
+      robots.push({ type, wy: y, x, x0: x, ph: r() * 6, amp: 55 + r() * 70, fq: .9 + r() * .8, state: 'idle', carry: 0, active: false, vx: 0, hp: type === 'diver' ? 2 : 1, hurt: 0 });
     }
   }
   // river junk: grey rocks are fixed and unbreakable, wood and barrels float down and can be shot apart
-  for (let wy = 800; wy < END; wy += 140 + r() * 120 - (wy / LEVEL_LEN) * 40) {
+  for (let wy = 800; wy < END; wy += 105 + r() * 90 - (wy / LEVEL_LEN) * 30) {
     const roll = r();
     const type = roll < .36 ? 'rock' : roll < .6 ? 'log' : roll < .8 ? 'branch' : 'barrel';
-    const x = place(wy, clamp((r() - .5) * 1.8, -.92, .92));
+    const x = place(wy, clamp((r() - .5) * 1.95, -.95, .95));
     debris.push({ type, wy, x, rot: r() * 6.28, spin: (r() - .5) * (type === 'log' ? .8 : 1.6), active: false, dead: false, hurt: 0, ph: r() * 6, drift: (r() - .5) * 26,
       hp: { rock: 1e9, log: 4, branch: 2, barrel: 3 }[type], max: { rock: 1, log: 4, branch: 2, barrel: 3 }[type],
       r: type === 'rock' ? 20 + r() * 13 : type === 'barrel' ? 16 : type === 'log' ? 12 : 9, len: type === 'log' ? 52 + r() * 22 : type === 'branch' ? 40 : 0, seed: Math.floor(r() * 1e6) });
@@ -121,9 +121,9 @@ function buildLevel() {
   // power-ups
   const order = ['spread', 'rapid', 'laser', 'homing'];
   let k = 0;
-  for (let wy = 1400; wy < END; wy += 1650 + r() * 400) { pickups.push({ kind: order[k % 4], wy, x: place(wy, (r() - .5) * 1.1), got: false, ph: r() * 6 }); k++; }
-  for (let wy = 2300; wy < END; wy += 2000 + r() * 500) pickups.push({ kind: 'bomb', wy, x: place(wy, (r() - .5) * 1.1), got: false, ph: r() * 6 });
-  for (let wy = 4200; wy < END; wy += 3400 + r() * 600) pickups.push({ kind: 'heart', wy, x: place(wy, (r() - .5) * 1.0), got: false, ph: r() * 6 });
+  for (let wy = 1400; wy < END; wy += 1650 + r() * 400) { pickups.push({ kind: order[k % 4], wy, x: place(wy, (r() - .5) * 1.7), got: false, ph: r() * 6 }); k++; }
+  for (let wy = 2300; wy < END; wy += 2000 + r() * 500) pickups.push({ kind: 'bomb', wy, x: place(wy, (r() - .5) * 1.7), got: false, ph: r() * 6 });
+  for (let wy = 4200; wy < END; wy += 3400 + r() * 600) pickups.push({ kind: 'heart', wy, x: place(wy, (r() - .5) * 1.6), got: false, ph: r() * 6 });
   pickups.push({ kind: 'bomb', wy: END + 120, x: W / 2 - 80, got: false, ph: 1 }, { kind: 'heart', wy: END + 260, x: W / 2 + 80, got: false, ph: 2 });
   // keep things fair: no junk sitting on a pickup, no cookies inside rocks
   const clear = (x, wy, rad) => { for (const d of debris) if (Math.abs(d.wy - wy) < rad + d.r + (d.len || 0) / 2 && Math.abs(d.x - x) < rad + d.r + (d.len || 0) / 2) d.dead = true; };
@@ -335,6 +335,7 @@ KR.kick = startAudio;
 
 // ---------------------------------------------------------------- weapons + effects
 const SHOT_SPEED = 900;
+const SHOT_SCALE = .5;               // v4: every shot Kevin fires is half size (art and hitbox)
 const WEAPONS = {
   bolt:   { name: 'SEED BOLT',    color: '#ffd24a', letter: '',  cd: [.15, .14, .12] },
   spread: { name: 'SPREAD SHOT',  color: '#ff7a2a', letter: 'S', cd: [.22, .21, .19] },
@@ -364,7 +365,7 @@ function explode(x, y, size = 1) {
 function addShot(o) { g.shots.push(Object.assign({ kind: 'bolt', vx: 0, vy: -SHOT_SPEED, life: 1.3, ph: Math.random() * 6, dmg: 1, pierce: false, hitSet: null }, o)); }
 function shoot() {
   const x = g.px, y = g.py - 40, L = g.wlvl, w = g.weapon;
-  if (w === 'bolt') { if (L === 1) addShot({ x, y }); else { addShot({ x: x - 12, y }); addShot({ x: x + 12, y }); if (L === 3) addShot({ x, y: y - 12, dmg: 1.2 }); } sfx.shoot(); }
+  if (w === 'bolt') { if (L === 1) addShot({ x, y }); else { addShot({ x: x - 8, y }); addShot({ x: x + 8, y }); if (L === 3) addShot({ x, y: y - 10, dmg: 1.2 }); } sfx.shoot(); }
   else if (w === 'spread') {
     const n = L === 1 ? 3 : 5, span = L === 3 ? .7 : .46;
     for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - .5) * span; addShot({ kind: 'spread', x, y, vx: Math.cos(a) * 820, vy: Math.sin(a) * 820, dmg: L === 3 ? 1.25 : 1, life: 1 }); }
@@ -376,7 +377,7 @@ function shoot() {
     sfx.rapid();
   } else if (w === 'laser') {
     const mk = dx => addShot({ kind: 'laser', x: x + dx, y: y - 20, vy: -1500, dmg: 1.6 + .5 * L, pierce: true, hitSet: new Set(), life: 1 });
-    if (L < 3) mk(0); else { mk(-13); mk(13); }
+    if (L < 3) mk(0); else { mk(-8); mk(8); }
     sfx.laser();
   } else if (w === 'homing') {
     for (let i = 0; i < L; i++) { const a = -Math.PI / 2 + (L === 1 ? 0 : (i / (L - 1) - .5) * 1.5); addShot({ kind: 'homing', x, y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, dmg: 1.3, life: 1.9 }); }
@@ -454,8 +455,8 @@ function stepShots(dt) {
     }
     const oy = s.y; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
     const col = SHOT_COL[s.kind];
-    if (s.kind !== 'rapid' || Math.random() < .5) spark(s.x + (Math.random() - .5) * 8, s.y + 18, (Math.random() - .5) * 30, 120 + Math.random() * 90, .32, 2 + Math.random() * 1.5, Math.random() < .5 ? col[0] : col[1], { glow: true, grav: 0 });
-    const sr = s.kind === 'laser' ? 7 : s.kind === 'rapid' ? 6 : 9, len = s.kind === 'laser' ? 70 : 0;
+    if (s.kind !== 'rapid' || Math.random() < .5) spark(s.x + (Math.random() - .5) * 8 * SHOT_SCALE, s.y + 18 * SHOT_SCALE, (Math.random() - .5) * 30, 120 + Math.random() * 90, .32, (2 + Math.random() * 1.5) * SHOT_SCALE, Math.random() < .5 ? col[0] : col[1], { glow: true, grav: 0 });
+    const sr = (s.kind === 'laser' ? 7 : s.kind === 'rapid' ? 6 : 9) * SHOT_SCALE, len = s.kind === 'laser' ? 70 * SHOT_SCALE : 0;
     for (const tg of T) {
       if (tg.dead || (s.pierce && s.hitSet.has(tg.o))) continue;
       const top = Math.min(s.y, oy), bot = Math.max(s.y, oy) + len;
@@ -702,6 +703,9 @@ function update(dt) {
   const wk0 = kevinWy();
   g.cur = (60 * Math.sin(wk0 / 610 + g.t * .55) + 26 * Math.sin(wk0 / 197 - g.t * 1.3)) * (locked ? .5 : 1);
   g.px += (g.vx + g.cur) * dt; g.py = clamp(g.py + (g.vy + 34) * dt, PY_MIN, PY_MAX); g.px = clamp(g.px, 10, W - 10);
+  // glide spray: little water kicked up behind Kevin
+  g.sprayT = (g.sprayT || 0) - dt;
+  if (g.sprayT <= 0) { g.sprayT = .03; for (const sx of [-1, 1]) spark(g.px + sx * (6 + Math.random() * 8), g.py + 36, sx * (25 + Math.random() * 55) - g.vx * .15, 70 + Math.random() * 90, .35 + Math.random() * .25, 1.4 + Math.random() * 1.6, 'rgba(255,255,255,.85)', { grav: -30 }); }
   g.dist += g.speed * dt; if (!g.bossDone && g.dist > BOSS_DIST) g.dist = BOSS_DIST;
   g.invuln = Math.max(0, g.invuln - dt); g.shake = Math.max(0, g.shake - dt); g.flash = Math.max(0, g.flash - dt);
   if (!locked && !g.bossDone) {
@@ -854,6 +858,11 @@ function glowDot(x, y, r, inner, outer) {
 }
 function seedPath(len, wid) { ctx.beginPath(); ctx.moveTo(0, -len); ctx.bezierCurveTo(wid, -len * .45, wid * .9, len * .4, 0, len * .7); ctx.bezierCurveTo(-wid * .9, len * .4, -wid, -len * .45, 0, -len); ctx.closePath(); }
 function drawShot(s, t) {
+  ctx.save(); ctx.translate(s.x, s.y); ctx.scale(SHOT_SCALE, SHOT_SCALE); ctx.translate(-s.x, -s.y);
+  drawShotFull(s, t);
+  ctx.restore();
+}
+function drawShotFull(s, t) {
   const x = s.x, y = s.y, pulse = .5 + .5 * Math.sin(t * 40 + s.ph);
   if (s.kind === 'laser') {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -900,7 +909,7 @@ function drawShot(s, t) {
 function drawMuzzle() {
   if (g.muzzle <= 0) return;
   const a = g.muzzle / .09, x = g.px, y = g.py - 42, c = WEAPONS[g.weapon].color;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.save(); ctx.translate(x, y); ctx.scale(.65, .65); ctx.translate(-x, -y); ctx.globalCompositeOperation = 'lighter';
   const gr = ctx.createRadialGradient(x, y, 1, x, y, 44); gr.addColorStop(0, 'rgba(255,255,220,' + a + ')'); gr.addColorStop(.4, c); gr.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, 44, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
   ctx.fillStyle = 'rgba(255,248,200,' + a + ')'; ctx.beginPath();
@@ -1147,7 +1156,7 @@ function drawTerrain() {
   for (let r = t0; r <= t1; r++) for (let k = 0; k < 8; k++) {
     const wy = r * 40 + hash(r, k + 1) * 40, x = hash(r, k + 20) * (W + 40) - 20;
     const c = centerAt(wy), w = widthAt(wy), cwid = cliffW(wy);
-    if (Math.abs(x - c) < w / 2 + cwid + 10) continue;
+    if (Math.abs(x - c) < w / 2 + cwid - 6) continue;
     const sy = toSy(wy), rad = 11 + hash(r, k + 40) * 7, col = TREE_COLS[Math.floor(hash(r, k + 9) * (hash(r, k + 3) < .72 ? 4 : 7))];
     ctx.beginPath(); ctx.arc(x + 3, sy + 4, rad, 0, 6.3); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill();
     ctx.beginPath(); ctx.arc(x, sy, rad, 0, 6.3); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#10321a'; ctx.stroke();
@@ -1231,13 +1240,92 @@ function drawBridge() {
   outlined('NEW RIVER GORGE BRIDGE', W / 2, sy - 16, 22, '#fff', INK, 'center', 6);
   outlined('FINISH', W / 2, sy + 18, 20, '#ffd24a', INK, 'center', 6);
 }
+// ---- v4: Kevin gliding over the whitewater with his straw hat on (vector redraw of the same red bird)
+const FEATHER_FILL = ['#e63a28', '#b81f16'];
+function drawFeather(L, a) {
+  ctx.save(); ctx.rotate(a);
+  ctx.beginPath(); ctx.moveTo(0, -5.5); ctx.bezierCurveTo(L * .45, -9, L * .85, -7, L, 0); ctx.bezierCurveTo(L * .85, 7, L * .45, 8.5, 0, 5.5); ctx.closePath();
+  const fg = ctx.createLinearGradient(0, 0, L, 0); fg.addColorStop(0, FEATHER_FILL[0]); fg.addColorStop(1, FEATHER_FILL[1]);
+  ctx.fillStyle = fg; ctx.fill(); ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(L * .22, -.5); ctx.lineTo(L * .86, 0); ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(120,20,12,.55)'; ctx.stroke();
+  ctx.restore();
+}
+function drawWing(extra, flex) {   // right wing in local space; the left one is mirrored by the caller
+  ctx.save(); ctx.translate(14, 0);
+  const base = [-.34, -.12, .1, .33], len = [41, 47, 48, 41];
+  for (let i = 0; i < 4; i++) drawFeather(len[i], base[i] * (1 - flex * .25) + extra + flex * (.04 + i * .015));
+  ctx.beginPath(); ctx.ellipse(1, 0, 13, 10.5, extra * .4, 0, 6.3); ctx.fillStyle = '#e63a28'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-1, -3, 6, 3, -.3, 0, 6.3); ctx.fillStyle = 'rgba(255,170,150,.5)'; ctx.fill();
+  ctx.restore();
+}
+function drawGlideSprite(bank, bob, t) {
+  const flex = Math.sin(t * 2.6) * .5 + .15;
+  // tail fan peeking out behind/below
+  ctx.save(); ctx.translate(0, 21);
+  for (const a of [-.4, 0, .4]) { ctx.save(); ctx.rotate(Math.PI / 2 + a); drawFeather(24, 0); ctx.restore(); }
+  ctx.restore();
+  // feet tucked up under the body
+  for (const sx of [-1, 1]) {
+    ctx.save(); ctx.translate(sx * 9, 27); ctx.rotate(sx * .25 + Math.sin(t * 3 + sx) * .06);
+    ctx.fillStyle = '#ffa31f'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(-7, 9); ctx.lineTo(-3, 7); ctx.lineTo(0, 11); ctx.lineTo(3, 7); ctx.lineTo(7, 9); ctx.lineTo(3, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  // wings out wide: banking dips the inside wing
+  ctx.save(); drawWing(bank * .5 + flex * .05, flex); ctx.restore();
+  ctx.save(); ctx.scale(-1, 1); drawWing(-bank * .5 + flex * .05, flex); ctx.restore();
+  // body
+  ctx.beginPath(); ctx.ellipse(0, 3, 25, 27, 0, 0, 6.3);
+  const bg = ctx.createRadialGradient(-6, -8, 4, 0, 4, 30); bg.addColorStop(0, '#f2523a'); bg.addColorStop(.7, '#d82a1c'); bg.addColorStop(1, '#a8180f');
+  ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,20,12,.55)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  for (const [cx, cy] of [[-8, 18], [4, 21], [-1, 12]]) { ctx.beginPath(); ctx.arc(cx, cy, 5, .2, 2.9); ctx.stroke(); }
+  // blush
+  ctx.fillStyle = 'rgba(255,150,140,.7)'; ctx.beginPath(); ctx.ellipse(-16, 2, 4.5, 3, 0, 0, 6.3); ctx.ellipse(16, 2, 4.5, 3, 0, 0, 6.3); ctx.fill();
+  // black face mask + beak
+  ctx.fillStyle = '#1c100f'; ctx.beginPath(); ctx.ellipse(0, 7, 10.5, 9.5, 0, 0, 6.3); ctx.fill();
+  ctx.fillStyle = '#ffa31f'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-7.5, 1.5); ctx.quadraticCurveTo(0, -3.5, 7.5, 1.5); ctx.lineTo(0, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-4, 6); ctx.lineTo(4, 6); ctx.strokeStyle = 'rgba(120,50,0,.8)'; ctx.lineWidth = 1.5; ctx.stroke();
+  // fierce eyes
+  for (const sx of [-1, 1]) {
+    ctx.beginPath(); ctx.ellipse(sx * 9.5, -5, 7, 7.5, 0, 0, 6.3); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.arc(sx * 8.2 - bank * 2, -4.4, 3.4, 0, 6.3); ctx.fillStyle = '#16100e'; ctx.fill();
+    ctx.beginPath(); ctx.arc(sx * 8.2 - bank * 2 - 1, -5.6, 1.1, 0, 6.3); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(sx * 2.5, -13.5); ctx.lineTo(sx * 17.5, -8.5); ctx.lineWidth = 4.2; ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.stroke();
+  }
+  // straw hat: lags behind a hair when steering, bobs with a little delay
+  ctx.save(); ctx.translate(0, -24 - bob * .35); ctx.rotate(-.1 - bank * .22);
+  ctx.beginPath(); ctx.ellipse(0, 4, 31, 9, 0, 0, 6.3); const hb = ctx.createLinearGradient(0, -4, 0, 12); hb.addColorStop(0, '#f2cd7a'); hb.addColorStop(1, '#d09a45');
+  ctx.fillStyle = hb; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-17, 3); ctx.bezierCurveTo(-18, -16, -8, -21, 0, -21); ctx.bezierCurveTo(9, -21, 18, -16, 17, 3); ctx.bezierCurveTo(8, 8, -8, 8, -17, 3); ctx.closePath();
+  const cg = ctx.createLinearGradient(-17, -20, 17, 6); cg.addColorStop(0, '#f6d58a'); cg.addColorStop(1, '#d6a04c'); ctx.fillStyle = cg; ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.clip(); ctx.fillStyle = '#6b3a1a'; ctx.fillRect(-20, -7, 40, 8); ctx.restore();
+  ctx.strokeStyle = 'rgba(150,100,40,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = -10; k <= 10; k += 5) { ctx.moveTo(k, -18); ctx.lineTo(k * 1.15, -9); ctx.moveTo(k, 1); ctx.lineTo(k * 1.2, 5); } ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-8, -14, 4, 2, -.7, 0, 6.3); ctx.fill();
+  ctx.restore();
+}
 function drawKevin(x, y) {
   if (g.invuln > 0 && g.invuln < 5 && Math.floor(g.t * 14) % 2 === 0) return;
-  const flap = Math.sin(g.t * 16), tilt = clamp(g.vx / 270, -1, 1) * .28;
-  ctx.fillStyle = 'rgba(0,25,50,.28)'; ctx.beginPath(); ctx.ellipse(x + 8, y + 34, 24, 9, 0, 0, 6.3); ctx.fill();
-  ctx.save(); ctx.translate(x, y + Math.sin(g.t * 6) * 1.5 + g.recoil * 4); ctx.rotate(tilt); ctx.scale(1 + flap * .035 + g.recoil * .05, 1 - flap * .03 - g.recoil * .06);
-  if (g.boosting) { ctx.fillStyle = 'rgba(255,210,90,.75)'; ctx.beginPath(); ctx.moveTo(-14, 30); ctx.lineTo(0, 62 + Math.random() * 10); ctx.lineTo(14, 30); ctx.fill(); }
-  ctx.drawImage(kevinImg, -KEVIN_W / 2, -KEVIN_H / 2, KEVIN_W, KEVIN_H);
+  const t = g.t + (g.mode === 'title' ? performance.now() / 1000 : 0);
+  const bank = clamp(g.vx / 270, -1, 1), bob = Math.sin(t * 3.4) * 2.6, tilt = bank * .3;
+  // wake on the water behind him: two foamy V-lines that sway, plus a pale trough
+  ctx.save(); ctx.lineCap = 'round';
+  for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) {
+    ctx.strokeStyle = 'rgba(255,255,255,' + (k ? .35 : .6) + ')'; ctx.lineWidth = k ? 6 : 3;
+    ctx.beginPath(); ctx.moveTo(x + sx * (7 + k * 3), y + 38);
+    for (let i = 1; i <= 6; i++) ctx.lineTo(x + sx * (7 + k * 3 + i * 6.5 + Math.sin(t * 9 + i + k) * 1.8) - g.vx * .05 * i, y + 38 + i * 12);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(210,235,255,.22)'; ctx.beginPath(); ctx.ellipse(x, y + 62, 14, 26, 0, 0, 6.3); ctx.fill();
+  ctx.restore();
+  // shadow on the water (shrinks and fades when he bobs up)
+  const hgt = (bob + 2.6) / 5.2;
+  ctx.fillStyle = 'rgba(0,25,50,' + (.30 - hgt * .08) + ')'; ctx.beginPath(); ctx.ellipse(x + 12 + bank * 6, y + 50, 47 - hgt * 4, 12 - hgt * 1.5, 0, 0, 6.3); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 10 + bank * 4, y + 46, 20, 8, 0, 0, 6.3); ctx.fill();
+  ctx.save(); ctx.translate(x, y + bob + g.recoil * 4); ctx.rotate(tilt); ctx.scale(1 + g.recoil * .04, 1 - g.recoil * .05);
+  if (g.boosting) { ctx.fillStyle = 'rgba(255,210,90,.75)'; ctx.beginPath(); ctx.moveTo(-14, 32); ctx.lineTo(0, 66 + Math.random() * 10); ctx.lineTo(14, 32); ctx.fill(); }
+  drawGlideSprite(bank, bob, t);
   ctx.restore();
 }
 
@@ -1372,7 +1460,7 @@ requestAnimationFrame(frame);
 // test / debug hooks (no effect on normal play)
 KR.step = (dt) => update(dt);
 KR.render = render;
-KR.consts = { W, H, LEVEL_LEN, BOSS_DIST, FUEL_MAX, SEED_FUEL, STEAL_COOKIES };
+KR.consts = { SHOT_SCALE, W, H, LEVEL_LEN, BOSS_DIST, FUEL_MAX, SEED_FUEL, STEAL_COOKIES };
 KR.geom = { leftEdge, rightEdge, centerAt, widthAt };
 KR.start = beginRun; KR.toSy = toSy; KR.kevinWy = kevinWy; KR.music = music;
 KR.isMuted = () => muted;
