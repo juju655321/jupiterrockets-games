@@ -4,21 +4,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Kevin's New River Gorge Raid</title>
 <style>
-  html,body{margin:0;height:100%;background:#0b0f14;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-  #wrap{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
-  canvas{display:block;background:#000;box-shadow:0 0 40px #000;touch-action:none}
-  .btn{position:absolute;font:bold 14px "Arial Black",Impact,sans-serif;color:#fff;background:#2b1a0e;border:3px solid #1a0f08;border-radius:12px;padding:8px 12px;cursor:pointer;opacity:.9}
-  #mute{top:10px;right:10px}
-  #boost{display:none;bottom:96px;right:10px;background:#a1260f;padding:14px 16px}
-  @media (pointer:coarse){#boost{display:block}}
+  html,body{margin:0;height:100%;background:#0b0f14;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  body{position:fixed;inset:0;width:100%}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;background:#000;box-shadow:0 0 40px #000;touch-action:none;outline:none;cursor:crosshair}
+  .btn{position:fixed;z-index:5;font:bold 14px "Arial Black",Impact,sans-serif;color:#fff;background:#2b1a0e;border:3px solid #1a0f08;border-radius:12px;padding:10px 14px;cursor:pointer;opacity:.9;touch-action:manipulation}
+  #mute{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+  .tbtn{display:none;position:fixed;z-index:6;align-items:center;justify-content:center;border-radius:50%;border:4px solid #1a0f08;color:#fff;font:900 20px/1 "Arial Black",Impact,sans-serif;letter-spacing:.5px;text-shadow:0 2px 0 #1a0f08;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;opacity:.93;padding:0;box-shadow:0 4px 0 #1a0f08,0 0 18px rgba(0,0,0,.5)}
+  .tbtn.on{transform:translateY(3px) scale(.95);filter:brightness(1.3)}
+  #fire{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:104px;height:104px;background:radial-gradient(circle at 35% 30%,#ffe27a,#e8431f 72%)}
+  #boost{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:80px;height:80px;font-size:15px;background:radial-gradient(circle at 35% 30%,#8fdcff,#1f6fd1 75%)}
+  @media (pointer:coarse){.tbtn{display:flex}}
+  body.touch .tbtn{display:flex}
 </style>
 </head>
 <body>
 <div id="wrap">
-  <canvas id="c" width="540" height="800"></canvas>
-  <button id="mute" class="btn" title="Mute / unmute (M)">MUSIC: ON</button>
-  <button id="boost" class="btn">BOOST</button>
+  <canvas id="c" width="540" height="800" tabindex="0"></canvas>
 </div>
+<button id="mute" class="btn" tabindex="-1" title="Mute / unmute music (M)">MUSIC: ON</button>
+<button id="fire" class="tbtn" tabindex="-1" aria-label="Fire">FIRE</button>
+<button id="boost" class="tbtn" tabindex="-1" aria-label="Boost">BOOST</button>
 <audio id="music" src="assets/dba24c59.mp3" loop preload="auto"></audio>
 <script>
 (() => {
@@ -36,7 +42,9 @@ const INK = '#2a160b';
 
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const music = document.getElementById('music');
-const muteBtn = document.getElementById('mute'), boostBtn = document.getElementById('boost');
+const muteBtn = document.getElementById('mute'), boostBtn = document.getElementById('boost'), fireBtn = document.getElementById('fire');
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W * DPR; cv.height = H * DPR;
 const kevinImg = new Image(); kevinImg.src = 'assets/07e22192.png';
 const gorgeImg = new Image(); gorgeImg.src = 'assets/d62ce362.jpg';
 
@@ -94,7 +102,7 @@ function buildLevel() {
     const n = (r() < .22 && wy > 5000) ? 2 : 1;
     for (let k = 0; k < n; k++) {
       const y = wy + k * 70, x = place(y, (r() - .5) * 1.1 + (k ? .5 : 0));
-      robots.push({ type, wy: y, x, x0: x, ph: r() * 6, amp: 40 + r() * 40, fq: .9 + r() * .8, state: 'idle', carry: 0, active: false, vx: 0 });
+      robots.push({ type, wy: y, x, x0: x, ph: r() * 6, amp: 40 + r() * 40, fq: .9 + r() * .8, state: 'idle', carry: 0, active: false, vx: 0, hp: type === 'diver' ? 2 : 1, hurt: 0 });
     }
   }
   return { cookies, seeds, robots };
@@ -102,15 +110,14 @@ function buildLevel() {
 
 // ---------------------------------------------------------------- state
 let g = null;
-const keys = {};
-let drag = null;
 const KR = { autopilot: /[?&]auto=1/.test(location.search) };
 function newGame() {
   const lv = buildLevel();
   g = { mode: g ? 'play' : 'title', t: 0, dist: 0, px: W / 2, py: 540, vx: 0, vy: 0, fuel: FUEL_MAX, cookies: 0, lives: START_LIVES,
     invuln: 0, shake: 0, flash: 0, reason: '', speed: BASE_SPEED, boosting: false, lowBeep: 0,
     cookiesList: lv.cookies, seedsList: lv.seeds, robotsList: lv.robots, parts: [], texts: [],
-    stats: { collected: 0, stolen: 0, seeds: 0, crashes: 0, bestKevinWy: 0 } };
+    stats: { collected: 0, stolen: 0, seeds: 0, crashes: 0, bestKevinWy: 0, kills: 0 },
+    shots: [], rings: [], booms: [], fireCd: 0, muzzle: 0, recoil: 0, hint: 6, endAt: 0 };
   KR.g = g;
 }
 newGame();
@@ -118,21 +125,23 @@ const kevinWy = () => g.dist + (H - g.py);
 const toSy = wy => H - (wy - g.dist);
 
 // ---------------------------------------------------------------- audio
-let actx = null, muted = false, audioStarted = false;
+let actx = null, muted = false;
+// Called from EVERY kind of first input (key, click, touch start+end, gamepad). It never latches, so if the browser
+// refuses the first attempt (autoplay policy) the next input simply tries again.
 function startAudio() {
-  if (audioStarted) return; audioStarted = true;
-  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (actx && actx.state === 'suspended') { const r = actx.resume(); if (r && r.catch) r.catch(() => {}); }
   music.volume = .6;
-  if (!muted) { const p = music.play(); if (p && p.catch) p.catch(() => { audioStarted = false; }); }
+  if (!muted && music.paused) { const p = music.play(); if (p && p.catch) p.catch(() => {}); }
 }
 function setMute(m) {
   muted = m; muteBtn.textContent = muted ? 'MUSIC: OFF' : 'MUSIC: ON';
-  if (muted) music.pause(); else if (audioStarted) { const p = music.play(); if (p && p.catch) p.catch(() => {}); }
+  if (muted) music.pause(); else startAudio();
 }
-muteBtn.addEventListener('click', e => { e.stopPropagation(); startAudioOnce(); setMute(!muted); });
-function startAudioOnce() { if (!audioStarted) { audioStarted = false; startAudio(); } }
+muteBtn.addEventListener('mousedown', e => e.preventDefault());
+muteBtn.addEventListener('click', e => { e.stopPropagation(); startAudio(); setMute(!muted); muteBtn.blur(); });
 function tone(freq, dur, type = 'square', vol = .08, slideTo = null, delay = 0) {
-  if (!actx || muted) return;
+  if (!actx || actx.state !== 'running') return;       // sound effects keep playing when only the music is switched off
   const t0 = actx.currentTime + delay, o = actx.createOscillator(), gn = actx.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t0);
   if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
@@ -140,7 +149,7 @@ function tone(freq, dur, type = 'square', vol = .08, slideTo = null, delay = 0) 
   o.connect(gn); gn.connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02);
 }
 function noise(dur, vol = .15) {
-  if (!actx || muted) return;
+  if (!actx || actx.state !== 'running') return;
   const n = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
   const s = actx.createBufferSource(), gn = actx.createGain(); s.buffer = buf; gn.gain.value = vol; s.connect(gn); gn.connect(actx.destination); s.start();
@@ -152,52 +161,204 @@ const sfx = {
   crash() { noise(.4, .2); tone(160, .4, 'sawtooth', .08, 40); },
   low() { tone(300, .12, 'square', .05); },
   win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .22, 'square', .07, null, i * .14)); },
-  lose() { [392, 330, 262, 196].forEach((f, i) => tone(f, .28, 'sawtooth', .07, null, i * .2)); }
+  lose() { [392, 330, 262, 196].forEach((f, i) => tone(f, .28, 'sawtooth', .07, null, i * .2)); },
+  // new: the seed-bolt blaster
+  shoot() { tone(1250, .1, 'square', .05, 240); tone(520, .09, 'sawtooth', .035, 130); noise(.04, .05); },
+  hit() { tone(2100, .07, 'square', .06, 650); tone(900, .08, 'triangle', .07, 300); noise(.05, .1); },
+  boom() { noise(.5, .24); tone(210, .4, 'sawtooth', .1, 36); tone(95, .5, 'sine', .14, 34); tone(1300, .14, 'square', .04, 260); tone(660, .3, 'triangle', .06, 990, .08); },
+  wall() { noise(.05, .06); tone(300, .05, 'square', .03, 120); }
 };
 
 // ---------------------------------------------------------------- input
+// Everything funnels into one action set: steer (x,y), fire, boost.
+//   Keyboard : arrows / WASD steer, SPACE (or J) fire, SHIFT (or K / B) boost, P / Esc pause, M music, Enter start
+//   Mouse    : move to steer, left button fire, right button boost
+//   Touch    : drag anywhere to steer, FIRE / BOOST buttons, tap (or a 2nd finger) to shoot
+//   Gamepad  : left stick / d-pad steer, X (cross) fire, R2 boost, Options pause, Create music   (see last script)
+const kheld = {};                       // physical key id -> action while held
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+  Space: 'fire', KeyJ: 'fire', ShiftLeft: 'boost', ShiftRight: 'boost', KeyK: 'boost', KeyB: 'boost' };
+const KEYNAME = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right',
+  ' ': 'fire', j: 'fire', shift: 'boost', k: 'boost', b: 'boost' };
+const actOf = e => KEYMAP[e.code] || KEYNAME[(e.key || '').toLowerCase()] || null;
+const keyId = e => e.code || (e.key || '').toLowerCase();
+const KH = a => { for (const id in kheld) if (kheld[id] === a) return true; return false; };
+const PAD = { dx: 0, dy: 0, fire: false, boost: false }; KR.pad = PAD;     // written by the gamepad layer (last script)
+let lastInput = 'key', mouseFollow = false, mouseX = W / 2, mouseY = 540, mouseDown = false, mouseRight = false;
+let steer = null, fingers = 0, tapShots = 0, fireHeld = false, boostHeld = false;
+const ptrs = new Map();
+function beginRun() { newGame(); g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; }
+function togglePause() { if (g.mode === 'play') g.mode = 'pause'; else if (g.mode === 'pause') g.mode = 'play'; }
+function canRestart() { return !g.endAt || performance.now() - g.endAt > 800; }
+function advance() {                    // start / restart / resume, from any "confirm" input
+  if (g.mode === 'title') beginRun();
+  else if (g.mode === 'over' || g.mode === 'win') { if (canRestart()) beginRun(); }
+  else if (g.mode === 'pause') g.mode = 'play';
+}
+// capture phase on window: nothing in the page (focused buttons, overlays) can swallow these
 addEventListener('keydown', e => {
-  const k = e.key.toLowerCase();
-  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
-  startAudio();
+  if (e.ctrlKey || e.metaKey || e.altKey) return;           // leave browser shortcuts alone
+  const a = actOf(e), k = (e.key || '').toLowerCase();
+  if (!a && !['enter', 'p', 'escape', 'm'].includes(k)) return;
+  e.preventDefault(); lastInput = 'key'; startAudio();
+  if (e.repeat) return;
+  if (a === 'up' || a === 'down' || a === 'left' || a === 'right') mouseFollow = false;
   if (k === 'm') { setMute(!muted); return; }
-  if (!keys[k]) {
-    if (g.mode === 'title' && (k === 'enter' || k === ' ')) beginRun();
-    else if ((g.mode === 'over' || g.mode === 'win') && (k === 'enter' || k === ' ')) { newGame(); g.mode = 'play'; }
-    else if (g.mode === 'play' && (k === 'p' || k === 'escape')) g.mode = 'pause';
-    else if (g.mode === 'pause' && (k === 'p' || k === 'escape' || k === 'enter')) g.mode = 'play';
-  }
-  keys[k] = true;
-});
-addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (g.mode === 'play') g.mode = 'pause'; });
-function beginRun() { newGame(); g.mode = 'play'; }
+  if (k === 'enter' || a === 'fire') { if (g.mode !== 'play') advance(); }
+  else if (k === 'p' || k === 'escape') togglePause();
+  if (a) kheld[keyId(e)] = a;
+}, true);
+addEventListener('keyup', e => { delete kheld[keyId(e)]; if (actOf(e)) e.preventDefault(); startAudio(); }, true);
+function releaseAll() {
+  for (const k in kheld) delete kheld[k];
+  mouseDown = mouseRight = fireHeld = boostHeld = false; ptrs.clear(); steer = null; fingers = 0; tapShots = 0;
+  PAD.dx = PAD.dy = 0; PAD.fire = PAD.boost = false; fireBtn.classList.remove('on'); boostBtn.classList.remove('on');
+}
+addEventListener('blur', () => { releaseAll(); if (g.mode === 'play') g.mode = 'pause'; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); music.pause(); if (g.mode === 'play') g.mode = 'pause'; } else if (!muted) startAudio(); });
 function canvasPos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
-  startAudio();
+  startAudio(); try { cv.focus({ preventScroll: true }); window.focus(); } catch (_) {}
+  const touchy = e.pointerType !== 'mouse';
+  lastInput = touchy ? 'touch' : 'mouse';
+  if (touchy) document.body.classList.add('touch');
+  e.preventDefault();
+  if (g.mode !== 'play') { advance(); if (g.mode !== 'play') return; }
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   const p = canvasPos(e);
-  if (g.mode === 'title') { beginRun(); return; }
-  if (g.mode === 'over' || g.mode === 'win') { newGame(); g.mode = 'play'; return; }
-  if (g.mode === 'pause') { g.mode = 'play'; return; }
-  cv.setPointerCapture(e.pointerId);
-  drag = { sx: p.x, sy: p.y, px0: g.px, py0: g.py, tx: g.px, ty: g.py };
+  if (!touchy) { if (e.button === 2) mouseRight = true; else mouseDown = true; mouseFollow = true; mouseX = p.x; mouseY = p.y; return; }
+  const rec = { id: e.pointerId, sx: p.x, sy: p.y, t0: performance.now(), moved: false, role: steer ? 'fire' : 'steer', px0: g.px, py0: g.py, tx: g.px, ty: g.py };
+  if (rec.role === 'steer') steer = rec; else fingers++;
+  ptrs.set(e.pointerId, rec);
 });
-cv.addEventListener('pointermove', e => { if (!drag) return; const p = canvasPos(e); drag.tx = drag.px0 + (p.x - drag.sx); drag.ty = drag.py0 + (p.y - drag.sy); });
-const endDrag = () => { drag = null; };
-cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
-let boostTouch = false;
-boostBtn.addEventListener('pointerdown', e => { e.stopPropagation(); startAudio(); boostTouch = true; });
-boostBtn.addEventListener('pointerup', () => boostTouch = false); boostBtn.addEventListener('pointerleave', () => boostTouch = false);
+cv.addEventListener('pointermove', e => {
+  const p = canvasPos(e);
+  if (e.pointerType === 'mouse') { mouseX = p.x; mouseY = p.y; if (g.mode === 'play') mouseFollow = true; lastInput = 'mouse'; return; }
+  const r = ptrs.get(e.pointerId); if (!r) return;
+  if (r.role === 'steer') { r.tx = r.px0 + (p.x - r.sx); r.ty = r.py0 + (p.y - r.sy); }
+  if (Math.hypot(p.x - r.sx, p.y - r.sy) > 14) r.moved = true;
+});
+function pointerUp(e) {
+  startAudio();                          // touch only counts as a user gesture on release
+  if (e.pointerType === 'mouse') { if (e.button === 2) mouseRight = false; else mouseDown = false; return; }
+  const r = ptrs.get(e.pointerId); if (!r) return; ptrs.delete(e.pointerId);
+  if (r === steer) { steer = null; if (!r.moved && e.type === 'pointerup' && performance.now() - r.t0 < 280) tapShots = 2; }
+  else fingers = Math.max(0, fingers - 1);
+}
+cv.addEventListener('pointerup', pointerUp); cv.addEventListener('pointercancel', pointerUp);
+function holdButton(el, set) {
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); startAudio(); lastInput = e.pointerType === 'mouse' ? 'mouse' : 'touch';
+    if (e.pointerType !== 'mouse') document.body.classList.add('touch');
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    if (g.mode !== 'play') advance();
+    set(true); el.classList.add('on');
+  });
+  const rel = () => { set(false); el.classList.remove('on'); startAudio(); };
+  el.addEventListener('pointerup', rel); el.addEventListener('pointercancel', rel); el.addEventListener('lostpointercapture', rel);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+holdButton(fireBtn, v => { fireHeld = v; }); holdButton(boostBtn, v => { boostHeld = v; });
+// nothing may scroll, zoom or bounce the page while playing
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
 function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; }
-addEventListener('resize', fit); fit();
-document.addEventListener('visibilitychange', () => { if (document.hidden && g.mode === 'play') g.mode = 'pause'; });
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 150)); fit();
+try { window.focus(); cv.focus({ preventScroll: true }); } catch (_) {}
+function readInput() {
+  let dx = (KH('right') ? 1 : 0) - (KH('left') ? 1 : 0), dy = (KH('down') ? 1 : 0) - (KH('up') ? 1 : 0), fast = false;
+  if (!dx && !dy && (PAD.dx || PAD.dy)) { dx = PAD.dx; dy = PAD.dy; mouseFollow = false; lastInput = 'pad'; }
+  if (!dx && !dy && steer) { dx = clamp((steer.tx - g.px) / 14, -1, 1); dy = clamp((steer.ty - g.py) / 14, -1, 1); fast = true; }
+  else if (!dx && !dy && mouseFollow) { dx = clamp((mouseX - g.px) / 14, -1, 1); dy = clamp((mouseY - g.py) / 14, -1, 1); fast = true; }
+  const fire = KH('fire') || PAD.fire || mouseDown || fireHeld || fingers > 0;
+  const boost = KH('boost') || PAD.boost || mouseRight || boostHeld;
+  if (PAD.fire || PAD.boost) lastInput = 'pad';
+  return { dx, dy, fire, boost, fast };
+}
+// gamepad edge presses (start / restart / pause / music) arrive here from the gamepad layer
+KR.padPress = n => {
+  startAudio(); lastInput = 'pad'; mouseFollow = false;
+  setTimeout(() => { if (!muted && (music.paused || !actx || actx.state !== 'running') && window.JRGamepad) JRGamepad.toast('Press any key or click once to turn the sound on'); }, 700);
+  if (n === 'options') togglePause();
+  else if (n === 'back') { if (g.mode === 'play' || g.mode === 'pause') togglePause(); }
+  else if (n === 'create') setMute(!muted);
+  else if (g.mode !== 'play') advance();
+};
+KR.kick = startAudio;
 
 // ---------------------------------------------------------------- effects
-function burst(x, y, n, colors, spd = 140, life = .8) {
-  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = spd * (.3 + Math.random());
-    g.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life, max: life, c: colors[i % colors.length], r: 2 + Math.random() * 3, rot: Math.random() * 6 }); }
+const FIRE_CD = .15, SHOT_SPEED = 900;
+function spark(x, y, vx, vy, life, r, c, o = {}) {
+  g.parts.push({ x, y, vx, vy, life, max: life, c, r, rot: Math.atan2(vy, vx), glow: !!o.glow, streak: !!o.streak, grav: o.grav === undefined ? 60 : o.grav });
 }
+function sparkBurst(x, y, n, colors, spd, life, o = {}) {
+  for (let i = 0; i < n; i++) {
+    const a = o.dir !== undefined ? o.dir + (Math.random() - .5) * (o.spread || 1) : Math.random() * 6.283, s = spd * (.35 + Math.random() * .75);
+    spark(x, y, Math.cos(a) * s, Math.sin(a) * s, life * (.6 + Math.random() * .6), (1.5 + Math.random() * 2) * (o.size || 1), colors[i % colors.length], o);
+  }
+}
+function burst(x, y, n, colors, spd = 140, life = .8) { sparkBurst(x, y, n, colors, spd, life, {}); }
 function floatText(x, y, s, color) { g.texts.push({ x, y, s, color, life: 1, max: 1 }); }
+function rumble(ms, a, b) { if (window.JRGamepad && JRGamepad.rumble) JRGamepad.rumble(ms, a, b); }
+function shoot() {
+  const x = g.px, y = g.py - 40;
+  g.shots.push({ x, y, vy: -SHOT_SPEED, life: 1.3, ph: Math.random() * 6 });
+  g.muzzle = .09; g.recoil = 1;
+  sparkBurst(x, y + 4, 5, ['#fff7c0', '#ffd24a', '#ff9a2a'], 190, .22, { dir: -Math.PI / 2, spread: 1.7, glow: true, streak: true, grav: 0 });
+  sfx.shoot();
+}
+function hitRobot(r, s, ry) {
+  r.hp--; r.hurt = .14;
+  const hy = clamp(s.y, ry - 30, ry + 30);
+  sparkBurst(s.x, hy, 11, ['#fff7c0', '#ffd24a', '#ff8a2a'], 280, .36, { glow: true, streak: true, grav: 0 });
+  g.rings.push({ x: s.x, y: hy, t: 0, max: .28, R: 30, c: '255,230,150' });
+  if (r.hp > 0) { sfx.hit(); r.wy += 14; rumble(40, .2, .4); return; }
+  killRobot(r, ry);
+}
+function killRobot(r, ry) {
+  const x = r.x, y = ry, back = r.carry || 0;
+  r.state = 'gone'; g.stats.kills++;
+  g.booms.push({ x, y, t: 0, max: .5 });
+  g.rings.push({ x, y, t: 0, max: .45, R: 86, c: '255,200,90' });
+  sparkBurst(x, y, 18, ['#ffd24a', '#ff8a2a', '#ff4a2e', '#fff'], 300, .75, { glow: true, streak: true, grav: 90 });
+  sparkBurst(x, y, 14, ['#c3ccd6', '#7a8694', '#e6ecf2', '#ffb02e'], 210, 1, { grav: 280 });
+  sparkBurst(x, y, 7, ['rgba(45,45,52,.85)'], 55, 1.1, { grav: -25, size: 3 });
+  g.cookies += 2 + back;
+  floatText(x, y - 30, 'BOT DOWN! +' + (2 + back), '#ffe08a');
+  if (back) floatText(x, y - 54, back + ' COOKIES BACK!', '#9bff8a');
+  g.shake = Math.max(g.shake, .22); sfx.boom(); rumble(140, .6, .9);
+}
+function stepShots(dt) {
+  for (const s of g.shots) {
+    const oy = s.y; s.y += s.vy * dt; s.life -= dt;
+    spark(s.x + (Math.random() - .5) * 8, s.y + 18, (Math.random() - .5) * 30, 120 + Math.random() * 90, .32, 2 + Math.random() * 1.5, Math.random() < .5 ? '#ffb02e' : '#fff3a0', { glow: true, grav: 0 });
+    for (const r of g.robotsList) {
+      if (!r.active || r.state === 'gone') continue;
+      const ry = toSy(r.wy);
+      if (Math.abs(s.x - r.x) < 33 && s.y <= ry + 32 && oy >= ry - 32) { hitRobot(r, s, ry); s.dead = true; break; }
+    }
+    if (s.dead) continue;
+    const wy = g.dist + (H - s.y);
+    if (s.x < leftEdge(wy) + 2 || s.x > rightEdge(wy) - 2) {
+      sparkBurst(s.x, s.y, 8, ['#f1dfb6', '#b5a07f', '#fff'], 150, .35, { dir: Math.PI / 2, spread: 3 }); sfx.wall(); s.dead = true; continue;
+    }
+    if (s.y < -60 || s.life <= 0) s.dead = true;
+  }
+  g.shots = g.shots.filter(s => !s.dead);
+}
+function fxUpdate(dt) {
+  g.muzzle = Math.max(0, g.muzzle - dt); g.recoil = Math.max(0, g.recoil - dt * 8);
+  for (const r of g.robotsList) if (r.hurt > 0) r.hurt -= dt;
+  for (const p of g.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.grav * dt; p.life -= dt; }
+  g.parts = g.parts.filter(p => p.life > 0);
+  for (const t of g.texts) { t.y -= 40 * dt; t.life -= dt * 1.1; }
+  g.texts = g.texts.filter(t => t.life > 0);
+  for (const b of g.booms) b.t += dt; g.booms = g.booms.filter(b => b.t < b.max);
+  for (const r of g.rings) r.t += dt; g.rings = g.rings.filter(r => r.t < r.max);
+}
 
 // ---------------------------------------------------------------- autopilot (testing / ?auto=1 demo)
 function autoInput() {
@@ -209,31 +370,29 @@ function autoInput() {
   for (const r of g.robotsList) { if (r.state === 'flee') continue; const dy = r.wy - wk; if (dy > 0 && dy < 190 && Math.abs(r.x - g.px) < 75) tx = r.x + (g.px >= r.x ? 90 : -90); }
   const lo = leftEdge(wk + 60) + 34, hi = rightEdge(wk + 60) - 34;
   tx = clamp(tx, Math.max(lo, leftEdge(wk) + 34), Math.min(hi, rightEdge(wk) - 34));
-  return { dx: clamp((tx - g.px) / 25, -1, 1), dy: clamp((520 - g.py) / 40, -1, 1), boost: false };
+  return { dx: clamp((tx - g.px) / 25, -1, 1), dy: clamp((520 - g.py) / 40, -1, 1), boost: false, fire: true };
 }
 
 // ---------------------------------------------------------------- update
 function loseLife(reason) {
-  g.lives--; g.stats.crashes++; g.shake = .5; g.flash = .4; sfx.crash();
+  g.lives--; g.stats.crashes++; g.shake = .5; g.flash = .4; sfx.crash(); rumble(260, .9, .9);
   burst(g.px, g.py, 22, ['#d62a1c', '#9c1b10', '#f6c9a0', '#fff'], 220, 1);
   if (g.lives <= 0) { g.mode = 'over'; g.reason = reason === 'cliff' ? 'Kevin slammed into the gorge wall.' : 'The robot birds got him.'; sfx.lose(); return; }
   const wk = kevinWy(); g.px = centerAt(wk); g.py = 540; g.vx = 0; g.vy = 0; g.invuln = 2.2;
 }
 function update(dt) {
+  if (g.mode === 'title' || g.mode === 'pause') return;
+  fxUpdate(dt);
   if (g.mode !== 'play') return;
-  g.t += dt;
-  let inp = { dx: 0, dy: 0, boost: false };
-  if (KR.autopilot) inp = autoInput();
-  else {
-    inp.dx = (keys['arrowright'] || keys['d'] ? 1 : 0) - (keys['arrowleft'] || keys['a'] ? 1 : 0);
-    inp.dy = (keys['arrowdown'] || keys['s'] ? 1 : 0) - (keys['arrowup'] || keys['w'] ? 1 : 0);
-    inp.boost = !!(keys[' '] || keys['shift'] || boostTouch);
-    if (drag) { inp.dx = clamp((drag.tx - g.px) / 18, -1, 1); inp.dy = clamp((drag.ty - g.py) / 18, -1, 1); }
-  }
+  g.t += dt; g.hint -= dt;
+  const inp = KR.autopilot ? autoInput() : readInput();
   g.boosting = inp.boost;
   g.speed = BASE_SPEED * (inp.boost ? BOOST_MULT : 1);
-  g.vx += (inp.dx * 270 - g.vx) * Math.min(1, dt * 9);
-  g.vy += (inp.dy * 190 - g.vy) * Math.min(1, dt * 9);
+  const agile = inp.fast ? 1.4 : 1;
+  g.vx += (inp.dx * 270 * agile - g.vx) * Math.min(1, dt * 9);
+  g.vy += (inp.dy * 190 * agile - g.vy) * Math.min(1, dt * 9);
+  g.fireCd -= dt;
+  if ((inp.fire || tapShots > 0) && g.fireCd <= 0) { shoot(); g.fireCd = FIRE_CD; if (tapShots > 0) tapShots--; }
   g.px += g.vx * dt; g.py = clamp(g.py + g.vy * dt, PY_MIN, PY_MAX); g.px = clamp(g.px, 10, W - 10);
   g.dist += g.speed * dt;
   g.invuln = Math.max(0, g.invuln - dt); g.shake = Math.max(0, g.shake - dt); g.flash = Math.max(0, g.flash - dt);
@@ -276,11 +435,7 @@ function update(dt) {
       else { floatText(g.px, g.py - 40, 'ZAPPED!', '#ff5a4a'); loseLife('robot'); return; }
     }
   }
-  // particles + texts
-  for (const p of g.parts) { p.x += p.vx * dt; p.y += p.vy * dt + g.speed * dt * .0; p.vy += 60 * dt; p.life -= dt; }
-  g.parts = g.parts.filter(p => p.life > 0);
-  for (const t of g.texts) { t.y -= 40 * dt; t.life -= dt * 1.1; }
-  g.texts = g.texts.filter(t => t.life > 0);
+  stepShots(dt);
 
   // the finish: New River Gorge Bridge
   if (wk >= LEVEL_LEN) { g.mode = 'win'; sfx.win(); burst(g.px, g.py, 40, ['#ffd24a', '#ff4a3a', '#fff', '#5ad1ff'], 260, 1.4); }
@@ -358,7 +513,55 @@ function drawRobot(x, y, t, o) {   // mechanical bird, seen from above, flying "
   // antenna
   ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(0, -2); ctx.stroke();
   const blink = Math.sin(t * 8) > 0; ctx.beginPath(); ctx.arc(0, -3, 3, 0, 6.3); ctx.fillStyle = blink ? '#ff3b2f' : '#6a1a14'; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
+  if (o && o.hurt > 0) {   // white hit-flash
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,255,255,' + Math.min(.75, o.hurt * 6) + ')';
+    ctx.beginPath(); ctx.ellipse(0, 4, 40, 26, 0, 0, 6.3); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  }
   if (o && o.carry > 0) { drawCookie(0, 40, 11, t); }
+  ctx.restore();
+}
+function drawShot(s, t) {
+  const x = s.x, y = s.y, pulse = .5 + .5 * Math.sin(t * 40 + s.ph);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const tl = s.tl || 120, tg = ctx.createLinearGradient(0, y, 0, y + tl);        // comet tail
+  tg.addColorStop(0, 'rgba(255,214,90,.95)'); tg.addColorStop(.3, 'rgba(255,130,30,.5)'); tg.addColorStop(1, 'rgba(255,60,20,0)');
+  ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(x - 12, y + 4); ctx.lineTo(x + 12, y + 4); ctx.lineTo(x + 2.5, y + tl); ctx.lineTo(x - 2.5, y + tl); ctx.closePath(); ctx.fill();
+  const hr = 52 + pulse * 7, hg = ctx.createRadialGradient(x, y, 3, x, y, hr);   // big glow halo
+  hg.addColorStop(0, 'rgba(255,245,170,.95)'); hg.addColorStop(.35, 'rgba(255,170,50,.55)'); hg.addColorStop(1, 'rgba(255,100,20,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, hr, 0, 6.3); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.scale(1.3, 1.3); ctx.lineJoin = 'round';             // the bolt itself: an outlined glowing seed-shaped bolt
+  ctx.beginPath(); ctx.moveTo(0, -27); ctx.bezierCurveTo(13, -12, 12, 10, 0, 19); ctx.bezierCurveTo(-12, 10, -13, -12, 0, -27); ctx.closePath();
+  const bg = ctx.createLinearGradient(0, -27, 0, 19); bg.addColorStop(0, '#ffffff'); bg.addColorStop(.35, '#fff1a0'); bg.addColorStop(1, '#ff8a1e');
+  ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, -4, 4, 14, 0, 0, 6.3); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  const a = t * 14 + s.ph; ctx.beginPath(); ctx.moveTo(x - 11 * Math.cos(a) - 9, y - 34); ctx.lineTo(x + 11 * Math.cos(a) + 9, y - 34); ctx.moveTo(x, y - 46 - pulse * 3); ctx.lineTo(x, y - 24); ctx.stroke();
+  ctx.restore();
+}
+function drawMuzzle() {
+  if (g.muzzle <= 0) return;
+  const a = g.muzzle / .09, x = g.px, y = g.py - 42;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const gr = ctx.createRadialGradient(x, y, 1, x, y, 40); gr.addColorStop(0, 'rgba(255,255,220,' + a + ')'); gr.addColorStop(.4, 'rgba(255,190,70,' + a * .7 + ')'); gr.addColorStop(1, 'rgba(255,120,30,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, 40, 0, 6.3); ctx.fill();
+  ctx.fillStyle = 'rgba(255,248,200,' + a + ')'; ctx.beginPath();
+  ctx.moveTo(x, y - 40 * a - 8); ctx.lineTo(x + 6, y - 4); ctx.lineTo(x + 24 * a + 6, y); ctx.lineTo(x + 6, y + 5); ctx.lineTo(x, y + 14); ctx.lineTo(x - 6, y + 5); ctx.lineTo(x - 24 * a - 6, y); ctx.lineTo(x - 6, y - 4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawFx() {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const b of g.booms) {
+    const u = b.t / b.max, R = 18 + 78 * Math.sqrt(u), al = 1 - u * u;
+    const gr = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, R);
+    gr.addColorStop(0, 'rgba(255,255,230,' + al + ')'); gr.addColorStop(.35, 'rgba(255,200,70,' + al * .9 + ')'); gr.addColorStop(.7, 'rgba(240,90,25,' + al * .55 + ')'); gr.addColorStop(1, 'rgba(200,40,10,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, 6.3); ctx.fill();
+  }
+  for (const r of g.rings) {
+    const u = r.t / r.max; ctx.strokeStyle = 'rgba(' + r.c + ',' + (1 - u) + ')'; ctx.lineWidth = 1 + 5 * (1 - u);
+    ctx.beginPath(); ctx.arc(r.x, r.y, 6 + r.R * Math.sqrt(u), 0, 6.3); ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -452,7 +655,7 @@ function drawKevin(x, y) {
   if (g.invuln > 0 && Math.floor(g.t * 14) % 2 === 0) return;
   const flap = Math.sin(g.t * 16), tilt = clamp(g.vx / 270, -1, 1) * .28;
   ctx.fillStyle = 'rgba(0,25,50,.28)'; ctx.beginPath(); ctx.ellipse(x + 8, y + 34, 24, 9, 0, 0, 6.3); ctx.fill();
-  ctx.save(); ctx.translate(x, y + Math.sin(g.t * 6) * 1.5); ctx.rotate(tilt); ctx.scale(1 + flap * .035, 1 - flap * .03);
+  ctx.save(); ctx.translate(x, y + Math.sin(g.t * 6) * 1.5 + g.recoil * 4); ctx.rotate(tilt); ctx.scale(1 + flap * .035 + g.recoil * .05, 1 - flap * .03 - g.recoil * .06);
   if (g.boosting) { ctx.fillStyle = 'rgba(255,210,90,.75)'; ctx.beginPath(); ctx.moveTo(-14, 30); ctx.lineTo(0, 62 + Math.random() * 10); ctx.lineTo(14, 30); ctx.fill(); }
   ctx.drawImage(kevinImg, -KEVIN_W / 2, -KEVIN_H / 2, KEVIN_W, KEVIN_H);
   ctx.restore();
@@ -490,15 +693,18 @@ function drawTitle() {
   ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
   outlined("KEVIN'S", W / 2, 78, 54, '#ff4a2e', INK, 'center', 12);
   outlined('NEW RIVER GORGE RAID', W / 2, 135, 33, '#ffe08a', INK, 'center', 9);
-  const bob = Math.sin(performance.now() / 300) * 8;
-  ctx.drawImage(kevinImg, W / 2 - 100, 255 + bob, 200, 224);
-  // legend
-  const ly = 546; ctx.fillStyle = 'rgba(15,10,6,.78)'; ctx.beginPath(); ctx.roundRect(24, ly - 38, W - 48, 150, 16); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
-  drawCookie(60, ly - 6, 15, .3); outlined('Grab cookies = score', 90, ly - 6, 17, '#fff', INK, 'left', 4);
-  drawSeed(60, ly + 34, performance.now() / 1000); outlined('Seeds refill your fuel', 90, ly + 34, 17, '#fff', INK, 'left', 4);
-  drawRobot(60, ly + 78, performance.now() / 1000, { chase: true, scale: .6 }); outlined('Robot birds steal cookies!', 90, ly + 78, 17, '#fff', INK, 'left', 4);
-  outlined('ARROWS / WASD fly  -  SPACE boost  -  M music', W / 2, 686, 14, '#fff', INK, 'center', 4);
-  outlined('Touch: drag to fly   P: pause', W / 2, 708, 14, '#fff', INK, 'center', 4);
+  const bob = Math.sin(performance.now() / 300) * 6, tt = performance.now() / 1000;
+  ctx.drawImage(kevinImg, W / 2 - 75, 168 + bob, 150, 168);
+  const ly = 396; ctx.fillStyle = 'rgba(15,10,6,.8)'; ctx.beginPath(); ctx.roundRect(24, ly - 30, W - 48, 210, 16); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  drawCookie(60, ly, 15, .3); outlined('Grab cookies = score', 90, ly, 17, '#fff', INK, 'left', 4);
+  drawSeed(60, ly + 42, tt); outlined('Seeds refill your fuel', 90, ly + 42, 17, '#fff', INK, 'left', 4);
+  drawRobot(60, ly + 90, tt, { chase: true, scale: .6 }); outlined('Robot birds steal cookies!', 90, ly + 90, 17, '#fff', INK, 'left', 4);
+  drawShot({ x: 60, y: ly + 156, ph: 0, tl: 26 }, tt); outlined('SHOOT them: bots drop cookies back', 90, ly + 148, 16, '#ffe08a', INK, 'left', 4);
+  outlined('KEYS: arrows / WASD fly  -  SPACE fire  -  SHIFT boost', W / 2, 632, 14, '#fff', INK, 'center', 4);
+  outlined('MOUSE: move to fly  -  click fire  -  right-click boost', W / 2, 654, 14, '#fff', INK, 'center', 4);
+  outlined('TOUCH: drag to fly  -  FIRE button / tap to shoot', W / 2, 676, 14, '#fff', INK, 'center', 4);
+  outlined('PAD: stick fly  -  \u2715 fire  -  R2 boost  -  Options pause', W / 2, 698, 14, '#fff', INK, 'center', 4);
+  outlined('M music   P pause', W / 2, 718, 12, '#ddd', INK, 'center', 3);
   if (Math.floor(performance.now() / 500) % 2 === 0) outlined('CLICK / TAP / ENTER TO FLY', W / 2, 752, 24, '#ffe08a', INK, 'center', 7);
   outlined('Music: "Kevin\'s Cookie Laws" by svenfromsveden', W / 2, 783, 11, '#ddd', INK, 'center', 3);
 }
@@ -510,10 +716,15 @@ function drawEnd(win) {
   drawCookie(W / 2 - 78, 450, 18); outlined('x ' + g.cookies + ' cookies', W / 2 - 50, 450, 28, '#ffe6a8', INK, 'left', 6);
   outlined('Stolen by robots: ' + g.stats.stolen + '   Seeds eaten: ' + g.stats.seeds, W / 2, 500, 16, '#fff', INK, 'center', 5);
   outlined('Gorge flown: ' + Math.round(clamp(g.stats.bestKevinWy / LEVEL_LEN, 0, 1) * 100) + '%   Lives left: ' + Math.max(0, g.lives), W / 2, 530, 16, '#fff', INK, 'center', 5);
+  outlined('Robot birds downed: ' + g.stats.kills, W / 2, 560, 18, '#ffe08a', INK, 'center', 5);
   if (Math.floor(performance.now() / 500) % 2 === 0) outlined('CLICK / TAP / ENTER TO FLY AGAIN', W / 2, 620, 21, '#ffe08a', INK, 'center', 6);
 }
 
+function hintText() {
+  return { key: 'SPACE = FIRE    SHIFT = BOOST', mouse: 'CLICK = FIRE    RIGHT-CLICK = BOOST', touch: 'HOLD FIRE or TAP to shoot', pad: '\u2715 = FIRE    R2 = BOOST' }[lastInput] || 'SPACE = FIRE';
+}
 function render() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (g.mode === 'title') { drawTitle(); return; }
   ctx.save();
   if (g.shake > 0) ctx.translate((Math.random() - .5) * g.shake * 14, (Math.random() - .5) * g.shake * 14);
@@ -521,16 +732,28 @@ function render() {
   drawBridge();
   for (const s of g.seedsList) { if (s.got) continue; const sy = toSy(s.wy); if (sy > -50 && sy < H + 50) drawSeed(s.x, sy, g.t + s.ph); }
   for (const c of g.cookiesList) { if (c.got) continue; const sy = toSy(c.wy); if (sy > -30 && sy < H + 30) drawCookie(c.x, sy, 15, Math.sin(g.t * 3 + c.ph) * .4); }
-  for (const r of g.robotsList) { if (!r.active || r.state === 'gone') continue; const sy = toSy(r.wy); if (sy > -70 && sy < H + 70) { if (r.state === 'flee') { ctx.save(); ctx.globalAlpha = .95; } drawRobot(r.x, sy, g.t, { chase: r.type === 'diver', carry: r.carry }); if (r.state === 'flee') ctx.restore(); } }
-  for (const p of g.parts) { ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.4, p.r, p.rot, 0, 6.3); ctx.fill(); }
+  for (const r of g.robotsList) { if (!r.active || r.state === 'gone') continue; const sy = toSy(r.wy); if (sy > -70 && sy < H + 70) { if (r.state === 'flee') { ctx.save(); ctx.globalAlpha = .95; } drawRobot(r.x, sy, g.t, { chase: r.type === 'diver', carry: r.carry, hurt: r.hurt }); if (r.state === 'flee') ctx.restore(); } }
+  for (const s of g.shots) drawShot(s, g.t);
+  drawFx();
+  for (const p of g.parts) {
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1); if (p.glow) ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = p.c; ctx.beginPath();
+    if (p.streak) ctx.ellipse(p.x, p.y, p.r * 3.4, p.r * .8, p.rot, 0, 6.3); else ctx.ellipse(p.x, p.y, p.r * 1.4, p.r, p.rot, 0, 6.3);
+    ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  }
   ctx.globalAlpha = 1;
   drawKevin(g.px, g.py);
+  drawMuzzle();
   for (const t of g.texts) { ctx.globalAlpha = clamp(t.life / .5, 0, 1); outlined(t.s, clamp(t.x, 90, W - 90), t.y, 17, t.color, INK, 'center', 5); }
   ctx.globalAlpha = 1;
-  if (g.flash > 0) { ctx.fillStyle = `rgba(255,60,40,${g.flash * .5})`; ctx.fillRect(0, 0, W, H); }
+  if (g.flash > 0) { ctx.fillStyle = 'rgba(255,60,40,' + (g.flash * .5) + ')'; ctx.fillRect(0, 0, W, H); }
   ctx.restore();
   drawHUD();
-  if (g.mode === 'pause') { panel(); outlined('PAUSED', W / 2, 330, 50, '#ffe08a', INK, 'center', 10); outlined('Click / press P to resume', W / 2, 390, 18, '#fff', INK); }
+  if (g.mode === 'play' || g.mode === 'pause') {
+    drawRobot(W / 2 - 40, 26, 0, { scale: .36 }); outlined('x ' + g.stats.kills, W / 2 - 18, 26, 20, '#e6ecf2', INK, 'left', 5);
+  }
+  if (g.hint > 0 && g.mode === 'play') { ctx.globalAlpha = clamp(g.hint, 0, 1); outlined(hintText(), W / 2, H - HUD - 28, 19, '#ffe08a', INK, 'center', 6); ctx.globalAlpha = 1; }
+  if (g.mode === 'pause') { panel(); outlined('PAUSED', W / 2, 330, 50, '#ffe08a', INK, 'center', 10); outlined('Click / press P to resume', W / 2, 390, 18, '#fff', INK); outlined(hintText(), W / 2, 440, 16, '#fff', INK, 'center', 5); }
   if (g.mode === 'over') drawEnd(false);
   if (g.mode === 'win') drawEnd(true);
 }
@@ -539,6 +762,7 @@ function render() {
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if ((g.mode === 'over' || g.mode === 'win') && !g.endAt) g.endAt = now;
   update(dt); render(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -550,6 +774,8 @@ KR.consts = { W, H, LEVEL_LEN, FUEL_MAX, SEED_FUEL, STEAL_COOKIES };
 KR.geom = { leftEdge, rightEdge, centerAt, widthAt };
 KR.start = beginRun; KR.toSy = toSy; KR.kevinWy = kevinWy; KR.music = music;
 KR.isMuted = () => muted;
+KR.audio = () => ({ ctx: actx ? actx.state : 'none', musicPaused: music.paused, musicTime: music.currentTime });
+KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, boostHeld, mouseDown });
 window.KR = KR;
 })();
 </script>
@@ -723,41 +949,31 @@ window.KR = KR;
 
 </script>
 <script>
-/*! Kevin's New River Gorge Raid: game controller layer (gamepad-v1). Turns pad input into the game's own key presses
- * (arrows, Space = boost, Enter, P), so keyboard, mouse and touch are untouched.
- *   Left stick / d-pad: fly.  Cross or R2/R1: boost (hold).  Cross also starts / restarts.  Options: pause.  Create: mute.
+/*! Kevin's New River Gorge Raid: game controller layer (gamepad-v2). Feeds the game's own input object (KR.pad) directly.
+ *   Left stick / d-pad: fly (analog).  Cross (X) or Square: FIRE (hold).  R2 / R1 / L2: BOOST (hold).
+ *   Any of Cross / R2 / R1 / Square also starts, restarts and resumes.  Options: pause.  Circle: pause.  Create: music.
  */
 (function () {
   'use strict';
-  var GP = window.JRGamepad; if (!GP) return;
-  var want = { arrowleft: false, arrowright: false, arrowup: false, arrowdown: false, ' ': false };
-  var have = {};
-  function key(type, k) { window.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true, cancelable: true })); }
-  function sync() {
-    for (var k in want) { if (!!want[k] !== !!have[k]) { have[k] = !!want[k]; key(want[k] ? 'keydown' : 'keyup', k); } }
-  }
-  function releaseAll() { for (var k in want) want[k] = false; sync(); }
-  var held = {};
+  var GP = window.JRGamepad, G = window.KR; if (!GP || !G) return;
+  var prev = {}, EDGE = ['confirm', 'r2', 'r1', 'square', 'back', 'options', 'create'];
+  function zero() { var p = G.pad; p.dx = 0; p.dy = 0; p.fire = false; p.boost = false; prev = {}; }
   GP.init({
     bar: 'tl', stickDirs: false,
-    onPress: function (n) {
-      if (n === 'confirm' || n === 'r2' || n === 'r1') { held[n] = true; key('keydown', 'Enter'); key('keyup', 'Enter'); }
-      else if (n === 'options') { key('keydown', 'p'); key('keyup', 'p'); }
-      else if (n === 'create') { var m = document.getElementById('mute'); if (m) m.click(); }
-      else if (n === 'back') { key('keydown', 'Escape'); key('keyup', 'Escape'); }
-    },
-    onRelease: function (n) { held[n] = false; },
     onFrame: function (s) {
-      var h = s.held, dz = 0.3;
-      want.arrowleft = !!(h.left || s.lx < -dz); want.arrowright = !!(h.right || s.lx > dz);
-      want.arrowup = !!(h.up || s.ly < -dz); want.arrowdown = !!(h.down || s.ly > dz);
-      want[' '] = !!(h.confirm || h.r2 || h.r1 || h.l2);
-      sync();
-      GP.setPrompts([['dpad', 'Fly'], ['confirm', 'Boost / Start'], ['options', 'Pause'], ['create', 'Music']]);
+      var h = s.held, p = G.pad, dz = 0.3;
+      var ax = Math.abs(s.lx) >= dz ? Math.max(-1, Math.min(1, s.lx * 1.15)) : 0;
+      var ay = Math.abs(s.ly) >= dz ? Math.max(-1, Math.min(1, s.ly * 1.15)) : 0;
+      p.dx = ((h.right ? 1 : 0) - (h.left ? 1 : 0)) || ax;
+      p.dy = ((h.down ? 1 : 0) - (h.up ? 1 : 0)) || ay;
+      p.fire = !!(h.confirm || h.square);
+      p.boost = !!(h.r2 || h.r1 || h.l2);
+      for (var i = 0; i < EDGE.length; i++) { var n = EDGE[i]; if (h[n] && !prev[n]) G.padPress(n); prev[n] = !!h[n]; }
+      GP.setPrompts([['dpad', 'Fly'], ['confirm', 'Fire'], ['r2', 'Boost'], ['options', 'Pause'], ['create', 'Music']]);
     },
-    onDisconnect: releaseAll
+    onDisconnect: zero
   });
-  addEventListener('blur', releaseAll);
+  addEventListener('blur', zero);
 })();
 
 </script>
