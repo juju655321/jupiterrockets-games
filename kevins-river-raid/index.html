@@ -1094,7 +1094,7 @@ function drawHowTo(h) {
     const sw = Math.sin(tt * 2) * 14; ctx.save(); ctx.strokeStyle = '#9bff8a'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]); ctx.lineDashOffset = -tt * 30; ctx.beginPath(); ctx.ellipse(mx + sw * .2, my + 64, 40, 9, 0, 0, 6.3); ctx.stroke(); ctx.restore();
     htLabel('MOVE = steer', mx, my + 82, 13, '#9bff8a', 'center');
     // ---- PS5 PAD
-    htPanel(14, 302, W - 28, 214, 'PLAYSTATION-STYLE PAD  (DualSense)', '#ff9ad0');
+    htPanel(14, 302, W - 28, 214, 'GAME PAD', '#ff9ad0');
     const cx = 270, cy = 420; ctx.save(); ctx.translate(cx, cy); ctx.lineJoin = 'round';
     const body = (fill) => { ctx.beginPath(); ctx.roundRect(-112, -42, 224, 80, 36); ctx.fill(); for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx * 82, 38, 30, 46, sx * -.28, 0, 6.3); ctx.fill(); } };
     // shoulder buttons + triggers
