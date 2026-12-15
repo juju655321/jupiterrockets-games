@@ -1191,8 +1191,10 @@ function hurt(reason) {
 function loseLife(reason) {
   g.lives--; g.stats.crashes++; g.shake = .5; g.flash = .4; sfx.crash(); rumble(260, .9, .9);
   burst(g.px, g.py, 22, ['#d62a1c', '#9c1b10', '#f6c9a0', '#fff'], 220, 1);
-  g.weapon = 'bolt'; g.wlvl = 1; g.hp = MAX_HP;
-  if (g.lives <= 0) { g.mode = 'over'; g.reason = { cliff: 'Kevin slammed into the gorge wall.', robot: 'The robot birds got him.', debris: 'River junk clobbered Kevin.', boss: 'An alien boss got the best of him.', foe: 'Wild birds and aliens got him.' }[reason] || 'Kevin went down.'; sfx.lose(); return; }
+  g.weapon = 'bolt'; g.wlvl = 1;
+  if (g.lives <= 0) { g.hp = 0;   // v7: the last heart is gone, so leave the hearts at 0 (was refilled to 5 before the game-over screen)
+   g.mode = 'over'; g.reason = { cliff: 'Kevin slammed into the gorge wall.', robot: 'The robot birds got him.', debris: 'River junk clobbered Kevin.', boss: 'An alien boss got the best of him.', foe: 'Wild birds and aliens got him.' }[reason] || 'Kevin went down.'; sfx.lose(); return; }
+  g.hp = MAX_HP;
   g.px = g.boss ? W / 2 : centerAt(kevinWy()); g.py = 580; g.vx = 0; g.vy = 0; g.invuln = 2.4;
   startCountdown(true);
   floatText(W / 2, 430, 'LIFE LOST - WEAPON RESET', '#ffb0a0');
@@ -2102,7 +2104,7 @@ function drawEnd(win) {
   ctx.drawImage(kevinImg, W / 2 - 64, 236, 128, 144);
   drawCookie(W / 2 - 78, 420, 18); outlined('x ' + g.cookies + ' cookies', W / 2 - 50, 420, 28, '#ffe6a8', INK, 'left', 6);
   outlined('Stolen by robots: ' + g.stats.stolen + '   Seeds eaten: ' + g.stats.seeds, W / 2, 466, 16, '#fff', INK, 'center', 5);
-  outlined('Gorge flown: ' + Math.round(clamp(g.stats.bestKevinWy / LEVEL_LEN, 0, 1) * 100) + '%   Lives left: ' + Math.max(0, g.lives), W / 2, 494, 16, '#fff', INK, 'center', 5);
+  outlined('Gorge flown: ' + Math.round(clamp(g.stats.bestKevinWy / LEVEL_LEN, 0, 1) * 100) + '%   Lives left: ' + Math.max(0, g.lives) + (win ? '' : '   Hearts left: ' + Math.max(0, g.hp)), W / 2, 494, 16, '#fff', INK, 'center', 5);
   outlined('Robot birds downed: ' + g.stats.kills + '   Junk smashed: ' + g.stats.junk, W / 2, 522, 16, '#ffe08a', INK, 'center', 5);
   outlined(g.stats.bossBeat ? 'ZARGLOOP DOWN in ' + Math.round(g.stats.bossTime) + 's   Booms used: ' + g.stats.bombs : 'Booms used: ' + g.stats.bombs, W / 2, 552, 18, g.stats.bossBeat ? '#9bff8a' : '#fff', INK, 'center', 5);
   if (Math.floor(performance.now() / 500) % 2 === 0) outlined('CLICK / TAP / ENTER TO FLY AGAIN', W / 2, 630, 21, '#ffe08a', INK, 'center', 6);
