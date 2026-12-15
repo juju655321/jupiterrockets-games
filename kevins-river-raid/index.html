@@ -10,6 +10,7 @@
   canvas{display:block;background:#000;box-shadow:0 0 40px #000;touch-action:none;outline:none;cursor:crosshair}
   .btn{position:fixed;z-index:5;font:bold 14px "Arial Black",Impact,sans-serif;color:#fff;background:#2b1a0e;border:3px solid #1a0f08;border-radius:12px;padding:10px 14px;cursor:pointer;opacity:.9;touch-action:manipulation}
   #mute{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+  @media (max-width:699px){#mute{font-size:10px;padding:5px 8px;border-width:2px;border-radius:9px;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right))}}
   .tbtn{display:none;position:fixed;z-index:6;align-items:center;justify-content:center;border-radius:50%;border:4px solid #1a0f08;color:#fff;font:900 20px/1 "Arial Black",Impact,sans-serif;letter-spacing:.5px;text-shadow:0 2px 0 #1a0f08;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;opacity:.93;padding:0;box-shadow:0 4px 0 #1a0f08,0 0 18px rgba(0,0,0,.5)}
   .tbtn.on{transform:translateY(3px) scale(.95);filter:brightness(1.3)}
   #fire{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:104px;height:104px;background:radial-gradient(circle at 35% 30%,#ffe27a,#e8431f 72%)}
@@ -29,7 +30,7 @@
 <button id="fire" class="tbtn" tabindex="-1" aria-label="Fire">FIRE</button>
 <button id="boost" class="tbtn" tabindex="-1" aria-label="Boost">BOOST</button>
 <button id="bomb" class="tbtn" tabindex="-1" aria-label="Bomb">BOMB<small>x1</small></button>
-<audio id="music" src="assets/dba24c59.mp3" loop preload="auto"></audio>
+<audio id="music" preload="none"></audio>
 <script>
 (() => {
 'use strict';
@@ -173,9 +174,34 @@ const toSy = wy => H - (wy - g.dist);
 let actx = null, muted = false;
 // Called from EVERY kind of first input (key, click, touch start+end, gamepad). It never latches, so if the browser
 // refuses the first attempt (autoplay policy) the next input simply tries again.
+// ---- music rotation: "Kevin's Cookie Laws" + two takes of "E-Minor Skank" (all by svenfromsveden), shuffled with no back-to-back repeats.
+// Tracks are only fetched when it is their turn (preload none, src set on demand), and nothing is loaded or played before the first user gesture.
+const TRACKS = [
+  { src: 'assets/dba24c59.mp3', title: "Kevin's Cookie Laws" },
+  { src: 'music/e-minor-skank.mp3', title: 'E-Minor Skank' },
+  { src: 'music/e-minor-skank-take-2.mp3', title: 'E-Minor Skank (Take 2)' }];
+const jukebox = { cur: -1, bag: [], plays: [], gesture: false };
+function nextTrackIndex() {
+  if (!jukebox.bag.length) {
+    jukebox.bag = TRACKS.map((_, i) => i);
+    for (let i = jukebox.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [jukebox.bag[i], jukebox.bag[j]] = [jukebox.bag[j], jukebox.bag[i]]; }
+    if (jukebox.bag.length > 1 && jukebox.bag[0] === jukebox.cur) { const k = 1 + Math.floor(Math.random() * (jukebox.bag.length - 1)); [jukebox.bag[0], jukebox.bag[k]] = [jukebox.bag[k], jukebox.bag[0]]; }
+  }
+  return jukebox.bag.shift();
+}
+function loadTrack(i) {
+  jukebox.cur = i; jukebox.plays.push(i);
+  music.src = TRACKS[i].src; music.load();
+  titleBake = null;   // the title credit shows the now-playing track
+}
+function advanceTrack() { loadTrack(nextTrackIndex()); }
+music.addEventListener('ended', () => { advanceTrack(); if (jukebox.gesture && !muted && !document.hidden) { const p = music.play(); if (p && p.catch) p.catch(() => {}); } });
+music.addEventListener('error', () => { if (jukebox.plays.length < 6 && jukebox.gesture) { advanceTrack(); if (!muted) { const p = music.play(); if (p && p.catch) p.catch(() => {}); } } });
 function startAudio() {
   if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
   if (actx && actx.state === 'suspended') { const r = actx.resume(); if (r && r.catch) r.catch(() => {}); }
+  jukebox.gesture = true;
+  if (jukebox.cur < 0) loadTrack(nextTrackIndex());   // first gesture picks the first track and fetches only that one
   music.volume = .6;
   if (!muted && music.paused) { const p = music.play(); if (p && p.catch) p.catch(() => {}); }
 }
@@ -366,11 +392,14 @@ document.addEventListener('wheel', e => e.preventDefault(), { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 function fit() {
-  const tall = innerHeight / innerWidth > 1.6 && innerWidth < 700;   // v7: tall phones keep the playfield at the top and leave a band for the thumbs
   const s = Math.min(innerWidth / W, innerHeight / H);
   cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
+  const tall = innerHeight / innerWidth > 1.6 && innerWidth < 700;   // tall phones: centre the game in the space above the thumb buttons
+  const band = 128;   // room for BOOST / BOMB / FIRE
   wrapEl.style.alignItems = tall ? 'flex-start' : 'center';
-  wrapEl.style.paddingTop = tall ? 'env(safe-area-inset-top)' : '0';
+  wrapEl.style.paddingTop = tall ? Math.max(0, (innerHeight - band - H * s) / 2) + 'px' : '0';
+  wrapEl.style.paddingBottom = tall ? Math.min(band, Math.max(0, innerHeight - H * s)) + 'px' : '0';
+  wrapEl.style.boxSizing = 'border-box';
 }
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 150)); fit();
 try { window.focus(); cv.focus({ preventScroll: true }); } catch (_) {}
@@ -416,7 +445,12 @@ function sparkBurst(x, y, n, colors, spd, life, o = {}) {
 }
 function burst(x, y, n, colors, spd = 140, life = .8) { sparkBurst(x, y, n, colors, spd, life, {}); }
 function floatText(x, y, s, color) { g.texts.push({ x, y, s, color, life: 1, max: 1 }); }
-function tipOnce(key, x, y, s, color) { if (g.tips[key]) return; g.tips[key] = 1; floatText(x, y, s, color); }
+function tipOnce(key, x, y, s, color) {   // tips queue up: one on screen at a time, never the same tip twice
+  if (g.tips[key]) return; g.tips[key] = 1;
+  if (!g.tipQ) g.tipQ = [];
+  if (g.tipQ.some(q => q.s === s) || (g.tipCur && g.tipCur.s === s)) return;
+  g.tipQ.push({ s, color });
+}
 function rumble(ms, a, b) { if (window.JRGamepad && JRGamepad.rumble) JRGamepad.rumble(ms, a, b); }
 function explode(x, y, size = 1) {
   g.booms.push({ x, y, t: 0, max: .5 * size, s: size });
@@ -564,6 +598,10 @@ function fxUpdate(dt) {
   g.parts = g.parts.filter(p => p.life > 0);
   if (g.parts.length > 900) g.parts.splice(0, g.parts.length - 900);
   for (const t of g.texts) { t.y -= 40 * dt; t.life -= dt * 1.1; }
+  if (g.tipQ) {   // tip queue: show the next tip once the current one has faded
+    if (g.tipCur) { g.tipCur.t += dt; if (g.tipCur.t > 2.4) g.tipCur = null; }
+    if (!g.tipCur && g.tipQ.length) g.tipCur = Object.assign(g.tipQ.shift(), { t: 0 });
+  }
   g.texts = g.texts.filter(t => t.life > 0);
   for (const b of g.booms) b.t += dt; g.booms = g.booms.filter(b => b.t < b.max);
   for (const r of g.rings) r.t += dt; g.rings = g.rings.filter(r => r.t < r.max);
@@ -2557,8 +2595,8 @@ function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = 
 const chunkTop = k => (k + 1) * CH + CPAD;
 function washRGB(wy) {   // dreamy sunset wash that drifts pink <-> lavender <-> peach along the river
   const p = wy / 2300, a = .5 + .5 * Math.sin(p), b = .5 + .5 * Math.sin(p * 1.7 + 2.2);
-  const r = 238 + (176 - 238) * a, gg = 134 + (142 - 134) * a, bl = 192 + (238 - 192) * a;
-  return [Math.round(r + (255 - r) * b * .55), Math.round(gg + (176 - gg) * b * .55), Math.round(bl + (136 - bl) * b * .55)];
+  const r = 248 + (206 - 248) * a, gg = 128 + (130 - 128) * a, bl = 184 + (214 - 184) * a;
+  return [Math.round(r + (255 - r) * b * .7), Math.round(gg + (170 - gg) * b * .7), Math.round(bl + (128 - bl) * b * .7)];
 }
 function hatchPattern() {   // 64px tile of hand-drawn hatch strokes, cross-hatch, grit and chips (seamless)
   if (hatchPat) return hatchPat;
@@ -2602,11 +2640,11 @@ function bakeBanks(k) {   // layer A: dusty banks + scrub + hatching + the water
     }
     // the water base (indigo with a pink-lavender glow down the middle)
     a.beginPath(); a.moveTo(le[0], ys[0]); for (let i = 1; i < rows; i++) a.lineTo(le[i], ys[i]); for (let i = rows - 1; i >= 0; i--) a.lineTo(re[i], ys[i]); a.closePath();
-    const rg = a.createLinearGradient(0, 0, W, 0); rg.addColorStop(0, '#2f3f9e'); rg.addColorStop(.3, '#5a5ed2'); rg.addColorStop(.5, '#8a74dc'); rg.addColorStop(.7, '#5a5ed2'); rg.addColorStop(1, '#2f3f9e');
+    const rg = a.createLinearGradient(0, 0, W, 0); rg.addColorStop(0, '#4a3590'); rg.addColorStop(.3, '#7a55c4'); rg.addColorStop(.5, '#b06cc4'); rg.addColorStop(.7, '#7a55c4'); rg.addColorStop(1, '#4a3590');
     a.fillStyle = rg; a.fill();
     // sunset wash
     const wg = a.createLinearGradient(0, 0, 0, hh);
-    { const stopAt = (wy) => { const f = clamp((top - wy) / hh, 0, 1), c = washRGB(wy); wg.addColorStop(f, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.30)'); };   // stops sit on absolute world y, so neighbouring chunks agree
+    { const stopAt = (wy) => { const f = clamp((top - wy) / hh, 0, 1), c = washRGB(wy); wg.addColorStop(f, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.38)'); };   // stops sit on absolute world y, so neighbouring chunks agree
       stopAt(top); for (let wy = Math.floor((top - 1) / 64) * 64; wy > top - hh; wy -= 64) stopAt(wy); stopAt(top - hh); }
     a.fillStyle = wg; a.fillRect(0, 0, W, hh);
   } finally { ctx = main; }
@@ -2684,7 +2722,7 @@ function drawTerrain() {
   }
   ctx.stroke();
   const q0 = Math.floor((g.dist + flowOff - 60) / 30), q1 = Math.floor((g.dist + flowOff + H + 60) / 30);
-  const FOAM = ['255,255,255', '255,214,230', '255,226,196'];
+  const FOAM = ['255,255,255', '255,206,226', '255,214,178'];
   for (let q = q0; q <= q1; q++) for (let kk = 0; kk < 5; kk++) {
     const wy = q * 30 + hash(q, kk + 5) * 30 - flowOff, sy = toSy(wy), x = centerAt(wy) + (hash(q, kk + 11) - .5) * (widthAt(wy) - 30) + g.cur * .12;
     const len = 10 + hash(q, kk + 13) * 26;
@@ -3062,7 +3100,6 @@ function titleStatic() {   // everything on the title screen that never animates
   outlined('FINAL BOSS: the alien MECH BIRD (chip thief!)', 92, row(6), 15, '#ff9ab8', INK, 'left', 4);
   outlined('RARE MINI-BOSS: SLORPO the mech raccoon!', 92, row(7), 15, '#9fe8ff', INK, 'left', 4);
   outlined('M music   P pause   H how to play', W / 2, 696, 12, '#ddd', INK, 'center', 3);
-  outlined('Music: "Kevin\'s Cookie Laws" by svenfromsveden', W / 2, 783, 11, '#ddd', INK, 'center', 3);
 }
 function drawTitle() {
   if (!titleBake && gorgeImg.complete && gorgeImg.naturalWidth) {
@@ -3070,6 +3107,7 @@ function drawTitle() {
     const m = ctx; ctx = cc; try { titleStatic(); } finally { ctx = m; } titleBake = c;
   }
   if (titleBake) ctx.drawImage(titleBake, 0, 0, W, H); else titleStatic();
+  outlined('Music: "' + TRACKS[Math.max(0, jukebox.cur)].title + '" by svenfromsveden', W / 2, 783, 11, '#ddd', INK, 'center', 3);
   const tt = performance.now() / 1000, bob = Math.sin(tt * 3.3) * 4;
   // ANGRY Kevin portrait: scowl, shouting beak, steam and an anger vein
   ctx.fillStyle = 'rgba(0,25,50,.3)'; ctx.beginPath(); ctx.ellipse(W / 2 + 10, 292, 70, 10, 0, 0, 6.3); ctx.fill();
@@ -3142,6 +3180,7 @@ function render() {
   drawMuzzle();
   if (g.cd) drawCountdown();
   for (const tx of g.texts) { ctx.globalAlpha = clamp(tx.life / .5, 0, 1); outlined(tx.s, clamp(tx.x, 110, W - 110), tx.y, 17, tx.color, INK, 'center', 5); }
+  if (g.tipCur) { const tc = g.tipCur; ctx.globalAlpha = Math.min(1, tc.t / .2, (2.4 - tc.t) / .4); outlined(tc.s, W / 2, 150, 17, tc.color, INK, 'center', 5); }
   ctx.globalAlpha = 1;
   if (g.flash > 0) { ctx.fillStyle = 'rgba(255,60,40,' + (g.flash * .5) + ')'; ctx.fillRect(0, 0, W, H); }
   if (g.bombFx > 0) { ctx.fillStyle = 'rgba(255,170,60,' + (g.bombFx * .18) + ')'; ctx.fillRect(0, 0, W, H); }
@@ -3177,6 +3216,7 @@ KR.spawnFoe = (type, x, n) => spawnFoe({ type, wy: 0, x: x === undefined ? g.px 
 KR.beginRun = beginRun; KR.start = () => { beginRun(); g.cd = null; g.invuln = 0; }; KR.countdown = startCountdown;   // test hook KR.start skips the countdown; real starts go through beginRun
 KR.toSy = toSy; KR.kevinWy = kevinWy; KR.music = music;
 KR.isMuted = () => muted;
+KR.jukebox = jukebox; KR.tracks = TRACKS; KR.nextTrack = () => { advanceTrack(); };
 KR.audio = () => ({ ctx: actx ? actx.state : 'none', musicPaused: music.paused, musicTime: music.currentTime });
 KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, boostHeld, mouseDown });
 KR.useBomb = useBomb; KR.weapons = WEAPONS;
