@@ -50,7 +50,7 @@ const INK = '#2a160b';
 const S = .65;                     // v5: gameplay sprites are 35% smaller (art + hitboxes)
 const scaled = (x, y, k, fn) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y); fn(); ctx.restore(); };
 
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const cv = document.getElementById('c'); let ctx = cv.getContext('2d');   // v7: let, so the comic boss pass can draw into an offscreen canvas
 const music = document.getElementById('music');
 const muteBtn = document.getElementById('mute'), boostBtn = document.getElementById('boost'), fireBtn = document.getElementById('fire'), bombBtn = document.getElementById('bomb');
 const DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -1861,7 +1861,7 @@ function drawWingTurret(p, t, L1, L3, GLC) {
 }
 function drawSaucer(t) {   // v7: ZARGLOOP, the giant alien MECH BIRD that invaded Earth to steal every chocolate chip
   const b = g.boss, P = b.parts, rage = b.phase === 3 && !b.dying, x = b.x, y = b.y + b.sinkY;
-  const FE1 = rage ? '#9a5a3a' : '#6f7448', FE2 = rage ? '#4e2a1c' : '#3d4228', FE3 = '#23241c', ARM1 = rage ? '#c9b39a' : '#9a9c94', ARM2 = '#4a4c48';   // v7: worn olive, gunmetal and rust
+  const FE1 = rage ? '#e0663a' : '#8fae3c', FE2 = rage ? '#7a2e1c' : '#4c6a22', FE3 = '#23241c', ARM1 = rage ? '#e8c8a8' : '#c4c8d0', ARM2 = '#4a4c58';   // v7 comic: saturated cel colors   // v7: worn olive, gunmetal and rust
   const GL = rage ? '255,70,120' : '120,255,160', GLC = 'rgb(' + GL + ')';
   const flap = Math.sin(t * 2.2) * 7;
   drawSirenLights(t, b.intro);
@@ -2136,7 +2136,7 @@ function drawStageBoss(t) {
 }
 function drawMechGator(t) {   // GRITCHJAW: a giant mech gator / croc with jaw cannons, seen from above, snout pointing down at Kevin
   const b = g.boss, P = b.parts, rage = b.phase === 3 && !b.dying, x = b.x, y = b.y + b.sinkY;
-  const G1 = rage ? '#9aa84a' : '#5f9a45', G2 = rage ? '#4f5a1e' : '#2f5e2a', ARM1 = '#b8c2b0', ARM2 = '#56605a';
+  const G1 = rage ? '#d8c23a' : '#6cc23a', G2 = rage ? '#6a5a1a' : '#2f7a2a', ARM1 = '#cfd6dc', ARM2 = '#56605a';   // v7 comic
   const GL = rage ? '255,70,60' : '255,210,60';
   drawSirenLights(t, b.intro);
   for (const k of ['armL', 'armR']) { const p = P[k]; if (p.hp <= 0 || !p.sw) continue; const sd = k === 'armL' ? -1 : 1; ctx.save(); ctx.globalAlpha = .22 + .18 * Math.sin(t * 26); ctx.fillStyle = '#ff3a2a'; ctx.fillRect(sd < 0 ? p.x - 20 : p.x - 110, p.y, 130, H - HUD - p.y); ctx.restore(); }
@@ -2226,7 +2226,7 @@ function drawMechGator(t) {   // GRITCHJAW: a giant mech gator / croc with jaw c
 }
 function drawMechTurtle(t) {   // SHELLDON: a giant mech snapping turtle, shell fortress on its back
   const b = g.boss, P = b.parts, rage = b.phase === 3 && !b.dying, x = b.x, y = b.y + b.sinkY;
-  const SH1 = rage ? '#b08a4a' : '#8a7a3e', SH2 = rage ? '#5a3a1a' : '#4a4220', SK1 = '#7fae62', ARM1 = '#c4c8b8', ARM2 = '#5a6058';
+  const SH1 = rage ? '#e09a3a' : '#d09a3a', SH2 = rage ? '#6a3a1a' : '#6a4a1c', SK1 = '#8fd060', ARM1 = '#d4d8e0', ARM2 = '#5a6058';   // v7 comic
   const GL = rage ? '255,70,60' : '255,120,60';
   drawSirenLights(t, b.intro);
   for (const k of ['armL', 'armR']) { const p = P[k]; if (p.hp <= 0 || !p.sw) continue; const sd = k === 'armL' ? -1 : 1; ctx.save(); ctx.globalAlpha = .22 + .18 * Math.sin(t * 26); ctx.fillStyle = '#ff3a2a'; ctx.fillRect(sd < 0 ? p.x - 20 : p.x - 110, p.y, 130, H - HUD - p.y); ctx.restore(); }
@@ -2342,7 +2342,48 @@ function drawMilitaryOverlay(t) {
   // destroyed parts keep smouldering
   for (const key in P) { const p = P[key]; if (p.hp > 0 || key === 'core') continue; if (Math.random() < .2) spark(p.x + (Math.random() - .5) * 16, p.y, (Math.random() - .5) * 12, -30 - Math.random() * 30, 1.2, 6 + Math.random() * 4, 'rgba(40,40,44,.6)', { grav: -12 }); }
 }
-function drawBoss(t) { const b = g.boss; if (!b) return; if (b.kind === 'mini') drawMini(t); else if (b.stage !== undefined) drawStageBoss(t); else drawSaucer(t); drawMilitaryOverlay(t); }
+// ---- v7 comic pass: heavy ink outline around the whole boss silhouette + hand-drawn hatching, computed on small offscreen canvases (cheap)
+const comicBuf = (() => { const mk = () => { const c = document.createElement('canvas'); c.width = Math.ceil(W * DPR / 2); c.height = Math.ceil(H * DPR / 2); return c; }; return { a: mk(), b: mk(), ink: mk(), hatch: null }; })();
+function comicHatchPattern() {
+  if (comicBuf.hatch) return comicBuf.hatch;
+  const c = document.createElement('canvas'); c.width = 9; c.height = 9; const x = c.getContext('2d');
+  x.strokeStyle = 'rgba(12,6,16,.55)'; x.lineWidth = 1.6; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(-2, 7); x.lineTo(7, -2); x.moveTo(3, 11); x.lineTo(11, 3); x.stroke();
+  x.strokeStyle = 'rgba(12,6,16,.28)'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(-2, 2); x.lineTo(2, -2); x.moveTo(7, 11); x.lineTo(11, 7); x.stroke();
+  comicBuf.hatch = x.createPattern(c, 'repeat'); return comicBuf.hatch;
+}
+function drawBossComic(t) {
+  const b = g.boss; if (!b) return;
+  const A = comicBuf.a, Bc = comicBuf.b, I = comicBuf.ink, hw = A.width, hh = A.height;
+  const drawIt = () => { if (b.kind === 'mini') drawMini(t); else if (b.stage !== undefined) drawStageBoss(t); else drawSaucer(t); drawMilitaryOverlay(t); };
+  // silhouette at half resolution
+  let ac = A.getContext('2d'); ac.setTransform(1, 0, 0, 1, 0, 0); ac.clearRect(0, 0, hw, hh);
+  ac.setTransform(DPR / 2, 0, 0, DPR / 2, 0, 0);
+  const mainCtx = ctx; mainCtx.save(); ctx = ac; try { drawIt(); } finally { ctx = mainCtx; mainCtx.restore(); }
+  ac.setTransform(1, 0, 0, 1, 0, 0);
+  // ink = dilated silhouette minus silhouette
+  let ic = I.getContext('2d'); ic.setTransform(1, 0, 0, 1, 0, 0); ic.globalCompositeOperation = 'source-over'; ic.clearRect(0, 0, hw, hh);
+  const R = 2.2;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; ic.drawImage(A, Math.cos(a) * R, Math.sin(a) * R); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .3; ic.drawImage(A, Math.cos(a) * R * .55, Math.sin(a) * R * .55); }
+  ic.globalCompositeOperation = 'destination-out'; ic.drawImage(A, 0, 0);
+  ic.globalCompositeOperation = 'source-in'; ic.fillStyle = '#0c0710'; ic.fillRect(0, 0, hw, hh);
+  ic.globalCompositeOperation = 'source-over';
+  // hatch only inside the silhouette, weighted to the lower/right shaded side by a soft gradient mask
+  let bc = Bc.getContext('2d'); bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalCompositeOperation = 'source-over'; bc.clearRect(0, 0, hw, hh);
+  bc.fillStyle = comicHatchPattern(); bc.fillRect(0, 0, hw, hh);
+  bc.globalCompositeOperation = 'destination-in'; bc.drawImage(A, 0, 0);
+  bc.globalCompositeOperation = 'destination-in';
+  const mg = bc.createLinearGradient(0, 0, hw * .6, hh); mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(.45, 'rgba(0,0,0,.35)'); mg.addColorStop(1, 'rgba(0,0,0,1)');
+  bc.fillStyle = mg; bc.fillRect(0, 0, hw, hh);
+  bc.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(I, 0, 0, hw, hh, 0, 0, W, H);
+  drawIt();
+  ctx.globalAlpha = .8; ctx.drawImage(Bc, 0, 0, hw, hh, 0, 0, W, H); ctx.globalAlpha = 1;
+  ctx.restore();
+}
+function drawBoss(t) { drawBossComic(t); }
 function drawBossBar(t) {
   const b = g.boss; if (!b) return;
   const P = b.parts, mini = b.kind === 'mini', hp = mini ? P.body.hp + P.nozzle.hp : Object.values(P).reduce((a, q) => a + q.hp, 0), max = mini ? P.body.max + P.nozzle.max : Object.values(P).reduce((a, q) => a + q.max, 0), f = b.dying ? 0 : hp / max;
@@ -2762,6 +2803,12 @@ function drawGlideSprite(bank, bob, t, anger = 0) {
   ctx.save(); ctx.clip(); ctx.fillStyle = '#6b3a1a'; ctx.fillRect(-20, -7, 40, 8); ctx.restore();
   ctx.strokeStyle = 'rgba(150,100,40,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = -10; k <= 10; k += 5) { ctx.moveTo(k, -18); ctx.lineTo(k * 1.15, -9); ctx.moveTo(k, 1); ctx.lineTo(k * 1.2, 5); } ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-8, -14, 4, 2, -.7, 0, 6.3); ctx.fill();
+  // v7 mech fighter: armor plates riveted onto the straw hat brim and crown
+  ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+  ctx.fillStyle = '#8d939b'; ctx.beginPath(); ctx.moveTo(-30, 3); ctx.lineTo(-22, 0); ctx.lineTo(-20, 7); ctx.lineTo(-28, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(30, 3); ctx.lineTo(22, 0); ctx.lineTo(20, 7); ctx.lineTo(28, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#a4aab2'; ctx.beginPath(); ctx.moveTo(-7, -20); ctx.lineTo(7, -20); ctx.lineTo(5, -14); ctx.lineTo(-5, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd9a0'; for (const rx of [-26, 26, 0]) { ctx.beginPath(); ctx.arc(rx, rx ? 4.5 : -17, 1.3, 0, 6.3); ctx.fill(); }
   ctx.restore();
 }
 function drawKevin(x, y) { scaled(x, y, S, () => drawKevinInner(x, y)); }
@@ -2809,8 +2856,15 @@ function drawKevinInner(x, y) {
 // ---------------------------------------------------------------- HUD + screens
 function drawHUD() {
   const y0 = H - HUD;
-  ctx.fillStyle = '#1e1a17'; ctx.fillRect(0, y0, W, HUD);
-  ctx.fillStyle = '#7a4a22'; ctx.fillRect(0, y0, W, 5); ctx.fillStyle = INK; ctx.fillRect(0, y0 - 3, W, 3);
+  ctx.fillStyle = '#221626'; ctx.fillRect(0, y0, W, HUD);
+  // grunge speckle + hatching on the HUD plate
+  ctx.fillStyle = 'rgba(255,150,210,.05)'; for (let i = 0; i < 40; i++) { const hx = hash(i, 5) * W, hy = y0 + hash(i, 6) * HUD; ctx.beginPath(); ctx.ellipse(hx, hy, 3 + hash(i, 7) * 8, 2 + hash(i, 8) * 3, 0, 0, 6.3); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(255,120,200,.08)'; ctx.lineWidth = 1.4; for (let x = -HUD; x < W; x += 16) { ctx.beginPath(); ctx.moveTo(x, y0 + HUD); ctx.lineTo(x + HUD, y0); ctx.stroke(); }
+  // hazard-striped top edge with neon magenta line and heavy ink
+  ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, 7); ctx.clip(); ctx.fillStyle = '#ff9a1f'; ctx.fillRect(0, y0, W, 7);
+  ctx.fillStyle = '#14101a'; for (let sx = -7; sx < W + 7; sx += 16) { ctx.beginPath(); ctx.moveTo(sx, y0 + 7); ctx.lineTo(sx + 7, y0 + 7); ctx.lineTo(sx + 14, y0); ctx.lineTo(sx + 7, y0); ctx.closePath(); ctx.fill(); } ctx.restore();
+  ctx.fillStyle = '#ff3fd0'; ctx.fillRect(0, y0 + 7, W, 2);
+  ctx.fillStyle = INK; ctx.fillRect(0, y0 - 3, W, 3);
   // row 1: cookies, fuel, lives
   drawCookie(30, y0 + 28, 14, 0); outlined('x ' + g.cookies, 52, y0 + 28, 22, '#ffe6a8', INK, 'left', 5);
   const gx = 196, gy = y0 + 18, gw = 170, gh = 18, f = g.fuel / FUEL_MAX, low = f < .25 && !g.boss && !g.bossDone;
@@ -2818,7 +2872,7 @@ function drawHUD() {
   ctx.fillStyle = '#0d0b09'; ctx.fillRect(gx - 3, gy + 3, gw + 6, gh + 6);
   ctx.fillStyle = low ? '#e0331f' : f < .5 ? '#e8b81f' : '#59c23a'; ctx.fillRect(gx, gy + 6, gw * f, gh);
   ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 2; for (let i = 1; i < 8; i++) { ctx.beginPath(); ctx.moveTo(gx + gw * i / 8, gy + 6); ctx.lineTo(gx + gw * i / 8, gy + gh + 6); ctx.stroke(); }
-  ctx.lineWidth = 3; ctx.strokeStyle = '#d9c9a5'; ctx.strokeRect(gx - 2, gy + 4, gw + 4, gh + 4);
+  ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.strokeRect(gx - 3, gy + 3, gw + 6, gh + 6); ctx.lineWidth = 1.5; ctx.strokeStyle = '#ff9a2a'; ctx.strokeRect(gx - 1, gy + 5, gw + 2, gh + 2);
   outlined('E', gx - 13, gy + 15, 13, '#fff', INK, 'center', 4); outlined('F', gx + gw + 13, gy + 15, 13, '#fff', INK, 'center', 4);
   for (let i = 0; i < g.lives; i++) ctx.drawImage(kevinImg, W - 44 - i * 34, y0 + 10, 28, 32);
   // row 2: weapon, booms, health
