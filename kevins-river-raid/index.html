@@ -14,8 +14,18 @@
   .tbtn{display:none;position:fixed;z-index:6;align-items:center;justify-content:center;border-radius:50%;border:4px solid #1a0f08;color:#fff;font:900 20px/1 "Arial Black",Impact,sans-serif;letter-spacing:.5px;text-shadow:0 2px 0 #1a0f08;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;opacity:.93;padding:0;box-shadow:0 4px 0 #1a0f08,0 0 18px rgba(0,0,0,.5)}
   .tbtn.on{transform:translateY(3px) scale(.95);filter:brightness(1.3)}
   #fire{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:104px;height:104px;background:radial-gradient(circle at 35% 30%,#ffe27a,#e8431f 72%)}
-  #boost{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:80px;height:80px;font-size:15px;background:radial-gradient(circle at 35% 30%,#8fdcff,#1f6fd1 75%)}
+  /* v11: black virtual joystick in the old BOOST spot (bottom-left of the touch controls) */
+  #joy{display:none;position:fixed;z-index:6;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;opacity:.95;
+    background:radial-gradient(circle at 50% 50%,#1c1c1f 0 58%,#0c0c0e 62% 100%);border:4px solid #1a0f08;box-sizing:border-box;
+    box-shadow:0 4px 0 #1a0f08,0 0 18px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.16),inset 0 -3px 6px rgba(0,0,0,.7)}
+  #joy::before{content:'';position:absolute;inset:7px;border-radius:50%;border:2px solid rgba(255,255,255,.07);box-shadow:inset 0 3px 8px rgba(0,0,0,.8);pointer-events:none}
+  #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;border:3px solid #050506;box-sizing:border-box;
+    background:radial-gradient(circle at 36% 30%,#5a5a62 0,#2a2a2f 38%,#111114 75%);box-shadow:0 4px 7px rgba(0,0,0,.75),inset 0 -3px 5px rgba(0,0,0,.6),inset 0 2px 2px rgba(255,255,255,.22)}
+  #joy.on i{box-shadow:0 3px 6px rgba(0,0,0,.8),inset 0 -3px 5px rgba(0,0,0,.6),inset 0 2px 2px rgba(255,255,255,.3),0 0 0 2px rgba(255,255,255,.12)}
+  #joy.spring i{transition:transform .14s cubic-bezier(.2,.9,.3,1.3)}
   #bomb{left:calc(max(14px,env(safe-area-inset-left)) + 94px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 6px);width:78px;height:78px;font-size:15px;flex-direction:column;background:radial-gradient(circle at 35% 30%,#8a8f9c,#1d2028 75%)}
+  @media (pointer:coarse){#joy{display:block}}
+  body.touch #joy{display:block}
   #bomb small{display:block;font-size:12px;margin-top:2px;color:#ffd24a}
   @media (orientation:landscape){#bomb{left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px)}}
   @media (pointer:coarse){.tbtn{display:flex}}
@@ -48,7 +58,7 @@
 <button id="autoTop" class="btn" tabindex="-1" title="Auto-fire on / off (F)" aria-pressed="false">AUTO: OFF</button>
 <button id="fire" class="tbtn" tabindex="-1" aria-label="Fire">FIRE</button>
 <button id="auto" class="atog" tabindex="-1" role="switch" aria-checked="false" aria-label="Auto-fire"><span>AUTO</span><span class="sw"><i></i></span><span class="st">OFF</span></button>
-<button id="boost" class="tbtn" tabindex="-1" aria-label="Boost">BOOST</button>
+<div id="joy" role="application" aria-label="Joystick: steer Kevin"><i></i></div>
 <button id="bomb" class="tbtn" tabindex="-1" aria-label="Bomb">BOMB<small>x1</small></button>
 <audio id="music" preload="none"></audio>
 <script>
@@ -58,7 +68,7 @@
 const W = 540, H = 800, HUD = 112;
 let LEVEL_LEN = 17000;           // world units from start to the New River Gorge Bridge
 let BOSS_DIST = LEVEL_LEN - 1400; // the scroll locks here for the boss fight
-const BASE_SPEED = 165, BOOST_MULT = 1.65;
+const BASE_SPEED = 165, HAT_BOOST_MULT = 1.65;   // v11: manual boost removed; the golden hat gives this boost automatically
 const FUEL_MAX = 100, FUEL_DRAIN = 3.0, SEED_FUEL = 30;   // v6: drain 4.2 -> 3.0
 const START_LIVES = 3, MAX_HP = 5, MAX_BOMBS = 5;             // v6: 5 hearts (was 3)
 const START_BOMBS = 2;                                         // v6: start with 2 BOOMs (was 1)
@@ -73,7 +83,7 @@ const scaled = (x, y, k, fn) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, 
 
 const wrapEl = document.getElementById('wrap'); const cv = document.getElementById('c'); let ctx = cv.getContext('2d');   // v7: let, so the comic boss pass can draw into an offscreen canvas
 const music = document.getElementById('music');
-const muteBtn = document.getElementById('mute'), boostBtn = document.getElementById('boost'), fireBtn = document.getElementById('fire'), bombBtn = document.getElementById('bomb');
+const muteBtn = document.getElementById('mute'), joyEl = document.getElementById('joy'), joyKnob = joyEl.querySelector('i'), fireBtn = document.getElementById('fire'), bombBtn = document.getElementById('bomb');
 const SMALL_SCREEN = Math.min(innerWidth, innerHeight) < 600;
 const DPR = Math.min(SMALL_SCREEN ? 1.5 : 2, window.devicePixelRatio || 1);   // v7: phones draw at 1.5x (still crisp, ~45% fewer pixels to fill)
 cv.width = W * DPR; cv.height = H * DPR;
@@ -238,7 +248,7 @@ function setHero(i) { heroIdx = (i + HEROES.length) % HEROES.length; try { local
 function newGame() {
   const lv = buildLevel();
   g = { mode: g ? 'play' : 'title', t: 0, dist: 0, px: W / 2, py: 540, vx: 0, vy: 0, fuel: FUEL_MAX, cookies: 0, lives: START_LIVES, hp: MAX_HP,
-    hatT: 0, hatCd: 0, hatBanner: 0, invuln: 0, shake: 0, flash: 0, reason: '', speed: BASE_SPEED, boosting: false, lowBeep: 0,
+    hatT: 0, hatCd: 0, hatBanner: 0, invuln: 0, shake: 0, flash: 0, reason: '', speed: BASE_SPEED, lowBeep: 0,
     foes: [], flocks: [], foeSpawns: lv.foes.map(o => Object.assign({ done: false }, o)), cookiesList: lv.cookies, seedsList: lv.seeds, robotsList: lv.robots, debrisList: lv.debris, pickupsList: lv.pickups, parts: [], wrecks: [], texts: [],
     stats: { collected: 0, stolen: 0, seeds: 0, crashes: 0, bestKevinWy: 0, kills: 0, junk: 0, bombs: 0, bossTime: 0, bossBeat: false },
     shots: [], rings: [], booms: [], ebullets: [], fireCd: 0, muzzle: 0, recoil: 0, hint: 6, endAt: 0,
@@ -382,6 +392,7 @@ const sfx = {
   steal() { tone(500, .35, 'sawtooth', .08, 90); },
   crash() { noise(.4, .2); tone(160, .4, 'sawtooth', .08, 40); },
   low() { tone(300, .12, 'square', .05); },
+  whoosh() { noise(.45, .16); tone(180, .4, 'sawtooth', .05, 900); tone(520, .35, 'triangle', .04, 1600, .05); },   // v11: hat pickup boost whoosh
   win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .22, 'square', .07, null, i * .14)); },
   lose() { [392, 330, 262, 196].forEach((f, i) => tone(f, .28, 'sawtooth', .07, null, i * .2)); },
   shoot() { tone(1250, .1, 'square', .05, 240); tone(520, .09, 'sawtooth', .035, 130); noise(.04, .05); },
@@ -439,22 +450,23 @@ for (const el of [autoTopBtn, autoBtn]) {
 syncAuto();
 
 // ---------------------------------------------------------------- input
-// Everything funnels into one action set: steer (x,y), fire, boost, boom.
-//   Keyboard : arrows / WASD steer, SPACE (or J) fire, SHIFT (or K) boost, B or X boom, P / Esc pause, M music, Enter start
-//   Mouse    : move to steer, left button fire, right or middle button boom (SHIFT boosts)
-//   Touch    : drag anywhere to steer, FIRE / BOOST / BOMB buttons, tap (or a 2nd finger) to shoot
-//   Gamepad  : left stick / d-pad steer, Cross fire, R2 boost, Circle or L1 boom, Options pause, Create music (see last script)
+// Everything funnels into one action set: steer (x,y), fire, boom.   v11: boost removed, touch joystick added.
+//   Keyboard : arrows / WASD steer, SPACE (or J) fire, B or X boom, P / Esc pause, M music, Enter start
+//   Mouse    : move to steer, left button fire, right or middle button boom
+//   Touch    : drag anywhere to steer, black JOYSTICK to steer, FIRE / BOMB buttons, tap (or a 2nd finger) to shoot
+//   Gamepad  : left stick / d-pad steer, Cross fire, Circle or L1 boom, Options pause, Create music (see last script)
 const kheld = {};
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-  Space: 'fire', KeyJ: 'fire', ShiftLeft: 'boost', ShiftRight: 'boost', KeyK: 'boost', KeyB: 'bomb', KeyX: 'bomb' };
+  Space: 'fire', KeyJ: 'fire', KeyB: 'bomb', KeyX: 'bomb' };
 const KEYNAME = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right',
-  ' ': 'fire', j: 'fire', shift: 'boost', k: 'boost', b: 'bomb', x: 'bomb' };
+  ' ': 'fire', j: 'fire', b: 'bomb', x: 'bomb' };
 const actOf = e => KEYMAP[e.code] || KEYNAME[(e.key || '').toLowerCase()] || null;
 const keyId = e => e.code || (e.key || '').toLowerCase();
 const KH = a => { for (const id in kheld) if (kheld[id] === a) return true; return false; };
-const PAD = { dx: 0, dy: 0, fire: false, boost: false }; KR.pad = PAD;
+const PAD = { dx: 0, dy: 0, fire: false }; KR.pad = PAD;
 let lastInput = 'key', mouseFollow = false, mouseX = W / 2, mouseY = 540, mouseDown = false;
-let steer = null, fingers = 0, tapShots = 0, fireHeld = false, boostHeld = false;
+let steer = null, fingers = 0, tapShots = 0, fireHeld = false;
+const JOY = { id: null, dx: 0, dy: 0, mag: 0, kx: 0, ky: 0 };   // v11 touch joystick: analog -1..1
 const ptrs = new Map();
 function heroMaxHp() { return HERO().hp; }
 function beginRun() { newGame(); applyHero(); g.introCard = true; g.introAge = 0; g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
@@ -509,8 +521,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { delete kheld[keyId(e)]; if (actOf(e)) e.preventDefault(); startAudio(); }, true);
 function releaseAll() {
   for (const k in kheld) delete kheld[k];
-  mouseDown = fireHeld = boostHeld = false; ptrs.clear(); steer = null; fingers = 0; tapShots = 0;
-  PAD.dx = PAD.dy = 0; PAD.fire = PAD.boost = false; fireBtn.classList.remove('on'); boostBtn.classList.remove('on');
+  mouseDown = fireHeld = false; joyReset(false); ptrs.clear(); steer = null; fingers = 0; tapShots = 0;
+  PAD.dx = PAD.dy = 0; PAD.fire = false; fireBtn.classList.remove('on');
 }
 addEventListener('blur', () => { releaseAll(); if (g.mode === 'play') g.mode = 'pause'; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); music.pause(); if (g.mode === 'play') g.mode = 'pause'; } else if (!muted) startAudio(); });
@@ -566,8 +578,42 @@ function holdButton(el, set) {
   el.addEventListener('pointerup', rel); el.addEventListener('pointercancel', rel); el.addEventListener('lostpointercapture', rel);
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
-holdButton(fireBtn, v => { fireHeld = v; }); holdButton(boostBtn, v => { boostHeld = v; });
+holdButton(fireBtn, v => { fireHeld = v; });
 holdButton(bombBtn, (v, wasPlaying) => { if (v && wasPlaying) useBomb(); });
+// ---- v11: black virtual joystick (replaces the touch BOOST button). Analog steering, small dead zone, springs back on release, own pointer id so FIRE/BOMB work at the same time.
+const JOY_DEAD = .12;
+function joyDraw() { joyKnob.style.transform = 'translate(' + JOY.kx.toFixed(1) + 'px,' + JOY.ky.toFixed(1) + 'px)'; }
+function joyReset(spring) {
+  JOY.id = null; JOY.dx = JOY.dy = JOY.mag = 0; JOY.kx = JOY.ky = 0;
+  joyEl.classList.remove('on'); joyEl.classList.toggle('spring', !!spring); joyDraw();
+}
+function joyMove(e) {
+  const r = joyEl.getBoundingClientRect(), cs = getComputedStyle(joyEl);
+  const bw = parseFloat(cs.borderLeftWidth) || 0;
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const R = (r.width - 2 * bw) / 2, kr = joyKnob.offsetWidth / 2, maxK = Math.max(8, R - kr - 2);   // knob stays inside the base
+  let ox = e.clientX - cx, oy = e.clientY - cy; const d = Math.hypot(ox, oy);
+  const k = Math.min(d, maxK); if (d > 0) { ox = ox / d * k; oy = oy / d * k; }
+  JOY.kx = ox; JOY.ky = oy;
+  const m = k / maxK; JOY.mag = m;
+  if (m <= JOY_DEAD) { JOY.dx = JOY.dy = 0; }
+  else { const sc = Math.min(1, (m - JOY_DEAD) / (1 - JOY_DEAD)) / m; JOY.dx = ox / maxK * sc; JOY.dy = oy / maxK * sc; }   // direction preserved, speed scales with push
+  joyDraw();
+}
+joyEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation(); startAudio(); lastInput = e.pointerType === 'mouse' ? 'mouse' : 'touch';
+  if (howto) { closeHowTo(); return; }
+  if (e.pointerType !== 'mouse') document.body.classList.add('touch');
+  if (JOY.id !== null) return;   // one steering finger
+  if (g.mode !== 'play') { advance(); if (g.mode !== 'play') return; }
+  try { joyEl.setPointerCapture(e.pointerId); } catch (_) {}
+  JOY.id = e.pointerId; mouseFollow = false; joyEl.classList.remove('spring'); joyEl.classList.add('on'); joyMove(e);
+});
+joyEl.addEventListener('pointermove', e => { if (e.pointerId === JOY.id) { e.preventDefault(); joyMove(e); } });
+const joyUp = e => { if (e.pointerId === JOY.id) joyReset(true); };
+joyEl.addEventListener('pointerup', joyUp); joyEl.addEventListener('pointercancel', joyUp); joyEl.addEventListener('lostpointercapture', joyUp);
+joyEl.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('resize', () => { if (JOY.id !== null) joyReset(false); });
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 document.addEventListener('wheel', e => e.preventDefault(), { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -576,7 +622,7 @@ function fit() {
   const s = Math.min(innerWidth / W, innerHeight / H);
   cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
   const tall = innerHeight / innerWidth > 1.6 && innerWidth < 700;   // tall phones: centre the game in the space above the thumb buttons
-  const band = 128;   // room for BOOST / BOMB / FIRE
+  const band = 128;   // room for the JOYSTICK / BOMB / FIRE
   wrapEl.style.alignItems = tall ? 'flex-start' : 'center';
   wrapEl.style.paddingTop = tall ? Math.max(0, (innerHeight - band - H * s) / 2) + 'px' : '0';
   wrapEl.style.paddingBottom = tall ? Math.min(band, Math.max(0, innerHeight - H * s)) + 'px' : '0';
@@ -587,12 +633,12 @@ try { window.focus(); cv.focus({ preventScroll: true }); } catch (_) {}
 function readInput() {
   let dx = (KH('right') ? 1 : 0) - (KH('left') ? 1 : 0), dy = (KH('down') ? 1 : 0) - (KH('up') ? 1 : 0), fast = false;
   if (!dx && !dy && (PAD.dx || PAD.dy)) { dx = PAD.dx; dy = PAD.dy; mouseFollow = false; lastInput = 'pad'; }
+  if (!dx && !dy && JOY.id !== null && (JOY.dx || JOY.dy)) { dx = JOY.dx; dy = JOY.dy; mouseFollow = false; }   // v11 joystick (analog, keyboard and pad win if used)
   if (!dx && !dy && steer) { dx = clamp((steer.tx - g.px) / 14, -1, 1); dy = clamp((steer.ty - g.py) / 14, -1, 1); fast = true; }
   else if (!dx && !dy && mouseFollow) { dx = clamp((mouseX - g.px) / 14, -1, 1); dy = clamp((mouseY - g.py) / 14, -1, 1); fast = true; }
   const fire = KH('fire') || PAD.fire || mouseDown || fireHeld || fingers > 0 || autoFireActive();   // v8: AUTO-FIRE (only while actually flying)
-  const boost = KH('boost') || PAD.boost || boostHeld;
-  if (PAD.fire || PAD.boost) lastInput = 'pad';
-  return { dx, dy, fire, boost, fast };
+  if (PAD.fire) lastInput = 'pad';
+  return { dx, dy, fire, fast };
 }
 KR.padPress = n => {
   startAudio(); lastInput = 'pad'; mouseFollow = false;
@@ -1196,7 +1242,7 @@ function autoInput() {
   tx = clamp(tx, Math.max(lo, leftEdge(wk) + mg), Math.min(hi, rightEdge(wk) - mg));
   if (g.bombs > 0 && ((g.hp === 1 && (danger > 2 || (g.boss && g.boss.intro <= 0 && g.ebullets.length > 3))) || (g.boss && g.boss.intro <= 0 && !g.boss.dying && g.bombFx <= 0 && (g.boss.t % 9) < .05))) useBomb();
   KR._tx = tx; KR._danger = danger;
-  return { dx: clamp((tx - g.px) / 22, -1, 1), dy: clamp((ty - g.py) / 30, -1, 1), boost: false, fire: true };
+  return { dx: clamp((tx - g.px) / 22, -1, 1), dy: clamp((ty - g.py) / 30, -1, 1), fire: true };
 }
 
 
@@ -1807,9 +1853,7 @@ function drawHowTo(h) {
     htArrow(kx + 226, y + 34, kx + 250, y + 34, '#9bff8a', tt); htLabel('MOVE', kx + 256, y + 22, 20, A === 0 ? '#ffe08a' : '#9bff8a', 'left'); htLabel('WASD or arrows', kx + 256, y + 44, 12, '#fff', 'left');
     y = 188;
     htKey(kx, y, 96, 30, 'SPACE', A === 1, tt, 13); htArrow(kx + 106, y + 15, kx + 130, y + 15, '#ff9a4a', tt); htLabel('FIRE (hold)', kx + 138, y + 15, 17, A === 1 ? '#ffe08a' : '#ff9a4a', 'left'); htLabel('or J', kx + 138 + 108, y + 16, 12, '#fff', 'left');
-    y = 226;
-    htKey(kx, y, 58, 30, 'SHIFT', A === 2, tt, 12); htKey(kx + 64, y, 30, 30, 'K', A === 2, tt); htArrow(kx + 104, y + 15, kx + 130, y + 15, '#6fd8ff', tt); htLabel('BOOST', kx + 138, y + 15, 17, A === 2 ? '#ffe08a' : '#6fd8ff', 'left'); htLabel('faster, burns seeds', kx + 138 + 70, y + 16, 12, '#fff', 'left');
-    y = 262;
+    y = 236;   // v11: boost row removed
     htKey(kx, y, 30, 28, 'B', A === 3, tt); htKey(kx + 36, y, 30, 28, 'X', A === 3, tt); htArrow(kx + 76, y + 14, kx + 100, y + 14, '#ffd24a', tt); htLabel('BOOM!', kx + 108, y + 14, 17, A === 3 ? '#fff' : '#ffd24a', 'left');
     htKey(kx + 196, y, 30, 28, 'P', A === 4, tt); htKey(kx + 232, y, 44, 28, 'ESC', A === 4, tt, 12); htArrow(kx + 284, y + 14, kx + 306, y + 14, '#d6b8ff', tt); htLabel('PAUSE', kx + 312, y + 14, 15, A === 4 ? '#ffe08a' : '#d6b8ff', 'left');
     htKey(kx + 368, y, 28, 28, 'F', A === 5, tt); htArrow(kx + 400, y + 14, kx + 414, y + 14, '#7dff9e', tt); htLabel('AUTO-FIRE', kx + 418, y + 8, 13, A === 5 ? '#ffe08a' : '#7dff9e', 'left'); htLabel('on / off', kx + 418, y + 22, 10, '#fff', 'left');
@@ -1828,8 +1872,8 @@ function drawHowTo(h) {
     const cx = 270, cy = 420; ctx.save(); ctx.translate(cx, cy); ctx.lineJoin = 'round';
     const body = (fill) => { ctx.beginPath(); ctx.roundRect(-112, -42, 224, 80, 36); ctx.fill(); for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx * 82, 38, 30, 46, sx * -.28, 0, 6.3); ctx.fill(); } };
     // shoulder buttons + triggers
-    for (const sx of [-1, 1]) { ctx.beginPath(); ctx.roundRect(sx * 80 - 28, -64, 56, 14, 7); ctx.fillStyle = (sx > 0 ? A === 2 : A === 3) ? '#ffe08a' : '#cfd6e0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(sx * 96 - 20, -66); ctx.lineTo(sx * 96 + 20, -66); ctx.lineTo(sx * 96 + 14, -84); ctx.lineTo(sx * 96 - 14, -84); ctx.closePath(); ctx.fillStyle = (sx > 0 && A === 2) ? '#ffe08a' : '#aeb7c4'; ctx.fill(); ctx.stroke(); }
+    for (const sx of [-1, 1]) { ctx.beginPath(); ctx.roundRect(sx * 80 - 28, -64, 56, 14, 7); ctx.fillStyle = (sx < 0 && A === 3) ? '#ffe08a' : '#cfd6e0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx * 96 - 20, -66); ctx.lineTo(sx * 96 + 20, -66); ctx.lineTo(sx * 96 + 14, -84); ctx.lineTo(sx * 96 - 14, -84); ctx.closePath(); ctx.fillStyle = '#aeb7c4'; ctx.fill(); ctx.stroke(); }
     ctx.fillStyle = INK; body(); ctx.save(); ctx.translate(0, 0); ctx.scale(.985, .97); const bgd = ctx.createLinearGradient(0, -42, 0, 80); bgd.addColorStop(0, '#f4f6fa'); bgd.addColorStop(1, '#b4bdca'); ctx.fillStyle = bgd; body(); ctx.restore();
     ctx.beginPath(); ctx.roundRect(-34, -36, 68, 34, 8); ctx.fillStyle = '#2d3340'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();   // touchpad
     for (const [bx, lab, on] of [[-48, 'create', A === 5], [48, 'options', A === 4]]) { ctx.beginPath(); ctx.roundRect(bx - 7, -28, 14, 7, 3.5); ctx.fillStyle = on ? '#ffe08a' : '#6b7280'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); }
@@ -1847,7 +1891,6 @@ function drawHowTo(h) {
     L('CREATE', 'opens this help', 132, 390, cx - 52, cy - 26, '#d6b8ff', A === 5);
     L('D-PAD', 'MOVE', 132, 428, cx - 78, cy + 8, '#9bff8a', A === 0);
     L('LEFT STICK', 'MOVE (analog)', 132, 476, cx - 48, cy + 30, '#9bff8a', A === 0);
-    R('R2 / R1', 'BOOST', 408, 346, cx + 100, cy - 70, '#6fd8ff', A === 2);
     R('OPTIONS', 'PAUSE', 408, 390, cx + 54, cy - 26, '#d6b8ff', A === 4);
     R('\u25CB CIRCLE', 'BOOM', 408, 428, cx + 100, cy + 5, '#ff7a7a', A === 3);
     R('\u2715 CROSS', 'FIRE (hold)', 408, 476, cx + 82, cy + 28, '#8ab8ff', A === 1);
@@ -1870,7 +1913,8 @@ function drawHowTo(h) {
     drawHowKevin(kx0, py + 218, .72, tt, .6);
     // on-screen buttons
     const btn = (bx, by, r, c1, c2, txt, on, fs) => { ctx.save(); ctx.beginPath(); ctx.arc(bx, by, r, 0, 6.3); const g2 = ctx.createRadialGradient(bx - r * .3, by - r * .3, 2, bx, by, r); g2.addColorStop(0, c1); g2.addColorStop(1, c2); ctx.fillStyle = g2; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = on ? '#fff' : INK; ctx.stroke(); outlined(txt, bx, by, fs, '#fff', INK, 'center', 4); ctx.restore(); };
-    btn(px + 32, py + ph - 38, 24, '#8fdcff', '#1f6fd1', 'BOOST', A % 3 === 0, 9); btn(px + 84, py + ph - 34, 22, '#8a8f9c', '#1d2028', 'BOMB', A % 3 === 1, 9); btn(px + pw - 40, py + ph - 42, 32, '#ffe27a', '#e8431f', 'FIRE', A % 3 === 2, 15);
+    { const jx = px + 32, jy = py + ph - 38, ka = tt * 1.3, kd = 9; ctx.save(); ctx.beginPath(); ctx.arc(jx, jy, 25, 0, 6.3); ctx.fillStyle = '#0c0c0e'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = A % 3 === 0 ? '#fff' : INK; ctx.stroke(); ctx.beginPath(); ctx.arc(jx, jy, 18, 0, 6.3); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.stroke();
+      const kx1 = jx + Math.cos(ka) * kd, ky1 = jy + Math.sin(ka) * kd; ctx.beginPath(); ctx.arc(kx1, ky1, 12, 0, 6.3); const kg = ctx.createRadialGradient(kx1 - 4, ky1 - 4, 1, kx1, ky1, 12); kg.addColorStop(0, '#5a5a62'); kg.addColorStop(.4, '#2a2a2f'); kg.addColorStop(1, '#111114'); ctx.fillStyle = kg; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#050506'; ctx.stroke(); ctx.restore(); } btn(px + 84, py + ph - 34, 22, '#8a8f9c', '#1d2028', 'BOMB', A % 3 === 1, 9); btn(px + pw - 40, py + ph - 42, 32, '#ffe27a', '#e8431f', 'FIRE', A % 3 === 2, 15);
     // finger dragging
     const fx = kx0 + 22, fy = py + 262; ctx.save(); ctx.beginPath(); ctx.arc(fx, fy, 15 + 2 * Math.sin(tt * 6), 0, 6.3); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.beginPath(); ctx.arc(fx, fy, 6, 0, 6.3); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
     ctx.save(); ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]); ctx.lineDashOffset = -tt * 24; ctx.beginPath(); ctx.moveTo(px + 52, py + 262); ctx.lineTo(px + pw - 52, py + 262); ctx.stroke(); ctx.restore();
@@ -1878,14 +1922,14 @@ function drawHowTo(h) {
     const C = (txt, sub, y, col, tx, ty, on) => { htLabel(txt, 250, y - 10, 19, on ? '#ffe08a' : col, 'left'); htLabel(sub, 250, y + 12, 14, '#fff', 'left'); htArrow(244, y, tx, ty, col, tt); };
     C('DRAG to FLY', 'Kevin follows your finger', 168, '#9bff8a', fx + 12, fy - 6, A % 3 === 0);
     C('TAP the screen', 'tap = shots, hold FIRE', 244, '#ff9a4a', px + pw - 44, py + ph - 56, A % 3 === 2);
-    C('BOOST', 'speed up (burns seeds)', 320, '#6fd8ff', px + 56, py + ph - 38, A % 3 === 0);
+    C('JOYSTICK', 'push to steer Kevin', 320, '#d6d6de', px + 56, py + ph - 38, A % 3 === 0);
     C('BOMB', 'BOOM! clears the screen', 392, '#ffd24a', px + 100, py + ph - 38, A % 3 === 1);
     htLabel('2nd finger shoots while you steer', 250, 436, 12, '#cfd8e2', 'left');
     htLabel('AUTO switch: ON = Kevin shoots by himself', 250, 452, 12, '#7dff9e', 'left');
     ctx.save(); ctx.beginPath(); ctx.roundRect(px + pw - 76, py + ph - 62, 26, 20, 6); ctx.fillStyle = '#2b1a0e'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = A % 3 === 2 ? '#fff' : INK; ctx.stroke(); htLabel('AUTO', px + pw - 63, py + ph - 52, 7, '#7dff9e', 'center'); ctx.restore();
     // controller line
     ctx.beginPath(); ctx.roundRect(14, 462, W - 28, 50, 12); ctx.fillStyle = 'rgba(22,15,9,.86)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    htLabel('Got a controller? \u2715 fire  R3 auto-fire  R2 boost  \u25CB / L1 BOOM', W / 2, 479, 14, '#ff9ad0', 'center'); htLabel('Left stick moves  Options pauses  Create = this help', W / 2, 499, 13, '#fff', 'center');
+    htLabel('Got a controller? \u2715 fire  R3 auto-fire  \u25CB / L1 BOOM', W / 2, 479, 14, '#ff9ad0', 'center'); htLabel('Left stick moves  Options pauses  Create = this help', W / 2, 499, 13, '#fff', 'center');
     htLegend(520, 252, tt, 13);
   }
   if (Math.floor(tt * 2) % 2 === 0 || t < 1) htLabel(touch ? 'TAP ANYWHERE TO CLOSE' : (h.thenStart ? 'ANY KEY / CLICK / PAD = CLOSE + FLY!' : 'PRESS ANY KEY / CLICK / PAD TO CLOSE'), W / 2, 788, touch ? 17 : 15, '#ffe08a', 'center');
@@ -1901,7 +1945,7 @@ function activateHat() {
   floatText(g.px, g.py - 70, 'HAT POWER!', '#ffe14a');
   g.rings.push({ x: g.px, y: g.py, t: 0, max: .6, R: 150, c: '255,220,90' });
   sparkBurst(g.px, g.py, 30, ['#ffe14a', '#ff9a2a', '#ff4ad8', '#7afff0', '#ffffff'], 260, .9, { glow: true, streak: true, grav: 0 });
-  g.flash = .25; g.shake = Math.max(g.shake, .25); sfx.hatPower(); rumble(220, .8, .8);
+  g.flash = .25; g.shake = Math.max(g.shake, .25); sfx.hatPower(); sfx.whoosh(); rumble(220, .8, .8);   // v11: whoosh as the hat boost kicks in
 }
 function hatRamBoss(x, y) {   // ramming a boss while hat power is on hurts the boss instead of Kevin
   g.py = Math.min(PY_MAX, g.py + 30); g.vy = 0;
@@ -2091,8 +2135,8 @@ function update(dt) {
   g.t += dt; g.hint -= dt; if (g.weaponFlash > 0) g.weaponFlash -= dt;
   const inp = KR.autopilot ? autoInput() : readInput();
   const locked = !!g.boss;
-  g.boosting = inp.boost && !locked;
-  g.speed = locked ? 0 : BASE_SPEED * (g.boosting ? BOOST_MULT : 1) * (g.bossDone ? 1.5 : 1) * (curLevel > 1 ? LV().spd : 1);
+  g.boosting = hatOn() && !locked && g.mode === 'play';   // v11: hat boost, active only while the golden hat is on (and the river is scrolling)
+  g.speed = locked ? 0 : BASE_SPEED * (g.boosting ? HAT_BOOST_MULT : 1) * (g.bossDone ? 1.5 : 1) * (curLevel > 1 ? LV().spd : 1);
   if (curLevel > 1 && LV().feat === 'falls' && !locked) { const ph = (kevinWy() % 2600) / 2600; if (ph > .80 && ph < .87) g.py = Math.min(PY_MAX, g.py + 70 * dt); }   // v8: waterfalls shove Kevin downstream
   const agile = (inp.fast ? 1.4 : 1) * HERO().spd;
   g.vx += (inp.dx * 270 * agile - g.vx) * Math.min(1, dt * 9);
@@ -2113,7 +2157,7 @@ function update(dt) {
   updateHat(dt);
   g.invuln = Math.max(0, g.invuln - dt); g.shake = Math.max(0, g.shake - dt); g.flash = Math.max(0, g.flash - dt);
   if (!locked && !g.bossDone) {
-    g.fuel -= FUEL_DRAIN * (g.boosting ? 1.8 : 1) * dt;
+    g.fuel -= FUEL_DRAIN * dt;
     if (g.fuel < 25) { g.lowBeep -= dt; if (g.lowBeep <= 0) { sfx.low(); g.lowBeep = .55; } }
     if (g.fuel <= 0) { g.fuel = 0; g.mode = 'over'; g.reason = 'Kevin ran out of seeds and fell into the river.'; sfx.lose(); return; }
   }
@@ -4517,7 +4561,7 @@ function drawEnd(win) {
 function hintText() {
   const coarse = document.body.classList.contains('touch') || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
   if (coarse && lastInput !== 'pad') return 'HOLD FIRE or TAP   AUTO = auto-fire   BOMB = boom';
-  return { key: 'SPACE fire   F auto-fire   SHIFT boost   B boom', mouse: 'CLICK fire   RIGHT-CLICK boom', touch: 'HOLD FIRE or TAP   AUTO = auto-fire   BOMB = boom', pad: '\u2715 fire   R3 auto-fire   R2 boost   \u25CB / L1 boom' }[lastInput] || 'SPACE fire';
+  return { key: 'SPACE fire   F auto-fire   B boom', mouse: 'CLICK fire   RIGHT-CLICK boom', touch: 'HOLD FIRE or TAP   AUTO = auto-fire   BOMB = boom', pad: '\u2715 fire   R3 auto-fire   \u25CB / L1 boom' }[lastInput] || 'SPACE fire';
 }
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -4595,7 +4639,7 @@ KR.jukebox = jukebox; KR.tracks = TRACKS; KR.nextTrack = () => { advanceTrack();
 KR.audio = () => ({ ctx: actx ? actx.state : 'none', musicPaused: music.paused, musicTime: music.currentTime });
 KR.level = () => curLevel; KR.levels = LEVELS; KR.highest = highestLevel; KR.menu = () => menu; KR.hero = () => HERO().id; KR.heroes = HEROES; KR.setLevel = n => { applyLevel(n); newGame(); };
 KR.autoFire = () => autoFire; KR.autoFireActive = autoFireActive; KR.setAuto = setAuto;
-KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, boostHeld, mouseDown });
+KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, mouseDown, joy: { active: JOY.id !== null, dx: JOY.dx, dy: JOY.dy, mag: JOY.mag, kx: JOY.kx, ky: JOY.ky } });
 KR.useBomb = useBomb; KR.weapons = WEAPONS;
 KR.give = (w, lvl) => { g.weapon = w; g.wlvl = lvl || 1; };
 KR.howto = () => howto; KR.HT_BTN = HT_BTN;
@@ -4777,14 +4821,14 @@ window.KR = KR;
 </script>
 <script>
 /*! Kevin's New River Gorge Raid: game controller layer (gamepad-v3). Feeds the game's own input object (KR.pad) directly.
- *   Left stick / d-pad: fly (analog).  Cross (X) or Square: FIRE (hold).  R2 / R1 / L2: BOOST (hold).  Circle or L1: BOOM.
+ *   Left stick / d-pad: fly (analog).  Cross (X) or Square: FIRE (hold).  Circle or L1: BOOM.   (v11: boost removed)
  *   Cross / R2 / R1 / Square also start, restart and resume.  Options: pause.  Create: music.
  */
 (function () {
   'use strict';
   var GP = window.JRGamepad, G = window.KR; if (!GP || !G) return;
   var prev = {}, EDGE = ['confirm', 'r2', 'r1', 'square', 'back', 'l1', 'options', 'create', 'r3', 'triangle', 'l3', 'up', 'down', 'left', 'right'];
-  function zero() { var p = G.pad; p.dx = 0; p.dy = 0; p.fire = false; p.boost = false; prev = {}; }
+  function zero() { var p = G.pad; p.dx = 0; p.dy = 0; p.fire = false; prev = {}; }
   GP.init({
     bar: 'tl', stickDirs: false,
     onFrame: function (s) {
@@ -4794,9 +4838,8 @@ window.KR = KR;
       p.dx = ((h.right ? 1 : 0) - (h.left ? 1 : 0)) || ax;
       p.dy = ((h.down ? 1 : 0) - (h.up ? 1 : 0)) || ay;
       p.fire = !!(h.confirm || h.square);
-      p.boost = !!(h.r2 || h.r1 || h.l2);
       for (var i = 0; i < EDGE.length; i++) { var n = EDGE[i]; if (h[n] && !prev[n]) G.padPress(n); prev[n] = !!h[n]; }
-      GP.setPrompts([['dpad', 'Fly'], ['confirm', 'Fire'], ['r2', 'Boost'], ['back', 'Boom'], ['options', 'Pause'], ['create', 'Help'], ['r3', 'Auto-fire']]);
+      GP.setPrompts([['dpad', 'Fly'], ['confirm', 'Fire'], ['back', 'Boom'], ['options', 'Pause'], ['create', 'Help'], ['r3', 'Auto-fire']]);
     },
     onDisconnect: zero
   });
