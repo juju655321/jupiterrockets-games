@@ -361,6 +361,7 @@ function startAudio() {
   jukebox.gesture = true;
   if (jukebox.cur < 0) loadTrack(nextTrackIndex());   // first gesture picks the first track and fetches only that one
   music.volume = .6;
+  if (typeof cdPreload === 'function') cdPreload();   // v12: tiny countdown callouts (~17 KB) fetched on the first gesture so READY is voiced on level 1
   if (!muted && music.paused) { const p = music.play(); if (p && p.catch) p.catch(() => {}); }
 }
 function setMute(m) {
@@ -382,6 +383,71 @@ function noise(dur, vol = .15) {
   const n = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
   const s = actx.createBufferSource(), gn = actx.createGain(); s.buffer = buf; gn.gain.value = vol; s.connect(gn); gn.connect(actx.destination); s.start();
+}
+
+// ---- v12: READY / SET / FLY! countdown callouts (ElevenLabs, original designed voice "River Raid Arcade Announcer") + FLY! drum/whoosh
+const CD_CLIPS = ['ready', 'set', 'fly', 'fly_hit'];
+const cdClipBuf = {}, cdClipLoading = {};
+const cdVoiceLog = []; KR.cdVoiceLog = cdVoiceLog;   // test hook
+function cdClipLoad(name) {
+  if (cdClipBuf[name] || cdClipLoading[name] || !actx) return;
+  cdClipLoading[name] = true;
+  fetch('sounds/countdown/' + name + '.mp3').then(r => r.arrayBuffer()).then(ab => actx.decodeAudioData(ab)).then(buf => { cdClipBuf[name] = buf; }).catch(() => { cdClipLoading[name] = false; });
+}
+function cdClipPlay(name, vol) {
+  const buf = cdClipBuf[name];
+  const canPlay = !!(buf && actx && actx.state === 'running' && !muted);
+  cdVoiceLog.push({ name, played: canPlay, muted }); if (cdVoiceLog.length > 100) cdVoiceLog.shift();
+  if (!buf) {   // still loading: play it as soon as it decodes, if this countdown word is still on screen
+    cdClipLoad(name);
+    const c0 = g.cd, t0 = performance.now();
+    const wait = () => { if (cdClipBuf[name]) { if (g.cd && g.cd === c0 && performance.now() - t0 < 650) cdClipPlay(name, vol); } else if (cdClipLoading[name] && performance.now() - t0 < 650) setTimeout(wait, 30); };
+    setTimeout(wait, 30); return;
+  }
+  if (!canPlay) return;
+  const src = actx.createBufferSource(), gn = actx.createGain();
+  src.buffer = buf; gn.gain.value = vol; src.connect(gn); gn.connect(actx.destination); src.start();
+}
+function cdPreload() { for (const n of CD_CLIPS) cdClipLoad(n); }
+
+// ---- v12: boss noises (ElevenLabs sound effects), loaded lazily the first time a boss appears
+const BOSS_SFX_FILES = ['zargloop_entrance','zargloop_hurt','zargloop_attack','zargloop_death','shelldon_entrance','shelldon_hurt','shelldon_attack','shelldon_death','gritchjaw_entrance','gritchjaw_hurt','gritchjaw_attack','gritchjaw_death','bruiser_entrance','bruiser_hurt','bruiser_attack','bruiser_death','possumtron_entrance','possumtron_hurt','possumtron_attack','possumtron_death','mini_hurt','mini_death'];
+const bossSfxBuf = {}, bossSfxLoading = {};
+const bossSfxLog = []; KR.bossSfxLog = bossSfxLog;   // test hook: every boss sound requested, with whether it actually played
+function bossSfxLoad(name) {
+  if (bossSfxBuf[name] || bossSfxLoading[name] || !actx) return;
+  bossSfxLoading[name] = true;
+  fetch('sounds/boss/' + name + '.mp3').then(r => r.arrayBuffer()).then(ab => actx.decodeAudioData(ab)).then(buf => { bossSfxBuf[name] = buf; }).catch(() => { bossSfxLoading[name] = false; });
+}
+function bossVoiceKey(b) {
+  if (!b) return null;
+  if (b.kind === 'mini' || b.miniBoss) return 'mini';
+  if (['trex', 'trike', 'ptero', 'stego', 'raptor', 'anky', 'slorpo'].includes(b.animal)) return 'mini';   // dino-mech mini-bosses (flag set just after startBoss)
+  return { turtle: 'shelldon', gator: 'gritchjaw', bear: 'bruiser', possum: 'possumtron' }[b.animal] || 'zargloop';
+}
+function bossSfxPreload(b) { const k = bossVoiceKey(b); if (!k) return; for (const ev of (k === 'mini' ? ['hurt', 'death'] : ['entrance', 'hurt', 'attack', 'death'])) bossSfxLoad(k + '_' + ev); }
+const bossSfxLast = { hurt: -9, attack: -9 };
+function bossSfx(ev, b) {
+  b = b || g.boss; const k = bossVoiceKey(b); if (!k) return;
+  if (k === 'mini' && ev !== 'hurt' && ev !== 'death') return;   // mini-bosses share only hurt + death
+  const now = g.t;
+  if (ev === 'hurt' && now - bossSfxLast.hurt < .55) { bossSfxLog.push({ key: k, ev, played: false, throttled: true }); return; }
+  if (ev === 'attack' && now - bossSfxLast.attack < 1.1) return;
+  if (ev === 'hurt' || ev === 'attack') bossSfxLast[ev] = now;
+  const name = k + '_' + ev, buf = bossSfxBuf[name];
+  const canPlay = !!(buf && actx && actx.state === 'running' && !muted);
+  bossSfxLog.push({ key: k, ev, played: canPlay, muted });
+  if (bossSfxLog.length > 200) bossSfxLog.shift();
+  if (!buf) {   // v12: still loading (first appearance) - play the entrance/death as soon as it decodes if this boss is still here
+    bossSfxLoad(name);
+    const b0 = b, t0 = performance.now();
+    const wait = () => { if (bossSfxBuf[name]) { if (g.boss === b0 && performance.now() - t0 < 2500 && ev !== 'hurt' && ev !== 'attack') bossSfx(ev, b0); } else if (bossSfxLoading[name] && performance.now() - t0 < 2500) setTimeout(wait, 40); };
+    setTimeout(wait, 40); return;
+  }
+  if (!canPlay) return;
+  const src = actx.createBufferSource(), gn = actx.createGain();
+  src.buffer = buf; gn.gain.value = ev === 'hurt' ? .8 : ev === 'attack' ? .75 : .95;
+  src.connect(gn); gn.connect(actx.destination); src.start();
 }
 const sfx = {
   cookie() { tone(880, .09, 'square', .06, 1320); },
@@ -470,22 +536,31 @@ const JOY = { id: null, dx: 0, dy: 0, mag: 0, kx: 0, ky: 0 };   // v11 touch joy
 const ptrs = new Map();
 function heroMaxHp() { return HERO().hp; }
 function beginRun() { newGame(); applyHero(); g.introCard = true; g.introAge = 0; g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
-// v6: READY / SET / GO! countdown. The world is frozen and Kevin can't be hurt while it runs.
-const CD_STEP = .8, CD_TOTAL = 2.55;
+// v6/v12: READY / SET / FLY! countdown at the start of every level (and after a continue). About .7 s per word.
+// READY and SET: the world is frozen and Kevin can't be hurt. Play resumes right on FLY! (FLY! stays on screen .7 s while play runs).
+const CD_STEP = .7, CD_FLY_SHOW = .7;
 function startCountdown(quick) {
-  g.cd = { t: 0, quick: !!quick, said: -1 };
+  g.cd = { t: 0, quick: !!quick, said: -1, fly: false };
   g.invuln = 99; g.vx = 0; g.vy = 0;
+  cdPreload();
 }
+// full READY SET FLY countdown used when a life is lost (continue)
+function startFullCountdown() { startCountdown(false); }
 function updateCountdown(dt) {
   const c = g.cd; if (!c) return;
   c.t += dt;
   const idx = c.quick ? 2 : Math.min(2, Math.floor(c.t / CD_STEP));
   if (idx !== c.said) {
     c.said = idx;
-    if (idx < 2) { tone(idx === 0 ? 440 : 554, .16, 'square', .09); tone(idx === 0 ? 880 : 1108, .1, 'triangle', .04); }
-    else { tone(880, .12, 'square', .1, 1320); tone(1320, .34, 'square', .09, 1760, .09); noise(.12, .06); rumble(160, .5, .5); }
+    if (idx < 2) { tone(idx === 0 ? 440 : 554, .16, 'square', .09); tone(idx === 0 ? 880 : 1108, .1, 'triangle', .04); cdClipPlay(idx === 0 ? 'ready' : 'set', 1); }
+    else {
+      tone(880, .12, 'square', .1, 1320); tone(1320, .34, 'square', .09, 1760, .09); noise(.12, .06); rumble(160, .5, .5);
+      cdClipPlay('fly', 1); cdClipPlay('fly_hit', .8);
+      if (!c.quick) { c.fly = true; c.flyT = 0; g.invuln = 1.0; g.cdFlyBurst = 1; }   // play resumes right on FLY!
+    }
   }
-  if (c.t >= (c.quick ? .95 : CD_TOTAL)) { g.cd = null; g.invuln = 1.0; }
+  if (c.fly) { c.flyT += dt; if (c.flyT >= CD_FLY_SHOW) g.cd = null; return; }
+  if (c.quick && c.t >= .95) { g.cd = null; g.invuln = 1.0; }
 }
 function togglePause() { if (g.mode === 'play') g.mode = 'pause'; else if (g.mode === 'pause') g.mode = 'play'; }
 function canRestart() { return !g.endAt || performance.now() - g.endAt > 800; }
@@ -692,7 +767,7 @@ function explode(x, y, size = 1) {
 function addShot(o) { g.shots.push(Object.assign({ kind: 'bolt', vx: 0, vy: -SHOT_SPEED, life: 1.3, ph: Math.random() * 6, dmg: 1, pierce: false, hitSet: null }, o)); }
 function shoot() {
   const x = g.px, y = g.py - 28, L = g.wlvl, w = g.weapon;
-  if (w === 'bolt') { if (L === 1) addShot({ x, y }); else { addShot({ x: x - 5, y }); addShot({ x: x + 5, y }); if (L === 3) addShot({ x, y: y - 7, dmg: 1.2 }); } sfx.shoot(); }
+  if (w === 'bolt') { if (L === 1) addShot({ x, y }); else { addShot({ x: x - 5, y }); addShot({ x: x + 5, y }); if (L === 3) addShot({ x, y: y - 7, dmg: 1.2 }); } sfx.shoot(); g.muzzleT = .09; }   // v12 muzzle flash
   else if (w === 'spread') {
     const n = L === 1 ? 3 : 5, span = L === 3 ? .7 : .46;
     for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - .5) * span; addShot({ kind: 'spread', x, y, vx: Math.cos(a) * 820, vy: Math.sin(a) * 820, dmg: L === 3 ? 1.25 : 1, life: 1 }); }
@@ -933,7 +1008,7 @@ function startMini() {
       body:   { id: 'body', name: 'HAULER HULL', hp: 102, max: 102, ox: 0, oy: 0, rx: 62 * MS, ry: 72 * MS, hurt: 0 },
       nozzle: { id: 'nozzle', name: 'SLURP NOZZLE', hp: 42, max: 42, ox: 0, oy: 0, rx: 30, ry: 18, hurt: 0 },
       hose:   { id: 'hose', name: 'HOSE', hp: 1e9, max: 1e9, ox: 0, oy: 0, rx: 12, ry: 30, hurt: 0, soft: true } } };
-  g.mini.started = true;
+  g.mini.started = true; bossSfxPreload(g.boss);
   // v9: mini-boss entrance shows no banner/warning; only the slim name + health meter
   g.ebullets.length = 0; g.foes.length = 0; g.flocks.length = 0;
   for (const d of g.debrisList) if (toSy(d.wy) > -230) d.dead = true;
@@ -984,6 +1059,7 @@ function hitBossPart(p, dmg, x, y, fromBomb) {
     if (p.id === 'nozzle') { if (b.vac.st === 'sputter') dmg *= 1.6; miniJam(dmg); }
   }
   p.hp = Math.max(0, p.hp - dmg); p.hurt = .1;
+  if (p.hp > 0) bossSfx('hurt', b);   // v12 hurt grunt (throttled)
   if (p.id === 'vault') { p.spill = (p.spill || 0) + dmg; if (p.spill >= 4 && p.hp > 0) { p.spill = 0; spillChips(p.x, p.y, 3); floatText(p.x, p.y + 50, 'CHIPS SPILLING!', '#ffd27a'); } }
   if (!g.hitSndT || g.t - g.hitSndT > .05) { sfx.hit(); g.hitSndT = g.t; }
   if (p.hp <= 0) partDestroyed(p);
@@ -993,7 +1069,7 @@ function partDestroyed(p) {
   if (b.kind === 'mini') {
     explode(p.x, p.y, p.id === 'body' ? 1.8 : 1.3); sfx.boom(); g.shake = Math.max(g.shake, .5); rumble(300, 1, 1);
     if (p.id === 'nozzle') { b.vac.st = 'dead'; b.parts.hose.hp = 0; g.cookies += 10; floatText(p.x, p.y - 30, 'SLURP NOZZLE BUSTED! +10', '#ffe08a'); sparkBurst(p.x, p.y, 24, ['#ffd24a', '#c3ccd6', '#9fe8ff', '#ff8a2a'], 280, 1, { grav: 260, size: 1.3 }); }
-    if (p.id === 'body') { b.dying = 3.0; g.ebullets.length = 0; sfx.roar(); g.stats.miniTime = b.t; g.invuln = 99; }
+    if (p.id === 'body') { b.dying = 3.0; g.ebullets.length = 0; sfx.roar(); bossSfx('death', b); g.stats.miniTime = b.t; g.invuln = 99; }
     return;
   }
   explode(p.x, p.y, 2.1); explode(p.x + 18, p.y + 10, 1.2); sparkBurst(p.x, p.y, 30, ['#aab6f0', '#4a548f', '#c3ccd6', '#7dffea', '#ffb02e'], 320, 1.2, { grav: 300, size: 1.5 });
@@ -1006,9 +1082,11 @@ function partDestroyed(p) {
   else if ((p.id === 'turretL' || p.id === 'turretR') && P.turretL.hp <= 0 && P.turretR.hp <= 0) { g.banner = { t: 0, max: 2, text: 'WING TURRETS DOWN!', sub: 'KEEP BREAKING ITS PARTS!' }; sfx.roar(); }
   if (p.id === 'jaw') { b.jawState = 'broken'; b.jawOpen = .35; }
   if (p.id === 'vault') { spillChips(p.x, p.y, 10); floatText(p.x, p.y + 50, 'CHIP VAULT CRACKED OPEN!', '#ffd27a'); }
-  if (p.id === 'core') { b.dying = 3.6; g.ebullets.length = 0; b.lunge = null; sfx.roar(); g.stats.bossTime = b.t; g.invuln = 99; }
+  if (p.id === 'core') { b.dying = 3.6; g.ebullets.length = 0; b.lunge = null; sfx.roar(); bossSfx('death', b); g.stats.bossTime = b.t; g.invuln = 99; }
 }
-function eShot(x, y, a, sp, kind) { sp *= EASY.eShotSpeed; g.ebullets.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (kind === 'fire' ? 10 : 7) * S, kind: kind || 'orb', life: 7, ph: Math.random() * 6 }); }
+function eShot(x, y, a, sp, kind) { sp *= EASY.eShotSpeed;
+  { const bb = g.boss; if (bb && !bb.dying && bb.intro <= 0 && Math.hypot(x - bb.x, y - bb.y) < 240) bossSfx('attack', bb); }
+  g.ebullets.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (kind === 'fire' ? 10 : 7) * S, kind: kind || 'orb', life: 7, ph: Math.random() * 6 }); }
 function updateMini(dt) {
   const b = g.boss, P = b.parts, v = b.vac;
   if (b.gulp > 0) b.gulp -= dt;
@@ -2087,7 +2165,7 @@ function loseLife(reason) {
    g.mode = 'over'; g.reason = { cliff: 'Kevin slammed into the gorge wall.', robot: 'The robot birds got him.', debris: 'River junk clobbered Kevin.', boss: 'An alien boss got the best of him.', foe: 'Wild birds and aliens got him.' }[reason] || 'Kevin went down.'; sfx.lose(); return; }
   g.hp = heroMaxHp();
   g.px = g.boss ? W / 2 : centerAt(kevinWy()); g.py = 580; g.vx = 0; g.vy = 0; g.invuln = 2.4;
-  startCountdown(true);
+  startCountdown(false);   // v12: a continue gets the full READY / SET / FLY!
   floatText(W / 2, 430, 'LIFE LOST - WEAPON RESET', '#ffb0a0');
 }
 function collect(p, x, y) {
@@ -2131,7 +2209,7 @@ function update(dt) {
   if (g.mode === 'title' || g.mode === 'pause') return;
   fxUpdate(dt);
   if (g.mode !== 'play') return;
-  if (g.cd) { updateCountdown(dt); g.t += dt; return; }
+  if (g.cd) { updateCountdown(dt); if (!g.cd || !g.cd.fly) { g.t += dt; return; } }   // v12: frozen through READY and SET; on FLY! the world runs while FLY! is still shown
   g.t += dt; g.hint -= dt; if (g.weaponFlash > 0) g.weaponFlash -= dt;
   const inp = KR.autopilot ? autoInput() : readInput();
   const locked = !!g.boss;
@@ -2155,6 +2233,7 @@ function update(dt) {
   if (g.sprayT <= 0) { g.sprayT = .03; for (const sx of [-1, 1]) spark(g.px + sx * (4 + Math.random() * 5), g.py + 24, sx * (25 + Math.random() * 55) - g.vx * .15, 70 + Math.random() * 90, .35 + Math.random() * .25, 1.4 + Math.random() * 1.6, 'rgba(255,255,255,.85)', { grav: -30 }); }
   g.dist += g.speed * dt; if (!g.bossDone && g.dist > BOSS_DIST) g.dist = BOSS_DIST;
   updateHat(dt);
+  if (g.muzzleT > 0) g.muzzleT -= dt;   // v12
   g.invuln = Math.max(0, g.invuln - dt); g.shake = Math.max(0, g.shake - dt); g.flash = Math.max(0, g.flash - dt);
   if (!locked && !g.bossDone) {
     g.fuel -= FUEL_DRAIN * dt;
@@ -2219,7 +2298,7 @@ function update(dt) {
   if (curLevel === 1 && !g.boss && !g.bossDone && !g.miniDone && !g.mini.started && g.mini.on && wk >= g.mini.at && g.dist < BOSS_DIST - 1500) startMini();
   if (curLevel > 1) v8Triggers();
   for (let i = 0; i < 2 && curLevel === 1; i++) if (!g.boss && !g.bossDone && !g.stages[i].started && wk >= LEVEL_LEN * STAGES[i].at && g.dist < BOSS_DIST - 1500) { if (wk < LEVEL_LEN * STAGES[i].at + 1200) startStageBoss(i); else g.stages[i].started = true; }   // a jump far past a stage point skips that stage boss
-  if (!g.boss && !g.bossDone && g.dist >= BOSS_DIST) { if (curLevel > 1 && LV().boss !== 'zargloop') startLevelBoss(LV().boss); else startBoss(); }
+  if (!g.boss && !g.bossDone && g.dist >= BOSS_DIST) { if (curLevel > 1 && LV().boss !== 'zargloop') startLevelBoss(LV().boss); else { startBoss(); bossSfxPreload(g.boss); bossSfx('entrance'); } }   // v12 ZARGLOOP entrance roar
   if (g.boss) { updateBoss(dt); if (g.mode !== 'play') return; }
   updateEBullets(dt); if (g.mode !== 'play') return;
   updateWrecks(dt); if (g.mode !== 'play') return;
@@ -2341,7 +2420,46 @@ function glowDot(x, y, r, inner, outer) {
   ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill();
 }
 function seedPath(len, wid) { ctx.beginPath(); ctx.moveTo(0, -len); ctx.bezierCurveTo(wid, -len * .45, wid * .9, len * .4, 0, len * .7); ctx.bezierCurveTo(-wid * .9, len * .4, -wid, -len * .45, 0, -len); ctx.closePath(); }
+// v12: basic weapon (seed bolt) made clearly visible on every level: bigger, warm yellow-orange core, dark outline,
+// soft glow and a short trail, plus a small muzzle flash at Kevin's guns. Visual only: hitboxes and fire rate unchanged.
+let boltGlow = null;
+function boltGlowSprite() {
+  if (boltGlow) return boltGlow;
+  const [c, x] = mkCanvas(64, 64), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31);
+  gr.addColorStop(0, 'rgba(255,236,150,.85)'); gr.addColorStop(.35, 'rgba(255,170,50,.45)'); gr.addColorStop(1, 'rgba(255,120,20,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); boltGlow = c; return c;
+}
+function drawBoltHD(s, t) {
+  const x = s.x, y = s.y, k = SHOT_SCALE * 1.45, ang = Math.atan2(s.vy, s.vx) + Math.PI / 2;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  // short trail behind the bolt
+  const tl = 46 * k / SHOT_SCALE * .5 + 14, tg = ctx.createLinearGradient(0, 6, 0, tl);
+  tg.addColorStop(0, 'rgba(255,190,60,.75)'); tg.addColorStop(.5, 'rgba(255,120,30,.35)'); tg.addColorStop(1, 'rgba(255,90,20,0)');
+  ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(-5.5, 6); ctx.lineTo(5.5, 6); ctx.lineTo(1.5, tl); ctx.lineTo(-1.5, tl); ctx.closePath(); ctx.fill();
+  // soft glow (pre-rendered sprite, one blit)
+  const gs = 46; ctx.drawImage(boltGlowSprite(), -gs / 2, -gs / 2, gs, gs);
+  // body: dark halo outline, bright core
+  ctx.scale(k, k); ctx.lineJoin = 'round';
+  seedPath(27, 13);
+  ctx.lineWidth = 11; ctx.strokeStyle = 'rgba(20,8,2,.55)'; ctx.stroke();
+  const bg = ctx.createLinearGradient(0, -27, 0, 19); bg.addColorStop(0, '#ffffff'); bg.addColorStop(.3, '#fff3a0'); bg.addColorStop(.7, '#ffb52a'); bg.addColorStop(1, '#ff7a12');
+  ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 4.5; ctx.strokeStyle = '#1a0a02'; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-1.5, -6, 3.2, 12, 0, 0, 6.3); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill();
+  ctx.restore();
+}
+function drawMuzzleFlash() {
+  if (!(g.muzzleT > 0) || g.mode !== 'play') return;
+  const u = g.muzzleT / .09, y = g.py - 30;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const sx of (g.wlvl >= 2 && g.weapon === 'bolt' ? [-6, 6] : [0])) {
+    const x = g.px + sx, r = 9 + 9 * u;
+    ctx.drawImage(boltGlowSprite(), x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6);
+    ctx.fillStyle = 'rgba(255,250,210,' + (.9 * u) + ')'; ctx.beginPath(); ctx.moveTo(x, y - r * 1.5); ctx.lineTo(x + r * .45, y); ctx.lineTo(x, y + r * .5); ctx.lineTo(x - r * .45, y); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
 function drawShot(s, t) {
+  if (s.kind === 'bolt') { drawBoltHD(s, t); return; }   // v12: basic seed bolt drawn bigger and high-contrast
   ctx.save(); ctx.translate(s.x, s.y); ctx.scale(SHOT_SCALE, SHOT_SCALE); ctx.translate(-s.x, -s.y);
   drawShotFull(s, t);
   ctx.restore();
@@ -2895,6 +3013,7 @@ function startStageBoss(i) {
   b.stage = i; b.animal = S_.animal;
   for (const k in b.parts) { const q = b.parts[k]; q.name = STAGE_PARTS[S_.animal][k]; q.hp = Math.max(6, Math.round(q.max * .8)); q.max = q.hp; }
   if (i < 2) g.stages[i].started = true;
+  if (!S_.mini) { bossSfxPreload(b); bossSfx('entrance', b); }   // v12 stage/level boss entrance call (dino-mech mini-bosses use the mini set: hurt + death only)
   if (S_.mini) g.banner = null; else g.banner = { t: 0, max: 4.0, text: 'WARNING!', sub: S_.warn };   // v9: dino-mech mini-bosses enter with no banner (startBoss set one)
   for (const d of g.debrisList) if (toSy(d.wy) > -230) d.dead = true;
   for (const r of g.robotsList) if (r.state !== 'gone' && toSy(r.wy) > -230) r.state = 'gone';
@@ -2911,6 +3030,7 @@ function startDinoMini(kind) {
   if (kind === 'slorpo') { startMini(); g.boss.levelMini = true; return; }
   startStageBoss(DINO_STAGE[kind]);
   const b = g.boss; b.miniBoss = true;
+  bossSfxPreload(b);   // v12 mini-bosses: only hurt + death sounds are loaded
   for (const q of Object.values(b.parts)) { q.hp = Math.max(4, Math.round(q.hp * .7)); q.max = q.hp; }
   rigDinoSetup(b);   // mini-bosses are lighter than level bosses
 }
@@ -3728,8 +3848,9 @@ function drawBanner(t) {
   ctx.restore();
 }
 function drawCountdown() {
-  const c = g.cd, idx = c.quick ? 2 : Math.min(2, Math.floor(c.t / CD_STEP)), u = c.quick ? c.t / .95 : (c.t - idx * CD_STEP) / (idx === 2 ? CD_TOTAL - 2 * CD_STEP : CD_STEP);
-  const words = ['READY?', 'SET...', 'GO!'], cols = ['#ffd24a', '#ff9a3a', '#7dff5a'];
+  const c = g.cd, idx = c.quick ? 2 : Math.min(2, Math.floor(c.t / CD_STEP));
+  const u = c.quick ? c.t / .95 : (idx === 2 && !c.quick ? c.flyT / CD_FLY_SHOW : (c.t - idx * CD_STEP) / CD_STEP);
+  const words = ['READY', 'SET', 'FLY!'], cols = ['#ffd24a', '#ff9a3a', '#7dff5a'];
   // juicy pop: overshoot scale, squash then stretch, small wobble
   const e = clamp(u / .28, 0, 1), back = 1 + 2.2 * Math.pow(e - 1, 3) + 1.2 * Math.pow(e - 1, 2);
   const pop = e < 1 ? back : 1 + .06 * Math.sin(u * 22) * Math.max(0, 1 - u);
@@ -3739,7 +3860,13 @@ function drawCountdown() {
   ctx.save(); ctx.globalAlpha = Math.min(1, fadeOut + .0);
   ctx.fillStyle = 'rgba(10,6,4,' + (.32 * fadeOut) + ')'; ctx.beginPath(); ctx.ellipse(W / 2, y, 220, 78, 0, 0, 6.3); ctx.fill();
   // burst ring on each word
-  if (u < .45) { ctx.save(); ctx.globalAlpha = (1 - u / .45) * .8; ctx.strokeStyle = cols[idx]; ctx.lineWidth = 6 * (1 - u / .45) + 1; ctx.beginPath(); ctx.arc(W / 2, y, 50 + u * 420, 0, 6.3); ctx.stroke(); ctx.restore(); }
+  if (idx === 2) {   // FLY! extra burst: speed lines + second ring
+    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - u / .7) * .85;
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .2, r0 = 70 + u * 380, r1 = r0 + 60 + 40 * u;
+      ctx.strokeStyle = i % 2 ? '#fff6c0' : '#ffd24a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(a) * r0, y + Math.sin(a) * r0 * .55); ctx.lineTo(W / 2 + Math.cos(a) * r1, y + Math.sin(a) * r1 * .55); ctx.stroke(); }
+    ctx.restore();
+  }
+  if (u < .45) { ctx.save(); ctx.globalAlpha = (1 - u / .45) * .8; ctx.strokeStyle = cols[idx]; ctx.lineWidth = 6 * (1 - u / .45) + 1; ctx.beginPath(); ctx.arc(W / 2, y, 50 + u * (idx === 2 ? 600 : 420), 0, 6.3); ctx.stroke(); ctx.restore(); }
   ctx.translate(W / 2, y); ctx.rotate(rot); ctx.scale(pop * (1 + sq), pop * (1 - sq));
   outlined(words[idx], 0, 0, idx === 2 ? 118 : 92, cols[idx], INK, 'center', 16);
   ctx.restore();
@@ -4586,6 +4713,7 @@ function render() {
   drawFoes(t);
   if (curLevel > 1) drawLevelWeather(true);
   for (const s of g.shots) drawShot(s, t);
+  drawMuzzleFlash();
   for (const e of g.ebullets) { if (e.kind === 'missile') drawMissile(e, t); else scaled(e.x, e.y, S, () => drawEBullet(Object.assign({}, e, { r: e.r / S }), t)); }
   drawFx();
   for (const p of g.parts) {
@@ -4608,7 +4736,7 @@ function render() {
   drawHUD();
   if (g.mode === 'play' || g.mode === 'pause') drawHatHUD();
   if (g.boss) drawBossBar(t);
-  else if (g.mode === 'play' || g.mode === 'pause') { drawRobot(W / 2 - 40, 26, 0, { scale: .36 }); outlined('x ' + g.stats.kills, W / 2 - 18, 26, 20, '#e6ecf2', INK, 'left', 5); }
+  // v12: bird kill counter removed from the top of the playfield (stats.kills is still tallied for the end screen)
   if (g.hint > 0 && g.mode === 'play') { ctx.globalAlpha = clamp(g.hint, 0, 1); outlined(hintText(), W / 2, H - HUD - 26, 18, '#ffe08a', INK, 'center', 6); ctx.globalAlpha = 1; }
   drawBanner(t); drawLevelIntro();
   if (g.mode === 'pause') { panel(); outlined('PAUSED', W / 2, 330, 50, '#ffe08a', INK, 'center', 10); outlined('Click / press P to resume', W / 2, 390, 18, '#fff', INK); outlined(hintText(), W / 2, 440, 16, '#fff', INK, 'center', 5); outlined('H  =  how to play', W / 2, 480, 15, '#9bd8ff', INK, 'center', 5); }
