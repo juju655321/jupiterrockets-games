@@ -767,7 +767,7 @@ function explode(x, y, size = 1) {
 function addShot(o) { g.shots.push(Object.assign({ kind: 'bolt', vx: 0, vy: -SHOT_SPEED, life: 1.3, ph: Math.random() * 6, dmg: 1, pierce: false, hitSet: null }, o)); }
 function shoot() {
   const x = g.px, y = g.py - 28, L = g.wlvl, w = g.weapon;
-  if (w === 'bolt') { if (L === 1) addShot({ x, y }); else { addShot({ x: x - 5, y }); addShot({ x: x + 5, y }); if (L === 3) addShot({ x, y: y - 7, dmg: 1.2 }); } sfx.shoot(); g.muzzleT = .09; }   // v12 muzzle flash
+  if (w === 'bolt') { if (L === 1) addShot({ x, y }); else { addShot({ x: x - 5, y }); addShot({ x: x + 5, y }); if (L === 3) addShot({ x, y: y - 7, dmg: 1.2 }); } sfx.shoot(); }
   else if (w === 'spread') {
     const n = L === 1 ? 3 : 5, span = L === 3 ? .7 : .46;
     for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - .5) * span; addShot({ kind: 'spread', x, y, vx: Math.cos(a) * 820, vy: Math.sin(a) * 820, dmg: L === 3 ? 1.25 : 1, life: 1 }); }
@@ -2233,7 +2233,6 @@ function update(dt) {
   if (g.sprayT <= 0) { g.sprayT = .03; for (const sx of [-1, 1]) spark(g.px + sx * (4 + Math.random() * 5), g.py + 24, sx * (25 + Math.random() * 55) - g.vx * .15, 70 + Math.random() * 90, .35 + Math.random() * .25, 1.4 + Math.random() * 1.6, 'rgba(255,255,255,.85)', { grav: -30 }); }
   g.dist += g.speed * dt; if (!g.bossDone && g.dist > BOSS_DIST) g.dist = BOSS_DIST;
   updateHat(dt);
-  if (g.muzzleT > 0) g.muzzleT -= dt;   // v12
   g.invuln = Math.max(0, g.invuln - dt); g.shake = Math.max(0, g.shake - dt); g.flash = Math.max(0, g.flash - dt);
   if (!locked && !g.bossDone) {
     g.fuel -= FUEL_DRAIN * dt;
@@ -2420,46 +2419,7 @@ function glowDot(x, y, r, inner, outer) {
   ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill();
 }
 function seedPath(len, wid) { ctx.beginPath(); ctx.moveTo(0, -len); ctx.bezierCurveTo(wid, -len * .45, wid * .9, len * .4, 0, len * .7); ctx.bezierCurveTo(-wid * .9, len * .4, -wid, -len * .45, 0, -len); ctx.closePath(); }
-// v12: basic weapon (seed bolt) made clearly visible on every level: bigger, warm yellow-orange core, dark outline,
-// soft glow and a short trail, plus a small muzzle flash at Kevin's guns. Visual only: hitboxes and fire rate unchanged.
-let boltGlow = null;
-function boltGlowSprite() {
-  if (boltGlow) return boltGlow;
-  const [c, x] = mkCanvas(64, 64), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31);
-  gr.addColorStop(0, 'rgba(255,236,150,.85)'); gr.addColorStop(.35, 'rgba(255,170,50,.45)'); gr.addColorStop(1, 'rgba(255,120,20,0)');
-  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); boltGlow = c; return c;
-}
-function drawBoltHD(s, t) {
-  const x = s.x, y = s.y, k = SHOT_SCALE * 1.45, ang = Math.atan2(s.vy, s.vx) + Math.PI / 2;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  // short trail behind the bolt
-  const tl = 46 * k / SHOT_SCALE * .5 + 14, tg = ctx.createLinearGradient(0, 6, 0, tl);
-  tg.addColorStop(0, 'rgba(255,190,60,.75)'); tg.addColorStop(.5, 'rgba(255,120,30,.35)'); tg.addColorStop(1, 'rgba(255,90,20,0)');
-  ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(-5.5, 6); ctx.lineTo(5.5, 6); ctx.lineTo(1.5, tl); ctx.lineTo(-1.5, tl); ctx.closePath(); ctx.fill();
-  // soft glow (pre-rendered sprite, one blit)
-  const gs = 46; ctx.drawImage(boltGlowSprite(), -gs / 2, -gs / 2, gs, gs);
-  // body: dark halo outline, bright core
-  ctx.scale(k, k); ctx.lineJoin = 'round';
-  seedPath(27, 13);
-  ctx.lineWidth = 11; ctx.strokeStyle = 'rgba(20,8,2,.55)'; ctx.stroke();
-  const bg = ctx.createLinearGradient(0, -27, 0, 19); bg.addColorStop(0, '#ffffff'); bg.addColorStop(.3, '#fff3a0'); bg.addColorStop(.7, '#ffb52a'); bg.addColorStop(1, '#ff7a12');
-  ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 4.5; ctx.strokeStyle = '#1a0a02'; ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(-1.5, -6, 3.2, 12, 0, 0, 6.3); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill();
-  ctx.restore();
-}
-function drawMuzzleFlash() {
-  if (!(g.muzzleT > 0) || g.mode !== 'play') return;
-  const u = g.muzzleT / .09, y = g.py - 30;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const sx of (g.wlvl >= 2 && g.weapon === 'bolt' ? [-6, 6] : [0])) {
-    const x = g.px + sx, r = 9 + 9 * u;
-    ctx.drawImage(boltGlowSprite(), x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6);
-    ctx.fillStyle = 'rgba(255,250,210,' + (.9 * u) + ')'; ctx.beginPath(); ctx.moveTo(x, y - r * 1.5); ctx.lineTo(x + r * .45, y); ctx.lineTo(x, y + r * .5); ctx.lineTo(x - r * .45, y); ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
-}
 function drawShot(s, t) {
-  if (s.kind === 'bolt') { drawBoltHD(s, t); return; }   // v12: basic seed bolt drawn bigger and high-contrast
   ctx.save(); ctx.translate(s.x, s.y); ctx.scale(SHOT_SCALE, SHOT_SCALE); ctx.translate(-s.x, -s.y);
   drawShotFull(s, t);
   ctx.restore();
@@ -4713,7 +4673,6 @@ function render() {
   drawFoes(t);
   if (curLevel > 1) drawLevelWeather(true);
   for (const s of g.shots) drawShot(s, t);
-  drawMuzzleFlash();
   for (const e of g.ebullets) { if (e.kind === 'missile') drawMissile(e, t); else scaled(e.x, e.y, S, () => drawEBullet(Object.assign({}, e, { r: e.r / S }), t)); }
   drawFx();
   for (const p of g.parts) {
