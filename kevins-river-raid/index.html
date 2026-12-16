@@ -792,7 +792,7 @@ function fxUpdate(dt) {
   if (g.parts.length > 900) g.parts.splice(0, g.parts.length - 900);
   for (const t of g.texts) { t.y -= 40 * dt; t.life -= dt * 1.1; }
   if (g.tipQ) {   // tip queue: show the next tip once the current one has faded
-    const tipHold = g.introCard || !!g.cd;   // v8b: tips wait for the level intro card and the READY countdown
+    const tipHold = g.introCard || !!g.cd || !!g.boss;   // v8b: tips wait for the level intro card and the READY countdown; v10b: hidden during any boss / mini-boss fight, resume after
     if (g.tipCur && !tipHold) { g.tipCur.t += dt; if (g.tipCur.t > 2.4) g.tipCur = null; }
     if (!g.tipCur && !tipHold && g.tipQ.length) g.tipCur = Object.assign(g.tipQ.shift(), { t: 0 });
   }
@@ -3445,6 +3445,170 @@ function drawBoss(t) {
   for (const k in b.parts) { const p = b.parts[k]; if (!(p.hurt > 0) || p.soft || p.hp <= 0) continue; ctx.globalAlpha = Math.min(.7, p.hurt * 8); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx * 1.05, p.ry * 1.05, 0, 0, 6.3); ctx.fill(); }
   ctx.restore();
   drawMilitaryFx(t);
+  drawLevelBossHD(t);
+}
+
+// ---- v10b: level-boss detail pass at mini-boss rig density, drawn LIVE over the baked sprite (smooth animation, no extra bakes)
+function lbHpFrac(P) { let h = 0, m = 0; for (const k in P) { const p = P[k]; if (p.soft || !p.max) continue; h += Math.max(0, p.hp); m += p.max; } return m ? h / m : 1; }
+function lbMetal(x0, y0, x1, y1, lite, mid, dark) { const g2 = ctx.createLinearGradient(x0, y0, x1, y1); g2.addColorStop(0, lite); g2.addColorStop(.45, mid); g2.addColorStop(1, dark); return g2; }
+function lbPlate(pts, lite, mid, dark) {   // gradient metal plate with ink outline, rim light on top edge and AO shadow under it
+  let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9; for (const p of pts) { minx = Math.min(minx, p[0]); maxx = Math.max(maxx, p[0]); miny = Math.min(miny, p[1]); maxy = Math.max(maxy, p[1]); }
+  ctx.beginPath(); ctx.moveTo(pts[0][0] + 2, pts[0][1] + 4); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] + 2, pts[i][1] + 4); ctx.closePath(); ctx.fillStyle = 'rgba(8,4,12,.38)'; ctx.fill();   // AO
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath();
+  ctx.fillStyle = lbMetal(minx, miny, maxx, maxy, lite, mid, dark); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pts[0][0] + 3, pts[0][1] + 2.5); ctx.lineTo(pts[1][0] - 3, pts[1][1] + 2.5); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2; ctx.stroke();   // rim light
+}
+function lbPiston(x0, y0, x1, y1, ext, w) {   // hydraulic piston: dark sleeve + shiny rod that slides with ext
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+  ctx.save(); ctx.translate(x0, y0); ctx.rotate(a); w = w || 7;
+  ctx.fillStyle = lbMetal(0, -w / 2, 0, w / 2, '#8a94a0', '#4a5260', '#232833'); ctx.fillRect(0, -w / 2, L * .55, w); ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.strokeRect(0, -w / 2, L * .55, w);
+  const rl = L * .45 + ext; ctx.fillStyle = lbMetal(0, -w / 4, 0, w / 4, '#ffffff', '#c8d0d8', '#7a828c'); ctx.fillRect(L * .5, -w / 4, rl, w / 2); ctx.strokeRect(L * .5, -w / 4, rl, w / 2);
+  for (const xx of [0, L * .5 + rl]) { ctx.beginPath(); ctx.arc(xx, 0, w * .55, 0, 6.3); ctx.fillStyle = '#6a7280'; ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+function lbCable(x0, y0, x1, y1, sag, col, t, ph) {   // ribbed cable / hose with sway
+  ctx.beginPath(); ctx.moveTo(x0, y0); const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag + Math.sin(t * 3 + ph) * 2;
+  ctx.quadraticCurveTo(mx, my, x1, y1); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = col || '#2c2f36'; ctx.lineWidth = 4.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1.2; ctx.stroke();
+}
+function lbVent(x, y, w, h, glow, t) {   // louvered vent with inner glow
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 3); ctx.fillStyle = '#14161c'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+  if (glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = glow; ctx.globalAlpha = .35 + .25 * Math.sin(t * 7 + x); ctx.fillRect(x - w / 2 + 2, y - h / 2 + 2, w - 4, h - 4); ctx.restore(); }
+  ctx.strokeStyle = '#7a828c'; ctx.lineWidth = 1.8; for (let i = 1; i < 4; i++) { const yy = y - h / 2 + i * h / 4; ctx.beginPath(); ctx.moveTo(x - w / 2 + 2, yy); ctx.lineTo(x + w / 2 - 2, yy); ctx.stroke(); }
+}
+function lbCore(x, y, r, col, t, hot) {   // glowing reactor core with cage rings
+  const pu = 1 + .08 * Math.sin(t * 5);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(x, y, r * .2, x, y, r * 2.1 * pu); g2.addColorStop(0, col); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = .75; ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(x, y, r * 2.1 * pu, 0, 6.3); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fillStyle = '#10121a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r * .68 * pu, 0, 6.3); ctx.fillStyle = col; ctx.fill();
+  ctx.beginPath(); ctx.arc(x - r * .22, y - r * .22, r * .25, 0, 6.3); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+  ctx.strokeStyle = '#c8d0d8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, r * 1.25, r * .45, t * (hot ? 2.2 : .9), 0, 6.3); ctx.stroke();
+}
+function lbEye(x, y, r, look, blink, col, angry, t) {   // expressive mech eye: iris tracks Kevin, lids blink, angry brows
+  ctx.save(); ctx.translate(x, y);
+  ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, 6.3); ctx.fillStyle = lbMetal(-r, -r, r, r, '#e8ecf0', '#8a94a0', '#3a404a'); ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.3); ctx.fillStyle = '#f6f2dc'; ctx.fill(); ctx.stroke();
+  const lx = Math.cos(look) * r * .38, ly = Math.sin(look) * r * .38;
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.3); ctx.clip();
+  ctx.beginPath(); ctx.arc(lx, ly, r * .62, 0, 6.3); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(lx, ly, r * .26, r * .46, 0, 0, 6.3); ctx.fillStyle = '#0a0a10'; ctx.fill();
+  ctx.beginPath(); ctx.arc(lx - r * .2, ly - r * .25, r * .15, 0, 6.3); ctx.fillStyle = '#fff'; ctx.fill();
+  if (blink > 0) { const h = r * 2.2 * blink; ctx.fillStyle = '#5a6270'; ctx.fillRect(-r - 1, -r - 1, r * 2 + 2, h); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-r, -r - 1 + h); ctx.lineTo(r, -r - 1 + h); ctx.stroke(); }
+  ctx.restore();
+  if (angry) { ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(-r - 3, -r - 5); ctx.lineTo(r * .6, -r + 1); ctx.stroke(); }
+  ctx.restore();
+}
+function lbTeeth(x, y, w, n, open, dir, col) {   // row of teeth that separates as the jaw opens
+  for (let i = 0; i < n; i++) { const tx = x - w / 2 + (i + .5) * w / n, tw = w / n * .7; ctx.beginPath(); ctx.moveTo(tx - tw / 2, y + dir * open); ctx.lineTo(tx + tw / 2, y + dir * open); ctx.lineTo(tx, y + dir * (open + 8)); ctx.closePath(); ctx.fillStyle = col || '#f4ead0'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.stroke(); }
+}
+function lbCrack(x, y, s, sd) { ctx.strokeStyle = 'rgba(8,4,10,.85)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 6 * s * sd, y + 7 * s); ctx.lineTo(x + 2 * s * sd, y + 12 * s); ctx.lineTo(x + 9 * s * sd, y + 20 * s); ctx.moveTo(x + 6 * s * sd, y + 7 * s); ctx.lineTo(x + 13 * s * sd, y + 4 * s); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 1, y); ctx.lineTo(x + 7 * s * sd, y + 7 * s); ctx.stroke(); }
+function drawLevelBossHD(t) {
+  const b = g.boss; if (!b || b.kind === 'mini' || b.miniBoss || isDinoMini(b)) return;
+  const P = b.parts, a = b.stage !== undefined ? b.animal : 'zargloop', rage = b.phase === 3 && !b.dying;
+  const x = b.x, y = b.y + b.sinkY;
+  let sc = bossFit(b); if (b.dying && b.stage === undefined) sc *= .9 + .1 * Math.max(0, b.dying / 3.6); if (b.intro > 0) sc *= .72 + .28 * (b.loom || 0);
+  const k = BS * sc, hf = lbHpFrac(P), stage = hf < .35 ? 2 : hf < .68 ? 1 : 0;
+  const look = Math.atan2((g.py - y) , (g.px - x));
+  const bt = (t * .9 + (a.length * .37)) % 1, blink = bt < .07 ? Math.sin(bt / .07 * Math.PI) : 0;
+  const bob = Math.sin(t * 2.4) * 2.2, sway = Math.sin(t * 1.3) * .025;
+  ctx.save(); ctx.translate(x, y + bob * sc); ctx.rotate(sway); ctx.scale(k, k); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (b.dying) ctx.globalAlpha = clamp(b.dying, .1, 1);
+  const op = b.jawOpen || 0, jawHot = b.jawState === 'opening' || b.jawState === 'fire';
+  const eyeCol = rage ? '#ff4a3a' : null;
+  const limb = Math.sin(t * 3.2);
+  if (a === 'zargloop') {
+    const C = eyeCol || '#8dff5a';
+    for (const sd of [-1, 1]) {
+      // wing armour plates with pistons + weapon pods, flapping
+      const fl = Math.sin(t * 2.2) * 6;
+      ctx.save(); ctx.scale(sd, 1); ctx.translate(0, fl * .3);
+      lbPlate([[56, -40 - fl], [100, -50 - fl], [98, -14 - fl * .5], [54, -8]], '#d8f0a0', '#8fae3c', '#3e5a1c');
+      lbPlate([[102, -50 - fl], [146, -44 - fl], [142, -10 - fl * .5], [100, -14 - fl * .5]], '#c8e890', '#7a9a32', '#344e18');
+      bolts(62, -34 - fl, 94, -42 - fl, 3, 2.2); bolts(108, -42 - fl, 138, -38 - fl, 3, 2.2);
+      lbPiston(60, 6, 104, 0, 4 + limb * 3 * sd, 6);
+      // wingtip missile pod
+      lbPlate([[140, -22 - fl * .6], [164, -18 - fl * .6], [162, 14], [140, 16]], '#e0e4ea', '#8a94a0', '#3a404a');
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(152, -12 - fl * .4 + i * 10, 3, 0, 6.3); ctx.fillStyle = rage ? '#ff6a4a' : '#2a2e38'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = INK; ctx.stroke(); }
+      // cables from body to wing
+      lbCable(40, -30, 90, -46 - fl, 10, '#3a2a4a', t, sd);
+      // shoulder thruster with exhaust flame
+      ctx.save(); ctx.translate(62, 36); ctx.beginPath(); ctx.roundRect(-10, -8, 20, 18, 4); ctx.fillStyle = lbMetal(-10, 0, 10, 0, '#c8d0d8', '#6a7280', '#2a2e38'); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+      const fh = 14 + Math.sin(t * 22 + sd) * 5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fg = ctx.createLinearGradient(0, 10, 0, 10 + fh); fg.addColorStop(0, 'rgba(180,255,220,.9)'); fg.addColorStop(1, 'rgba(60,255,140,0)'); ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(-7, 10); ctx.quadraticCurveTo(0, 12 + fh, 7, 10); ctx.fill(); ctx.restore();
+      ctx.restore();
+      ctx.restore();
+    }
+    // chest core
+    lbCore(0, -4, 13, rage ? 'rgba(255,90,120,.95)' : 'rgba(140,255,180,.95)', t, rage);
+    lbVent(-36, 4, 14, 18, 'rgba(120,255,170,.6)', t); lbVent(36, 4, 14, 18, 'rgba(120,255,170,.6)', t);
+    // head armour crest + eyes that track Kevin
+    lbPlate([[-40, -78], [-20, -88], [0, -82], [20, -88], [40, -78], [30, -70], [0, -74], [-30, -70]], '#d8f0a0', '#8fae3c', '#3e5a1c');
+    lbEye(-21, -60, 12, look, blink, C, rage, t); lbEye(21, -60, 12, look, blink, C, rage, t);
+    // beak teeth move with the jaw
+    lbTeeth(0, -36, 30, 4, op * 3, 1);
+    lbTeeth(0, -30 + op * 8, 26, 3, 0, -1);
+  } else if (a === 'turtle') {
+    const C = eyeCol || '#ffd24a';
+    // shell: bolted armour rim segments + glowing shell core + pistons to legs
+    for (let i = 0; i < 12; i++) { const an = i / 12 * 6.283 + .26; const cx = Math.cos(an) * 122, cy = -8 + Math.sin(an) * 66; if (Math.sin(an) > .55 && Math.abs(cx) < 50) continue;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(an); lbPlate([[-13, -8], [13, -8], [15, 8], [-15, 8]], i % 2 ? '#e8d8a8' : '#cfc0c8', i % 2 ? '#9a8458' : '#7a8290', '#3a3430'); bolt(0, 0, 2.4); ctx.restore(); }
+    for (const sd of [-1, 1]) { lbPiston(sd * 70, 30, sd * 108, 62 + limb * sd * 3, 3, 7); lbCable(sd * 60, -50, sd * 120, -30, 14, '#2a3a2a', t, sd); lbVent(sd * 92, -40, 18, 12, 'rgba(255,150,60,.55)', t); }
+    lbCore(0, -12, 15, rage ? 'rgba(255,80,50,.95)' : 'rgba(255,170,60,.95)', t, rage);
+    // head: eyes track + blink, hooked beak with teeth
+    lbEye(-20, 72, 10, look, blink, C, rage, t); lbEye(20, 72, 10, look, blink, C, rage, t);
+    lbPlate([[-24, 52], [24, 52], [20, 60], [-20, 60]], '#e8c890', '#b08a48', '#5a3e1c');
+    lbTeeth(0, 92, 34, 5, op * 4, 1);
+  } else if (a === 'gator' || a === 'slorpo') {
+    const C = eyeCol || '#ffe14a';
+    // armoured back plates + dorsal pistons + tail sway hint
+    for (const sd of [-1, 1]) {
+      lbPlate([[sd * 52, -70], [sd * 96, -58], [sd * 92, -38], [sd * 50, -46]], '#d8e8a0', '#6cc23a', '#235a1e');
+      lbPiston(sd * 64, -30, sd * 112, -6 + limb * sd * 2, 3, 7);
+      lbCable(sd * 40, -78, sd * 104, -52, 12, '#23301e', t, sd);
+      lbVent(sd * 76, -46, 16, 10, 'rgba(255,220,80,.5)', t);
+      // jaw cannon pods
+      lbPlate([[sd * 96, 4], [sd * 124, 10], [sd * 120, 34], [sd * 94, 28]], '#e0e4ea', '#8a94a0', '#3a404a');
+      ctx.beginPath(); ctx.arc(sd * 109, 30, 5, 0, 6.3); ctx.fillStyle = '#15151a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+    }
+    lbCore(0, -24, 14, rage ? 'rgba(255,80,50,.95)' : 'rgba(255,220,80,.95)', t, rage);
+    // eyes on bumps track Kevin
+    lbEye(-30, 48, 10, look, blink, C, rage, t); lbEye(30, 48, 10, look, blink, C, rage, t);
+    // snout teeth that open with jaw
+    for (const sd of [-1, 1]) { for (let i = 0; i < 4; i++) { const yy = 70 + i * 11; ctx.beginPath(); ctx.moveTo(sd * 17, yy); ctx.lineTo(sd * (25 + op * 5), yy + 3); ctx.lineTo(sd * 17, yy + 7); ctx.closePath(); ctx.fillStyle = '#f4ead0'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke(); } }
+  } else if (a === 'bear' || a === 'possum') {
+    const C = eyeCol || (a === 'bear' ? '#ffd24a' : '#ff8ab0');
+    const lite = a === 'bear' ? '#e0b080' : '#e0e0ea', mid = a === 'bear' ? '#a06a3c' : '#9a9aa8', dark = a === 'bear' ? '#4a2a12' : '#444450';
+    // shoulder pauldrons + arm pistons that pump
+    for (const sd of [-1, 1]) {
+      lbPlate([[sd * 48, -44], [sd * 84, -34], [sd * 82, -12], [sd * 46, -20]], lite, mid, dark);
+      bolts(sd * 54, -36, sd * 76, -30, 3, 2.2);
+      lbPiston(sd * 80, -8, sd * 92, 30 + limb * sd * 3, 3 + limb * 2, 7);
+      lbCable(sd * 40, -60, sd * 84, -20, 12, '#2a2420', t, sd);
+      lbVent(sd * 50, 22, 16, 12, 'rgba(255,160,60,.5)', t);
+      // exhaust stacks behind ears
+      ctx.beginPath(); ctx.roundRect(sd * 66 - 6, -92, 12, 26, 3); ctx.fillStyle = lbMetal(sd * 66 - 6, 0, sd * 66 + 6, 0, '#b0b8c0', '#6a7280', '#2a2e38'); ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.stroke();
+    }
+    // chest core in the round window
+    lbCore(0, -8, 15, rage ? 'rgba(255,80,70,.95)' : 'rgba(120,210,255,.95)', t, rage);
+    // belly armour band
+    lbPlate([[-50, 14], [50, 14], [40, 34], [-40, 34]], lite, mid, dark); bolts(-40, 24, 40, 24, 6, 2.2);
+    // face: eyes track + blink, angry brows in rage, jaw with teeth that chomps
+    lbEye(-18, 50, 9, look, blink, C, rage, t); lbEye(18, 50, 9, look, blink, C, rage, t);
+    const chomp = (Math.sin(t * 4) * .5 + .5) * 3 + op * 5;
+    ctx.beginPath(); ctx.ellipse(0, 88 + chomp * .5, 16, 5 + chomp, 0, 0, 6.3); ctx.fillStyle = '#2a0c10'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+    lbTeeth(0, 84, 26, 4, 0, 1); lbTeeth(-5, 90 + chomp, 14, 2, 0, -1);
+    if (a === 'possum') {   // tail segments with glowing tip, swaying
+      for (let i = 0; i < 5; i++) { const yy = -92 - i * 13, xx = 14 + i * 3 + Math.sin(t * 4 + i * .6) * (4 + i * 2.4); ctx.beginPath(); ctx.ellipse(xx, yy, 8 - i * .6, 5.5, 0, 0, 6.3); ctx.fillStyle = lbMetal(xx - 8, yy, xx + 8, yy, '#f0b0c0', '#c8708a', '#6a3048'); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
+    }
+  }
+  // damage stages: cracks, then more cracks + scorch
+  if (stage >= 1) { lbCrack(-30, -30, 1, 1); lbCrack(34, 10, 1, -1); }
+  if (stage >= 2) { lbCrack(10, -50, 1.3, -1); lbCrack(-44, 20, 1.2, 1); lbCrack(40, -20, 1.1, 1); scorch(0, 20, 40); }
+  ctx.restore();
+  // sparks + smoke by damage stage (screen space)
+  if (b.dying > 0) return;
+  if (stage >= 1 && Math.random() < .12) sparkBurst(x + (Math.random() - .5) * 120 * sc, y + (Math.random() - .5) * 80 * sc, 3, ['#fff6c0', '#ffb02e', '#ff7a1a'], 160, .3, { glow: true, streak: true, grav: 120 });
+  if (stage >= 1 && Math.random() < .35) spark(x + (Math.random() - .5) * 100 * sc, y - 40 * sc, (Math.random() - .5) * 12, -30 - Math.random() * 25, stage === 2 ? 1.6 : 1.2, 8 + Math.random() * 6, stage === 2 ? 'rgba(35,35,40,.6)' : 'rgba(70,68,64,.45)', { grav: -16 });
 }
 const isAnyMini = b => !!b && (b.kind === 'mini' || !!b.miniBoss);
 function drawBossBar(t) {
@@ -4386,7 +4550,7 @@ function render() {
   drawMuzzle();
   if (g.cd) drawCountdown();
   for (const tx of g.texts) { ctx.globalAlpha = clamp(tx.life / .5, 0, 1); outlined(tx.s, clamp(tx.x, 110, W - 110), tx.y, 17, tx.color, INK, 'center', 5); }
-  if (g.tipCur && !g.introCard && !g.cd && !isAnyMini(g.boss)) { const tc = g.tipCur; ctx.globalAlpha = Math.min(1, tc.t / .2, (2.4 - tc.t) / .4); outlined(tc.s, W / 2, 150, 17, tc.color, INK, 'center', 5); }
+  if (g.tipCur && !g.introCard && !g.cd && !g.boss) { const tc = g.tipCur; ctx.globalAlpha = Math.min(1, tc.t / .2, (2.4 - tc.t) / .4); outlined(tc.s, W / 2, 150, 17, tc.color, INK, 'center', 5); }
   ctx.globalAlpha = 1;
   if (g.flash > 0) { ctx.fillStyle = 'rgba(255,60,40,' + (g.flash * .5) + ')'; ctx.fillRect(0, 0, W, H); }
   if (g.bombFx > 0) { ctx.fillStyle = 'rgba(255,170,60,' + (g.bombFx * .18) + ')'; ctx.fillRect(0, 0, W, H); }
