@@ -173,7 +173,7 @@ function buildLevel() {
     const L_ = LV(), nr = mulberry(555 + curLevel * 31), pool = L_.enemies;
     let j = 0;
     for (let wy = 1800; wy < fend; wy += (1500 + nr() * 500) * EASY.foeGap / L_.foe) { if (pool.length) foes.push({ type: pool[j++ % pool.length], wy, x: place(wy, (nr() - .5) * 1.4) }); }
-    if (L_.feat === 'split' || L_.feat === 'bog') for (let wy = 2600; wy < END - 1200; wy += 2300 + nr() * 600) debris.push({ type: 'island', wy, x: centerAt(wy) + (nr() < .5 ? -1 : 1) * 30, rot: Math.PI / 2, spin: 0, active: false, dead: false, hurt: 0, ph: 0, drift: 0, hp: 1e9, max: 1, r: 62, len: 190, seed: 7 });
+    if (L_.feat === 'split' || L_.feat === 'bog') { let isl = 0; for (let wy = 2200; wy < END - 1200; wy += (L_.feat === 'bog' ? 1500 : 2100) + nr() * 500) { const bog = L_.feat === 'bog'; debris.push({ type: 'island', bog, wy, x: centerAt(wy) + (isl++ % 2 ? -1 : 1) * (bog ? 70 : 40), rot: Math.PI / 2, spin: 0, active: false, dead: false, hurt: 0, ph: 0, drift: 0, hp: 1e9, max: 1, r: bog ? 92 : 66, len: bog ? 300 : 200, seed: 7 }); } }
     if (L_.feat === 'bridges') for (let wy = 2400; wy < END - 1200; wy += 2100 + nr() * 500) debris.push({ type: 'bridge', wy, x: centerAt(wy), rot: 0, spin: 0, active: false, dead: false, hurt: 0, ph: nr() * 6, drift: 0, hp: 1e9, max: 1, r: 16, len: 230, seed: 9 });
   }
   return { cookies: cookies.filter(okCookie), seeds, robots, debris: debris.filter(d => !d.dead), pickups, foes };
@@ -196,7 +196,7 @@ const LEVELS = [
   { n: 7,  name: 'SENECA ROCKS REACH',     tod: 'GOLDEN HOUR',   feat: 'bridges', tint: [255, 200, 120, .18],        narrow: .95,  cur: 1.1, deb: 1.1,  foe: 1.06, spd: 1.03, mini: 'stego',   boss: 2,          enemies: ['beaver', 'compy'] },
   { n: 8,  name: 'SPRUCE KNOB NIGHT RUN',  tod: 'NIGHT',         feat: 'night',   tint: [20, 24, 80, .46],           narrow: .92,  cur: 1.15,deb: 1.1,  foe: 1.07, spd: 1.03, mini: 'raptor',  boss: 3,          enemies: ['bat', 'dragonfly', 'frog'] },
   { n: 9,  name: 'CANAAN VALLEY BOG',      tod: 'STORMY DUSK',   feat: 'bog',     tint: [110, 90, 130, .30],         narrow: .9,   cur: 1.2, deb: 1.12, foe: 1.08, spd: 1.04, mini: 'trex',    boss: 0,          enemies: ['catfish', 'beaver', 'compy'] },
-  { n: 10, name: 'SUMMERSVILLE LAKE FINALE', tod: 'SUNSET STORM', feat: 'finale', tint: [200, 110, 150, .22],        narrow: .9,   cur: 1.2, deb: 1.12, foe: 1.08, spd: 1.04, mini: 'ptero',   boss: 'zargloop', enemies: ['bat', 'dragonfly', 'catfish', 'compy'] },
+  { n: 10, name: 'SUMMERSVILLE LAKE FINALE', tod: 'SUNSET STORM', feat: 'finale', tint: [200, 110, 150, .22],        narrow: 1.1,  cur: 1.2, deb: 1.12, foe: 1.08, spd: 1.04, mini: 'ptero',   boss: 'zargloop', enemies: ['bat', 'dragonfly', 'catfish', 'compy'] },
 ];
 const FEAT_TEXT = { gorge: 'Fly the gorge to the bridge', rapids: 'Fast whitewater currents', narrow: 'Narrow canyon walls', falls: 'Waterfalls shove you downstream',
   split: 'The river splits around islands', mist: 'Mist drifts over the river', bridges: 'Moving bridges slide across', night: 'Night flight under the stars', bog: 'Bog islands split the river', finale: 'The last stand' };
@@ -260,7 +260,7 @@ function menuTap(p) {
 }
 function drawMenu() {
   const tt = performance.now() / 1000;
-  ctx.fillStyle = 'rgba(8,6,4,.88)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0e0a08'; ctx.fillRect(0, 0, W, H);
   if (menu === 'levels') {
     outlined('CHOOSE A LEVEL', W / 2, 60, 38, '#ffe08a', INK, 'center', 9);
     outlined('Highest reached: ' + highestLevel(), W / 2, 96, 15, '#fff', INK, 'center', 4);
@@ -774,8 +774,9 @@ function fxUpdate(dt) {
   if (g.parts.length > 900) g.parts.splice(0, g.parts.length - 900);
   for (const t of g.texts) { t.y -= 40 * dt; t.life -= dt * 1.1; }
   if (g.tipQ) {   // tip queue: show the next tip once the current one has faded
-    if (g.tipCur) { g.tipCur.t += dt; if (g.tipCur.t > 2.4) g.tipCur = null; }
-    if (!g.tipCur && g.tipQ.length) g.tipCur = Object.assign(g.tipQ.shift(), { t: 0 });
+    const tipHold = g.introCard || !!g.cd;   // v8b: tips wait for the level intro card and the READY countdown
+    if (g.tipCur && !tipHold) { g.tipCur.t += dt; if (g.tipCur.t > 2.4) g.tipCur = null; }
+    if (!g.tipCur && !tipHold && g.tipQ.length) g.tipCur = Object.assign(g.tipQ.shift(), { t: 0 });
   }
   g.texts = g.texts.filter(t => t.life > 0);
   for (const b of g.booms) b.t += dt; g.booms = g.booms.filter(b => b.t < b.max);
@@ -1197,7 +1198,7 @@ Object.assign(FOE_INFO, {
 const NEW_FOES = ['bat', 'dragonfly', 'catfish', 'beaver', 'frog', 'compy'];
 function spawnNewFoe(sp) {
   const ph = Math.random() * 6, wk = g.dist + H * .4, cl = x => clamp(x, leftEdge(wk) + 50, rightEdge(wk) - 50), x = cl(sp.x), T = sp.type;
-  const base = { type: T, x, y: -40, hp: 3, r: 17, rx: 18, ry: 16, state: 'fly', t: 0, hurt: 0, ph, cd: 1.5 + Math.random() };
+  const base = { type: T, x, y: -40, hp: 3, r: 22, rx: 23, ry: 21, state: 'fly', t: 0, hurt: 0, ph, cd: 1.5 + Math.random() };
   if (T === 'bat') Object.assign(base, { hp: 2, y: -40 });
   if (T === 'dragonfly') Object.assign(base, { hp: 2, y: -30 });
   if (T === 'catfish') Object.assign(base, { hp: 4, y: 200 + Math.random() * 160, state: 'rise', sc: 0, r: 20, rx: 24, ry: 16 });
@@ -1237,7 +1238,7 @@ function updateNewFoe(f, dt) {
 }
 const canTouchSafe = () => (typeof canTouch === 'function' ? canTouch() : true);
 function drawNewFoe(f, t) {
-  const T = f.type; ctx.save(); ctx.lineJoin = 'round';
+  const T = f.type; ctx.save(); ctx.translate(f.x, f.y); ctx.scale(T === 'compy' ? 1.45 : 1.6, T === 'compy' ? 1.45 : 1.6); ctx.lineJoin = 'round';
   if (f.state === 'rise') ctx.scale(f.sc, f.sc);
   const ink = () => { ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); };
   if (T === 'bat') {
@@ -2090,6 +2091,13 @@ function drawFeature(d, t) {   // v8: river islands (split river) and moving bri
   ctx.save(); ctx.translate(d.x, y); ctx.lineJoin = 'round';
   if (d.type === 'island') {
     ctx.beginPath(); ctx.ellipse(6, 8, d.r + 8, d.len / 2 + 10, 0, 0, 6.3); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill();
+    if (d.bog) {   // murky bog island: mud flat, reeds, dead snags
+      ctx.beginPath(); ctx.ellipse(0, 0, d.r, d.len / 2, 0, 0, 6.3); ctx.fillStyle = '#8a7a3a'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-8, -10, d.r * .6, d.len * .32, 0, 0, 6.3); ctx.fillStyle = '#a89850'; ctx.fill();
+      ctx.strokeStyle = '#2a3014'; ctx.lineWidth = 2.5; for (let k = 0; k < 9; k++) { const rx = -d.r * .7 + k * d.r * .17, ry = (k % 3 - 1) * d.len * .28; ctx.beginPath(); ctx.moveTo(rx, ry + 14); ctx.lineTo(rx + 3, ry - 12); ctx.stroke(); }
+      ctx.strokeStyle = INK; ctx.lineWidth = 4; for (const [sx, sy2] of [[-20, -40], [24, 50]]) { ctx.beginPath(); ctx.moveTo(sx, sy2 + 20); ctx.lineTo(sx + 4, sy2 - 18); ctx.moveTo(sx + 3, sy2 - 4); ctx.lineTo(sx + 16, sy2 - 16); ctx.stroke(); }
+      ctx.restore(); return;
+    }
     ctx.beginPath(); ctx.ellipse(0, 0, d.r, d.len / 2, 0, 0, 6.3); ctx.fillStyle = '#7a9a4a'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(-8, -10, d.r * .55, d.len * .3, 0, 0, 6.3); ctx.fillStyle = '#9fbf5e'; ctx.fill();
     for (const [tx, ty, rr] of [[-14, -50, 16], [16, 10, 18], [-6, 60, 14]]) { ctx.beginPath(); ctx.arc(tx, ty, rr, 0, 6.3); ctx.fillStyle = '#2f7a3a'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); }
@@ -3076,6 +3084,210 @@ function drawCountdown() {
 }
 // ---------------------------------------------------------------- terrain: one long whitewater rapid
 const TREE_COLS = ['#a8884e', '#96763e', '#bd9a58', '#7f8a44', '#d9703a', '#b84a30', '#e8b040'];   // v7 comic: dry scrub and rusty scrap on dusty banks
+
+// ================================================================ v8b: PER-LEVEL THEMES (palette baked into the terrain chunks + live weather)
+const THEMES = {
+  1:  { bank: null },
+  2:  { bank: '#b9ab92', tree: ['#6f9a4a', '#5c8a40', '#83ad58', '#4f7d3a', '#6f9a4a', '#5c8a40', '#83ad58'], treeKind: 'round', water: ['#1f8fa8', '#3fc2cf', '#bdeef0', '#3fc2cf', '#1f8fa8'], wash: 'rgba(255,236,200,0)', cliff: '#a8997c', props: 'rapids', foam: 1.6, trough: 'rgba(10,80,110,.22)' },
+  3:  { bank: '#2a2628', tree: ['#3a3336', '#2f2a2c', '#454043', '#363032', '#3a3336', '#2f2a2c', '#454043'], treeKind: 'dead', water: ['#1c1f26', '#2b303a', '#3a404c', '#2b303a', '#1c1f26'], wash: 'rgba(90,70,110,.12)', cliff: '#3a3436', props: 'coal', foam: .6, trough: 'rgba(0,0,0,.25)', bankFoam: 'rgba(180,190,210,.35)' },
+  4:  { bank: '#7a6242', tree: ['#4f6b34', '#5d7a3a', '#6d8840', '#45602e', '#4f6b34', '#5d7a3a', '#6d8840'], treeKind: 'round', water: ['#6e4218', '#9a6230', '#c08a46', '#9a6230', '#6e4218'], wash: 'rgba(255,200,120,.10)', cliff: '#8a6a48', props: 'falls', foam: .9, trough: 'rgba(60,30,10,.22)' },
+  5:  { bank: '#6e8f45', tree: ['#1f6b3a', '#2a7d42', '#185a30', '#348a4a', '#1f6b3a', '#2a7d42', '#185a30'], treeKind: 'pine', water: ['#1c6f78', '#2f9a96', '#57c2b0', '#2f9a96', '#1c6f78'], wash: 'rgba(255,250,210,.10)', cliff: '#7d6a4a', props: 'forest', foam: .8, trough: 'rgba(10,60,70,.20)' },
+  6:  { bank: '#a9a3b8', tree: ['#8f8aa6', '#9c96b2', '#827d9a', '#a6a0ba', '#8f8aa6', '#9c96b2', '#827d9a'], treeKind: 'pine', water: ['#8f8ab0', '#aaa6c8', '#c8c4de', '#aaa6c8', '#8f8ab0'], wash: 'rgba(232,226,244,.22)', cliff: '#9a94aa', props: 'mist', foam: .5, trough: 'rgba(80,70,120,.14)' },
+  7:  { bank: '#c9a05a', tree: ['#7f8f3a', '#8f9a40', '#6f8030', '#9aa848', '#7f8f3a', '#8f9a40', '#6f8030'], treeKind: 'round', water: ['#7a5a9a', '#b08a7a', '#f0c070', '#b08a7a', '#7a5a9a'], wash: 'rgba(255,190,80,.20)', cliff: '#b89a70', props: 'fins', foam: .9, trough: 'rgba(120,60,40,.18)' },
+  8:  { bank: '#141a2e', tree: ['#0a1020', '#0d1426', '#070c18', '#10182c', '#0a1020', '#0d1426', '#070c18'], treeKind: 'spruce', water: ['#070d24', '#0e1a3e', '#1a2a58', '#0e1a3e', '#070d24'], wash: 'rgba(20,30,70,.0)', cliff: '#1c2238', props: 'night', foam: .35, trough: 'rgba(0,0,0,.25)', bankFoam: 'rgba(150,180,230,.35)' },
+  9:  { bank: '#5a5a34', tree: ['#4a5230', '#565e34', '#3e4628', '#62683a', '#4a5230', '#565e34', '#3e4628'], treeKind: 'dead', water: ['#3a4222', '#525a2a', '#6a7034', '#525a2a', '#3a4222'], wash: 'rgba(120,90,80,.14)', cliff: '#5a5236', props: 'bog', foam: .5, trough: 'rgba(20,25,10,.25)' },
+  10: { bank: '#8a4a3a', tree: ['#5a3a3a', '#6a4040', '#4a3038', '#7a4a40', '#5a3a3a', '#6a4040', '#4a3038'], treeKind: 'round', water: ['#8a2a3a', '#c8483a', '#f08a40', '#c8483a', '#8a2a3a'], wash: 'rgba(255,140,60,.16)', cliff: '#7a4038', props: 'lake', foam: 1.0, trough: 'rgba(80,10,30,.22)' },
+};
+const TH = () => THEMES[curLevel] || THEMES[1];
+function themeTree(a, x, sy, rad, col, kind) {   // bank trees/props shapes per theme, comic ink outlines
+  a.lineJoin = 'round';
+  if (kind === 'pine' || kind === 'spruce' || kind === 'dead') {
+    const h = rad * (kind === 'spruce' ? 3.0 : 2.6), w = rad * (kind === 'spruce' ? .95 : 1.15);
+    a.beginPath(); a.moveTo(x + 3, sy + 4 - h); for (let k = 0; k < 3; k++) { const yy = sy + 4 - h + h * (k + 1) / 3; a.lineTo(x + 3 + w * (.45 + k * .28), yy); a.lineTo(x + 3 + w * (.25 + k * .2), yy); } a.lineTo(x + 3 - w, sy + 4); a.closePath();
+    a.fillStyle = 'rgba(10,5,15,.30)'; a.fill();
+    a.beginPath(); a.moveTo(x, sy - h);
+    for (let k = 0; k < 3; k++) { const yy = sy - h + h * (k + 1) / 3; a.lineTo(x + w * (.45 + k * .28), yy); a.lineTo(x + w * (.25 + k * .2), yy); }
+    a.lineTo(x + w, sy); a.lineTo(x - w, sy);
+    for (let k = 2; k >= 0; k--) { const yy = sy - h + h * (k + 1) / 3; a.lineTo(x - w * (.25 + k * .2), yy); a.lineTo(x - w * (.45 + k * .28), yy); }
+    a.closePath(); a.fillStyle = col; a.fill(); a.lineWidth = 3.2; a.strokeStyle = INK; a.stroke();
+    if (kind === 'dead') { a.strokeStyle = INK; a.lineWidth = 2.5; a.beginPath(); a.moveTo(x, sy); a.lineTo(x, sy - h * .3); a.stroke(); }
+    return;
+  }
+  a.beginPath(); a.arc(x + 3, sy + 4, rad, 0, 6.3); a.fillStyle = 'rgba(30,10,30,.30)'; a.fill();
+  a.beginPath(); a.arc(x, sy, rad, 0, 6.3); a.fillStyle = col; a.fill();
+  a.save(); a.clip(); a.fillStyle = 'rgba(60,20,50,.34)'; a.beginPath(); a.arc(x + rad * .45, sy + rad * .5, rad * .95, 0, 6.3); a.fill();
+  a.strokeStyle = 'rgba(40,12,30,.45)'; a.lineWidth = 1.2; a.beginPath(); for (let h = 0; h < 3; h++) { a.moveTo(x + rad * .1 + h * 3, sy + rad * .2); a.lineTo(x - rad * .2 + h * 3, sy + rad * .85); } a.stroke(); a.restore();
+  a.beginPath(); a.arc(x, sy, rad, 0, 6.3); a.lineWidth = 3.6; a.strokeStyle = INK; a.stroke();
+  a.beginPath(); a.arc(x - rad * .32, sy - rad * .32, rad * .34, 0, 6.3); a.fillStyle = 'rgba(255,230,210,.34)'; a.fill();
+}
+function themeBankProps(a, top, hh, side) {   // bank props that fit each theme, baked into the chunk
+  const T = TH(), lo = top - hh, kind = T.props; if (!kind) return;
+  const step = kind === 'fins' ? 260 : kind === 'coal' ? 170 : 150;
+  for (let q = Math.floor((lo - 200) / step); q <= Math.floor((top + 200) / step); q++) {
+    const sd = side, wy = q * step + hash(q, sd > 0 ? 203 : 204) * step * .6, sy = top - wy;
+    const e = sd < 0 ? leftEdge(wy) : rightEdge(wy);
+    const room = sd < 0 ? e : W - e; if (room < 26) continue;
+    const x = e + sd * (10 + Math.min(room - 16, 30) * hash(q, sd > 0 ? 205 : 206));
+    a.save(); a.lineJoin = 'round'; a.lineCap = 'round';
+    if (kind === 'coal') {   // glowing lantern posts and coal carts
+      if (hash(q, sd > 0 ? 207 : 208) < .5) {
+        a.strokeStyle = INK; a.lineWidth = 4; a.beginPath(); a.moveTo(x, sy + 22); a.lineTo(x, sy - 26); a.lineTo(x - sd * 12, sy - 26); a.stroke();
+        const gl = a.createRadialGradient(x - sd * 12, sy - 16, 2, x - sd * 12, sy - 16, 34); gl.addColorStop(0, 'rgba(255,220,120,.75)'); gl.addColorStop(1, 'rgba(255,180,60,0)');
+        a.fillStyle = gl; a.beginPath(); a.arc(x - sd * 12, sy - 16, 34, 0, 6.3); a.fill();
+        a.beginPath(); a.roundRect(x - sd * 12 - 7, sy - 26, 14, 20, 3); a.fillStyle = '#ffd24a'; a.fill(); a.lineWidth = 3; a.strokeStyle = INK; a.stroke();
+        a.fillStyle = '#fff6c0'; a.fillRect(x - sd * 12 - 3, sy - 22, 6, 12);
+      } else {
+        a.fillStyle = 'rgba(0,0,0,.35)'; a.beginPath(); a.ellipse(x + 3, sy + 12, 26, 6, 0, 0, 6.3); a.fill();
+        a.beginPath(); a.moveTo(x - 22, sy - 12); a.lineTo(x + 22, sy - 12); a.lineTo(x + 17, sy + 8); a.lineTo(x - 17, sy + 8); a.closePath(); a.fillStyle = '#4a3a34'; a.fill(); a.lineWidth = 3.5; a.strokeStyle = INK; a.stroke();
+        a.fillStyle = '#0e0c0e'; for (const [cx, cy, r] of [[-10, -14, 8], [2, -17, 9], [12, -13, 7]]) { a.beginPath(); a.arc(x + cx, sy + cy, r, 0, 6.3); a.fill(); a.lineWidth = 2; a.stroke(); }
+        a.fillStyle = '#777'; for (const wx of [-11, 11]) { a.beginPath(); a.arc(x + wx, sy + 11, 6, 0, 6.3); a.fill(); a.lineWidth = 2.5; a.stroke(); }
+        a.strokeStyle = '#6a5a50'; a.lineWidth = 3; a.beginPath(); a.moveTo(x - 40, sy + 18); a.lineTo(x + 40, sy + 18); a.stroke();
+      }
+    } else if (kind === 'forest' || kind === 'mist') {   // tall pines crowding the banks
+      for (let i = 0; i < 2; i++) { const px = x + (i - .5) * 26, py = sy + i * 30; themeTree(a, px, py, 13 + hash(q, i + 210) * 6, kind === 'mist' ? ['#7e88a0', '#8e96ac'][i] : ['#155a30', '#1f6b3a'][i], 'pine'); }
+    } else if (kind === 'night') {
+      for (let i = 0; i < 2; i++) { const px = x + (i - .5) * 24, py = sy + i * 34; themeTree(a, px, py, 14 + hash(q, i + 210) * 6, ['#070c18', '#0b1122'][i], 'spruce'); }
+    } else if (kind === 'fins') {   // tall grey Seneca rock fins rising from the banks
+      const fw = 16 + hash(q, 211) * 10, fh = 90 + hash(q, 212) * 70;
+      a.fillStyle = 'rgba(40,20,10,.35)'; a.beginPath(); a.ellipse(x + 8, sy + 6, fw * 1.6, 12, 0, 0, 6.3); a.fill();
+      a.beginPath(); a.moveTo(x - fw, sy); a.lineTo(x - fw * .8, sy - fh * .8); a.lineTo(x - fw * .2, sy - fh); a.lineTo(x + fw * .5, sy - fh * .9); a.lineTo(x + fw, sy - fh * .3); a.lineTo(x + fw * .9, sy); a.closePath();
+      a.fillStyle = '#9a9aa2'; a.fill(); a.lineWidth = 4; a.strokeStyle = INK; a.stroke();
+      a.save(); a.clip(); a.fillStyle = 'rgba(255,190,90,.35)'; a.fillRect(x - fw, sy - fh, fw, fh + 2); a.fillStyle = 'rgba(60,50,80,.35)'; a.fillRect(x + fw * .3, sy - fh, fw, fh + 2);
+      a.strokeStyle = 'rgba(40,30,40,.5)'; a.lineWidth = 2; for (let k = 1; k < 5; k++) { a.beginPath(); a.moveTo(x - fw, sy - fh * k / 5); a.lineTo(x + fw, sy - fh * k / 5 + 4); a.stroke(); } a.restore();
+    } else if (kind === 'bog') {   // cattails and reeds
+      for (let i = 0; i < 5; i++) { const px = x + (i - 2) * 7, hh2 = 26 + hash(q, i + 215) * 18, sway = (hash(q, i + 220) - .5) * 10;
+        a.strokeStyle = '#2f3a1a'; a.lineWidth = 2.5; a.beginPath(); a.moveTo(px, sy + 10); a.quadraticCurveTo(px + sway * .5, sy - hh2 * .5, px + sway, sy - hh2); a.stroke();
+        if (i % 2 === 0) { a.beginPath(); a.ellipse(px + sway, sy - hh2 + 8, 3.5, 9, 0, 0, 6.3); a.fillStyle = '#5a3a1e'; a.fill(); a.lineWidth = 1.8; a.strokeStyle = INK; a.stroke(); } }
+    } else if (kind === 'falls') {   // mossy boulders and ferns
+      a.beginPath(); a.ellipse(x, sy, 18, 13, .3, 0, 6.3); a.fillStyle = '#6a5a48'; a.fill(); a.lineWidth = 3.5; a.strokeStyle = INK; a.stroke();
+      a.beginPath(); a.ellipse(x - 4, sy - 4, 9, 5, .3, 0, 6.3); a.fillStyle = '#4f7a34'; a.fill();
+    } else if (kind === 'lake') {   // driftwood and lake reeds on the far shore
+      a.strokeStyle = '#5a3a26'; a.lineWidth = 7; a.beginPath(); a.moveTo(x - 20, sy + 6); a.lineTo(x + 20, sy - 6); a.stroke(); a.strokeStyle = INK; a.lineWidth = 2; a.stroke();
+    } else if (kind === 'rapids') {   // pale boulders on the rocky banks
+      a.beginPath(); a.ellipse(x, sy, 16, 12, -.2, 0, 6.3); a.fillStyle = '#cfc6b4'; a.fill(); a.lineWidth = 3.5; a.strokeStyle = INK; a.stroke();
+    }
+    a.restore();
+  }
+  if (kind === 'coal' && side < 0) {   // coal tipple towers on the left bank now and then
+    for (let q = Math.floor((lo - 300) / 1100); q <= Math.floor((top + 300) / 1100); q++) {
+      const wy = q * 1100 + hash(q, 230) * 400, sy = top - wy, e = leftEdge(wy); if (e < 50) continue; const x = e * .5;
+      a.save(); a.lineJoin = 'round';
+      a.fillStyle = '#3a2a22'; a.beginPath(); a.moveTo(x - 26, sy + 40); a.lineTo(x - 14, sy - 70); a.lineTo(x + 14, sy - 70); a.lineTo(x + 26, sy + 40); a.closePath(); a.fill(); a.lineWidth = 4; a.strokeStyle = INK; a.stroke();
+      a.strokeStyle = INK; a.lineWidth = 2.5; for (let k = 0; k < 4; k++) { const yy = sy - 50 + k * 24; a.beginPath(); a.moveTo(x - 22 + k * 2, yy); a.lineTo(x + 22 - k * 2, yy + 16); a.stroke(); }
+      a.fillStyle = '#5a4030'; a.beginPath(); a.rect(x - 22, sy - 92, 44, 24); a.fill(); a.lineWidth = 4; a.stroke();
+      a.fillStyle = '#ffd24a'; a.fillRect(x - 6, sy - 86, 12, 12); a.lineWidth = 2; a.strokeRect(x - 6, sy - 86, 12, 12);
+      a.strokeStyle = INK; a.lineWidth = 3; a.beginPath(); a.moveTo(x + 14, sy - 60); a.lineTo(e + 30, sy - 10); a.stroke();
+      a.restore();
+    }
+  }
+}
+
+// ---- v8b live level weather / features (drawn over the terrain, under the enemies so they stay readable)
+const nightSprites = {};
+function drawLevelWeather(front) {
+  const f = LV().feat, t = g.t, bottom = H - HUD + 4;
+  if (front === 'eyes') front = true;
+  if (!front) {
+    if (f === 'rapids') {   // bright foam streaks racing downstream (pre-rendered tile, blitted and clipped to the river)
+      if (!nightSprites.foam) {
+        const TW = 540, THH = 600, [c, x] = mkCanvas(TW, THH), R = mulberry(777);
+        x.lineCap = 'round';
+        for (let k = 0; k < 150; k++) { const px = R() * TW, py = R() * THH, len = 26 + R() * 40;
+          for (const oy of [-THH, 0, THH]) { x.strokeStyle = 'rgba(255,255,255,' + (.55 + .35 * R()) + ')'; x.lineWidth = 3 + R() * 3;
+            x.beginPath(); x.moveTo(px, py + oy - len); x.quadraticCurveTo(px + 5, py + oy, px, py + oy + len * .5); x.stroke(); } }
+        for (let k = 0; k < 7; k++) { const px = R() * TW, py = R() * THH, w = 120 + R() * 60;
+          for (const oy of [-THH, 0, THH]) { x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 3; x.beginPath(); x.moveTo(px - w, py + oy + 10); x.quadraticCurveTo(px, py + oy - 12, px + w, py + oy + 10); x.stroke(); } }
+        nightSprites.foam = c;
+      }
+      const off = ((g.dist + FLOW * t * 1.6) % 600 + 600) % 600;
+      ctx.save(); ctx.beginPath();
+      for (let sy = -10; sy <= H; sy += 16) { const wy = g.dist + (H - sy); ctx[sy < 0 ? 'moveTo' : 'lineTo'](leftEdge(wy) + 4, sy); }
+      for (let sy = H; sy >= -10; sy -= 16) { const wy = g.dist + (H - sy); ctx.lineTo(rightEdge(wy) - 4, sy); }
+      ctx.closePath(); ctx.clip();
+      ctx.drawImage(nightSprites.foam, 0, off - 600); ctx.drawImage(nightSprites.foam, 0, off); ctx.drawImage(nightSprites.foam, 0, off + 600);
+      ctx.restore();
+    }
+    if (f === 'night') {   // stars + moon glint on the navy water
+      if (!nightSprites.stars) {   // star field baked once into a tile, blitted (scrolling) instead of hundreds of tiny rects
+        const TH_ = 800, [c, x] = mkCanvas(W, TH_);
+        for (let i = 0; i < 90; i++) { const sx = hash(i, 3) * W, sy = hash(i, 7) * TH_, z = hash(i, 9) < .15 ? 3 : 1.8;
+          x.fillStyle = 'rgba(255,255,255,' + (.45 + .5 * hash(i, 11)) + ')'; x.fillRect(sx, sy, z, z);
+          if (hash(i, 9) < .15) { x.fillStyle = 'rgba(200,220,255,.35)'; x.fillRect(sx - 2, sy + 1, z + 4, 1); x.fillRect(sx + 1, sy - 2, 1, z + 4); } }
+        nightSprites.stars = c;
+      }
+      const off = (g.dist * .12) % 800;
+      ctx.drawImage(nightSprites.stars, 0, off - 800); ctx.drawImage(nightSprites.stars, 0, off);
+      ctx.fillStyle = '#fff';   // a few twinkling stars on top
+      for (let i = 0; i < 8; i++) { const sx = hash(i, 23) * W, sy = (hash(i, 27) * 3000 + g.dist * .12) % bottom; ctx.globalAlpha = .25 + .75 * Math.abs(Math.sin(t * 2.2 + i * 1.3)); ctx.fillRect(sx, sy, 3, 3); }
+      ctx.globalAlpha = 1;
+      const mx = W * .62;
+      for (let i = 0; i < 16; i++) { const wy = g.dist + i * 52 + ((t * 30) % 52), sy = toSy(wy); if (sy < 0 || sy > bottom) continue; const ww = 14 + 18 * hash(i, 13) + 4 * Math.sin(t * 4 + i);
+        ctx.fillStyle = 'rgba(220,235,255,' + (.25 + .3 * hash(i, 15)) + ')'; ctx.beginPath(); ctx.ellipse(mx + Math.sin(i * 1.7) * 10, sy, ww, 3, 0, 0, 6.3); ctx.fill(); }
+    }
+    if (f === 'falls') {   // waterfall ledges Kevin flies over: a rocky lip across the river with a white cascade below it
+      const kw = kevinWy(), base = kw - ((kw % 2600) - 2600 * .835);
+      for (const wy of [base, base + 2600, base - 2600]) {
+        const sy = toSy(wy); if (sy < -160 || sy > H + 60) continue;
+        const le = leftEdge(wy), re = rightEdge(wy);
+        // plunge pool foam below
+        const pg = ctx.createLinearGradient(0, sy + 14, 0, sy + 120); pg.addColorStop(0, 'rgba(255,255,255,.75)'); pg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = pg; ctx.fillRect(le, sy + 14, re - le, 106);
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.beginPath();
+        for (let x = le + 10; x < re - 6; x += 18) { const wob = Math.sin(t * 10 + x) * 3; ctx.moveTo(x, sy + 16); ctx.lineTo(x + wob, sy + 50 + (x % 36)); }
+        ctx.stroke();
+        // rock ledge
+        ctx.beginPath(); ctx.moveTo(le - 6, sy - 16); for (let x = le; x <= re; x += 22) ctx.lineTo(x, sy - 18 + 5 * Math.sin(x / 17 + wy)); ctx.lineTo(re + 6, sy + 14);
+        for (let x = re; x >= le; x -= 22) ctx.lineTo(x, sy + 14 + 4 * Math.sin(x / 13)); ctx.lineTo(le - 6, sy + 14); ctx.closePath();
+        ctx.fillStyle = '#6b5644'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,240,220,.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(le, sy - 12); for (let x = le; x <= re; x += 22) ctx.lineTo(x, sy - 13 + 5 * Math.sin(x / 17 + wy)); ctx.stroke();
+      }
+    }
+    if (f === 'mist') {   // heavy drifting fog layers in pale lavender
+      for (let i = 0; i < 6; i++) {
+        const my = ((t * (14 + i * 5) + i * 150 + g.dist * .2) % (H + 260)) - 130, drift = Math.sin(t * .5 + i) * 40;
+        const mg = ctx.createLinearGradient(0, my - 90, 0, my + 90); mg.addColorStop(0, 'rgba(226,220,242,0)'); mg.addColorStop(.5, 'rgba(230,224,244,' + (.42 + .1 * (i % 2)) + ')'); mg.addColorStop(1, 'rgba(226,220,242,0)');
+        ctx.fillStyle = mg; ctx.fillRect(0, my - 90, W, 180);
+        ctx.fillStyle = 'rgba(240,236,250,.30)';
+        for (let k = 0; k < 5; k++) { const cx = ((k * 130 + i * 57 + drift + t * (8 + i * 3)) % (W + 160)) - 80; ctx.beginPath(); ctx.ellipse(cx, my + Math.sin(k + i) * 20, 90, 34, 0, 0, 6.3); ctx.fill(); }
+      }
+    }
+    if (f === 'bog' || f === 'finale') {   // storm sky wash
+      ctx.fillStyle = f === 'bog' ? 'rgba(40,40,50,.16)' : 'rgba(90,20,50,.10)'; ctx.fillRect(0, 0, W, bottom);
+    }
+  } else {
+    if (f === 'night' && g.mode === 'play') {   // Kevin's headlight cone (pre-rendered sprite, blitted)
+      if (!nightSprites.cone) { const [c, x] = mkCanvas(320, 380); const lg = x.createRadialGradient(160, 370, 8, 160, 370, 370);
+        lg.addColorStop(0, 'rgba(255,240,190,.55)'); lg.addColorStop(.5, 'rgba(255,230,160,.2)'); lg.addColorStop(1, 'rgba(255,230,160,0)');
+        x.fillStyle = lg; x.beginPath(); x.moveTo(152, 370); x.lineTo(10, 0); x.lineTo(310, 0); x.lineTo(168, 370); x.closePath(); x.fill(); nightSprites.cone = c; }
+      if (!nightSprites.pool) { const [c, x] = mkCanvas(240, 240); const lg = x.createRadialGradient(120, 120, 4, 120, 120, 120);
+        lg.addColorStop(0, 'rgba(255,240,190,.2)'); lg.addColorStop(1, 'rgba(255,230,160,0)'); x.fillStyle = lg; x.fillRect(0, 0, 240, 240); nightSprites.pool = c; }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(nightSprites.cone, g.px - 160, g.py - 20 - 370, 320, 380);
+      ctx.drawImage(nightSprites.pool, g.px - 120, g.py - 120, 240, 240);
+      ctx.restore();
+    }
+    if (f === 'night') {   // glowing enemy eyes (pre-rendered glow sprite)
+      if (!nightSprites.eye) { const [c, x] = mkCanvas(28, 28); const gr = x.createRadialGradient(14, 14, 1, 14, 14, 13);
+        gr.addColorStop(0, 'rgba(255,240,120,.95)'); gr.addColorStop(.4, 'rgba(255,120,40,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 28, 28); nightSprites.eye = c; }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const fo of g.foes) { if (fo.state === 'gone' || fo.y < -40 || fo.y > H) continue; const rr = 10 + 1.5 * Math.sin(t * 6 + fo.ph); for (const sd of [-1, 1]) ctx.drawImage(nightSprites.eye, fo.x + sd * 5 - rr, fo.y + 4 - rr, rr * 2, rr * 2); }
+      ctx.restore();
+    }
+    if (f === 'bog' || f === 'finale' || curLevel === 4) {   // rain streaks
+      const n = f === 'bog' ? 90 : 50;
+      ctx.strokeStyle = f === 'bog' ? 'rgba(200,215,230,.45)' : 'rgba(255,230,210,.35)'; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let i = 0; i < n; i++) { const sp = 900 + hash(i, 5) * 300, sx = (hash(i, 3) * W + t * 120) % W, sy = (hash(i, 7) * bottom + t * sp) % bottom; ctx.moveTo(sx, sy); ctx.lineTo(sx - 5, sy + 18 + hash(i, 9) * 10); }
+      ctx.stroke();
+      const cyc = (t * .37 + curLevel) % 1;   // lightning flash
+      if (cyc < .06) { ctx.fillStyle = 'rgba(235,240,255,' + (.45 * (1 - cyc / .06)) + ')'; ctx.fillRect(0, 0, W, bottom);
+        if (f === 'bog') { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.beginPath(); let bx = W * (.25 + .5 * hash(Math.floor(t * .37 + curLevel), 3)), by = 0; ctx.moveTo(bx, by); for (let k = 0; k < 6; k++) { bx += (hash(k, 11) - .5) * 60; by += 40; ctx.lineTo(bx, by); } ctx.stroke(); } }
+    }
+    if (f === 'finale') {   // storm clouds rolling over the sunset lake
+      for (let i = 0; i < 4; i++) { const cy = ((t * 18 + i * 230 + g.dist * .1) % (H + 200)) - 100, cx = (i * 170 + t * 12) % (W + 200) - 100;
+        ctx.fillStyle = 'rgba(60,20,50,.28)'; for (const [ox, oy, r] of [[0, 0, 60], [50, 10, 46], [-50, 12, 44], [20, -22, 40]]) { ctx.beginPath(); ctx.arc(cx + ox, cy + oy, r, 0, 6.3); ctx.fill(); } }
+    }
+  }
+}
 // ---- v7: the world is baked into chunks (banks + trees + hatching + water base, and the cliff strips with their props) so a frame is a few blits
 const CH = 512, CPAD = 32, SIDEW = 118;
 const chunkMap = new Map(); window.__chunksReady = true;
@@ -3112,7 +3324,8 @@ function bakeBanks(k) {   // layer A: dusty banks + scrub + hatching + the water
   const top = chunkTop(k), hh = CH + CPAD * 2, [A, a] = mkCanvas(W, hh), main = ctx; ctx = a;
   try {
     const E = edgeRows(top, hh), { rows, ys, le, re } = E;
-    a.fillStyle = '#c99a6c'; a.fillRect(0, 0, W, hh);
+    const THM = TH();
+    a.fillStyle = THM.bank || '#c99a6c'; a.fillRect(0, 0, W, hh);
     a.fillStyle = hatchPattern(); a.fillRect(0, 0, W, hh);
     const t0 = Math.floor((top - hh - 50) / 40), t1 = Math.floor((top + 50) / 40);
     for (let r = t0; r <= t1; r++) for (let kk = 0; kk < 8; kk++) {
@@ -3120,22 +3333,27 @@ function bakeBanks(k) {   // layer A: dusty banks + scrub + hatching + the water
       const c = centerAt(wy), w = widthAt(wy), cwid = cliffW(wy);
       if (Math.abs(x - c) < w / 2 + cwid - 6) continue;
       const sy = top - wy, rad = 11 + hash(r, kk + 40) * 7, col = TREE_COLS[Math.floor(hash(r, kk + 9) * (hash(r, kk + 3) < .72 ? 4 : 7))];
+      if (THM.bank) themeTree(a, x, sy, rad, THM.tree[Math.floor(hash(r, kk + 9) * 7)], THM.treeKind);
+      else {
       a.beginPath(); a.arc(x + 3, sy + 4, rad, 0, 6.3); a.fillStyle = 'rgba(30,10,30,.30)'; a.fill();
       a.beginPath(); a.arc(x, sy, rad, 0, 6.3); a.fillStyle = col; a.fill();
       a.save(); a.clip(); a.fillStyle = 'rgba(60,20,50,.34)'; a.beginPath(); a.arc(x + rad * .45, sy + rad * .5, rad * .95, 0, 6.3); a.fill();   // cel shadow, lower right
       a.strokeStyle = 'rgba(40,12,30,.45)'; a.lineWidth = 1.2; a.beginPath(); for (let h = 0; h < 3; h++) { a.moveTo(x + rad * .1 + h * 3, sy + rad * .2); a.lineTo(x - rad * .2 + h * 3, sy + rad * .85); } a.stroke(); a.restore();
       a.beginPath(); a.arc(x, sy, rad, 0, 6.3); a.lineWidth = 3.6; a.strokeStyle = INK; a.stroke();
       a.beginPath(); a.arc(x - rad * .32, sy - rad * .32, rad * .34, 0, 6.3); a.fillStyle = 'rgba(255,230,210,.34)'; a.fill();
+      }
     }
     // the water base (indigo with a pink-lavender glow down the middle)
     a.beginPath(); a.moveTo(le[0], ys[0]); for (let i = 1; i < rows; i++) a.lineTo(le[i], ys[i]); for (let i = rows - 1; i >= 0; i--) a.lineTo(re[i], ys[i]); a.closePath();
-    const rg = a.createLinearGradient(0, 0, W, 0); rg.addColorStop(0, '#4a3590'); rg.addColorStop(.3, '#7a55c4'); rg.addColorStop(.5, '#b06cc4'); rg.addColorStop(.7, '#7a55c4'); rg.addColorStop(1, '#4a3590');
+    const WC = THM.water || ['#4a3590', '#7a55c4', '#b06cc4', '#7a55c4', '#4a3590'];
+    const rg = a.createLinearGradient(0, 0, W, 0); rg.addColorStop(0, WC[0]); rg.addColorStop(.3, WC[1]); rg.addColorStop(.5, WC[2]); rg.addColorStop(.7, WC[3]); rg.addColorStop(1, WC[4]);
     a.fillStyle = rg; a.fill();
     // sunset wash
     const wg = a.createLinearGradient(0, 0, 0, hh);
-    { const stopAt = (wy) => { const f = clamp((top - wy) / hh, 0, 1), c = washRGB(wy); wg.addColorStop(f, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.38)'); };   // stops sit on absolute world y, so neighbouring chunks agree
+    { const stopAt = (wy) => { const f = clamp((top - wy) / hh, 0, 1), c = washRGB(wy); wg.addColorStop(f, THM.wash ? THM.wash : 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.38)'); };   // stops sit on absolute world y, so neighbouring chunks agree
       stopAt(top); for (let wy = Math.floor((top - 1) / 64) * 64; wy > top - hh; wy -= 64) stopAt(wy); stopAt(top - hh); }
     a.fillStyle = wg; a.fillRect(0, 0, W, hh);
+    if (THM.bank) { themeBankProps(a, top, hh, -1); themeBankProps(a, top, hh, 1); }
   } finally { ctx = main; }
   return A;
 }
@@ -3163,7 +3381,7 @@ function bakeCliff(k, side) {   // layer B: one cliff strip (sandstone wall, ink
     c.beginPath();
     for (let i = 0; i < rows; i++) { const e = side < 0 ? le[i] : re[i], x = e + side * cw[i]; c[i ? 'lineTo' : 'moveTo'](x, ys[i]); }
     for (let i = rows - 1; i >= 0; i--) { const e = side < 0 ? le[i] : re[i]; c.lineTo(e, ys[i]); }
-    c.closePath(); c.fillStyle = '#c9a083'; c.fill();
+    c.closePath(); c.fillStyle = TH().cliff || '#c9a083'; c.fill();
     c.save(); c.clip();
     for (let i = 0; i < rows; i += 2) {
       const wy = top - ys[i], band = Math.floor(wy / 16), e = side < 0 ? le[i] : re[i];
@@ -3175,7 +3393,7 @@ function bakeCliff(k, side) {   // layer B: one cliff strip (sandstone wall, ink
     c.beginPath(); for (let i = 0; i < rows; i++) c[i ? 'lineTo' : 'moveTo'](side < 0 ? le[i] : re[i], ys[i]); c.lineWidth = 5.5; c.strokeStyle = INK; c.stroke();
     c.beginPath(); for (let i = 0; i < rows; i++) c[i ? 'lineTo' : 'moveTo']((side < 0 ? le[i] : re[i]) + side * cw[i], ys[i]); c.lineWidth = 4.5; c.strokeStyle = INK; c.stroke();
     c.beginPath(); for (let i = 0; i < rows; i++) c[i ? 'lineTo' : 'moveTo']((side < 0 ? le[i] : re[i]) + side * (cw[i] - 5), ys[i]); c.lineWidth = 3; c.strokeStyle = 'rgba(255,236,214,.7)'; c.stroke();
-    bakeProps(k, side);
+    if (!TH().bank) bakeProps(k, side);
     const vg = c.createLinearGradient(side < 0 ? 0 : W, 0, side < 0 ? 64 : W - 64, 0); vg.addColorStop(0, 'rgba(12,4,18,.62)'); vg.addColorStop(1, 'rgba(12,4,18,0)');
     c.fillStyle = vg; c.fillRect(x0, 0, SIDEW, hh);
   } finally { ctx = main; }
@@ -3199,7 +3417,7 @@ function drawTerrain() {
     ctx.drawImage(A, 0, CPAD * DPR - 1, A.width, CH * DPR + 2, 0, y, W, CH + 2 / DPR);
   }
   // animated whitewater: darker troughs, standing waves, foam streaks (all inside the river, so no clip needed)
-  ctx.fillStyle = 'rgba(70,20,110,.20)';
+  ctx.fillStyle = TH().trough || 'rgba(70,20,110,.20)';
   const d0 = Math.floor((g.dist + flowOff - 80) / 90), d1 = Math.floor((g.dist + flowOff + H + 80) / 90);
   for (let q = d0; q <= d1; q++) { const wy = q * 90 + hash(q, 3) * 60 - flowOff, sy = toSy(wy), x = centerAt(wy) + (hash(q, 4) - .5) * widthAt(wy) * .7; ctx.beginPath(); ctx.ellipse(x, sy, 40 + hash(q, 5) * 36, 12, 0, 0, 6.3); ctx.fill(); }
   ctx.strokeStyle = 'rgba(255,236,228,.6)'; ctx.lineCap = 'round'; ctx.lineWidth = 3;
@@ -3230,7 +3448,7 @@ function drawTerrain() {
   for (const side of [-1, 1]) {
     ctx.beginPath();
     for (let i = 0; i < rows; i++) { const sy = -step + i * step, wy = g.dist + (H - sy), e = side < 0 ? leftEdge(wy) : rightEdge(wy); ctx[i ? 'lineTo' : 'moveTo'](e - side * (6 + 3 * Math.sin(sy / 9 + ft * 8)), sy); }
-    ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255,240,244,.6)'; ctx.stroke();
+    ctx.lineWidth = 7; ctx.strokeStyle = TH().bankFoam || 'rgba(255,240,244,.6)'; ctx.stroke();
   }
   prefetchChunks(k1);
 }
@@ -3684,11 +3902,7 @@ function render() {
   ctx.save();
   if (g.shake > 0) ctx.translate((Math.random() - .5) * g.shake * 16, (Math.random() - .5) * g.shake * 16);
   drawTerrain();
-  if (curLevel > 1 && LV().tint) { const T_ = LV().tint; ctx.fillStyle = 'rgba(' + T_[0] + ',' + T_[1] + ',' + T_[2] + ',' + T_[3] + ')'; ctx.fillRect(0, 0, W, H - HUD + 4); }
-  if (curLevel > 1 && LV().feat === 'night') { ctx.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { const sx = hash(i, 3) * W, sy = (hash(i, 7) * 3000 + g.dist * .15) % (H - HUD); ctx.globalAlpha = .35 + .5 * Math.abs(Math.sin(g.t * 2 + i)); ctx.fillRect(sx, sy, 2, 2); } ctx.globalAlpha = 1; }
-  if (curLevel > 1 && LV().feat === 'mist') { for (let i = 0; i < 4; i++) { const my = ((g.t * 22 + i * 210) % (H + 200)) - 100; const mg = ctx.createLinearGradient(0, my - 70, 0, my + 70); mg.addColorStop(0, 'rgba(240,240,250,0)'); mg.addColorStop(.5, 'rgba(240,240,250,.28)'); mg.addColorStop(1, 'rgba(240,240,250,0)'); ctx.fillStyle = mg; ctx.fillRect(0, my - 70, W, 140); } }
-  if (curLevel > 1 && LV().feat === 'falls') { const base = kevinWy() - ((kevinWy() % 2600) - 2600 * .835); for (const wy of [base, base + 2600, base - 2600]) { const sy = toSy(wy); if (sy < -80 || sy > H) continue; ctx.fillStyle = 'rgba(235,245,255,.55)'; ctx.fillRect(leftEdge(wy), sy - 26, rightEdge(wy) - leftEdge(wy), 52); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 3; for (let x = leftEdge(wy) + 14; x < rightEdge(wy); x += 26) { ctx.beginPath(); ctx.moveTo(x, sy - 24); ctx.lineTo(x + Math.sin(g.t * 9 + x) * 3, sy + 24); ctx.stroke(); } } }
-  if (curLevel > 1 && LV().feat === 'storm' || (curLevel > 1 && LV().tod === 'STORM')) { if (Math.sin(g.t * .9) > .985) { ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(0, 0, W, H - HUD); } }
+  if (curLevel > 1) drawLevelWeather(false);
   drawBridge();
   const drawDeb = d => { const y = toSy(d.wy); scaled(d.x, y, S, () => drawDebris(Object.assign({}, d, { r: d.r / S, len: d.len / S }), t)); };
   for (const d of g.debrisList) if (!d.dead && d.type === 'rock') drawDeb(d);
@@ -3701,6 +3915,7 @@ function render() {
   drawWrecks(t);
   for (const r of g.robotsList) { if (!r.active || r.state === 'gone') continue; const sy = toSy(r.wy); if (sy > -70 && sy < H + 70) scaled(r.x, sy, S, () => drawRobot(r.x, sy, t, { chase: r.type === 'diver', carry: r.carry, hurt: r.hurt })); }
   drawFoes(t);
+  if (curLevel > 1) drawLevelWeather(true);
   for (const s of g.shots) drawShot(s, t);
   for (const e of g.ebullets) { if (e.kind === 'missile') drawMissile(e, t); else scaled(e.x, e.y, S, () => drawEBullet(Object.assign({}, e, { r: e.r / S }), t)); }
   drawFx();
@@ -3715,7 +3930,7 @@ function render() {
   drawMuzzle();
   if (g.cd) drawCountdown();
   for (const tx of g.texts) { ctx.globalAlpha = clamp(tx.life / .5, 0, 1); outlined(tx.s, clamp(tx.x, 110, W - 110), tx.y, 17, tx.color, INK, 'center', 5); }
-  if (g.tipCur) { const tc = g.tipCur; ctx.globalAlpha = Math.min(1, tc.t / .2, (2.4 - tc.t) / .4); outlined(tc.s, W / 2, 150, 17, tc.color, INK, 'center', 5); }
+  if (g.tipCur && !g.introCard && !g.cd) { const tc = g.tipCur; ctx.globalAlpha = Math.min(1, tc.t / .2, (2.4 - tc.t) / .4); outlined(tc.s, W / 2, 150, 17, tc.color, INK, 'center', 5); }
   ctx.globalAlpha = 1;
   if (g.flash > 0) { ctx.fillStyle = 'rgba(255,60,40,' + (g.flash * .5) + ')'; ctx.fillRect(0, 0, W, H); }
   if (g.bombFx > 0) { ctx.fillStyle = 'rgba(255,170,60,' + (g.bombFx * .18) + ')'; ctx.fillRect(0, 0, W, H); }
