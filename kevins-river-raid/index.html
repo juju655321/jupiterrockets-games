@@ -175,8 +175,8 @@ function buildLevel() {
     for (let wy = 1800; wy < fend; wy += (1500 + nr() * 500) * EASY.foeGap / L_.foe) { if (pool.length) foes.push({ type: pool[j++ % pool.length], wy, x: place(wy, (nr() - .5) * 1.4) }); }
   }
   {   // v9: 7 new enemy types spread over all 10 levels (own RNG), plus a little extra density
-    const V9_BY_LEVEL = { 1: ['otter', 'firefly', 'gator'], 2: ['snail', 'heron', 'gator'], 3: ['crawdad', 'goose', 'gator'], 4: ['otter', 'snail', 'gator'], 5: ['heron', 'firefly', 'gator'],
-      6: ['crawdad', 'goose', 'gator'], 7: ['otter', 'heron', 'goose', 'gator'], 8: ['firefly', 'crawdad', 'gator'], 9: ['snail', 'goose', 'gator'], 10: ['otter', 'snail', 'heron', 'firefly', 'crawdad', 'goose', 'gator'] };
+    const V9_BY_LEVEL = { 1: ['otter', 'firefly', 'gator'], 2: ['lilypad', 'heron', 'gator'], 3: ['crawdad', 'goose', 'gator'], 4: ['otter', 'lilypad', 'gator'], 5: ['heron', 'firefly', 'gator'],
+      6: ['crawdad', 'goose', 'lilypad', 'gator'], 7: ['otter', 'heron', 'goose', 'gator'], 8: ['firefly', 'crawdad', 'gator'], 9: ['lilypad', 'goose', 'gator'], 10: ['otter', 'lilypad', 'heron', 'firefly', 'crawdad', 'goose', 'gator'] };
     const vr = mulberry(9090 + curLevel * 17), pool9 = V9_BY_LEVEL[curLevel] || V9_BY_LEVEL[1];
     let j9 = Math.floor(vr() * pool9.length);
     for (let wy = 1500; wy < fend; wy += (1250 + vr() * 450) * EASY.foeGap / LV().foe) foes.push({ type: pool9[j9++ % pool9.length], wy, x: place(wy, (vr() - .5) * 1.4) });
@@ -908,6 +908,9 @@ function miniParts() {
   P.hose.x = (b.A.x + b.nz.x) / 2; P.hose.y = (b.A.y + b.nz.y) / 2 - 10; P.hose.ry = Math.max(10, (b.nz.y - b.A.y) * .3); P.hose.armored = b.ext < .55;
   return [P.body, P.nozzle, P.hose];
 }
+// v10: big level bosses are drawn slightly smaller so the full wings (ZARGLOOP) and shell spikes (SHELLDON) stay on screen, even mid-sway.
+const BOSS_FIT = { saucer: .84, turtle: .88, gator: .95, bear: 1, possum: 1, slorpo: .95 };
+function bossFit(b) { if (!b || b.kind === 'mini' || b.miniBoss) return 1; return BOSS_FIT[b.stage !== undefined ? b.animal : 'saucer'] || 1; }
 function bossParts() {
   const b = g.boss; if (b.kind === 'mini') return miniParts();
   const P = b.parts, shielded = outerUp(P), out = [], sw = Math.sin(b.t * 1.6) * (b.phase >= 2 ? 16 : 10);
@@ -915,6 +918,7 @@ function bossParts() {
     if (k === 'armL') { p.x -= sw + p.sw * 26; p.y += Math.abs(sw) * .4; }
     if (k === 'armR') { p.x += sw + p.sw * 26; p.y += Math.abs(sw) * .4; }
     p.armored = (k === 'core' && shielded) || (k === 'jaw' && b.jawOpen < .5 && !b.rig); out.push(p); }
+  const fit = bossFit(b); if (fit !== 1) for (const p of out) { p.x = b.x + (p.x - b.x) * fit; p.y = b.y + b.sinkY + (p.y - b.y - b.sinkY) * fit; }   // v10: hit boxes follow the fitted art
   return out;
 }
 function miniJam(d) {
@@ -1299,19 +1303,19 @@ function drawNewFoe(f, t) {
 // ---- v9 new regular enemies (all original): 6 more critter mechs
 Object.assign(FOE_INFO, {
   otter:    { name: 'OTTER TORPEDO',   tip: 'NEW: OTTER TORPEDO! It zooms across the river!',        cookies: 3, col: '#8a5a3a' },
-  snail:    { name: 'SNAIL TANK',      tip: 'NEW: SNAIL TANK! Slow, armored, lobs mud balls!',         cookies: 5, col: '#7a8a4a' },
+  lilypad:  { name: 'LILY-PAD FROG',   tip: 'NEW: LILY-PAD FROG! It puffs its throat, then spits a spread!', cookies: 5, col: '#4aa83a' },
   heron:    { name: 'HERON HOPPER',    tip: 'NEW: HERON HOPPER! It hops, then stabs down at you!',     cookies: 4, col: '#8a9ab8' },
   firefly:  { name: 'FIREFLY DRONE',   tip: 'NEW: FIREFLY DRONE SWARM! Small and blinky!',             cookies: 2, col: '#d8f04a' },
   crawdad:  { name: 'CRAWDAD CRUSHER', tip: 'NEW: CRAWDAD CRUSHER! It scuttles sideways and snaps!',   cookies: 4, col: '#c0402a' },
   goose:    { name: 'GOOSE GUNNER',    tip: 'NEW: GOOSE GUNNER! It honks out feather shots!',          cookies: 4, col: '#e8e4dc' },
 });
-const V9_FOES = ['otter', 'snail', 'heron', 'firefly', 'crawdad', 'goose'];
+const V9_FOES = ['otter', 'lilypad', 'heron', 'firefly', 'crawdad', 'goose'];
 let ALL_NEW_FOES = NEW_FOES.concat(V9_FOES);
 function spawnV9Foe(sp) {
   const ph = Math.random() * 6, wk = g.dist + H * .4, cl = x => clamp(x, leftEdge(wk) + 50, rightEdge(wk) - 50), x = cl(sp.x), T = sp.type;
   const base = { type: T, x, y: -40, hp: 3, r: 22, rx: 23, ry: 21, state: 'fly', t: 0, hurt: 0, ph, cd: 1.6 + Math.random() };
   if (T === 'otter') { const sd = Math.random() < .5 ? -1 : 1; Object.assign(base, { hp: 2, y: 90 + Math.random() * 120, sd, x: sd < 0 ? rightEdge(wk) + 40 : leftEdge(wk) - 40, r: 20, rx: 26, ry: 16 }); }
-  if (T === 'snail') Object.assign(base, { hp: 6, y: -40, r: 22, rx: 26, ry: 20 });
+  if (T === 'lilypad') Object.assign(base, { hp: 5, y: -50, r: 24, rx: 30, ry: 26, cd: 1.4 + Math.random(), puff: 0, drift: (Math.random() - .5) * 20 });
   if (T === 'heron') Object.assign(base, { hp: 3, y: -50, hx: x });
   if (T === 'crawdad') Object.assign(base, { hp: 4, y: 150 + Math.random() * 60, sd: Math.random() < .5 ? -1 : 1, r: 21, rx: 26, ry: 18 });
   if (T === 'goose') Object.assign(base, { hp: 3, y: -40 });
@@ -1326,9 +1330,17 @@ function updateV9Foe(f, dt) {
   if (T === 'otter') {   // torpedo dash straight across the river, slight bob
     f.x -= f.sd * 260 * dt; f.y += 22 * dt + Math.sin(f.t * 6 + f.ph) * 30 * dt;
     if ((f.sd < 0 && f.x < leftEdge(wk) - 70) || (f.sd > 0 && f.x > rightEdge(wk) + 70)) { f.state = 'gone'; return; }
-  } else if (T === 'snail') {   // slow crawl down, lobs a mud ball at Kevin now and then
-    f.y += 26 * dt; f.x = clamp(f.x + Math.sin(f.t * .8 + f.ph) * 18 * dt, lo, hi);
-    f.cd -= dt; if (f.cd <= 0 && f.y > 20) { f.cd = 3.0; const a = Math.atan2(g.py - f.y, g.px - f.x); eShot(f.x, f.y + 10, a, 120, 'goo'); }
+  } else if (T === 'lilypad') {   // v10: frog on a lily pad drifting with the current; puffs its throat (telegraph), then spits a 5-shot spread fan at Kevin
+    f.y += 34 * dt; f.x = clamp(f.x + (f.drift + Math.sin(f.t * .7 + f.ph) * 22) * dt, lo + 14, hi - 14);
+    if (f.puff > 0) {
+      f.puff -= dt;
+      if (f.puff <= 0) {
+        f.cd = 2.9; const aim = Math.atan2(g.py - f.y, g.px - f.x), base = Math.abs(aim - Math.PI / 2) < .9 ? aim : Math.PI / 2;
+        for (const da of [-.56, -.28, 0, .28, .56]) eShot(f.x, f.y + 16, base + da, 165, 'goo');
+        f.spat = .25; sfx.ribbit ? sfx.ribbit() : 0;
+      }
+    } else { f.cd -= dt; if (f.cd <= 0 && f.y > 10 && f.y < g.py - 110) f.puff = .8; }
+    if (f.spat > 0) f.spat -= dt;
   } else if (T === 'heron') {   // hop down in steps, then a quick stab dive toward Kevin
     if (f.state === 'fly') {
       f.hop = (f.hop || 0) + dt; f.y += (f.hop % .9 < .35 ? 230 : 30) * dt;
@@ -1347,7 +1359,7 @@ function updateV9Foe(f, dt) {
     if (f.honk > 0) f.honk -= dt;
   }
   if (f.y > H + 60) { f.state = 'gone'; return; }
-  const noKill = T === 'snail' || T === 'goose';
+  const noKill = T === 'lilypad' || T === 'goose';
   if (canTouchSafe() && Math.hypot(f.x - g.px, f.y - g.py) < f.r + HIT_R) { foeContact(f); if (!noKill) killFoe(f, true); }
 }
 function drawV9Foe(f, t) {
@@ -1366,15 +1378,57 @@ function drawV9Foe(f, t) {
     eyes(-20, -14, -4, 2.6);
     ctx.beginPath(); ctx.arc(-25, 1, 2, 0, 6.3); ctx.fillStyle = '#1a0e08'; ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-25, 2); ctx.lineTo(-30, 6); ctx.moveTo(-24, 3); ctx.lineTo(-30, 1); ctx.stroke();
-  } else if (T === 'snail') {
-    const sq = 1 + Math.sin(t * 3 + f.ph) * .04;
-    ctx.beginPath(); ctx.ellipse(-2, 10, 26, 7 * sq, 0, 0, 6.3); ctx.fillStyle = '#b8c87a'; ctx.fill(); ink();
-    ctx.beginPath(); ctx.moveTo(-22, 8); ctx.quadraticCurveTo(-30, -4, -24, -16); ctx.lineTo(-20, 6); ctx.fillStyle = '#b8c87a'; ctx.fill(); ink();
-    ctx.beginPath(); ctx.arc(2, -4, 17, 0, 6.3); ctx.fillStyle = '#7a8a4a'; ctx.fill(); ink();
-    ctx.strokeStyle = '#4a5a2a'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let a = 0; a < 12; a += .3) { const rr = 2 + a * 1.15; ctx.lineTo(2 + Math.cos(a) * rr, -4 + Math.sin(a) * rr); } ctx.stroke();
-    ctx.fillStyle = '#6a7078'; for (const [px, py] of [[-6, -16], [8, -17], [14, -8]]) { ctx.fillRect(px, py, 5, 4); }
-    ctx.strokeStyle = INK; ctx.lineWidth = 2; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-24 + sd * 2, -14); ctx.lineTo(-27 + sd * 4, -26); ctx.stroke(); ctx.beginPath(); ctx.arc(-27 + sd * 4, -27, 3, 0, 6.3); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(-27 + sd * 4, -27, 1.4, 0, 6.3); ctx.fillStyle = '#111'; ctx.fill(); }
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(-25, -6, 3, .2, 2.6); ctx.stroke();
+  } else if (T === 'lilypad') {
+    const bob = Math.sin(t * 2.2 + f.ph) * 1.5, puff = f.puff > 0 ? 1 - f.puff / .8 : 0, spat = f.spat > 0 ? f.spat / .25 : 0;
+    const blink = (Math.floor(t * 1.3 + f.ph) % 5) === 0, tilt = Math.sin(t * 1.4 + f.ph) * .06;
+    ctx.translate(0, bob); ctx.rotate(tilt);
+    // ripples around the pad
+    ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0, 8, 44 + Math.sin(t * 3 + f.ph) * 2, 20, 0, 0, 6.3); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.ellipse(0, 8, 50 + Math.sin(t * 3 + f.ph + 1) * 2, 24, 0, 0, 6.3); ctx.stroke();
+    // lily pad: wide flat ellipse with a wedge notch cut toward the top-right, veins
+    const pad = () => { ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(Math.cos(-.95) * 40, 8 + Math.sin(-.95) * 19); ctx.ellipse(0, 8, 40, 19, 0, -.95, 6.28 - .55); ctx.closePath(); };
+    pad(); ctx.fillStyle = '#2c7f30'; ctx.fill(); ink();
+    ctx.save(); pad(); ctx.clip(); ctx.fillStyle = '#4fb544'; ctx.beginPath(); ctx.ellipse(-2, 5, 37, 16, 0, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = 'rgba(18,64,18,.5)'; ctx.lineWidth = 1.2; for (let i = 0; i < 11; i++) { const an = i / 11 * 6.283; ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(Math.cos(an) * 40, 8 + Math.sin(an) * 19); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(-18, 0, 12, 3.5, -.2, 0, 6.3); ctx.fill(); ctx.restore();
+    // pink lily flower on the pad rim
+    for (let i = 0; i < 6; i++) { const an = i / 6 * 6.283; ctx.beginPath(); ctx.ellipse(-30 + Math.cos(an) * 4, 2 + Math.sin(an) * 3, 4.2, 2.2, an, 0, 6.3); ctx.fillStyle = '#ff9ad0'; ctx.fill(); ctx.lineWidth = .8; ctx.strokeStyle = '#a0407a'; ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(-30, 2, 2.2, 0, 6.3); ctx.fillStyle = '#ffe06a'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = INK; ctx.stroke();
+    // back legs folded up beside the body, webbed feet pointing out on the pad
+    for (const sd of [-1, 1]) {
+      ctx.beginPath(); ctx.ellipse(sd * 19, 0, 7, 10, sd * .5, 0, 6.3); ctx.fillStyle = '#3a942c'; ctx.fill(); ink();
+      ctx.beginPath(); ctx.moveTo(sd * 22, 6); ctx.quadraticCurveTo(sd * 34, 6, sd * 35, 13); ctx.lineTo(sd * 30, 11); ctx.lineTo(sd * 28, 16); ctx.lineTo(sd * 24, 12); ctx.lineTo(sd * 20, 15); ctx.closePath(); ctx.fillStyle = '#7ad455'; ctx.fill(); ink();
+    }
+    // frog body sitting on the pad
+    ctx.beginPath(); ctx.ellipse(0, -3, 15, 14, 0, 0, 6.3); const fg = ctx.createLinearGradient(0, -17, 0, 11); fg.addColorStop(0, '#8ee462'); fg.addColorStop(1, '#3f9a30'); ctx.fillStyle = fg; ctx.fill(); ink();
+    ctx.beginPath(); ctx.ellipse(0, 1, 9, 8, 0, 0, 6.3); ctx.fillStyle = '#dcf2a4'; ctx.fill();
+    ctx.fillStyle = 'rgba(30,90,20,.35)'; for (const [sx, sy] of [[-9, -8], [9, -8], [-12, -2]]) { ctx.beginPath(); ctx.arc(sx, sy, 2, 0, 6.3); ctx.fill(); }
+    // throat sac under the chin: swells and glows before the spread (telegraph)
+    const tr = 3.5 + puff * 11 - spat * 2;
+    ctx.beginPath(); ctx.ellipse(0, 8 + tr * .4, tr * 1.3, tr * .85, 0, 0, 6.3);
+    ctx.fillStyle = puff > 0 ? (Math.floor(t * 14) % 2 ? '#fff0a0' : '#ffcf70') : '#e8f0b0'; ctx.fill(); ink();
+    if (puff > .15) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const tg = ctx.createRadialGradient(0, 12, 2, 0, 12, tr * 2.4); tg.addColorStop(0, 'rgba(255,170,60,' + (.6 * puff) + ')'); tg.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(0, 12, tr * 2.4, 0, 6.3); ctx.fill(); ctx.restore(); }
+    // front feet resting on the pad
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 8, 11, 4.5, 2.8, sd * .3, 0, 6.3); ctx.fillStyle = '#6cc84a'; ctx.fill(); ink(); }
+    // wide frog mouth
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.beginPath();
+    if (spat > 0) { ctx.ellipse(0, 0, 8, 4.5 * spat + 1, 0, 0, 6.3); ctx.fillStyle = '#8a2030'; ctx.fill(); ctx.stroke(); }
+    else { ctx.moveTo(-11, -3); ctx.quadraticCurveTo(0, puff > 0 ? 0 : 4.5, 11, -3); ctx.stroke(); }
+    ctx.fillStyle = '#1a3a10'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 2.4, -7, 1, 0, 6.3); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,120,120,.5)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 10, -2, 3, 1.8, 0, 0, 6.3); ctx.fill(); }
+    // big bulging eyes on top of the head; pupils follow Kevin; blink now and then
+    const look = clamp((g.px - f.x) / 200, -1, 1);
+    for (const sd of [-1, 1]) {
+      ctx.beginPath(); ctx.arc(sd * 8, -15, 7.5, 0, 6.3); ctx.fillStyle = '#7ed957'; ctx.fill(); ink();
+      if (blink) { ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(sd * 8 - 4, -15); ctx.lineTo(sd * 8 + 4, -15); ctx.stroke(); continue; }
+      ctx.beginPath(); ctx.arc(sd * 8, -15.5, 5.4, 0, 6.3); ctx.fillStyle = '#fffbe0'; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(sd * 8 + look * 1.8, -14.3, 1.8, 3.6, 0, 0, 6.3); ctx.fillStyle = '#111'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sd * 8 - 1.8, -17.5, 1.5, 0, 6.3); ctx.fill();
+    }
+    if (puff > 0) { ctx.strokeStyle = INK; ctx.lineWidth = 2; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * 3, -21); ctx.lineTo(sd * 13, -24); ctx.stroke(); } }
+    // tiny antenna light (critter-mech style), blinks red while puffing
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(0, -28); ctx.stroke();
+    ctx.fillStyle = puff > 0 ? (Math.floor(t * 12) % 2 ? '#ff4a3a' : '#ffd24a') : '#5ad0ff'; ctx.beginPath(); ctx.arc(0, -29.5, 2.4, 0, 6.3); ctx.fill(); ctx.lineWidth = 1.3; ctx.stroke();
   } else if (T === 'heron') {
     const fl = Math.sin(t * 9 + f.ph) * .5, stab = f.state === 'stab';
     for (const sd of [-1, 1]) { ctx.save(); ctx.scale(sd, 1); ctx.rotate(-fl * .5); ctx.beginPath(); ctx.moveTo(4, -4); ctx.quadraticCurveTo(22, -18, 34, -6); ctx.lineTo(20, 2); ctx.closePath(); ctx.fillStyle = '#7a8aa8'; ctx.fill(); ink(); ctx.restore(); }
@@ -1656,10 +1710,13 @@ function drawJelly(f, t) {
   drawFoeFlash(f, 32, 30);
   ctx.restore();
 }
+const WING_HALF = { bat: 50, dragonfly: 42, ufo: 46, hawk: 46, crow: 40, heron: 56 };   // v10: half-width of the art incl. wings
 function drawFoes(t) {
   for (const f of g.foes) {
     if (f.state === 'gone' || f.y < -80 || f.y > H + 80) continue;
     const fn = { hawk: drawHawk, crow: drawCrow, ufo: drawUfo, jelly: drawJelly }[f.type] || (NEW_FOES.includes(f.type) ? drawNewFoe : f.type === 'gator' ? drawGator : V9_FOES.includes(f.type) ? drawV9Foe : null); if (!fn) continue;
+    const wh = WING_HALF[f.type];
+    if (wh && f.state !== 'dive' && f.state !== 'leave') f.x = clamp(f.x, wh + 4, W - wh - 4);   // v10: keep the whole wings on screen
     scaled(f.x, f.y, S, () => fn(f, t));
     if (f.type === 'hawk' && f.state === 'lock') drawHawkTele(f, t);
   }
@@ -3158,7 +3215,7 @@ function searchlight(x, y, t, ph, len) {   // sweeping cone of light
 }
 function drawMilitaryBody(t) {
   const b = g.boss; if (!b || b.kind === 'mini') return;
-  const P = b.parts, x = b.x, y = b.y + b.sinkY, k = BS;
+  const P = b.parts, x = b.x, y = b.y + b.sinkY, k = BS * bossFit(b);
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
   // exhaust stacks behind the shoulders, puffing smoke
   for (const sd of [-1, 1]) exhaustStack(sd * 50, -70, t, sd);
@@ -3166,11 +3223,125 @@ function drawMilitaryBody(t) {
   hazardBand(-66, 24, 34, 8, t); hazardBand(32, 24, 34, 8, t);
   // panel lines on the chest
   ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.8;
+  drawBossDetail(t, b, P);
+  ctx.restore();
+}
+// ---- v10: extra detail on the end-of-level bosses, in the mini-boss rig style (layered plates, panel lines, rivets, highlights, damage)
+function dmgOf(p) { return !p ? 0 : p.hp <= 0 ? 2 : p.hp < p.max * .5 ? 1 : 0; }
+function plateLine(pts, col, lw) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.strokeStyle = col || 'rgba(10,6,16,.55)'; ctx.lineWidth = lw || 1.8; ctx.stroke(); }
+function rivetRow(x0, y0, x1, y1, n) { for (let i = 0; i < n; i++) { const u = n === 1 ? .5 : i / (n - 1); rivet(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, 1.9); } }
+function cracks(x, y, sd, n) { ctx.strokeStyle = 'rgba(12,6,16,.8)'; ctx.lineWidth = 1.6; ctx.beginPath(); for (let i = 0; i < n; i++) { const a = i * 2.1 + sd; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); ctx.lineTo(x + Math.cos(a + .6) * 16, y + Math.sin(a + .6) * 15); } ctx.stroke(); }
+function scorch(x, y, r) { const g2 = ctx.createRadialGradient(x, y, 1, x, y, r); g2.addColorStop(0, 'rgba(10,6,8,.7)'); g2.addColorStop(1, 'rgba(10,6,8,0)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); }
+function shadowPoly(pts, col) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); }
+function bolt(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fillStyle = '#3a4250'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.arc(x - r * .3, y - r * .3, r * .38, 0, 6.3); ctx.fillStyle = '#e8eef6'; ctx.fill(); }
+function bolts(x0, y0, x1, y1, n, r) { for (let i = 0; i < n; i++) { const u = n === 1 ? .5 : i / (n - 1); bolt(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, r || 2.2); } }
+function glowRing(x, y, r, col) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(x, y, r * .5, x, y, r * 1.6); g2.addColorStop(0, col); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, 6.3); ctx.fill(); ctx.restore(); }
+function vent(x, y, w, h, n) { ctx.fillStyle = '#15151c'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = 'rgba(200,210,225,.55)'; ctx.lineWidth = 1.2; for (let i = 1; i < n; i++) { ctx.beginPath(); ctx.moveTo(x + 1, y + h * i / n); ctx.lineTo(x + w - 1, y + h * i / n); ctx.stroke(); } ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.strokeRect(x, y, w, h); }
+function drawBossDetail(t, b, P) {
+  const a = b.stage !== undefined ? b.animal : 'zargloop', rage = b.phase === 3 && !b.dying;
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const dmgPart = (key, x, y, r) => { const d = dmgOf(P[key]); if (d === 1) cracks(x, y, 1, 3); if (d === 2) scorch(x, y, r); };
+  if (a === 'zargloop') {
+    for (const sd of [-1, 1]) {
+      ctx.save(); ctx.scale(sd, 1);
+      // layered wing armour: 3 overlapping plates with lit top edges and shaded bottoms
+      for (let i = 0; i < 3; i++) { const x0 = 50 + i * 32;
+        shadowPoly([[x0, -44 + i * 3], [x0 + 30, -40 + i * 2], [x0 + 28, 22 - i * 3], [x0 - 2, 26 - i * 2]], i % 2 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.16)');
+        plateLine([[x0, -44 + i * 3], [x0 + 30, -40 + i * 2]], 'rgba(235,255,200,.55)', 1.6);
+        plateLine([[x0 + 30, -40 + i * 2], [x0 + 28, 22 - i * 3]], 'rgba(10,6,16,.7)', 2);
+        bolts(x0 + 5, 18 - i * 2, x0 + 24, 16 - i * 2, 3, 2);
+      }
+      // glowing alien circuit lines along the wing
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rage ? 'rgba(255,90,120,.75)' : 'rgba(120,255,170,.7)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(46, -8); ctx.lineTo(80, -12); ctx.lineTo(92, -2); ctx.lineTo(140, -6); ctx.stroke();
+      for (const [cx, cy] of [[80, -12], [92, -2], [140, -6]]) { ctx.beginPath(); ctx.arc(cx, cy, 2.4, 0, 6.3); ctx.fillStyle = rage ? '#ff8aa0' : '#a8ffcc'; ctx.fill(); }
+      ctx.restore();
+      // feathered wing tips
+      ctx.fillStyle = 'rgba(20,30,14,.55)'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(140, -24 + i * 13); ctx.lineTo(160 - i * 2, -20 + i * 13); ctx.lineTo(142, -14 + i * 13); ctx.closePath(); ctx.fill(); }
+      vent(sd < 0 ? -70 : 56, -24, 14, 12, 3);
+      dmgPart(sd < 0 ? 'podL' : 'podR', 128, -14, 22);
+      dmgPart(sd < 0 ? 'turretL' : 'turretR', 112, 30, 20);
+      ctx.restore();
+    }
+    // head: armoured brow plates with bolts, glowing eyes, cheek vents
+    shadowPoly([[-46, -52], [-22, -66], [0, -60], [22, -66], [46, -52], [30, -46], [0, -52], [-30, -46]], 'rgba(0,0,0,.22)');
+    plateLine([[-46, -52], [-22, -66], [0, -60], [22, -66], [46, -52]], 'rgba(235,255,200,.5)', 1.8);
+    bolts(-36, -54, 36, -54, 5, 2);
+    for (const sd of [-1, 1]) { glowRing(sd * 30, -22, 26, rage ? 'rgba(255,80,110,.45)' : 'rgba(140,255,180,.45)');
+      ctx.strokeStyle = 'rgba(220,255,230,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sd * 30, -22, 28, 0, 6.3); ctx.stroke(); }
+    // belly vault: armour bands with bolts
+    for (const yy of [46, 74]) { plateLine([[-46, yy], [46, yy]], 'rgba(10,6,16,.7)', 2.2); plateLine([[-46, yy + 2], [46, yy + 2]], 'rgba(255,255,255,.25)', 1.2); }
+    bolts(-40, 40, 40, 40, 7, 2.2);
+    dmgPart('vault', 0, 60, 34); dmgPart('core', 0, -22, 30);
+  } else if (a === 'turtle') {
+    // shell: hexagonal scutes with lit edges, rim bolts, highlight
+    const hex = (cx, cy, r, fill) => { const pts = []; for (let i = 0; i < 6; i++) { const an = Math.PI / 6 + i * Math.PI / 3; pts.push([cx + Math.cos(an) * r, cy + Math.sin(an) * r * .62]); } shadowPoly(pts, fill); ctx.strokeStyle = 'rgba(30,16,6,.7)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,235,180,.35)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pts[3][0], pts[3][1]); ctx.lineTo(pts[4][0], pts[4][1]); ctx.lineTo(pts[5][0], pts[5][1]); ctx.stroke(); };
+    hex(0, -8, 34, 'rgba(255,230,170,.12)');
+    for (let i = 0; i < 6; i++) { const an = i * Math.PI / 3; hex(Math.cos(an) * 58, -8 + Math.sin(an) * 36, 26, i % 2 ? 'rgba(0,0,0,.14)' : 'rgba(255,230,170,.10)'); }
+    for (let i = 0; i < 10; i++) { const an = i / 10 * 6.283; bolt(Math.cos(an) * 128, -8 + Math.sin(an) * 72, 2.6); }
+    ctx.strokeStyle = 'rgba(255,245,210,.4)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(-10, -12, 112, 58, 0, Math.PI * 1.08, Math.PI * 1.5); ctx.stroke();
+    // shell spikes: metal caps
+    // head: glowing eye rings, beak ridges, nostrils
+    for (const sd of [-1, 1]) { glowRing(sd * 17, 62, 12, 'rgba(255,120,50,.5)'); ctx.strokeStyle = 'rgba(255,200,120,.8)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(sd * 17, 62, 12.5, 0, 6.3); ctx.stroke(); }
+    plateLine([[-16, 90], [0, 98], [16, 90]], 'rgba(20,10,6,.7)', 2.2);
+    ctx.fillStyle = '#1a0e06'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 5, 84, 1.8, 2.6, 0, 0, 6.3); ctx.fill(); }
+    // legs: armoured bands
+    for (const sd of [-1, 1]) { plateLine([[sd * 70, 40], [sd * 84, 44]], 'rgba(20,10,6,.6)', 2); plateLine([[sd * 74, 56], [sd * 88, 60]], 'rgba(20,10,6,.6)', 2); }
+    dmgPart('vault', 0, -8, 50); dmgPart('jaw', 0, 80, 24);
+  } else if (a === 'gator' || a === 'slorpo') {
+    // back: rows of raised armoured scutes with highlights
+    for (let r = 0; r < 4; r++) for (let c = -2; c <= 2; c++) { const x = c * 19 + (r % 2) * 9.5, y = -62 + r * 17; if (Math.abs(x) > 48) continue;
+      shadowPoly([[x - 8, y + 6], [x, y - 7], [x + 8, y + 6]], 'rgba(0,0,0,.28)');
+      shadowPoly([[x - 6, y + 4], [x, y - 5], [x + 1, y + 4]], 'rgba(220,255,180,.30)');
+      ctx.strokeStyle = 'rgba(8,18,6,.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 8, y + 6); ctx.lineTo(x, y - 7); ctx.lineTo(x + 8, y + 6); ctx.stroke(); }
+    for (const sd of [-1, 1]) {
+      // shoulder armour plates with bolts
+      shadowPoly([[sd * 58, -34], [sd * 98, -24], [sd * 102, 8], [sd * 62, 2]], 'rgba(255,255,255,.10)');
+      plateLine([[sd * 58, -34], [sd * 98, -24]], 'rgba(220,255,180,.45)', 1.6);
+      plateLine([[sd * 62, 2], [sd * 102, 8]], 'rgba(8,18,6,.7)', 2);
+      bolts(sd * 66, -28, sd * 94, -21, 3, 2.1);
+      dmgPart(sd < 0 ? 'turretL' : 'turretR', sd * 80, -10, 22);
+    }
+    // snout: armoured ridges, nostril bumps, teeth
+    plateLine([[-14, 58], [-19, 104]], 'rgba(8,18,6,.6)', 1.8); plateLine([[14, 58], [19, 104]], 'rgba(8,18,6,.6)', 1.8);
+    for (let i = 0; i < 3; i++) { plateLine([[-12, 66 + i * 12], [12, 66 + i * 12]], 'rgba(8,18,6,.45)', 1.5); }
+    dmgPart('jaw', 0, 90, 26); dmgPart('vault', 0, 0, 40);
+  } else if (a === 'bear' || a === 'possum') {
+    // body armour: chest plate ring with bolts, belly plate, panel seams
+    ctx.beginPath(); ctx.arc(0, -8, 31, 0, 6.3); ctx.strokeStyle = 'rgba(20,10,6,.75)'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -8, 27, 0, 6.3); ctx.strokeStyle = 'rgba(255,255,255,.30)'; ctx.lineWidth = 1.6; ctx.stroke();
+    for (let i = 0; i < 8; i++) { const an = i / 8 * 6.283 + .39; bolt(Math.cos(an) * 29, -8 + Math.sin(an) * 29, 2.2); }
+    shadowPoly([[-52, 18], [52, 18], [40, 36], [-40, 36]], 'rgba(0,0,0,.18)');
+    plateLine([[-52, 18], [52, 18]], 'rgba(255,255,255,.3)', 1.6); plateLine([[-40, 36], [40, 36]], 'rgba(20,10,6,.7)', 2);
+    bolts(-44, 27, 44, 27, 6, 2);
+    plateLine([[0, -70], [0, -40]], 'rgba(20,10,6,.5)', 1.8);
+    // shoulder pauldrons
+    for (const sd of [-1, 1]) { shadowPoly([[sd * 44, -50], [sd * 74, -40], [sd * 72, -22], [sd * 46, -30]], 'rgba(255,255,255,.12)');
+      plateLine([[sd * 44, -50], [sd * 74, -40]], 'rgba(255,255,255,.4)', 1.6); bolts(sd * 52, -42, sd * 68, -37, 2, 2); }
+    // head: muzzle, whisker dots, nose shine, brow plates
+    ctx.fillStyle = 'rgba(20,10,6,.65)'; for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(sd * (13 + i * 5), 70 + (i % 2) * 4, 1.4, 0, 6.3); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-4, 73, 3.2, 1.8, -.4, 0, 6.3); ctx.fill();
+    for (const sd of [-1, 1]) { glowRing(sd * 18, 50, 8, rage ? 'rgba(255,70,60,.5)' : 'rgba(255,220,80,.45)');
+      plateLine([[sd * 8, 40], [sd * 28, 36]], 'rgba(20,10,6,.7)', 2.4); }
+    // arm pistons with joints
+    for (const sd of [-1, 1]) { ctx.fillStyle = '#c8d0d8'; ctx.fillRect(sd * 84 - 4, 8, 8, 18); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.strokeRect(sd * 84 - 4, 8, 8, 18);
+      bolt(sd * 84, 17, 2.2); vent(sd * 84 - 16, -2, 10, 14, 3);
+      dmgPart(sd < 0 ? 'armL' : 'armR', sd * 84, 24, 22); }
+    // ears: inner ridges + bolts
+    for (const sd of [-1, 1]) { ctx.strokeStyle = 'rgba(20,10,6,.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(sd * 50, -58, 16, 0, 6.3); ctx.stroke(); bolt(sd * 50, -74, 2); }
+    if (a === 'possum') {   // segmented tail rings
+      ctx.strokeStyle = 'rgba(120,50,70,.75)'; ctx.lineWidth = 2.4; for (let i = 0; i < 6; i++) { const y = -86 - i * 12, x = 12 + i * 2.2 + Math.sin(t * 4) * i * 1.6; ctx.beginPath(); ctx.moveTo(x - 7, y + 2); ctx.lineTo(x + 7, y - 2); ctx.stroke(); }
+    } else {   // bear: fur tufts on the crown + chest fur lines
+      ctx.fillStyle = 'rgba(40,20,10,.35)'; for (let i = 0; i < 5; i++) { const x = -32 + i * 16; ctx.beginPath(); ctx.moveTo(x - 6, -62); ctx.lineTo(x, -72); ctx.lineTo(x + 6, -62); ctx.closePath(); ctx.fill(); }
+    }
+    dmgPart('vault', 0, 0, 40);
+  }
   ctx.restore();
 }
 function drawMilitaryFx(t) {
   const b = g.boss; if (!b || b.kind === 'mini' || b.dying > 0) return;
-  const P = b.parts, x = b.x, y = b.y + b.sinkY, k = BS;
+  const P = b.parts, x = b.x, y = b.y + b.sinkY, k = BS * bossFit(b);
   for (const sd of [-1, 1]) searchlight(x + sd * 60 * k, y + 30 * k, t, sd > 0 ? 2 : 0, 330);   // sweep the river from the shoulders
   // smoke stacks puff (screen space particles)
   if (Math.random() < .5) for (const sd of [-1, 1]) if (Math.random() < .35) spark(x + sd * 50 * k, y - 98 * k, (Math.random() - .5) * 14, -40 - Math.random() * 30, 1.4, 7 + Math.random() * 5, 'rgba(70,68,64,.45)', { grav: -18 });
@@ -3262,6 +3433,7 @@ function drawBoss(t) {
   let sc = 1;
   if (b.dying && b.stage === undefined) sc = mini ? .92 + .08 * Math.max(0, b.dying / 3) : .9 + .1 * Math.max(0, b.dying / 3.6);
   if (b.intro > 0 && !mini) sc *= .72 + .28 * (b.loom || 0);
+  sc *= bossFit(b);   // v10: fit the wings / shell inside the playfield
   ctx.translate(bx, by); ctx.scale(sc, sc); ctx.translate(-bspr.bx, -bspr.by);
   ctx.drawImage(bspr.F, bspr.bx - bspr.hw, bspr.by - bspr.up, bspr.hw * 2, bspr.up + bspr.dn);
   // glows (replayed live, additive, never outlined)
@@ -3276,33 +3448,26 @@ function drawBoss(t) {
 }
 const isAnyMini = b => !!b && (b.kind === 'mini' || !!b.miniBoss);
 function drawBossBar(t) {
-  const b = g.boss; if (!b) return;
-  if (isAnyMini(b)) {   // v9: slim mini-boss meter: name on a thin health bar at the top, gone when the mini-boss dies
-    const P = b.parts, mini = b.kind === 'mini';
-    const hp = mini ? P.body.hp + P.nozzle.hp : Object.values(P).reduce((a, q) => a + q.hp, 0), max = mini ? P.body.max + P.nozzle.max : Object.values(P).reduce((a, q) => a + q.max, 0);
-    const f = b.dying ? 0 : clamp(hp / max, 0, 1), x0 = 70, w = W - 140, y0 = 14, h = 16;
-    ctx.save();
-    ctx.fillStyle = 'rgba(15,10,6,.8)'; ctx.beginPath(); ctx.roundRect(x0 - 4, y0 - 4, w + 8, h + 8, 8); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
-    ctx.fillStyle = '#2a0c08'; ctx.fillRect(x0, y0, w, h);
-    const bg = ctx.createLinearGradient(x0, 0, x0 + w, 0); bg.addColorStop(0, '#2ab0ff'); bg.addColorStop(1, '#7dffea');
-    ctx.fillStyle = bg; ctx.fillRect(x0, y0, w * f, h);
-    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0, y0, w * f, 4);
-    ctx.strokeStyle = '#d9c9a5'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, w, h);
-    const nm = (mini ? 'SLORPO' : (MINI_NAMES[b.animal] || (b.stage !== undefined ? STAGES[b.stage].name : 'MINI-BOSS'))) + ' - MINI-BOSS';
-    outlined(nm, W / 2, y0 + h / 2 + 1, 12, '#fff6d0', INK, 'center', 3.5);
-    ctx.restore();
-    return;
-  }
-  const P = b.parts, mini = b.kind === 'mini', hp = mini ? P.body.hp + P.nozzle.hp : Object.values(P).reduce((a, q) => a + q.hp, 0), max = mini ? P.body.max + P.nozzle.max : Object.values(P).reduce((a, q) => a + q.max, 0), f = b.dying ? 0 : hp / max;
-  const x0 = 26, w = W - 52, y0 = 12, introMax = mini ? 3 : 3.4;
-  ctx.fillStyle = 'rgba(15,10,6,.85)'; ctx.beginPath(); ctx.roundRect(x0 - 6, y0 - 4, w + 12, 44, 10); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-  outlined(mini ? 'SLORPO - MECH RACCOON HAULER (RARE MINI-BOSS)' : (b.stage !== undefined ? STAGES[b.stage].title : 'ZARGLOOP - ALIEN MECH BIRD'), W / 2, y0 + 9, 13, (mini ? b.phase === 2 : b.phase === 3) ? '#ff8a8a' : '#ffe08a', INK, 'center', 4);
-  ctx.fillStyle = '#2a0c08'; ctx.fillRect(x0, y0 + 20, w, 14);
-  const bg = ctx.createLinearGradient(x0, 0, x0 + w, 0); if (mini) { bg.addColorStop(0, '#2ab0ff'); bg.addColorStop(1, '#7dffea'); } else { bg.addColorStop(0, '#ff2a1a'); bg.addColorStop(1, '#ffb02e'); }
-  ctx.fillStyle = bg; ctx.fillRect(x0, y0 + 20, w * (b.intro > 0 ? 1 - b.intro / introMax : f), 14);
-  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0, y0 + 20, w * f, 4);
-  ctx.strokeStyle = '#d9c9a5'; ctx.lineWidth = 2; ctx.strokeRect(x0, y0 + 20, w, 14);
-  if (false) for (let i = 1; i < 3; i++) { const px = x0 + w * (i === 1 ? P.core.max / max : (P.core.max + P.turretL.max) / max); ctx.fillStyle = INK; ctx.fillRect(px - 1, y0 + 20, 3, 14); }
+  const b = g.boss; if (!b || b.dying > 0 && false) return;
+  // v10: every boss (mini-boss or level boss) gets ONE slim bar at the top: its name on a thin health bar, gone when it dies
+  const P = b.parts, mini = b.kind === 'mini', isMini = isAnyMini(b);
+  const hp = mini ? P.body.hp + P.nozzle.hp : Object.values(P).reduce((a, q) => a + (q.soft ? 0 : q.hp), 0), max = mini ? P.body.max + P.nozzle.max : Object.values(P).reduce((a, q) => a + (q.soft ? 0 : q.max), 0);
+  const f = b.dying ? 0 : clamp(hp / max, 0, 1), x0 = 70, w = W - 140, y0 = 14, h = 16;
+  ctx.save();
+  ctx.fillStyle = 'rgba(15,10,6,.8)'; ctx.beginPath(); ctx.roundRect(x0 - 4, y0 - 4, w + 8, h + 8, 8); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = '#2a0c08'; ctx.fillRect(x0, y0, w, h);
+  const bg = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+  if (isMini) { bg.addColorStop(0, '#2ab0ff'); bg.addColorStop(1, '#7dffea'); } else { bg.addColorStop(0, '#ff2a1a'); bg.addColorStop(1, '#ffb02e'); }
+  ctx.fillStyle = bg; ctx.fillRect(x0, y0, w * f, h);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0, y0, w * f, 4);
+  ctx.strokeStyle = '#d9c9a5'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, w, h);
+  let nm;
+  if (isMini) nm = (mini ? 'SLORPO' : (MINI_NAMES[b.animal] || (b.stage !== undefined ? STAGES[b.stage].name : 'MINI-BOSS'))) + ' - MINI-BOSS';
+  else nm = b.stage !== undefined ? STAGES[b.stage].title : 'ZARGLOOP - ALIEN MECH BIRD';
+  const rage = mini ? b.phase === 2 : b.phase === 3;
+  const sz = fitFont(nm, 12, w - 16); outlined(nm, W / 2, y0 + h / 2 + 1, sz, rage ? '#ff9a9a' : '#fff6d0', INK, 'center', 3.5);
+  ctx.restore();
+  if (mini && b.ext > .5) { const N = b.nz, f2 = P.nozzle.hp / P.nozzle.max; ctx.fillStyle = '#111'; ctx.fillRect(N.x - 20, N.y - 36, 40, 6); ctx.fillStyle = f2 > .5 ? '#7dff5a' : f2 > .25 ? '#ffd24a' : '#ff4a3a'; ctx.fillRect(N.x - 19, N.y - 35, 38 * f2, 4); }
 }
 function drawSaucerIcon(x, y, s, t) {   // ZARGLOOP icon: the alien MECH BIRD
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -3325,20 +3490,33 @@ function drawHaulerIcon(x, y, s, t, hose) {
   ctx.beginPath(); ctx.arc(0, 12, 36, 0, 6.3); ctx.fillStyle = '#9fe0ff'; ctx.fill(); ctx.lineWidth = 10; ctx.stroke(); ctx.save(); ctx.translate(0, 4); ctx.scale(1.1, 1.1); drawCyclops(0, 8, t, 'happy', 0); ctx.restore();
   ctx.restore();
 }
+function fitFont(text, size, maxW, weight) {   // v10: shrink text until it fits maxW. Measure in the font outlined() actually draws with (Arial Black), incl. the ink outline
+  const F = sz => 'bold ' + sz + 'px "Arial Black", Impact, "DejaVu Sans", sans-serif';
+  let sz = size; ctx.font = F(sz);
+  while (sz > 8 && ctx.measureText(text).width + Math.min(10, sz * .22) > maxW) { sz -= .5; ctx.font = F(sz); }
+  return sz;
+}
 function drawBanner(t) {
   const B = g.banner; if (!B) return;
-  const a = clamp(Math.min(B.t / .25, (B.max - B.t) / .4), 0, 1), y = 300;
+  const a = clamp(Math.min(B.t / .25, (B.max - B.t) / .4), 0, 1), y = 300, M = 22;   // v10: safe side margins so nothing is cut off
   ctx.save(); ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(10,6,4,.75)'; ctx.fillRect(0, y - 54, W, 108);
   ctx.save(); ctx.beginPath(); ctx.rect(0, y - 54, W, 12); ctx.rect(0, y + 42, W, 12); ctx.clip();
   for (let x = -40 + (t * 80) % 40; x < W + 40; x += 40) { ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(x, y - 54); ctx.lineTo(x + 20, y - 54); ctx.lineTo(x + 10, y + 54); ctx.lineTo(x - 10, y + 54); ctx.fill(); }
   ctx.restore();
   const flash = Math.floor(t * 6) % 2 === 0;
-  outlined(B.text, W / 2, y - 8, 46, flash ? '#ff4a2e' : '#ffe08a', INK, 'center', 10);
-  ctx.font = '900 16px Trebuchet MS, Arial, sans-serif';
-  if (B.sub && ctx.measureText(B.sub).width > W - 44 && B.sub.includes(' TO ')) {   // v7: long boss warnings wrap onto two lines
-    const k = B.sub.indexOf(' TO '); outlined(B.sub.slice(0, k), W / 2, y + 20, 15, '#fff', INK, 'center', 5); outlined(B.sub.slice(k + 1), W / 2, y + 38, 15, '#fff', INK, 'center', 5);
-  } else outlined(B.sub, W / 2, y + 28, 16, '#fff', INK, 'center', 5);
+  const ts = fitFont(B.text, 46, W - 2 * M); outlined(B.text, W / 2, y - 8, ts, flash ? '#ff4a2e' : '#ffe08a', INK, 'center', Math.min(10, ts * .22));
+  if (B.sub) {
+    ctx.font = 'bold 16px "Arial Black", Impact, "DejaVu Sans", sans-serif';
+    if (ctx.measureText(B.sub).width + 5 <= W - 2 * M) outlined(B.sub, W / 2, y + 28, 16, '#fff', INK, 'center', 5);
+    else {   // v10: long boss warnings wrap onto two balanced lines, each scaled to fit
+      const words = B.sub.split(' '); let best = 1, bd = 1e9;
+      for (let k = 1; k < words.length; k++) { const l1 = words.slice(0, k).join(' '), l2 = words.slice(k).join(' '); const d = Math.abs(l1.length - l2.length); if (d < bd) { bd = d; best = k; } }
+      const l1 = words.slice(0, best).join(' '), l2 = words.slice(best).join(' ');
+      const s1 = fitFont(l1, 16, W - 2 * M), s2 = fitFont(l2, 16, W - 2 * M), sz = Math.min(s1, s2);
+      outlined(l1, W / 2, y + 20, sz, '#fff', INK, 'center', 5); outlined(l2, W / 2, y + 39, sz, '#fff', INK, 'center', 5);
+    }
+  }
   ctx.restore();
 }
 function drawCountdown() {
