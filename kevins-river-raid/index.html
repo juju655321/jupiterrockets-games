@@ -19,6 +19,24 @@
   #bomb small{display:block;font-size:12px;margin-top:2px;color:#ffd24a}
   @media (orientation:landscape){#bomb{left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px)}}
   @media (pointer:coarse){.tbtn{display:flex}}
+  /* v8: AUTO-FIRE toggle */
+  #autoTop{top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 122px)}
+  #autoTop.on,#auto.on{background:#1f7a3a;border-color:#0d3a1a;color:#eafff0;box-shadow:0 0 14px 3px rgba(120,255,160,.75)}
+  #auto{display:none;position:fixed;z-index:6;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:72px;height:58px;padding:0;border-radius:16px;border:4px solid #1a0f08;background:#2b1a0e;color:#fff;font:900 13px/1 "Arial Black",Impact,sans-serif;letter-spacing:.5px;text-shadow:0 2px 0 #1a0f08;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;opacity:.95;box-shadow:0 4px 0 #1a0f08,0 0 18px rgba(0,0,0,.5);
+    right:calc(max(14px,env(safe-area-inset-right)) + 114px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 23px)}
+  #auto .sw{position:relative;display:block;width:46px;height:20px;border-radius:10px;background:#4a3a2c;border:2px solid #1a0f08;box-sizing:border-box}
+  #auto .sw i{position:absolute;top:1px;left:1px;width:14px;height:14px;border-radius:50%;background:#c9c9c9;transition:left .15s,background .15s}
+  #auto.on .sw{background:#7dff9e}
+  #auto.on .sw i{left:27px;background:#fff}
+  #auto .st{font-size:11px;color:#ffd0c0}
+  #auto.on .st{color:#b8ffc8}
+  @media (pointer:coarse){#auto{display:flex}#autoTop{display:none}}
+  body.touch #auto{display:flex}
+  body.touch #autoTop{display:none}
+  @media (orientation:landscape){#auto{right:calc(max(14px,env(safe-area-inset-right)) + 24px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 130px)}}
+  #fire.auto{box-shadow:0 4px 0 #1a0f08,0 0 0 5px #b8ffc8,0 0 30px 10px rgba(125,255,158,.85)}
+  #fire.auto::after{content:'AUTO';position:absolute;top:-12px;left:50%;transform:translateX(-50%);font:900 11px/1 "Arial Black",Impact,sans-serif;color:#0d3a1a;background:#b8ffc8;border:2px solid #0d3a1a;border-radius:8px;padding:3px 6px;text-shadow:none}
+  #fire{position:fixed}
   body.touch .tbtn{display:flex}
 </style>
 </head>
@@ -27,7 +45,9 @@
   <canvas id="c" width="540" height="800" tabindex="0"></canvas>
 </div>
 <button id="mute" class="btn" tabindex="-1" title="Mute / unmute music (M)">MUSIC: ON</button>
+<button id="autoTop" class="btn" tabindex="-1" title="Auto-fire on / off (F)" aria-pressed="false">AUTO: OFF</button>
 <button id="fire" class="tbtn" tabindex="-1" aria-label="Fire">FIRE</button>
+<button id="auto" class="atog" tabindex="-1" role="switch" aria-checked="false" aria-label="Auto-fire"><span>AUTO</span><span class="sw"><i></i></span><span class="st">OFF</span></button>
 <button id="boost" class="tbtn" tabindex="-1" aria-label="Boost">BOOST</button>
 <button id="bomb" class="tbtn" tabindex="-1" aria-label="Bomb">BOMB<small>x1</small></button>
 <audio id="music" preload="none"></audio>
@@ -269,6 +289,26 @@ const sfx = {
   bigboom() { noise(1.6, .35); tone(90, 1.5, 'sawtooth', .16, 20); tone(50, 1.6, 'sine', .26, 20); [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'square', .05, null, 1 + i * .12)); }
 };
 
+// ---------------------------------------------------------------- v8: AUTO-FIRE toggle (saved, default OFF)
+const AF_KEY = 'kr_autofire_v1';
+let autoFire = false; try { autoFire = localStorage.getItem(AF_KEY) === '1'; } catch (_) {}
+const autoTopBtn = document.getElementById('autoTop'), autoBtn = document.getElementById('auto');
+function syncAuto() {
+  autoTopBtn.textContent = autoFire ? 'AUTO: ON' : 'AUTO: OFF'; autoTopBtn.classList.toggle('on', autoFire); autoTopBtn.setAttribute('aria-pressed', autoFire ? 'true' : 'false');
+  autoBtn.classList.toggle('on', autoFire); autoBtn.setAttribute('aria-checked', autoFire ? 'true' : 'false'); autoBtn.querySelector('.st').textContent = autoFire ? 'ON' : 'OFF';
+  fireBtn.classList.toggle('auto', autoFire);
+}
+function setAuto(v) { autoFire = !!v; try { localStorage.setItem(AF_KEY, autoFire ? '1' : '0'); } catch (_) {} syncAuto(); if (typeof tone === 'function') tone(autoFire ? 990 : 520, .08, 'square', .06); }
+function toggleAuto() { setAuto(!autoFire); }
+const autoFireActive = () => autoFire && g.mode === 'play' && !g.cd && !howto;
+for (const el of [autoTopBtn, autoBtn]) {
+  el.addEventListener('mousedown', e => e.preventDefault());
+  el.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.pointerType !== 'mouse') document.body.classList.add('touch'); });
+  el.addEventListener('click', e => { e.stopPropagation(); startAudio(); toggleAuto(); el.blur(); });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+syncAuto();
+
 // ---------------------------------------------------------------- input
 // Everything funnels into one action set: steer (x,y), fire, boost, boom.
 //   Keyboard : arrows / WASD steer, SPACE (or J) fire, SHIFT (or K) boost, B or X boom, P / Esc pause, M music, Enter start
@@ -317,11 +357,12 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (howto) { e.preventDefault(); startAudio(); if (!e.repeat && !['shift', 'control', 'alt', 'meta'].includes((e.key || '').toLowerCase())) closeHowTo(); return; }
   const a = actOf(e), k = (e.key || '').toLowerCase();
-  if (!a && !['enter', 'p', 'escape', 'm', 'h'].includes(k)) return;
+  if (!a && !['enter', 'p', 'escape', 'm', 'h', 'f'].includes(k)) return;
   e.preventDefault(); lastInput = 'key'; startAudio();
   if (e.repeat) return;
   if (a === 'up' || a === 'down' || a === 'left' || a === 'right') mouseFollow = false;
   if (k === 'm') { setMute(!muted); return; }
+  if (k === 'f') { toggleAuto(); return; }
   if (k === 'h') { if (g.mode === 'title') openHowTo('title', false); else if (g.mode === 'play' || g.mode === 'pause') openHowTo('pause', false); return; }
   if (k === 'enter' || a === 'fire') { if (g.mode !== 'play') advance(); }
   else if (k === 'p' || k === 'escape') togglePause();
@@ -408,7 +449,7 @@ function readInput() {
   if (!dx && !dy && (PAD.dx || PAD.dy)) { dx = PAD.dx; dy = PAD.dy; mouseFollow = false; lastInput = 'pad'; }
   if (!dx && !dy && steer) { dx = clamp((steer.tx - g.px) / 14, -1, 1); dy = clamp((steer.ty - g.py) / 14, -1, 1); fast = true; }
   else if (!dx && !dy && mouseFollow) { dx = clamp((mouseX - g.px) / 14, -1, 1); dy = clamp((mouseY - g.py) / 14, -1, 1); fast = true; }
-  const fire = KH('fire') || PAD.fire || mouseDown || fireHeld || fingers > 0;
+  const fire = KH('fire') || PAD.fire || mouseDown || fireHeld || fingers > 0 || autoFireActive();   // v8: AUTO-FIRE (only while actually flying)
   const boost = KH('boost') || PAD.boost || boostHeld;
   if (PAD.fire || PAD.boost) lastInput = 'pad';
   return { dx, dy, fire, boost, fast };
@@ -418,7 +459,8 @@ KR.padPress = n => {
   setTimeout(() => { if (!muted && (music.paused || !actx || actx.state !== 'running') && window.JRGamepad) JRGamepad.toast('Press any key or click once to turn the sound on'); }, 700);
   if (howto) { closeHowTo(); return; }
   if (n === 'create') { if (g.mode === 'title') openHowTo('title', false); else if (g.mode === 'play' || g.mode === 'pause') openHowTo('pause', false); return; }
-  if (n === 'options') togglePause();
+  if (n === 'r3') { toggleAuto(); return; }   // v8: R3 / right-stick click = AUTO-FIRE on / off
+  else if (n === 'options') togglePause();
   else if (n === 'back' || n === 'l1') { if (g.mode === 'play') useBomb(); }
   else if (g.mode !== 'play') advance();
 };
@@ -1263,6 +1305,7 @@ function drawHowTo(h) {
     y = 262;
     htKey(kx, y, 30, 28, 'B', A === 3, tt); htKey(kx + 36, y, 30, 28, 'X', A === 3, tt); htArrow(kx + 76, y + 14, kx + 100, y + 14, '#ffd24a', tt); htLabel('BOOM!', kx + 108, y + 14, 17, A === 3 ? '#fff' : '#ffd24a', 'left');
     htKey(kx + 196, y, 30, 28, 'P', A === 4, tt); htKey(kx + 232, y, 44, 28, 'ESC', A === 4, tt, 12); htArrow(kx + 284, y + 14, kx + 306, y + 14, '#d6b8ff', tt); htLabel('PAUSE', kx + 312, y + 14, 15, A === 4 ? '#ffe08a' : '#d6b8ff', 'left');
+    htKey(kx + 368, y, 28, 28, 'F', A === 5, tt); htArrow(kx + 400, y + 14, kx + 414, y + 14, '#7dff9e', tt); htLabel('AUTO-FIRE', kx + 418, y + 8, 13, A === 5 ? '#ffe08a' : '#7dff9e', 'left'); htLabel('on / off', kx + 418, y + 22, 10, '#fff', 'left');
     // mouse
     const mx = 446, my = 178; ctx.save(); ctx.translate(mx, my);
     ctx.beginPath(); ctx.roundRect(-26, -38, 52, 80, 24); ctx.fillStyle = '#e8ecf2'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
@@ -1301,6 +1344,7 @@ function drawHowTo(h) {
     R('OPTIONS', 'PAUSE', 408, 390, cx + 54, cy - 26, '#d6b8ff', A === 4);
     R('\u25CB CIRCLE', 'BOOM', 408, 428, cx + 100, cy + 5, '#ff7a7a', A === 3);
     R('\u2715 CROSS', 'FIRE (hold)', 408, 476, cx + 82, cy + 28, '#8ab8ff', A === 1);
+    htLabel('R3 (stick click) = AUTO-FIRE on/off', W - 26, 508, 11, '#7dff9e', 'right');
     htLegend(522, 252, tt, 12);
   } else {
     // ---- TOUCH (phone first)
@@ -1330,9 +1374,11 @@ function drawHowTo(h) {
     C('BOOST', 'speed up (burns seeds)', 320, '#6fd8ff', px + 56, py + ph - 38, A % 3 === 0);
     C('BOMB', 'BOOM! clears the screen', 392, '#ffd24a', px + 100, py + ph - 38, A % 3 === 1);
     htLabel('2nd finger shoots while you steer', 250, 436, 12, '#cfd8e2', 'left');
+    htLabel('AUTO switch: ON = Kevin shoots by himself', 250, 452, 12, '#7dff9e', 'left');
+    ctx.save(); ctx.beginPath(); ctx.roundRect(px + pw - 76, py + ph - 62, 26, 20, 6); ctx.fillStyle = '#2b1a0e'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = A % 3 === 2 ? '#fff' : INK; ctx.stroke(); htLabel('AUTO', px + pw - 63, py + ph - 52, 7, '#7dff9e', 'center'); ctx.restore();
     // controller line
     ctx.beginPath(); ctx.roundRect(14, 462, W - 28, 50, 12); ctx.fillStyle = 'rgba(22,15,9,.86)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    htLabel('Got a controller? \u2715 fire  R2 boost  \u25CB / L1 BOOM', W / 2, 479, 14, '#ff9ad0', 'center'); htLabel('Left stick moves  Options pauses  Create = this help', W / 2, 499, 13, '#fff', 'center');
+    htLabel('Got a controller? \u2715 fire  R3 auto-fire  R2 boost  \u25CB / L1 BOOM', W / 2, 479, 14, '#ff9ad0', 'center'); htLabel('Left stick moves  Options pauses  Create = this help', W / 2, 499, 13, '#fff', 'center');
     htLegend(520, 252, tt, 13);
   }
   if (Math.floor(tt * 2) % 2 === 0 || t < 1) htLabel(touch ? 'TAP ANYWHERE TO CLOSE' : (h.thenStart ? 'ANY KEY / CLICK / PAD = CLOSE + FLY!' : 'PRESS ANY KEY / CLICK / PAD TO CLOSE'), W / 2, 788, touch ? 17 : 15, '#ffe08a', 'center');
@@ -3144,8 +3190,8 @@ function drawEnd(win) {
 }
 function hintText() {
   const coarse = document.body.classList.contains('touch') || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
-  if (coarse && lastInput !== 'pad') return 'HOLD FIRE or TAP   BOMB = boom';
-  return { key: 'SPACE fire   SHIFT boost   B boom', mouse: 'CLICK fire   RIGHT-CLICK boom', touch: 'HOLD FIRE or TAP   BOMB = boom', pad: '\u2715 fire   R2 boost   \u25CB / L1 boom' }[lastInput] || 'SPACE fire';
+  if (coarse && lastInput !== 'pad') return 'HOLD FIRE or TAP   AUTO = auto-fire   BOMB = boom';
+  return { key: 'SPACE fire   F auto-fire   SHIFT boost   B boom', mouse: 'CLICK fire   RIGHT-CLICK boom', touch: 'HOLD FIRE or TAP   AUTO = auto-fire   BOMB = boom', pad: '\u2715 fire   R3 auto-fire   R2 boost   \u25CB / L1 boom' }[lastInput] || 'SPACE fire';
 }
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -3218,6 +3264,7 @@ KR.toSy = toSy; KR.kevinWy = kevinWy; KR.music = music;
 KR.isMuted = () => muted;
 KR.jukebox = jukebox; KR.tracks = TRACKS; KR.nextTrack = () => { advanceTrack(); };
 KR.audio = () => ({ ctx: actx ? actx.state : 'none', musicPaused: music.paused, musicTime: music.currentTime });
+KR.autoFire = () => autoFire; KR.autoFireActive = autoFireActive; KR.setAuto = setAuto;
 KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, boostHeld, mouseDown });
 KR.useBomb = useBomb; KR.weapons = WEAPONS;
 KR.give = (w, lvl) => { g.weapon = w; g.wlvl = lvl || 1; };
@@ -3406,7 +3453,7 @@ window.KR = KR;
 (function () {
   'use strict';
   var GP = window.JRGamepad, G = window.KR; if (!GP || !G) return;
-  var prev = {}, EDGE = ['confirm', 'r2', 'r1', 'square', 'back', 'l1', 'options', 'create'];
+  var prev = {}, EDGE = ['confirm', 'r2', 'r1', 'square', 'back', 'l1', 'options', 'create', 'r3'];
   function zero() { var p = G.pad; p.dx = 0; p.dy = 0; p.fire = false; p.boost = false; prev = {}; }
   GP.init({
     bar: 'tl', stickDirs: false,
@@ -3419,7 +3466,7 @@ window.KR = KR;
       p.fire = !!(h.confirm || h.square);
       p.boost = !!(h.r2 || h.r1 || h.l2);
       for (var i = 0; i < EDGE.length; i++) { var n = EDGE[i]; if (h[n] && !prev[n]) G.padPress(n); prev[n] = !!h[n]; }
-      GP.setPrompts([['dpad', 'Fly'], ['confirm', 'Fire'], ['r2', 'Boost'], ['back', 'Boom'], ['options', 'Pause'], ['create', 'Help']]);
+      GP.setPrompts([['dpad', 'Fly'], ['confirm', 'Fire'], ['r2', 'Boost'], ['back', 'Boom'], ['options', 'Pause'], ['create', 'Help'], ['r3', 'Auto-fire']]);
     },
     onDisconnect: zero
   });
