@@ -3808,6 +3808,10 @@ function drawLevelWeather(front) {
   const f = LV().feat, t = g.t, bottom = H - HUD + 4;
   if (front === 'eyes') front = true;
   if (!front) {
+    if (g.boss && (f === 'bog' || f === 'finale' || curLevel === 4)) {   // v10c: during boss fights the lightning flash lights the river UNDER the boss, so the boss stays opaque
+      const cyc = (t * .37 + curLevel) % 1;
+      if (cyc < .06) { ctx.fillStyle = 'rgba(235,240,255,' + (.45 * (1 - cyc / .06)) + ')'; ctx.fillRect(0, 0, W, bottom); }
+    }
     if (f === 'rapids') {   // bright foam streaks racing downstream (pre-rendered tile, blitted and clipped to the river)
       if (!nightSprites.foam) {
         const TW = 540, THH = 600, [c, x] = mkCanvas(TW, THH), R = mulberry(777);
@@ -3899,7 +3903,8 @@ function drawLevelWeather(front) {
       for (let i = 0; i < n; i++) { const sp = 900 + hash(i, 5) * 300, sx = (hash(i, 3) * W + t * 120) % W, sy = (hash(i, 7) * bottom + t * sp) % bottom; ctx.moveTo(sx, sy); ctx.lineTo(sx - 5, sy + 18 + hash(i, 9) * 10); }
       ctx.stroke();
       const cyc = (t * .37 + curLevel) % 1;   // lightning flash
-      if (cyc < .06) { ctx.fillStyle = 'rgba(235,240,255,' + (.45 * (1 - cyc / .06)) + ')'; ctx.fillRect(0, 0, W, bottom);
+      if (cyc < .06 && !g.boss) {   // v10c: no full-screen flash over a boss fight (it washed BRUISER out on L4)
+        ctx.fillStyle = 'rgba(235,240,255,' + (.45 * (1 - cyc / .06)) + ')'; ctx.fillRect(0, 0, W, bottom);
         if (f === 'bog') { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.beginPath(); let bx = W * (.25 + .5 * hash(Math.floor(t * .37 + curLevel), 3)), by = 0; ctx.moveTo(bx, by); for (let k = 0; k < 6; k++) { bx += (hash(k, 11) - .5) * 60; by += 40; ctx.lineTo(bx, by); } ctx.stroke(); } }
     }
     if (f === 'finale') {   // storm clouds rolling over the sunset lake
