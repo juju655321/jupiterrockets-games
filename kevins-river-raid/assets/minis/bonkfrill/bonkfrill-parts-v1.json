@@ -1,0 +1,480 @@
+{
+  "boss": "BONKFRILL",
+  "title": "BONKFRILL - MECH TRICERATOPS",
+  "concept": "A tank-like mech triceratops with drill-bit horns, a riveted shield frill and a gatling turret bolted on its back.",
+  "version": 1,
+  "sprite": {
+    "file": "bonkfrill-v1.png",
+    "file@2x": "bonkfrill-v1@2x.png",
+    "size": [
+      512,
+      512
+    ],
+    "size@2x": [
+      1024,
+      1024
+    ],
+    "origin": [
+      256,
+      256
+    ],
+    "damagedFile": "bonkfrill-damaged-v1.png",
+    "damagedFile@2x": "bonkfrill-damaged-v1@2x.png"
+  },
+  "facing": "down (+y, toward the player)",
+  "drawOrder": [
+    "tail",
+    "legL",
+    "legR",
+    "body",
+    "armL",
+    "armR",
+    "back",
+    "jaw",
+    "head"
+  ],
+  "notes": "Coordinates are in the 512px sprite (double them for @2x). Draw each part with its top-left at offset to rebuild the rest pose. To animate, rotate a part by idle.rotateDeg * s about pivotInSprite and shift it by (offsetX, offsetY) * s, where s = sin(2*pi*cyclesPerLoop*t + phaseRad) and t runs 0..1 over the loop (oneSided parts use 0.5 + 0.5*s). A child (jaw) moves with its parent (head) first.",
+  "parts": [
+    {
+      "id": "tail",
+      "label": "MORTAR TAIL",
+      "parent": "body",
+      "z": 0,
+      "shootable": true,
+      "files": {
+        "normal": "parts/bonkfrill-tail-v1.png",
+        "damaged": "parts/bonkfrill-tail-damaged-v1.png",
+        "normal@2x": "parts/bonkfrill-tail-v1@2x.png",
+        "damaged@2x": "parts/bonkfrill-tail-damaged-v1@2x.png"
+      },
+      "size": [
+        88,
+        166
+      ],
+      "size@2x": [
+        172,
+        326
+      ],
+      "offset": [
+        212,
+        25
+      ],
+      "offset@2x": [
+        426,
+        53
+      ],
+      "pivotInSprite": [
+        256,
+        166
+      ],
+      "pivotInPart": [
+        44,
+        141
+      ],
+      "pivotInPart@2x": [
+        86,
+        279
+      ],
+      "idle": {
+        "rotateDeg": 5.16,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legL",
+      "label": "LEFT HIND LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/bonkfrill-legL-v1.png",
+        "damaged": "parts/bonkfrill-legL-damaged-v1.png",
+        "normal@2x": "parts/bonkfrill-legL-v1@2x.png",
+        "damaged@2x": "parts/bonkfrill-legL-damaged-v1@2x.png"
+      },
+      "size": [
+        86,
+        130
+      ],
+      "size@2x": [
+        168,
+        255
+      ],
+      "offset": [
+        108,
+        137
+      ],
+      "offset@2x": [
+        218,
+        277
+      ],
+      "pivotInSprite": [
+        184,
+        193
+      ],
+      "pivotInPart": [
+        76,
+        56
+      ],
+      "pivotInPart@2x": [
+        150,
+        109
+      ],
+      "idle": {
+        "rotateDeg": -2.86,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legR",
+      "label": "RIGHT HIND LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/bonkfrill-legR-v1.png",
+        "damaged": "parts/bonkfrill-legR-damaged-v1.png",
+        "normal@2x": "parts/bonkfrill-legR-v1@2x.png",
+        "damaged@2x": "parts/bonkfrill-legR-damaged-v1@2x.png"
+      },
+      "size": [
+        101,
+        129
+      ],
+      "size@2x": [
+        184,
+        253
+      ],
+      "offset": [
+        318,
+        138
+      ],
+      "offset@2x": [
+        638,
+        279
+      ],
+      "pivotInSprite": [
+        328,
+        193
+      ],
+      "pivotInPart": [
+        10,
+        55
+      ],
+      "pivotInPart@2x": [
+        18,
+        107
+      ],
+      "idle": {
+        "rotateDeg": 2.86,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 3.142,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "body",
+      "label": "HULL",
+      "parent": null,
+      "z": 2,
+      "shootable": false,
+      "files": {
+        "normal": "parts/bonkfrill-body-v1.png",
+        "damaged": "parts/bonkfrill-body-damaged-v1.png",
+        "normal@2x": "parts/bonkfrill-body-v1@2x.png",
+        "damaged@2x": "parts/bonkfrill-body-damaged-v1@2x.png"
+      },
+      "size": [
+        242,
+        219
+      ],
+      "size@2x": [
+        479,
+        434
+      ],
+      "offset": [
+        141,
+        135
+      ],
+      "offset@2x": [
+        285,
+        272
+      ],
+      "pivotInSprite": [
+        256,
+        256
+      ],
+      "pivotInPart": [
+        115,
+        121
+      ],
+      "pivotInPart@2x": [
+        227,
+        240
+      ],
+      "idle": {
+        "rotateDeg": 0.57,
+        "offsetX": 0.0,
+        "offsetY": 2.25,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armL",
+      "label": "LEFT STOMPER",
+      "parent": "body",
+      "z": 3,
+      "shootable": true,
+      "files": {
+        "normal": "parts/bonkfrill-armL-v1.png",
+        "damaged": "parts/bonkfrill-armL-damaged-v1.png",
+        "normal@2x": "parts/bonkfrill-armL-v1@2x.png",
+        "damaged@2x": "parts/bonkfrill-armL-damaged-v1@2x.png"
+      },
+      "size": [
+        87,
+        134
+      ],
+      "size@2x": [
+        169,
+        255
+      ],
+      "offset": [
+        108,
+        241
+      ],
+      "offset@2x": [
+        218,
+        484
+      ],
+      "pivotInSprite": [
+        185.8,
+        283
+      ],
+      "pivotInPart": [
+        77.8,
+        42
+      ],
+      "pivotInPart@2x": [
+        153.6,
+        82
+      ],
+      "idle": {
+        "rotateDeg": -3.44,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 3.142,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armR",
+      "label": "RIGHT STOMPER",
+      "parent": "body",
+      "z": 3,
+      "shootable": true,
+      "files": {
+        "normal": "parts/bonkfrill-armR-v1.png",
+        "damaged": "parts/bonkfrill-armR-damaged-v1.png",
+        "normal@2x": "parts/bonkfrill-armR-v1@2x.png",
+        "damaged@2x": "parts/bonkfrill-armR-damaged-v1@2x.png"
+      },
+      "size": [
+        100,
+        129
+      ],
+      "size@2x": [
+        196,
+        255
+      ],
+      "offset": [
+        304,
+        241
+      ],
+      "offset@2x": [
+        610,
+        484
+      ],
+      "pivotInSprite": [
+        326.2,
+        283
+      ],
+      "pivotInPart": [
+        22.2,
+        42
+      ],
+      "pivotInPart@2x": [
+        42.4,
+        82
+      ],
+      "idle": {
+        "rotateDeg": 3.44,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "back",
+      "label": "GATLING TURRET",
+      "parent": "body",
+      "z": 4,
+      "shootable": true,
+      "files": {
+        "normal": "parts/bonkfrill-back-v1.png",
+        "damaged": "parts/bonkfrill-back-damaged-v1.png",
+        "normal@2x": "parts/bonkfrill-back-v1@2x.png",
+        "damaged@2x": "parts/bonkfrill-back-damaged-v1@2x.png"
+      },
+      "size": [
+        115,
+        120
+      ],
+      "size@2x": [
+        225,
+        234
+      ],
+      "offset": [
+        208,
+        174
+      ],
+      "offset@2x": [
+        419,
+        351
+      ],
+      "pivotInSprite": [
+        256,
+        220
+      ],
+      "pivotInPart": [
+        48,
+        46
+      ],
+      "pivotInPart@2x": [
+        93,
+        89
+      ],
+      "idle": {
+        "rotateDeg": 4.58,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 1,
+        "phaseRad": 1.5,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "jaw",
+      "label": "LOWER BEAK",
+      "parent": "head",
+      "z": 4.5,
+      "shootable": false,
+      "files": {
+        "normal": "parts/bonkfrill-jaw-v1.png",
+        "damaged": "parts/bonkfrill-jaw-damaged-v1.png",
+        "normal@2x": "parts/bonkfrill-jaw-v1@2x.png",
+        "damaged@2x": "parts/bonkfrill-jaw-damaged-v1@2x.png"
+      },
+      "size": [
+        84,
+        74
+      ],
+      "size@2x": [
+        164,
+        143
+      ],
+      "offset": [
+        217,
+        395
+      ],
+      "offset@2x": [
+        437,
+        793
+      ],
+      "pivotInSprite": [
+        256,
+        418
+      ],
+      "pivotInPart": [
+        39,
+        23
+      ],
+      "pivotInPart@2x": [
+        75,
+        43
+      ],
+      "idle": {
+        "rotateDeg": 0.0,
+        "offsetX": 0.0,
+        "offsetY": 3.6,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0,
+        "oneSided": true
+      }
+    },
+    {
+      "id": "head",
+      "label": "FRILL HEAD",
+      "parent": "body",
+      "z": 5,
+      "shootable": true,
+      "files": {
+        "normal": "parts/bonkfrill-head-v1.png",
+        "damaged": "parts/bonkfrill-head-damaged-v1.png",
+        "normal@2x": "parts/bonkfrill-head-v1@2x.png",
+        "damaged@2x": "parts/bonkfrill-head-damaged-v1@2x.png"
+      },
+      "size": [
+        242,
+        200
+      ],
+      "size@2x": [
+        479,
+        396
+      ],
+      "offset": [
+        135,
+        258
+      ],
+      "offset@2x": [
+        273,
+        518
+      ],
+      "pivotInSprite": [
+        256,
+        311.8
+      ],
+      "pivotInPart": [
+        121,
+        53.8
+      ],
+      "pivotInPart@2x": [
+        239,
+        105.6
+      ],
+      "idle": {
+        "rotateDeg": 2.58,
+        "offsetX": 0.0,
+        "offsetY": 1.8,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0.9,
+        "oneSided": false
+      }
+    }
+  ]
+}

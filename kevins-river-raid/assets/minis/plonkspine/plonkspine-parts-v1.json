@@ -1,0 +1,480 @@
+{
+  "boss": "PLONKSPINE",
+  "title": "PLONKSPINE - MECH STEGOSAURUS",
+  "concept": "A lumbering mech stegosaurus whose back plates are zapper coils, with a spiked tail of four cannons and a tiny head under a goofy siren helmet.",
+  "version": 1,
+  "sprite": {
+    "file": "plonkspine-v1.png",
+    "file@2x": "plonkspine-v1@2x.png",
+    "size": [
+      512,
+      512
+    ],
+    "size@2x": [
+      1024,
+      1024
+    ],
+    "origin": [
+      256,
+      256
+    ],
+    "damagedFile": "plonkspine-damaged-v1.png",
+    "damagedFile@2x": "plonkspine-damaged-v1@2x.png"
+  },
+  "facing": "down (+y, toward the player)",
+  "drawOrder": [
+    "tail",
+    "legL",
+    "legR",
+    "armL",
+    "armR",
+    "body",
+    "back",
+    "jaw",
+    "head"
+  ],
+  "notes": "Coordinates are in the 512px sprite (double them for @2x). Draw each part with its top-left at offset to rebuild the rest pose. To animate, rotate a part by idle.rotateDeg * s about pivotInSprite and shift it by (offsetX, offsetY) * s, where s = sin(2*pi*cyclesPerLoop*t + phaseRad) and t runs 0..1 over the loop (oneSided parts use 0.5 + 0.5*s). A child (jaw) moves with its parent (head) first.",
+  "parts": [
+    {
+      "id": "tail",
+      "label": "SPIKE CANNON TAIL",
+      "parent": "body",
+      "z": 0,
+      "shootable": true,
+      "files": {
+        "normal": "parts/plonkspine-tail-v1.png",
+        "damaged": "parts/plonkspine-tail-damaged-v1.png",
+        "normal@2x": "parts/plonkspine-tail-v1@2x.png",
+        "damaged@2x": "parts/plonkspine-tail-damaged-v1@2x.png"
+      },
+      "size": [
+        94,
+        151
+      ],
+      "size@2x": [
+        184,
+        297
+      ],
+      "offset": [
+        209,
+        38
+      ],
+      "offset@2x": [
+        420,
+        78
+      ],
+      "pivotInSprite": [
+        256,
+        149.8
+      ],
+      "pivotInPart": [
+        47,
+        111.8
+      ],
+      "pivotInPart@2x": [
+        92,
+        221.6
+      ],
+      "idle": {
+        "rotateDeg": 6.3,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legL",
+      "label": "LEFT HIND LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/plonkspine-legL-v1.png",
+        "damaged": "parts/plonkspine-legL-damaged-v1.png",
+        "normal@2x": "parts/plonkspine-legL-v1@2x.png",
+        "damaged@2x": "parts/plonkspine-legL-damaged-v1@2x.png"
+      },
+      "size": [
+        78,
+        140
+      ],
+      "size@2x": [
+        152,
+        275
+      ],
+      "offset": [
+        129,
+        138
+      ],
+      "offset@2x": [
+        260,
+        279
+      ],
+      "pivotInSprite": [
+        196.6,
+        194.8
+      ],
+      "pivotInPart": [
+        67.6,
+        56.8
+      ],
+      "pivotInPart@2x": [
+        133.2,
+        110.6
+      ],
+      "idle": {
+        "rotateDeg": -2.86,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legR",
+      "label": "RIGHT HIND LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/plonkspine-legR-v1.png",
+        "damaged": "parts/plonkspine-legR-damaged-v1.png",
+        "normal@2x": "parts/plonkspine-legR-v1@2x.png",
+        "damaged@2x": "parts/plonkspine-legR-damaged-v1@2x.png"
+      },
+      "size": [
+        84,
+        137
+      ],
+      "size@2x": [
+        152,
+        247
+      ],
+      "offset": [
+        305,
+        138
+      ],
+      "offset@2x": [
+        612,
+        279
+      ],
+      "pivotInSprite": [
+        315.4,
+        194.8
+      ],
+      "pivotInPart": [
+        10.4,
+        56.8
+      ],
+      "pivotInPart@2x": [
+        18.8,
+        110.6
+      ],
+      "idle": {
+        "rotateDeg": 2.86,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 3.142,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armL",
+      "label": "LEFT FRONT LEG",
+      "parent": "body",
+      "z": 1.5,
+      "shootable": true,
+      "files": {
+        "normal": "parts/plonkspine-armL-v1.png",
+        "damaged": "parts/plonkspine-armL-damaged-v1.png",
+        "normal@2x": "parts/plonkspine-armL-v1@2x.png",
+        "damaged@2x": "parts/plonkspine-armL-damaged-v1@2x.png"
+      },
+      "size": [
+        85,
+        115
+      ],
+      "size@2x": [
+        165,
+        225
+      ],
+      "offset": [
+        126,
+        268
+      ],
+      "offset@2x": [
+        255,
+        538
+      ],
+      "pivotInSprite": [
+        203.8,
+        302.8
+      ],
+      "pivotInPart": [
+        77.8,
+        34.8
+      ],
+      "pivotInPart@2x": [
+        152.6,
+        67.6
+      ],
+      "idle": {
+        "rotateDeg": -3.44,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 3.142,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armR",
+      "label": "RIGHT FRONT LEG",
+      "parent": "body",
+      "z": 1.5,
+      "shootable": true,
+      "files": {
+        "normal": "parts/plonkspine-armR-v1.png",
+        "damaged": "parts/plonkspine-armR-damaged-v1.png",
+        "normal@2x": "parts/plonkspine-armR-v1@2x.png",
+        "damaged@2x": "parts/plonkspine-armR-damaged-v1@2x.png"
+      },
+      "size": [
+        76,
+        121
+      ],
+      "size@2x": [
+        148,
+        235
+      ],
+      "offset": [
+        301,
+        261
+      ],
+      "offset@2x": [
+        604,
+        525
+      ],
+      "pivotInSprite": [
+        308.2,
+        302.8
+      ],
+      "pivotInPart": [
+        7.2,
+        41.8
+      ],
+      "pivotInPart@2x": [
+        12.4,
+        80.6
+      ],
+      "idle": {
+        "rotateDeg": 3.44,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "body",
+      "label": "HULL",
+      "parent": null,
+      "z": 2,
+      "shootable": false,
+      "files": {
+        "normal": "parts/plonkspine-body-v1.png",
+        "damaged": "parts/plonkspine-body-damaged-v1.png",
+        "normal@2x": "parts/plonkspine-body-v1@2x.png",
+        "damaged@2x": "parts/plonkspine-body-damaged-v1@2x.png"
+      },
+      "size": [
+        209,
+        230
+      ],
+      "size@2x": [
+        412,
+        454
+      ],
+      "offset": [
+        162,
+        121
+      ],
+      "offset@2x": [
+        327,
+        245
+      ],
+      "pivotInSprite": [
+        256,
+        256
+      ],
+      "pivotInPart": [
+        94,
+        135
+      ],
+      "pivotInPart@2x": [
+        185,
+        267
+      ],
+      "idle": {
+        "rotateDeg": 0.57,
+        "offsetX": 0.0,
+        "offsetY": 2.25,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "back",
+      "label": "ZAPPER PLATES",
+      "parent": "body",
+      "z": 3,
+      "shootable": true,
+      "files": {
+        "normal": "parts/plonkspine-back-v1.png",
+        "damaged": "parts/plonkspine-back-damaged-v1.png",
+        "normal@2x": "parts/plonkspine-back-v1@2x.png",
+        "damaged@2x": "parts/plonkspine-back-damaged-v1@2x.png"
+      },
+      "size": [
+        85,
+        259
+      ],
+      "size@2x": [
+        165,
+        514
+      ],
+      "offset": [
+        216,
+        100
+      ],
+      "offset@2x": [
+        435,
+        202
+      ],
+      "pivotInSprite": [
+        256,
+        229
+      ],
+      "pivotInPart": [
+        40,
+        129
+      ],
+      "pivotInPart@2x": [
+        77,
+        256
+      ],
+      "idle": {
+        "rotateDeg": 1.43,
+        "offsetX": 0.0,
+        "offsetY": 1.8,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0.8,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "jaw",
+      "label": "LOWER BEAK",
+      "parent": "head",
+      "z": 4.5,
+      "shootable": false,
+      "files": {
+        "normal": "parts/plonkspine-jaw-v1.png",
+        "damaged": "parts/plonkspine-jaw-damaged-v1.png",
+        "normal@2x": "parts/plonkspine-jaw-v1@2x.png",
+        "damaged@2x": "parts/plonkspine-jaw-damaged-v1@2x.png"
+      },
+      "size": [
+        85,
+        55
+      ],
+      "size@2x": [
+        166,
+        105
+      ],
+      "offset": [
+        222,
+        401
+      ],
+      "offset@2x": [
+        446,
+        805
+      ],
+      "pivotInSprite": [
+        256,
+        400
+      ],
+      "pivotInPart": [
+        34,
+        -1
+      ],
+      "pivotInPart@2x": [
+        66,
+        -5
+      ],
+      "idle": {
+        "rotateDeg": 0.0,
+        "offsetX": 0.0,
+        "offsetY": 3.15,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0,
+        "oneSided": true
+      }
+    },
+    {
+      "id": "head",
+      "label": "SIREN HEAD",
+      "parent": "body",
+      "z": 5,
+      "shootable": true,
+      "files": {
+        "normal": "parts/plonkspine-head-v1.png",
+        "damaged": "parts/plonkspine-head-damaged-v1.png",
+        "normal@2x": "parts/plonkspine-head-v1@2x.png",
+        "damaged@2x": "parts/plonkspine-head-damaged-v1@2x.png"
+      },
+      "size": [
+        85,
+        157
+      ],
+      "size@2x": [
+        165,
+        309
+      ],
+      "offset": [
+        215,
+        297
+      ],
+      "offset@2x": [
+        432,
+        596
+      ],
+      "pivotInSprite": [
+        256,
+        333.4
+      ],
+      "pivotInPart": [
+        41,
+        36.4
+      ],
+      "pivotInPart@2x": [
+        80,
+        70.8
+      ],
+      "idle": {
+        "rotateDeg": 4.58,
+        "offsetX": 0.0,
+        "offsetY": 1.8,
+        "cyclesPerLoop": 1,
+        "phaseRad": 1,
+        "oneSided": false
+      }
+    }
+  ]
+}

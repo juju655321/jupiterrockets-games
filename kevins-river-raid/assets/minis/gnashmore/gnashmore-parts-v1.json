@@ -1,0 +1,480 @@
+{
+  "boss": "GNASHMORE",
+  "title": "GNASHMORE - MECH T-REX",
+  "concept": "A stomping mech T-rex with a missile rack on its back, a tail cannon turret and comically tiny buzz-claw arms.",
+  "version": 1,
+  "sprite": {
+    "file": "gnashmore-v1.png",
+    "file@2x": "gnashmore-v1@2x.png",
+    "size": [
+      512,
+      512
+    ],
+    "size@2x": [
+      1024,
+      1024
+    ],
+    "origin": [
+      256,
+      256
+    ],
+    "damagedFile": "gnashmore-damaged-v1.png",
+    "damagedFile@2x": "gnashmore-damaged-v1@2x.png"
+  },
+  "facing": "down (+y, toward the player)",
+  "drawOrder": [
+    "tail",
+    "legL",
+    "legR",
+    "body",
+    "back",
+    "armL",
+    "armR",
+    "jaw",
+    "head"
+  ],
+  "notes": "Coordinates are in the 512px sprite (double them for @2x). Draw each part with its top-left at offset to rebuild the rest pose. To animate, rotate a part by idle.rotateDeg * s about pivotInSprite and shift it by (offsetX, offsetY) * s, where s = sin(2*pi*cyclesPerLoop*t + phaseRad) and t runs 0..1 over the loop (oneSided parts use 0.5 + 0.5*s). A child (jaw) moves with its parent (head) first.",
+  "parts": [
+    {
+      "id": "tail",
+      "label": "TAIL CANNON",
+      "parent": "body",
+      "z": 0,
+      "shootable": true,
+      "files": {
+        "normal": "parts/gnashmore-tail-v1.png",
+        "damaged": "parts/gnashmore-tail-damaged-v1.png",
+        "normal@2x": "parts/gnashmore-tail-v1@2x.png",
+        "damaged@2x": "parts/gnashmore-tail-damaged-v1@2x.png"
+      },
+      "size": [
+        96,
+        187
+      ],
+      "size@2x": [
+        186,
+        369
+      ],
+      "offset": [
+        208,
+        23
+      ],
+      "offset@2x": [
+        419,
+        49
+      ],
+      "pivotInSprite": [
+        256,
+        193
+      ],
+      "pivotInPart": [
+        48,
+        170
+      ],
+      "pivotInPart@2x": [
+        93,
+        337
+      ],
+      "idle": {
+        "rotateDeg": 5.73,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legL",
+      "label": "LEFT LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/gnashmore-legL-v1.png",
+        "damaged": "parts/gnashmore-legL-damaged-v1.png",
+        "normal@2x": "parts/gnashmore-legL-v1@2x.png",
+        "damaged@2x": "parts/gnashmore-legL-damaged-v1@2x.png"
+      },
+      "size": [
+        104,
+        166
+      ],
+      "size@2x": [
+        203,
+        328
+      ],
+      "offset": [
+        121,
+        171
+      ],
+      "offset@2x": [
+        245,
+        344
+      ],
+      "pivotInSprite": [
+        194.8,
+        229
+      ],
+      "pivotInPart": [
+        73.8,
+        58
+      ],
+      "pivotInPart@2x": [
+        144.6,
+        114
+      ],
+      "idle": {
+        "rotateDeg": -3.15,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legR",
+      "label": "RIGHT LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/gnashmore-legR-v1.png",
+        "damaged": "parts/gnashmore-legR-damaged-v1.png",
+        "normal@2x": "parts/gnashmore-legR-v1@2x.png",
+        "damaged@2x": "parts/gnashmore-legR-damaged-v1@2x.png"
+      },
+      "size": [
+        99,
+        166
+      ],
+      "size@2x": [
+        193,
+        328
+      ],
+      "offset": [
+        301,
+        171
+      ],
+      "offset@2x": [
+        605,
+        344
+      ],
+      "pivotInSprite": [
+        317.2,
+        229
+      ],
+      "pivotInPart": [
+        16.2,
+        58
+      ],
+      "pivotInPart@2x": [
+        29.4,
+        114
+      ],
+      "idle": {
+        "rotateDeg": 3.15,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 3.142,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "body",
+      "label": "HULL",
+      "parent": null,
+      "z": 2,
+      "shootable": false,
+      "files": {
+        "normal": "parts/gnashmore-body-v1.png",
+        "damaged": "parts/gnashmore-body-damaged-v1.png",
+        "normal@2x": "parts/gnashmore-body-v1@2x.png",
+        "damaged@2x": "parts/gnashmore-body-damaged-v1@2x.png"
+      },
+      "size": [
+        213,
+        233
+      ],
+      "size@2x": [
+        423,
+        462
+      ],
+      "offset": [
+        152,
+        135
+      ],
+      "offset@2x": [
+        305,
+        272
+      ],
+      "pivotInSprite": [
+        256,
+        256
+      ],
+      "pivotInPart": [
+        104,
+        121
+      ],
+      "pivotInPart@2x": [
+        207,
+        240
+      ],
+      "idle": {
+        "rotateDeg": 0.69,
+        "offsetX": 0.0,
+        "offsetY": 2.7,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "back",
+      "label": "MISSILE RACK",
+      "parent": "body",
+      "z": 3,
+      "shootable": true,
+      "files": {
+        "normal": "parts/gnashmore-back-v1.png",
+        "damaged": "parts/gnashmore-back-damaged-v1.png",
+        "normal@2x": "parts/gnashmore-back-v1@2x.png",
+        "damaged@2x": "parts/gnashmore-back-damaged-v1@2x.png"
+      },
+      "size": [
+        120,
+        116
+      ],
+      "size@2x": [
+        235,
+        228
+      ],
+      "offset": [
+        203,
+        164
+      ],
+      "offset@2x": [
+        408,
+        330
+      ],
+      "pivotInSprite": [
+        256,
+        230.8
+      ],
+      "pivotInPart": [
+        53,
+        66.8
+      ],
+      "pivotInPart@2x": [
+        104,
+        131.6
+      ],
+      "idle": {
+        "rotateDeg": 1.72,
+        "offsetX": 0.0,
+        "offsetY": 1.8,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0.6,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armL",
+      "label": "LEFT BUZZ CLAW",
+      "parent": "body",
+      "z": 4,
+      "shootable": true,
+      "files": {
+        "normal": "parts/gnashmore-armL-v1.png",
+        "damaged": "parts/gnashmore-armL-damaged-v1.png",
+        "normal@2x": "parts/gnashmore-armL-v1@2x.png",
+        "damaged@2x": "parts/gnashmore-armL-damaged-v1@2x.png"
+      },
+      "size": [
+        80,
+        103
+      ],
+      "size@2x": [
+        155,
+        201
+      ],
+      "offset": [
+        125,
+        326
+      ],
+      "offset@2x": [
+        252,
+        654
+      ],
+      "pivotInSprite": [
+        196.6,
+        338.8
+      ],
+      "pivotInPart": [
+        71.6,
+        12.8
+      ],
+      "pivotInPart@2x": [
+        141.2,
+        23.6
+      ],
+      "idle": {
+        "rotateDeg": -12.61,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armR",
+      "label": "RIGHT BUZZ CLAW",
+      "parent": "body",
+      "z": 4,
+      "shootable": true,
+      "files": {
+        "normal": "parts/gnashmore-armR-v1.png",
+        "damaged": "parts/gnashmore-armR-damaged-v1.png",
+        "normal@2x": "parts/gnashmore-armR-v1@2x.png",
+        "damaged@2x": "parts/gnashmore-armR-damaged-v1@2x.png"
+      },
+      "size": [
+        68,
+        88
+      ],
+      "size@2x": [
+        131,
+        172
+      ],
+      "offset": [
+        307,
+        326
+      ],
+      "offset@2x": [
+        617,
+        654
+      ],
+      "pivotInSprite": [
+        315.4,
+        338.8
+      ],
+      "pivotInPart": [
+        8.4,
+        12.8
+      ],
+      "pivotInPart@2x": [
+        13.8,
+        23.6
+      ],
+      "idle": {
+        "rotateDeg": 12.61,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 2,
+        "phaseRad": 1.2,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "jaw",
+      "label": "JAW",
+      "parent": "head",
+      "z": 4.5,
+      "shootable": false,
+      "files": {
+        "normal": "parts/gnashmore-jaw-v1.png",
+        "damaged": "parts/gnashmore-jaw-damaged-v1.png",
+        "normal@2x": "parts/gnashmore-jaw-v1@2x.png",
+        "damaged@2x": "parts/gnashmore-jaw-damaged-v1@2x.png"
+      },
+      "size": [
+        173,
+        144
+      ],
+      "size@2x": [
+        343,
+        282
+      ],
+      "offset": [
+        171,
+        346
+      ],
+      "offset@2x": [
+        344,
+        695
+      ],
+      "pivotInSprite": [
+        256,
+        355
+      ],
+      "pivotInPart": [
+        85,
+        9
+      ],
+      "pivotInPart@2x": [
+        168,
+        15
+      ],
+      "idle": {
+        "rotateDeg": 0.0,
+        "offsetX": 0.0,
+        "offsetY": 3.6,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0,
+        "oneSided": true
+      }
+    },
+    {
+      "id": "head",
+      "label": "HEAD",
+      "parent": "body",
+      "z": 5,
+      "shootable": true,
+      "files": {
+        "normal": "parts/gnashmore-head-v1.png",
+        "damaged": "parts/gnashmore-head-damaged-v1.png",
+        "normal@2x": "parts/gnashmore-head-v1@2x.png",
+        "damaged@2x": "parts/gnashmore-head-damaged-v1@2x.png"
+      },
+      "size": [
+        162,
+        161
+      ],
+      "size@2x": [
+        319,
+        317
+      ],
+      "offset": [
+        164,
+        318
+      ],
+      "offset@2x": [
+        331,
+        639
+      ],
+      "pivotInSprite": [
+        256,
+        341.5
+      ],
+      "pivotInPart": [
+        92,
+        23.5
+      ],
+      "pivotInPart@2x": [
+        181,
+        44
+      ],
+      "idle": {
+        "rotateDeg": 2.86,
+        "offsetX": 0.0,
+        "offsetY": 1.8,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0.9,
+        "oneSided": false
+      }
+    }
+  ]
+}

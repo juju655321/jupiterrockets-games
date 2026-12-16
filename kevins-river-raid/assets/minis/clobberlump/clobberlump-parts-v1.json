@@ -1,0 +1,480 @@
+{
+  "boss": "CLOBBERLUMP",
+  "title": "CLOBBERLUMP - MECH ANKYLOSAURUS",
+  "concept": "A wide, low armored-tank ankylosaurus with stud-riveted armor, a wrecking-ball tail club that doubles as a mortar, a dome turret and a snorkel exhaust.",
+  "version": 1,
+  "sprite": {
+    "file": "clobberlump-v1.png",
+    "file@2x": "clobberlump-v1@2x.png",
+    "size": [
+      512,
+      512
+    ],
+    "size@2x": [
+      1024,
+      1024
+    ],
+    "origin": [
+      256,
+      256
+    ],
+    "damagedFile": "clobberlump-damaged-v1.png",
+    "damagedFile@2x": "clobberlump-damaged-v1@2x.png"
+  },
+  "facing": "down (+y, toward the player)",
+  "drawOrder": [
+    "tail",
+    "legL",
+    "legR",
+    "armL",
+    "armR",
+    "body",
+    "back",
+    "jaw",
+    "head"
+  ],
+  "notes": "Coordinates are in the 512px sprite (double them for @2x). Draw each part with its top-left at offset to rebuild the rest pose. To animate, rotate a part by idle.rotateDeg * s about pivotInSprite and shift it by (offsetX, offsetY) * s, where s = sin(2*pi*cyclesPerLoop*t + phaseRad) and t runs 0..1 over the loop (oneSided parts use 0.5 + 0.5*s). A child (jaw) moves with its parent (head) first.",
+  "parts": [
+    {
+      "id": "tail",
+      "label": "CLUB MORTAR",
+      "parent": "body",
+      "z": 0,
+      "shootable": true,
+      "files": {
+        "normal": "parts/clobberlump-tail-v1.png",
+        "damaged": "parts/clobberlump-tail-damaged-v1.png",
+        "normal@2x": "parts/clobberlump-tail-v1@2x.png",
+        "damaged@2x": "parts/clobberlump-tail-damaged-v1@2x.png"
+      },
+      "size": [
+        114,
+        165
+      ],
+      "size@2x": [
+        224,
+        325
+      ],
+      "offset": [
+        199,
+        19
+      ],
+      "offset@2x": [
+        400,
+        40
+      ],
+      "pivotInSprite": [
+        256,
+        158.8
+      ],
+      "pivotInPart": [
+        57,
+        139.8
+      ],
+      "pivotInPart@2x": [
+        112,
+        277.6
+      ],
+      "idle": {
+        "rotateDeg": 6.88,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legL",
+      "label": "LEFT HIND LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/clobberlump-legL-v1.png",
+        "damaged": "parts/clobberlump-legL-damaged-v1.png",
+        "normal@2x": "parts/clobberlump-legL-v1@2x.png",
+        "damaged@2x": "parts/clobberlump-legL-damaged-v1@2x.png"
+      },
+      "size": [
+        88,
+        87
+      ],
+      "size@2x": [
+        144,
+        170
+      ],
+      "offset": [
+        83,
+        170
+      ],
+      "offset@2x": [
+        196,
+        342
+      ],
+      "pivotInSprite": [
+        166,
+        193
+      ],
+      "pivotInPart": [
+        83,
+        23
+      ],
+      "pivotInPart@2x": [
+        136,
+        44
+      ],
+      "idle": {
+        "rotateDeg": -2.86,
+        "offsetX": 0.0,
+        "offsetY": 2.25,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legR",
+      "label": "RIGHT HIND LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/clobberlump-legR-v1.png",
+        "damaged": "parts/clobberlump-legR-damaged-v1.png",
+        "normal@2x": "parts/clobberlump-legR-v1@2x.png",
+        "damaged@2x": "parts/clobberlump-legR-damaged-v1@2x.png"
+      },
+      "size": [
+        92,
+        108
+      ],
+      "size@2x": [
+        178,
+        212
+      ],
+      "offset": [
+        323,
+        149
+      ],
+      "offset@2x": [
+        649,
+        300
+      ],
+      "pivotInSprite": [
+        346,
+        193
+      ],
+      "pivotInPart": [
+        23,
+        44
+      ],
+      "pivotInPart@2x": [
+        43,
+        86
+      ],
+      "idle": {
+        "rotateDeg": 2.86,
+        "offsetX": 0.0,
+        "offsetY": 2.25,
+        "cyclesPerLoop": 1,
+        "phaseRad": 3.142,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armL",
+      "label": "LEFT STOMPER",
+      "parent": "body",
+      "z": 1.5,
+      "shootable": true,
+      "files": {
+        "normal": "parts/clobberlump-armL-v1.png",
+        "damaged": "parts/clobberlump-armL-damaged-v1.png",
+        "normal@2x": "parts/clobberlump-armL-v1@2x.png",
+        "damaged@2x": "parts/clobberlump-armL-damaged-v1@2x.png"
+      },
+      "size": [
+        92,
+        89
+      ],
+      "size@2x": [
+        180,
+        173
+      ],
+      "offset": [
+        85,
+        274
+      ],
+      "offset@2x": [
+        172,
+        550
+      ],
+      "pivotInSprite": [
+        169.6,
+        292
+      ],
+      "pivotInPart": [
+        84.6,
+        18
+      ],
+      "pivotInPart@2x": [
+        167.2,
+        34
+      ],
+      "idle": {
+        "rotateDeg": -3.44,
+        "offsetX": 0.0,
+        "offsetY": 2.25,
+        "cyclesPerLoop": 1,
+        "phaseRad": 3.142,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armR",
+      "label": "RIGHT STOMPER",
+      "parent": "body",
+      "z": 1.5,
+      "shootable": true,
+      "files": {
+        "normal": "parts/clobberlump-armR-v1.png",
+        "damaged": "parts/clobberlump-armR-damaged-v1.png",
+        "normal@2x": "parts/clobberlump-armR-v1@2x.png",
+        "damaged@2x": "parts/clobberlump-armR-damaged-v1@2x.png"
+      },
+      "size": [
+        99,
+        88
+      ],
+      "size@2x": [
+        195,
+        171
+      ],
+      "offset": [
+        335,
+        274
+      ],
+      "offset@2x": [
+        672,
+        550
+      ],
+      "pivotInSprite": [
+        342.4,
+        292
+      ],
+      "pivotInPart": [
+        7.4,
+        18
+      ],
+      "pivotInPart@2x": [
+        12.8,
+        34
+      ],
+      "idle": {
+        "rotateDeg": 3.44,
+        "offsetX": 0.0,
+        "offsetY": 2.25,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "body",
+      "label": "ARMOR SHELL",
+      "parent": null,
+      "z": 2,
+      "shootable": false,
+      "files": {
+        "normal": "parts/clobberlump-body-v1.png",
+        "damaged": "parts/clobberlump-body-damaged-v1.png",
+        "normal@2x": "parts/clobberlump-body-v1@2x.png",
+        "damaged@2x": "parts/clobberlump-body-damaged-v1@2x.png"
+      },
+      "size": [
+        289,
+        214
+      ],
+      "size@2x": [
+        573,
+        424
+      ],
+      "offset": [
+        114,
+        136
+      ],
+      "offset@2x": [
+        230,
+        274
+      ],
+      "pivotInSprite": [
+        256,
+        256
+      ],
+      "pivotInPart": [
+        142,
+        120
+      ],
+      "pivotInPart@2x": [
+        282,
+        238
+      ],
+      "idle": {
+        "rotateDeg": 0.46,
+        "offsetX": 0.0,
+        "offsetY": 1.8,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "back",
+      "label": "DOME TURRET",
+      "parent": "body",
+      "z": 3,
+      "shootable": true,
+      "files": {
+        "normal": "parts/clobberlump-back-v1.png",
+        "damaged": "parts/clobberlump-back-damaged-v1.png",
+        "normal@2x": "parts/clobberlump-back-v1@2x.png",
+        "damaged@2x": "parts/clobberlump-back-damaged-v1@2x.png"
+      },
+      "size": [
+        120,
+        130
+      ],
+      "size@2x": [
+        235,
+        256
+      ],
+      "offset": [
+        189,
+        185
+      ],
+      "offset@2x": [
+        381,
+        372
+      ],
+      "pivotInSprite": [
+        256,
+        234.4
+      ],
+      "pivotInPart": [
+        67,
+        49.4
+      ],
+      "pivotInPart@2x": [
+        131,
+        96.8
+      ],
+      "idle": {
+        "rotateDeg": 5.73,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 1,
+        "phaseRad": 1.4,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "jaw",
+      "label": "LOWER BEAK",
+      "parent": "head",
+      "z": 4.5,
+      "shootable": false,
+      "files": {
+        "normal": "parts/clobberlump-jaw-v1.png",
+        "damaged": "parts/clobberlump-jaw-damaged-v1.png",
+        "normal@2x": "parts/clobberlump-jaw-v1@2x.png",
+        "damaged@2x": "parts/clobberlump-jaw-damaged-v1@2x.png"
+      },
+      "size": [
+        102,
+        55
+      ],
+      "size@2x": [
+        200,
+        105
+      ],
+      "offset": [
+        214,
+        392
+      ],
+      "offset@2x": [
+        431,
+        787
+      ],
+      "pivotInSprite": [
+        256,
+        391
+      ],
+      "pivotInPart": [
+        42,
+        -1
+      ],
+      "pivotInPart@2x": [
+        81,
+        -5
+      ],
+      "idle": {
+        "rotateDeg": 0.0,
+        "offsetX": 0.0,
+        "offsetY": 3.15,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0,
+        "oneSided": true
+      }
+    },
+    {
+      "id": "head",
+      "label": "SNORKEL HEAD",
+      "parent": "body",
+      "z": 5,
+      "shootable": true,
+      "files": {
+        "normal": "parts/clobberlump-head-v1.png",
+        "damaged": "parts/clobberlump-head-damaged-v1.png",
+        "normal@2x": "parts/clobberlump-head-v1@2x.png",
+        "damaged@2x": "parts/clobberlump-head-damaged-v1@2x.png"
+      },
+      "size": [
+        154,
+        147
+      ],
+      "size@2x": [
+        302,
+        289
+      ],
+      "offset": [
+        179,
+        289
+      ],
+      "offset@2x": [
+        361,
+        581
+      ],
+      "pivotInSprite": [
+        256,
+        329.8
+      ],
+      "pivotInPart": [
+        77,
+        40.8
+      ],
+      "pivotInPart@2x": [
+        151,
+        78.6
+      ],
+      "idle": {
+        "rotateDeg": 2.86,
+        "offsetX": 0.0,
+        "offsetY": 1.8,
+        "cyclesPerLoop": 1,
+        "phaseRad": 1,
+        "oneSided": false
+      }
+    }
+  ]
+}

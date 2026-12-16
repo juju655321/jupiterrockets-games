@@ -1,0 +1,480 @@
+{
+  "boss": "ZIPNIBBLE",
+  "title": "ZIPNIBBLE - MECH RAPTOR",
+  "concept": "A twitchy speedster mech raptor with sickle-blade claws, a back rocket pack, a tail stabilizer cannon and a red-spike mohawk.",
+  "version": 1,
+  "sprite": {
+    "file": "zipnibble-v1.png",
+    "file@2x": "zipnibble-v1@2x.png",
+    "size": [
+      512,
+      512
+    ],
+    "size@2x": [
+      1024,
+      1024
+    ],
+    "origin": [
+      256,
+      256
+    ],
+    "damagedFile": "zipnibble-damaged-v1.png",
+    "damagedFile@2x": "zipnibble-damaged-v1@2x.png"
+  },
+  "facing": "down (+y, toward the player)",
+  "drawOrder": [
+    "tail",
+    "legL",
+    "legR",
+    "body",
+    "back",
+    "armL",
+    "armR",
+    "jaw",
+    "head"
+  ],
+  "notes": "Coordinates are in the 512px sprite (double them for @2x). Draw each part with its top-left at offset to rebuild the rest pose. To animate, rotate a part by idle.rotateDeg * s about pivotInSprite and shift it by (offsetX, offsetY) * s, where s = sin(2*pi*cyclesPerLoop*t + phaseRad) and t runs 0..1 over the loop (oneSided parts use 0.5 + 0.5*s). A child (jaw) moves with its parent (head) first.",
+  "parts": [
+    {
+      "id": "tail",
+      "label": "STABILIZER CANNON",
+      "parent": "body",
+      "z": 0,
+      "shootable": true,
+      "files": {
+        "normal": "parts/zipnibble-tail-v1.png",
+        "damaged": "parts/zipnibble-tail-damaged-v1.png",
+        "normal@2x": "parts/zipnibble-tail-v1@2x.png",
+        "damaged@2x": "parts/zipnibble-tail-damaged-v1@2x.png"
+      },
+      "size": [
+        115,
+        169
+      ],
+      "size@2x": [
+        224,
+        335
+      ],
+      "offset": [
+        188,
+        35
+      ],
+      "offset@2x": [
+        379,
+        72
+      ],
+      "pivotInSprite": [
+        256,
+        189.4
+      ],
+      "pivotInPart": [
+        68,
+        154.4
+      ],
+      "pivotInPart@2x": [
+        133,
+        306.8
+      ],
+      "idle": {
+        "rotateDeg": 8.59,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 1,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legL",
+      "label": "LEFT LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/zipnibble-legL-v1.png",
+        "damaged": "parts/zipnibble-legL-damaged-v1.png",
+        "normal@2x": "parts/zipnibble-legL-v1@2x.png",
+        "damaged@2x": "parts/zipnibble-legL-damaged-v1@2x.png"
+      },
+      "size": [
+        79,
+        143
+      ],
+      "size@2x": [
+        154,
+        280
+      ],
+      "offset": [
+        159,
+        173
+      ],
+      "offset@2x": [
+        321,
+        349
+      ],
+      "pivotInSprite": [
+        220,
+        223.6
+      ],
+      "pivotInPart": [
+        61,
+        50.6
+      ],
+      "pivotInPart@2x": [
+        119,
+        98.2
+      ],
+      "idle": {
+        "rotateDeg": -4.58,
+        "offsetX": 0.0,
+        "offsetY": 3.6,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "legR",
+      "label": "RIGHT LEG",
+      "parent": "body",
+      "z": 1,
+      "shootable": false,
+      "files": {
+        "normal": "parts/zipnibble-legR-v1.png",
+        "damaged": "parts/zipnibble-legR-damaged-v1.png",
+        "normal@2x": "parts/zipnibble-legR-v1@2x.png",
+        "damaged@2x": "parts/zipnibble-legR-damaged-v1@2x.png"
+      },
+      "size": [
+        87,
+        128
+      ],
+      "size@2x": [
+        169,
+        251
+      ],
+      "offset": [
+        266,
+        173
+      ],
+      "offset@2x": [
+        534,
+        349
+      ],
+      "pivotInSprite": [
+        292,
+        223.6
+      ],
+      "pivotInPart": [
+        26,
+        50.6
+      ],
+      "pivotInPart@2x": [
+        50,
+        98.2
+      ],
+      "idle": {
+        "rotateDeg": 4.58,
+        "offsetX": 0.0,
+        "offsetY": 3.6,
+        "cyclesPerLoop": 2,
+        "phaseRad": 3.142,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "body",
+      "label": "CHASSIS",
+      "parent": null,
+      "z": 2,
+      "shootable": false,
+      "files": {
+        "normal": "parts/zipnibble-body-v1.png",
+        "damaged": "parts/zipnibble-body-damaged-v1.png",
+        "normal@2x": "parts/zipnibble-body-v1@2x.png",
+        "damaged@2x": "parts/zipnibble-body-damaged-v1@2x.png"
+      },
+      "size": [
+        157,
+        181
+      ],
+      "size@2x": [
+        281,
+        364
+      ],
+      "offset": [
+        175,
+        166
+      ],
+      "offset@2x": [
+        369,
+        335
+      ],
+      "pivotInSprite": [
+        256,
+        256
+      ],
+      "pivotInPart": [
+        81,
+        90
+      ],
+      "pivotInPart@2x": [
+        143,
+        177
+      ],
+      "idle": {
+        "rotateDeg": 1.15,
+        "offsetX": 0.0,
+        "offsetY": 3.15,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "back",
+      "label": "ROCKET PACK",
+      "parent": "body",
+      "z": 3,
+      "shootable": true,
+      "files": {
+        "normal": "parts/zipnibble-back-v1.png",
+        "damaged": "parts/zipnibble-back-damaged-v1.png",
+        "normal@2x": "parts/zipnibble-back-v1@2x.png",
+        "damaged@2x": "parts/zipnibble-back-damaged-v1@2x.png"
+      },
+      "size": [
+        97,
+        105
+      ],
+      "size@2x": [
+        189,
+        205
+      ],
+      "offset": [
+        201,
+        180
+      ],
+      "offset@2x": [
+        405,
+        363
+      ],
+      "pivotInSprite": [
+        256,
+        238
+      ],
+      "pivotInPart": [
+        55,
+        58
+      ],
+      "pivotInPart@2x": [
+        107,
+        113
+      ],
+      "idle": {
+        "rotateDeg": 0.0,
+        "offsetX": 0.0,
+        "offsetY": 1.8,
+        "cyclesPerLoop": 2,
+        "phaseRad": 1.2,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armL",
+      "label": "LEFT SICKLE CLAW",
+      "parent": "body",
+      "z": 4,
+      "shootable": true,
+      "files": {
+        "normal": "parts/zipnibble-armL-v1.png",
+        "damaged": "parts/zipnibble-armL-damaged-v1.png",
+        "normal@2x": "parts/zipnibble-armL-v1@2x.png",
+        "damaged@2x": "parts/zipnibble-armL-damaged-v1@2x.png"
+      },
+      "size": [
+        76,
+        120
+      ],
+      "size@2x": [
+        147,
+        237
+      ],
+      "offset": [
+        157,
+        300
+      ],
+      "offset@2x": [
+        317,
+        601
+      ],
+      "pivotInSprite": [
+        225.4,
+        311.8
+      ],
+      "pivotInPart": [
+        68.4,
+        11.8
+      ],
+      "pivotInPart@2x": [
+        133.8,
+        22.6
+      ],
+      "idle": {
+        "rotateDeg": -10.31,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "armR",
+      "label": "RIGHT SICKLE CLAW",
+      "parent": "body",
+      "z": 4,
+      "shootable": true,
+      "files": {
+        "normal": "parts/zipnibble-armR-v1.png",
+        "damaged": "parts/zipnibble-armR-damaged-v1.png",
+        "normal@2x": "parts/zipnibble-armR-v1@2x.png",
+        "damaged@2x": "parts/zipnibble-armR-damaged-v1@2x.png"
+      },
+      "size": [
+        101,
+        132
+      ],
+      "size@2x": [
+        196,
+        259
+      ],
+      "offset": [
+        248,
+        288
+      ],
+      "offset@2x": [
+        499,
+        579
+      ],
+      "pivotInSprite": [
+        286.6,
+        311.8
+      ],
+      "pivotInPart": [
+        38.6,
+        23.8
+      ],
+      "pivotInPart@2x": [
+        74.2,
+        44.6
+      ],
+      "idle": {
+        "rotateDeg": 10.31,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "cyclesPerLoop": 2,
+        "phaseRad": 1.5,
+        "oneSided": false
+      }
+    },
+    {
+      "id": "jaw",
+      "label": "LOWER JAW",
+      "parent": "head",
+      "z": 4.5,
+      "shootable": false,
+      "files": {
+        "normal": "parts/zipnibble-jaw-v1.png",
+        "damaged": "parts/zipnibble-jaw-damaged-v1.png",
+        "normal@2x": "parts/zipnibble-jaw-v1@2x.png",
+        "damaged@2x": "parts/zipnibble-jaw-damaged-v1@2x.png"
+      },
+      "size": [
+        92,
+        111
+      ],
+      "size@2x": [
+        179,
+        217
+      ],
+      "offset": [
+        211,
+        347
+      ],
+      "offset@2x": [
+        425,
+        697
+      ],
+      "pivotInSprite": [
+        256,
+        342.4
+      ],
+      "pivotInPart": [
+        45,
+        -4.6
+      ],
+      "pivotInPart@2x": [
+        87,
+        -12.2
+      ],
+      "idle": {
+        "rotateDeg": 0.0,
+        "offsetX": 0.0,
+        "offsetY": 3.6,
+        "cyclesPerLoop": 2,
+        "phaseRad": 0.7,
+        "oneSided": true
+      }
+    },
+    {
+      "id": "head",
+      "label": "VISOR HEAD",
+      "parent": "body",
+      "z": 5,
+      "shootable": true,
+      "files": {
+        "normal": "parts/zipnibble-head-v1.png",
+        "damaged": "parts/zipnibble-head-damaged-v1.png",
+        "normal@2x": "parts/zipnibble-head-v1@2x.png",
+        "damaged@2x": "parts/zipnibble-head-damaged-v1@2x.png"
+      },
+      "size": [
+        90,
+        148
+      ],
+      "size@2x": [
+        177,
+        291
+      ],
+      "offset": [
+        204,
+        298
+      ],
+      "offset@2x": [
+        409,
+        598
+      ],
+      "pivotInSprite": [
+        256,
+        320.8
+      ],
+      "pivotInPart": [
+        52,
+        22.8
+      ],
+      "pivotInPart@2x": [
+        103,
+        43.6
+      ],
+      "idle": {
+        "rotateDeg": 5.16,
+        "offsetX": 0.0,
+        "offsetY": 1.8,
+        "cyclesPerLoop": 2,
+        "phaseRad": 1,
+        "oneSided": false
+      }
+    }
+  ]
+}

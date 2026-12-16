@@ -56,8 +56,8 @@
 'use strict';
 // ---------------------------------------------------------------- constants
 const W = 540, H = 800, HUD = 112;
-const LEVEL_LEN = 17000;           // world units from start to the New River Gorge Bridge
-const BOSS_DIST = LEVEL_LEN - 1400; // the scroll locks here for the boss fight
+let LEVEL_LEN = 17000;           // world units from start to the New River Gorge Bridge
+let BOSS_DIST = LEVEL_LEN - 1400; // the scroll locks here for the boss fight
 const BASE_SPEED = 165, BOOST_MULT = 1.65;
 const FUEL_MAX = 100, FUEL_DRAIN = 3.0, SEED_FUEL = 30;   // v6: drain 4.2 -> 3.0
 const START_LIVES = 3, MAX_HP = 5, MAX_BOMBS = 5;             // v6: 5 hearts (was 3)
@@ -92,6 +92,7 @@ function widthAt(wy) {
   const start = 1 - smoothstep(0, 600, wy);
   const end = smoothstep(BOSS_DIST - 900, BOSS_DIST - 100, wy);
   w += start * (490 - w) + end * (496 - w) * (1 - start);
+  if (curLevel > 1) w = 484 * LV().narrow + (w - 484) * LV().narrow;
   return w;
 }
 function centerAt(wy) {
@@ -108,7 +109,7 @@ const cliffW = wy => 13 + 3 * Math.sin(wy / 41) + 2 * Math.sin(wy / 17);   // th
 
 // ---------------------------------------------------------------- level content (seeded -> same level every run)
 function buildLevel() {
-  const r = mulberry(20260404);
+  const r = mulberry(20260404 + (curLevel - 1) * 7919);   // v8: each level has its own layout
   const cookies = [], seeds = [], robots = [], debris = [], pickups = [];
   const END = BOSS_DIST - 500;
   const place = (wy, frac) => { const w = widthAt(wy); return centerAt(wy) + frac * (w / 2 - 34); };
@@ -136,7 +137,7 @@ function buildLevel() {
     }
   }
   // river junk: grey rocks are fixed and unbreakable, wood and barrels float down and can be shot apart
-  for (let wy = 800; wy < END; wy += (78 + r() * 68 - (wy / LEVEL_LEN) * 22) * EASY.debris) {
+  for (let wy = 800; wy < END; wy += (78 + r() * 68 - (wy / LEVEL_LEN) * 22) * EASY.debris * (curLevel > 1 ? LV().deb : 1)) {
     const roll = r();
     const type = roll < .36 ? 'rock' : roll < .6 ? 'log' : roll < .8 ? 'branch' : 'barrel';
     const x = place(wy, clamp((r() - .5) * 1.95, -.95, .95));
@@ -168,6 +169,13 @@ function buildLevel() {
   for (let wy = 3500; wy < fend; wy += (1900 - 700 * pg(wy) + fr() * 480) * EASY.foeGap) foes.push({ type: 'jelly', wy, x: place(wy, (fr() - .5) * 1.6) });
   for (let wy = 5300; wy < fend; wy += (2500 - 900 * pg(wy) + fr() * 600) * EASY.foeGap) foes.push({ type: 'flock', wy, x: place(wy, (fr() - .5) * 1.0), n: wy > 11000 ? 7 : 5 });
   for (let wy = 7600; wy < fend; wy += (2900 - 1000 * pg(wy) + fr() * 700) * EASY.foeGap) { foes.push({ type: 'ufo', wy, x: place(wy, (fr() - .5) * 1.2) }); if (wy > 12000) foes.push({ type: 'ufo', wy: wy + 180, x: place(wy, fr() < .5 ? -.7 : .7) }); }
+  if (curLevel > 1) {   // v8: new enemy types spread across the new levels
+    const L_ = LV(), nr = mulberry(555 + curLevel * 31), pool = L_.enemies;
+    let j = 0;
+    for (let wy = 1800; wy < fend; wy += (1500 + nr() * 500) * EASY.foeGap / L_.foe) { if (pool.length) foes.push({ type: pool[j++ % pool.length], wy, x: place(wy, (nr() - .5) * 1.4) }); }
+    if (L_.feat === 'split' || L_.feat === 'bog') for (let wy = 2600; wy < END - 1200; wy += 2300 + nr() * 600) debris.push({ type: 'island', wy, x: centerAt(wy) + (nr() < .5 ? -1 : 1) * 30, rot: Math.PI / 2, spin: 0, active: false, dead: false, hurt: 0, ph: 0, drift: 0, hp: 1e9, max: 1, r: 62, len: 190, seed: 7 });
+    if (L_.feat === 'bridges') for (let wy = 2400; wy < END - 1200; wy += 2100 + nr() * 500) debris.push({ type: 'bridge', wy, x: centerAt(wy), rot: 0, spin: 0, active: false, dead: false, hurt: 0, ph: nr() * 6, drift: 0, hp: 1e9, max: 1, r: 16, len: 230, seed: 9 });
+  }
   return { cookies: cookies.filter(okCookie), seeds, robots, debris: debris.filter(d => !d.dead), pickups, foes };
 }
 
@@ -175,6 +183,49 @@ function buildLevel() {
 let g = null;
 const MINI_CHANCE = .18;       // the rare mid-level mini-boss shows up in about 18% of runs, at 45-55% progress
 const KR = { autopilot: /[?&]auto=1/.test(location.search), miniMode: /[?&]mini=1/.test(location.search) ? 1 : /[?&]mini=0/.test(location.search) ? 0 : -1 };
+
+// ================================================================ v8: LEVELS, MINI-BOSSES, NEW ENEMIES, HEROES
+const LV_KEY = 'kr_level_v1', LV_MAX_KEY = 'kr_level_max_v1', HERO_KEY = 'kr_hero_v1';
+const LEVELS = [
+  { n: 1,  name: 'NEW RIVER GORGE',        tod: 'PINK SUNSET',   feat: 'gorge',   tint: null,                        narrow: 1,    cur: 1,   deb: 1,    foe: 1,    spd: 1,    mini: null,      boss: 'classic',  enemies: [] },
+  { n: 2,  name: 'GAULEY RIVER RAPIDS',    tod: 'DAWN',          feat: 'rapids',  tint: [255, 214, 170, .20],        narrow: 1,    cur: 1.7, deb: 1.05, foe: 1,    spd: 1.06, mini: 'trex',    boss: 1,          enemies: ['dragonfly', 'catfish'] },
+  { n: 3,  name: 'COAL HOLLOW',            tod: 'DUSK',          feat: 'narrow',  tint: [120, 80, 150, .26],         narrow: .84,  cur: 1,   deb: 1.05, foe: 1.02, spd: 1,    mini: 'slorpo',  boss: 0,          enemies: ['bat', 'beaver'] },
+  { n: 4,  name: 'BLACKWATER FALLS CANYON',tod: 'STORM',         feat: 'falls',   tint: [70, 80, 120, .34],          narrow: .95,  cur: 1.2, deb: 1.05, foe: 1.03, spd: 1.02, mini: 'trike',   boss: 2,          enemies: ['frog', 'catfish'] },
+  { n: 5,  name: 'CHEAT RIVER RUN',        tod: 'LATE AFTERNOON',feat: 'split',   tint: [255, 190, 150, .16],        narrow: 1,    cur: 1.1, deb: 1.08, foe: 1.04, spd: 1,    mini: 'ptero',   boss: 1,          enemies: ['compy', 'dragonfly'] },
+  { n: 6,  name: 'MISTY HOLLOW',           tod: 'MISTY MORNING', feat: 'mist',    tint: [225, 225, 235, .30],        narrow: .92,  cur: 1,   deb: 1.08, foe: 1.05, spd: 1,    mini: 'anky',  boss: 3,          enemies: ['bat', 'frog'] },
+  { n: 7,  name: 'SENECA ROCKS REACH',     tod: 'GOLDEN HOUR',   feat: 'bridges', tint: [255, 200, 120, .18],        narrow: .95,  cur: 1.1, deb: 1.1,  foe: 1.06, spd: 1.03, mini: 'stego',   boss: 2,          enemies: ['beaver', 'compy'] },
+  { n: 8,  name: 'SPRUCE KNOB NIGHT RUN',  tod: 'NIGHT',         feat: 'night',   tint: [20, 24, 80, .46],           narrow: .92,  cur: 1.15,deb: 1.1,  foe: 1.07, spd: 1.03, mini: 'raptor',  boss: 3,          enemies: ['bat', 'dragonfly', 'frog'] },
+  { n: 9,  name: 'CANAAN VALLEY BOG',      tod: 'STORMY DUSK',   feat: 'bog',     tint: [110, 90, 130, .30],         narrow: .9,   cur: 1.2, deb: 1.12, foe: 1.08, spd: 1.04, mini: 'trex',    boss: 0,          enemies: ['catfish', 'beaver', 'compy'] },
+  { n: 10, name: 'SUMMERSVILLE LAKE FINALE', tod: 'SUNSET STORM', feat: 'finale', tint: [200, 110, 150, .22],        narrow: .9,   cur: 1.2, deb: 1.12, foe: 1.08, spd: 1.04, mini: 'ptero',   boss: 'zargloop', enemies: ['bat', 'dragonfly', 'catfish', 'compy'] },
+];
+const FEAT_TEXT = { gorge: 'Fly the gorge to the bridge', rapids: 'Fast whitewater currents', narrow: 'Narrow canyon walls', falls: 'Waterfalls shove you downstream',
+  split: 'The river splits around islands', mist: 'Mist drifts over the river', bridges: 'Moving bridges slide across', night: 'Night flight under the stars', bog: 'Bog islands split the river', finale: 'The last stand' };
+let curLevel = 1, levelOverride = null, levelSel = null, heroSel = null;
+{ const q = /[?&]level=(\d+)/.exec(location.search); if (q) levelOverride = clamp(parseInt(q[1], 10) || 1, 1, LEVELS.length); }
+function highestLevel() { try { return clamp(parseInt(localStorage.getItem(LV_MAX_KEY) || '1', 10) || 1, 1, LEVELS.length); } catch (_) { return 1; } }
+function savedLevel() { try { return clamp(parseInt(localStorage.getItem(LV_KEY) || '1', 10) || 1, 1, highestLevel()); } catch (_) { return 1; } }
+function saveLevelChoice(n) { try { localStorage.setItem(LV_KEY, String(n)); } catch (_) {} }
+function unlockLevel(n) { try { if (n > highestLevel()) localStorage.setItem(LV_MAX_KEY, String(Math.min(n, LEVELS.length))); } catch (_) {} }
+curLevel = levelOverride || savedLevel();
+const LV = () => LEVELS[curLevel - 1];
+function applyLevel(n) {
+  curLevel = clamp(n, 1, LEVELS.length);
+  LEVEL_LEN = curLevel === 1 ? 17000 : 15000;
+  BOSS_DIST = LEVEL_LEN - 1400;
+  if (window.__chunksReady) chunkMap.clear();
+}
+applyLevel(curLevel);
+
+// ---- heroes
+const HEROES = [
+  { id: 'kevin',  name: 'KEVIN',           desc: 'Balanced all-rounder',        spd: 1,    hp: 5, shot: 'bolt' },
+  { id: 'zippy',  name: 'ZIPPY ZOOMBEAK',  desc: 'Fast flier, 4 hearts',        spd: 1.28, hp: 4, shot: 'bolt' },
+  { id: 'bruno',  name: 'BRUNO BRISTLEBOT',desc: 'Tough turtle, 6 hearts, slower', spd: .84, hp: 6, shot: 'bolt' },
+  { id: 'pip',    name: 'PIP POPPYSEED',   desc: 'Starts with SPREAD shots',    spd: 1,    hp: 5, shot: 'spread' },
+];
+let heroIdx = 0; try { const s = localStorage.getItem(HERO_KEY); const i = HEROES.findIndex(h => h.id === s); if (i >= 0) heroIdx = i; } catch (_) {}
+const HERO = () => HEROES[heroIdx];
+function setHero(i) { heroIdx = (i + HEROES.length) % HEROES.length; try { localStorage.setItem(HERO_KEY, HERO().id); } catch (_) {} }
 function newGame() {
   const lv = buildLevel();
   g = { mode: g ? 'play' : 'title', t: 0, dist: 0, px: W / 2, py: 540, vx: 0, vy: 0, fuel: FUEL_MAX, cookies: 0, lives: START_LIVES, hp: MAX_HP,
@@ -187,7 +238,75 @@ function newGame() {
   KR.g = g;
 }
 newGame();
-const kevinWy = () => g.dist + (H - g.py);
+
+
+// ---- v8 menus: LEVEL SELECT + HERO PICKER (opened from the title; Enter / tap still starts at once)
+const MENU_BTN = { lvl: { x: 26, y: 668, w: 236, h: 38 }, hero: { x: 278, y: 668, w: 236, h: 38 } };
+const inRect = (p, R) => p.x > R.x && p.x < R.x + R.w && p.y > R.y && p.y < R.y + R.h;
+let menu = null, menuIdx = 0;
+function openMenu(kind) { menu = kind; menuIdx = kind === 'levels' ? curLevel - 1 : heroIdx; }
+function closeMenu() { menu = null; }
+function menuMove(d) { if (menu === 'levels') menuIdx = clamp(menuIdx + d, 0, LEVELS.length - 1); else menuIdx = (menuIdx + d + HEROES.length) % HEROES.length; }
+function menuPick() {
+  if (menu === 'levels') { if (menuIdx + 1 <= highestLevel()) { applyLevel(menuIdx + 1); saveLevelChoice(curLevel); newGame(); g.mode = 'title'; closeMenu(); } else tone(200, .15, 'square', .06); }
+  else { setHero(menuIdx); closeMenu(); }
+}
+function levelCell(i) { const col = i % 2, row = Math.floor(i / 2); return { x: 30 + col * 246, y: 120 + row * 112, w: 234, h: 100 }; }
+function heroCell(i) { return { x: 40, y: 120 + i * 140, w: 460, h: 126 }; }
+function menuTap(p) {
+  if (menu === 'levels') { for (let i = 0; i < LEVELS.length; i++) if (inRect(p, levelCell(i))) { menuIdx = i; menuPick(); return; } }
+  else { for (let i = 0; i < HEROES.length; i++) if (inRect(p, heroCell(i))) { menuIdx = i; menuPick(); return; } }
+  closeMenu();
+}
+function drawMenu() {
+  const tt = performance.now() / 1000;
+  ctx.fillStyle = 'rgba(8,6,4,.88)'; ctx.fillRect(0, 0, W, H);
+  if (menu === 'levels') {
+    outlined('CHOOSE A LEVEL', W / 2, 60, 38, '#ffe08a', INK, 'center', 9);
+    outlined('Highest reached: ' + highestLevel(), W / 2, 96, 15, '#fff', INK, 'center', 4);
+    const hi = highestLevel();
+    for (let i = 0; i < LEVELS.length; i++) {
+      const C = levelCell(i), L_ = LEVELS[i], locked = i + 1 > hi, sel = i === menuIdx;
+      ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 14); ctx.fillStyle = locked ? '#2a2420' : (i + 1 === curLevel ? '#3a5a2a' : '#3a2414'); ctx.fill();
+      ctx.lineWidth = sel ? 6 : 3; ctx.strokeStyle = sel ? '#ffe08a' : INK; ctx.stroke();
+      outlined('LEVEL ' + (i + 1), C.x + C.w / 2, C.y + 22, 16, locked ? '#888' : '#ffd24a', INK, 'center', 4);
+      outlined(locked ? 'LOCKED' : L_.name, C.x + C.w / 2, C.y + 50, L_.name.length > 18 ? 14 : 17, locked ? '#999' : '#fff', INK, 'center', 4);
+      outlined(locked ? '' : L_.tod, C.x + C.w / 2, C.y + 76, 12, '#ffb8d8', INK, 'center', 3);
+    }
+    outlined('ARROWS / STICK pick    FIRE / TAP choose    ESC back', W / 2, 720, 14, '#ffe08a', INK, 'center', 4);
+  } else {
+    outlined('CHOOSE YOUR HERO', W / 2, 60, 38, '#ffe08a', INK, 'center', 9);
+    for (let i = 0; i < HEROES.length; i++) {
+      const C = heroCell(i), h = HEROES[i], sel = i === menuIdx;
+      ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 16); ctx.fillStyle = i === heroIdx ? '#3a5a2a' : '#3a2414'; ctx.fill();
+      ctx.lineWidth = sel ? 6 : 3; ctx.strokeStyle = sel ? '#ffe08a' : INK; ctx.stroke();
+      const save = heroIdx; heroIdx = i; ctx.save(); ctx.translate(C.x + 70, C.y + 64); ctx.scale(1.1, 1.1); drawHeroSprite(0, 0, tt, 0); ctx.restore(); heroIdx = save;
+      outlined(h.name, C.x + 140, C.y + 48, 24, '#ffe08a', INK, 'left', 6);
+      outlined(h.desc, C.x + 140, C.y + 82, 16, '#fff', INK, 'left', 4);
+      if (i === heroIdx) outlined('PICKED', C.x + C.w - 50, C.y + 22, 13, '#9bff8a', INK, 'center', 3);
+    }
+    outlined('ARROWS / STICK pick    FIRE / TAP choose    ESC back', W / 2, 720, 14, '#ffe08a', INK, 'center', 4);
+  }
+}
+function drawTitleButtons() {
+  for (const [R, txt] of [[MENU_BTN.lvl, 'LEVELS  (L)'], [MENU_BTN.hero, 'HERO: ' + HERO().name.split(' ')[0] + '  (C)']]) {
+    ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 20); ctx.fillStyle = '#2b1a0e'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    outlined(txt, R.x + R.w / 2, R.y + R.h / 2 + 1, 17, '#ffe08a', INK, 'center', 5);
+  }
+  if (LEVELS.length > 1) outlined('LEVEL ' + curLevel + ': ' + LV().name, W / 2, 717, 14, '#ffd6ec', INK, 'center', 4);
+}
+function drawLevelIntro() {
+  if (!g.introCard || g.mode !== 'play') return;
+
+  const age = g.introAge, a = clamp(Math.min(age / .3, (3.4 - age) / .5), 0, 1); if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(10,6,4,.78)'; ctx.fillRect(0, 84, W, 150);
+  ctx.fillStyle = '#ffd24a'; ctx.fillRect(0, 84, W, 8); ctx.fillRect(0, 226, W, 8);
+  outlined('LEVEL ' + curLevel, W / 2, 124, 30, '#ffd24a', INK, 'center', 8);
+  outlined(LV().name, W / 2, 166, LV().name.length > 18 ? 30 : 36, '#fff', INK, 'center', 8);
+  outlined(LV().tod + '  -  ' + FEAT_TEXT[LV().feat], W / 2, 206, 15, '#ffd6ec', INK, 'center', 4);
+  ctx.restore();
+}const kevinWy = () => g.dist + (H - g.py);
 const toSy = wy => H - (wy - g.dist);
 
 // ---------------------------------------------------------------- audio
@@ -327,7 +446,8 @@ const PAD = { dx: 0, dy: 0, fire: false, boost: false }; KR.pad = PAD;
 let lastInput = 'key', mouseFollow = false, mouseX = W / 2, mouseY = 540, mouseDown = false;
 let steer = null, fingers = 0, tapShots = 0, fireHeld = false, boostHeld = false;
 const ptrs = new Map();
-function beginRun() { newGame(); g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
+function heroMaxHp() { return HERO().hp; }
+function beginRun() { newGame(); applyHero(); g.introCard = true; g.introAge = 0; g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
 // v6: READY / SET / GO! countdown. The world is frozen and Kevin can't be hurt while it runs.
 const CD_STEP = .8, CD_TOTAL = 2.55;
 function startCountdown(quick) {
@@ -350,19 +470,26 @@ function canRestart() { return !g.endAt || performance.now() - g.endAt > 800; }
 function advance() {
   if (howto) { closeHowTo(); return; }
   if (g.mode === 'title') { if (!howtoSeen()) openHowTo('title', true); else beginRun(); }
+  else if (g.mode === 'win' && curLevel < LEVELS.length) { if (canRestart()) { applyLevel(curLevel + 1); saveLevelChoice(curLevel); beginRun(); } }
   else if (g.mode === 'over' || g.mode === 'win') { if (canRestart()) beginRun(); }
   else if (g.mode === 'pause') g.mode = 'play';
 }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (menu) { e.preventDefault(); startAudio(); if (e.repeat) return; const mk = (e.key || '').toLowerCase(), ma = actOf(e);
+    if (mk === 'escape') { closeMenu(); return; }
+    if (ma === 'left') menuMove(menu === 'levels' ? -1 : -1); else if (ma === 'right') menuMove(1); else if (ma === 'up') menuMove(menu === 'levels' ? -2 : -1); else if (ma === 'down') menuMove(menu === 'levels' ? 2 : 1);
+    else if (mk === 'enter' || ma === 'fire') menuPick();
+    return; }
   if (howto) { e.preventDefault(); startAudio(); if (!e.repeat && !['shift', 'control', 'alt', 'meta'].includes((e.key || '').toLowerCase())) closeHowTo(); return; }
   const a = actOf(e), k = (e.key || '').toLowerCase();
-  if (!a && !['enter', 'p', 'escape', 'm', 'h', 'f'].includes(k)) return;
+  if (!a && !['enter', 'p', 'escape', 'm', 'h', 'f', 'l', 'c'].includes(k)) return;
   e.preventDefault(); lastInput = 'key'; startAudio();
   if (e.repeat) return;
   if (a === 'up' || a === 'down' || a === 'left' || a === 'right') mouseFollow = false;
   if (k === 'm') { setMute(!muted); return; }
   if (k === 'f') { toggleAuto(); return; }
+  if (g.mode === 'title' && (k === 'l' || k === 'c')) { openMenu(k === 'l' ? 'levels' : 'heroes'); return; }
   if (k === 'h') { if (g.mode === 'title') openHowTo('title', false); else if (g.mode === 'play' || g.mode === 'pause') openHowTo('pause', false); return; }
   if (k === 'enter' || a === 'fire') { if (g.mode !== 'play') advance(); }
   else if (k === 'p' || k === 'escape') togglePause();
@@ -388,7 +515,10 @@ cv.addEventListener('pointerdown', e => {
   if (touchy) document.body.classList.add('touch');
   e.preventDefault();
   if (howto) { closeHowTo(); return; }
+  if (menu) { menuTap(canvasPos(e)); return; }
   if (g.mode === 'title' && inHtBtn(canvasPos(e))) { openHowTo('title', false); return; }
+  if (g.mode === 'title' && inRect(canvasPos(e), MENU_BTN.lvl)) { openMenu('levels'); return; }
+  if (g.mode === 'title' && inRect(canvasPos(e), MENU_BTN.hero)) { openMenu('heroes'); return; }
   if (g.mode !== 'play') { advance(); if (g.mode !== 'play') return; }
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   const p = canvasPos(e);
@@ -458,6 +588,9 @@ KR.padPress = n => {
   startAudio(); lastInput = 'pad'; mouseFollow = false;
   setTimeout(() => { if (!muted && (music.paused || !actx || actx.state !== 'running') && window.JRGamepad) JRGamepad.toast('Press any key or click once to turn the sound on'); }, 700);
   if (howto) { closeHowTo(); return; }
+  if (menu) { if (n === 'back') closeMenu(); else if (n === 'up') menuMove(menu === 'levels' ? -2 : -1); else if (n === 'down') menuMove(menu === 'levels' ? 2 : 1); else if (n === 'left') menuMove(-1); else if (n === 'right') menuMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); return; }
+  if (g.mode === 'title' && n === 'triangle') { openMenu('levels'); return; }
+  if (g.mode === 'title' && n === 'l3') { openMenu('heroes'); return; }
   if (n === 'create') { if (g.mode === 'title') openHowTo('title', false); else if (g.mode === 'play' || g.mode === 'pause') openHowTo('pause', false); return; }
   if (n === 'r3') { toggleAuto(); return; }   // v8: R3 / right-stick click = AUTO-FIRE on / off
   else if (n === 'options') togglePause();
@@ -552,7 +685,7 @@ function breakDebris(d, y, quiet) {
 function blastAt(x, y, R, dmg) {   // barrel blasts hurt everything nearby, including the boss
   for (const r of g.robotsList) { if (!r.active || r.state === 'gone') continue; const ry = toSy(r.wy); if (Math.hypot(r.x - x, ry - y) < R) killRobot(r, ry); }
   for (const f of g.foes) { if (f.state === 'gone') continue; if (Math.hypot(f.x - x, f.y - y) < R) { f.hp -= dmg; f.hurt = .12; if (f.hp <= 0) killFoe(f); } }
-  for (const d of g.debrisList) { if (d.dead || !d.active || d.type === 'rock') continue; const dy = toSy(d.wy); if (Math.hypot(d.x - x, dy - y) < R) { d.hp -= dmg; if (d.hp <= 0) breakDebris(d, dy); } }
+  for (const d of g.debrisList) { if (d.dead || !d.active || d.type === 'rock' || d.type === 'island' || d.type === 'bridge') continue; const dy = toSy(d.wy); if (Math.hypot(d.x - x, dy - y) < R) { d.hp -= dmg; if (d.hp <= 0) breakDebris(d, dy); } }
   if (g.boss && !g.boss.dying) for (const p of bossParts()) if (p.hp > 0 && !p.armored && Math.hypot(p.x - x, p.y - y) < R + p.rx) hitBossPart(p, dmg * 2, p.x, p.y);
 }
 function useBomb() {
@@ -577,7 +710,7 @@ function collectTargets() {
   for (const d of g.debrisList) {
     if (d.dead || !d.active) continue; const y = toSy(d.wy); if (y < -60 || y > H + 40) continue;
     const c = Math.abs(Math.cos(d.rot)), s = Math.abs(Math.sin(d.rot));
-    T.push({ t: 'debris', o: d, x: d.x, y, rx: d.len ? c * d.len / 2 + d.r : d.r, ry: d.len ? s * d.len / 2 + d.r : d.r, armored: d.type === 'rock' });
+    T.push({ t: 'debris', o: d, x: d.x, y, rx: d.len ? c * d.len / 2 + d.r : d.r, ry: d.len ? s * d.len / 2 + d.r : d.r, armored: d.type === 'rock' || d.type === 'island' || d.type === 'bridge' });
   }
   for (const f of g.foes) { if (f.state === 'gone' || f.y < -10 || f.y > H - HUD + 10 || (f.type === 'jelly' && f.state === 'emerge')) continue; T.push({ t: 'foe', o: f, x: f.x, y: f.y, rx: f.rx, ry: f.ry }); }
   if (g.boss && !g.boss.dying && g.boss.intro <= 0) for (const p of bossParts()) if (p.hp > 0) T.push({ t: 'boss', o: p, x: p.x, y: p.y, rx: p.rx, ry: p.ry, armored: p.armored });
@@ -762,7 +895,7 @@ function bossParts() {
   for (const k in P) { const p = P[k]; p.x = b.x + p.ox; p.y = b.y + p.oy + b.sinkY;
     if (k === 'armL') { p.x -= sw + p.sw * 26; p.y += Math.abs(sw) * .4; }
     if (k === 'armR') { p.x += sw + p.sw * 26; p.y += Math.abs(sw) * .4; }
-    p.armored = (k === 'core' && shielded) || (k === 'jaw' && b.jawOpen < .5); out.push(p); }
+    p.armored = (k === 'core' && shielded) || (k === 'jaw' && b.jawOpen < .5 && !b.rig); out.push(p); }
   return out;
 }
 function miniJam(d) {
@@ -904,6 +1037,8 @@ function updateBoss(dt) {
       g.cookies += 50; floatText(W / 2, 330, 'ZARGLOOP DESTROYED! +50', '#ffe08a');
       spillChips(W / 2, 180, 36);   // v7: chocolate chips rain down when the mech bird is beaten
     }
+    if (b.dying <= 0 && b.stage !== undefined && b.levelBoss) { const S_ = STAGES[b.stage]; g.boss = null; g.wrecks.length = 0; g.bossDone = true; g.stats.bossBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: S_.down, sub: 'LEVEL CLEAR! FLY ON!' }; sfx.win(); unlockLevel(curLevel + 1); return; }
+    if (b.dying <= 0 && b.stage !== undefined && b.miniBoss) { const S_ = STAGES[b.stage]; g.boss = null; g.wrecks.length = 0; g.miniDone = true; g.stats.miniBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: S_.down, sub: 'MINI-BOSS BEATEN! FLY ON!' }; sfx.win(); startCountdown(true); return; }
     if (b.dying <= 0 && b.stage !== undefined) { const S_ = STAGES[b.stage]; g.stages[b.stage].done = true; g.boss = null; g.wrecks.length = 0; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: S_.down, sub: 'STAGE CLEAR! FLY ON DOWN THE GORGE!' }; sfx.win(); startCountdown(true); return; }
     if (b.dying <= 0) { g.boss = null; g.bossDone = true; g.stats.bossBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: 'BOSS DOWN!', sub: 'FLY ON TO THE BRIDGE!' }; sfx.win(); }
     return;
@@ -1049,7 +1184,101 @@ const FOE_INFO = {
   ufo:   { name: 'GOO UFO',      tip: 'NEW: GOO UFO! Dodge the goo drops!',         cookies: 6, col: '#7be04a' },
   jelly: { name: 'ZAP JELLY',    tip: 'NEW: ZAP JELLY! Watch for its zap ring!',    cookies: 4, col: '#c88bff' }
 };
+
+// ---- v8 new regular enemies
+Object.assign(FOE_INFO, {
+  bat:       { name: 'MECH BAT',        tip: 'NEW: MECH BAT! It zigzags down at you!',          cookies: 3, col: '#6a5a8a' },
+  dragonfly: { name: 'DRONE DRAGONFLY', tip: 'NEW: DRONE DRAGONFLY! It darts side to side!',    cookies: 3, col: '#4fd0c0' },
+  catfish:   { name: 'ARMORED CATFISH', tip: 'NEW: ARMORED CATFISH! It surfaces from below!',   cookies: 5, col: '#6a7a5a' },
+  beaver:    { name: 'MECH BEAVER',     tip: 'NEW: MECH BEAVER! It throws logs, shoot them!',   cookies: 5, col: '#9a6a3a' },
+  frog:      { name: 'TURRET FROG',     tip: 'NEW: TURRET FROG! It lobs slow globs!',           cookies: 4, col: '#5ab04a' },
+  compy:     { name: 'MECH COMPY',      tip: 'NEW: MECH COMPY PACK! Small, fast, nippy!',       cookies: 2, col: '#c0a050' },
+});
+const NEW_FOES = ['bat', 'dragonfly', 'catfish', 'beaver', 'frog', 'compy'];
+function spawnNewFoe(sp) {
+  const ph = Math.random() * 6, wk = g.dist + H * .4, cl = x => clamp(x, leftEdge(wk) + 50, rightEdge(wk) - 50), x = cl(sp.x), T = sp.type;
+  const base = { type: T, x, y: -40, hp: 3, r: 17, rx: 18, ry: 16, state: 'fly', t: 0, hurt: 0, ph, cd: 1.5 + Math.random() };
+  if (T === 'bat') Object.assign(base, { hp: 2, y: -40 });
+  if (T === 'dragonfly') Object.assign(base, { hp: 2, y: -30 });
+  if (T === 'catfish') Object.assign(base, { hp: 4, y: 200 + Math.random() * 160, state: 'rise', sc: 0, r: 20, rx: 24, ry: 16 });
+  if (T === 'beaver') Object.assign(base, { hp: 4, y: 120, x: (Math.random() < .5 ? leftEdge(wk) + 40 : rightEdge(wk) - 40), r: 20, rx: 22, ry: 20 });
+  if (T === 'frog') Object.assign(base, { hp: 3, y: 170 + Math.random() * 80, state: 'rise', sc: 0 });
+  if (T === 'compy') {
+    for (let i = 0; i < 3; i++) g.foes.push(Object.assign({}, base, { x: cl(x + (i - 1) * 46), y: -40 - i * 50, hp: 1, r: 12, rx: 13, ry: 12, lane: i }));
+    return;
+  }
+  g.foes.push(base);
+}
+function updateNewFoe(f, dt) {
+  const wk = g.dist + (H - f.y), lo = leftEdge(wk) + 30, hi = rightEdge(wk) - 30;
+  const T = f.type;
+  if (T === 'bat') { f.y += 120 * dt; f.x = clamp(f.x + Math.sin(f.t * 5 + f.ph) * 220 * dt, lo, hi); }
+  else if (T === 'dragonfly') {
+    f.y += 45 * dt;
+    f.dart = (f.dart || 0) - dt; if (f.dart <= 0) { f.dart = .55 + Math.random() * .4; f.dvx = (Math.random() < .5 ? -1 : 1) * (180 + Math.random() * 80); }
+    f.x = clamp(f.x + f.dvx * dt, lo, hi);
+  }
+  else if (T === 'catfish') {
+    if (f.state === 'rise') { f.sc = Math.min(1, f.t / .8); if (f.t > .8) { f.state = 'fly'; f.t = 0; } }
+    else { f.y += 30 * dt; f.x = clamp(f.x + Math.sin(f.t * 1.2 + f.ph) * 40 * dt + clamp(g.px - f.x, -30, 30) * dt * .4, lo, hi);
+      f.cd -= dt; if (f.cd <= 0) { f.cd = 2.6; const a = Math.atan2(g.py - f.y, g.px - f.x); eShot(f.x, f.y, a, 170, 'orb'); } }
+  }
+  else if (T === 'beaver') {
+    f.y += 25 * dt; f.cd -= dt;
+    if (f.cd <= 0) { f.cd = 2.8; const a = Math.atan2(g.py - f.y, g.px - f.x); g.ebullets.push({ x: f.x, y: f.y, vx: Math.cos(a) * 150 * EASY.foeShotSpeed, vy: Math.sin(a) * 150 * EASY.foeShotSpeed, r: 11, kind: 'log', life: 6, ph: 0 }); f.hurt = .1; }
+  }
+  else if (T === 'frog') {
+    if (f.state === 'rise') { f.sc = Math.min(1, f.t / .6); if (f.t > .6) { f.state = 'fly'; f.t = 0; } }
+    else { f.y += 18 * dt; f.cd -= dt; if (f.cd <= 0) { f.cd = 2.4; for (const da of [-.25, .25]) { const a = Math.atan2(g.py - f.y, g.px - f.x) + da; eShot(f.x, f.y - 6, a, 130, 'orb'); } } }
+  }
+  else if (T === 'compy') { f.y += 150 * dt; f.x = clamp(f.x + clamp(g.px - f.x, -70, 70) * dt * .8 + Math.sin(f.t * 7 + f.ph) * 60 * dt, lo, hi); }
+  if (f.y > H + 60) { f.state = 'gone'; return; }
+  if (f.state !== 'rise' && canTouchSafe() && Math.hypot(f.x - g.px, f.y - g.py) < f.r + HIT_R) { foeContact(f); if (f.type !== 'beaver' && f.type !== 'frog' && f.type !== 'catfish') killFoe(f, true); }
+}
+const canTouchSafe = () => (typeof canTouch === 'function' ? canTouch() : true);
+function drawNewFoe(f, t) {
+  const T = f.type; ctx.save(); ctx.lineJoin = 'round';
+  if (f.state === 'rise') ctx.scale(f.sc, f.sc);
+  const ink = () => { ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); };
+  if (T === 'bat') {
+    const fl = Math.sin(t * 18 + f.ph) * .6;
+    for (const sd of [-1, 1]) { ctx.save(); ctx.scale(sd, 1); ctx.rotate(fl * .4); ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(30, -12); ctx.lineTo(24, 6); ctx.lineTo(14, 4); ctx.closePath(); ctx.fillStyle = '#5a4a7a'; ctx.fill(); ink(); ctx.restore(); }
+    ctx.beginPath(); ctx.ellipse(0, 2, 11, 13, 0, 0, 6.3); ctx.fillStyle = '#6a5a8a'; ctx.fill(); ink();
+    ctx.fillStyle = '#ff4a4a'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 4, 6, 2.4, 0, 6.3); ctx.fill(); }
+    ctx.fillStyle = '#9aa3ad'; ctx.fillRect(-8, -12, 16, 5);
+  } else if (T === 'dragonfly') {
+    const fl = Math.sin(t * 30) * 6;
+    ctx.fillStyle = 'rgba(200,240,255,.7)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 16, -4 + fl * sd * .3, 16, 5, sd * .3, 0, 6.3); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(0, 4, 7, 20, 0, 0, 6.3); ctx.fillStyle = '#4fd0c0'; ctx.fill(); ink();
+    ctx.beginPath(); ctx.arc(0, 20, 8, 0, 6.3); ctx.fillStyle = '#2a8a80'; ctx.fill(); ink();
+    ctx.fillStyle = '#ffe14a'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 4, 22, 2.5, 0, 6.3); ctx.fill(); }
+  } else if (T === 'catfish') {
+    ctx.beginPath(); ctx.moveTo(-22, 0); ctx.quadraticCurveTo(0, -26, 22, 0); ctx.quadraticCurveTo(0, 16, -22, 0); ctx.fillStyle = '#6a7a5a'; ctx.fill(); ink();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * 10, 6); ctx.quadraticCurveTo(sd * 26, 14, sd * 34, 26); ctx.stroke(); }
+    ctx.fillStyle = '#9aa3ad'; ctx.fillRect(-14, -12, 28, 6); ctx.strokeRect(-14, -12, 28, 6);
+    ctx.fillStyle = '#ffe14a'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 7, -2, 3, 0, 6.3); ctx.fill(); }
+  } else if (T === 'beaver') {
+    ctx.beginPath(); ctx.ellipse(0, 14, 12, 9, 0, 0, 6.3); ctx.fillStyle = '#4a3422'; ctx.fill(); ink();
+    ctx.beginPath(); ctx.ellipse(0, 0, 18, 17, 0, 0, 6.3); ctx.fillStyle = '#9a6a3a'; ctx.fill(); ink();
+    ctx.beginPath(); ctx.arc(-14, -12, 6, 0, 6.3); ctx.fillStyle = '#7a4a26'; ctx.fill(); ink(); ctx.beginPath(); ctx.arc(14, -12, 6, 0, 6.3); ctx.fill(); ink();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-5, 8, 4, 7); ctx.fillRect(1, 8, 4, 7); ctx.strokeRect(-5, 8, 10, 7);
+    ctx.fillStyle = '#ffe14a'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 6, -2, 3, 0, 6.3); ctx.fill(); }
+  } else if (T === 'frog') {
+    ctx.beginPath(); ctx.ellipse(0, 4, 20, 15, 0, 0, 6.3); ctx.fillStyle = '#5ab04a'; ctx.fill(); ink();
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 10, -10, 7, 0, 6.3); ctx.fillStyle = '#7ad060'; ctx.fill(); ink(); ctx.beginPath(); ctx.arc(sd * 10, -11, 3, 0, 6.3); ctx.fillStyle = '#111'; ctx.fill(); }
+    ctx.fillStyle = '#6a7078'; ctx.fillRect(-5, -22, 10, 12); ctx.strokeRect(-5, -22, 10, 12);
+  } else if (T === 'compy') {
+    const st = Math.sin(t * 14 + f.ph) * 3;
+    ctx.beginPath(); ctx.moveTo(-4, -8); ctx.lineTo(-16, -18 + st); ctx.lineTo(-4, -2); ctx.fillStyle = '#a08040'; ctx.fill(); ink();
+    ctx.beginPath(); ctx.ellipse(0, 0, 9, 12, 0, 0, 6.3); ctx.fillStyle = '#c0a050'; ctx.fill(); ink();
+    ctx.beginPath(); ctx.ellipse(0, 12, 7, 6, 0, 0, 6.3); ctx.fillStyle = '#d8bc70'; ctx.fill(); ink();
+    ctx.fillStyle = '#ff4a3a'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 3, 11, 1.8, 0, 6.3); ctx.fill(); }
+    ctx.strokeStyle = '#9aa3ad'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-5 + st, 8); ctx.lineTo(-7 + st, 16); ctx.moveTo(5 - st, 8); ctx.lineTo(7 - st, 16); ctx.stroke();
+  }
+  ctx.restore();
+}
 function spawnFoe(sp) {
+  if (NEW_FOES.includes(sp.type)) { spawnNewFoe(sp); tipOnce('foe_' + sp.type, W / 2, 200, FOE_INFO[sp.type].tip, '#ffe08a'); return; }
   const ph = Math.random() * 6, wk = g.dist + H * .4;
   const cl = x => clamp(x, leftEdge(wk) + 50, rightEdge(wk) - 50);
   if (sp.type === 'hawk') g.foes.push({ type: 'hawk', x: cl(sp.x), y: -40, vx: 0, vy: 160, hp: 3, r: 18, rx: 18, ry: 18, state: 'enter', t: 0, hurt: 0, ph, ty: 0, tx: 0 });
@@ -1065,6 +1294,7 @@ function killFoe(f, quiet) {
   if (f.state === 'gone') return; const wasState = f.state; f.state = 'gone';
   g.stats.kills++; g.stats.foes = (g.stats.foes || 0) + 1;
   const info = FOE_INFO[f.type], x = f.x, y = f.y;
+  if (NEW_FOES.includes(f.type)) { explode(x, y, .9); sparkBurst(x, y, 18, [info.col, '#ffb02e', '#fff', '#9aa3ad'], 220, 1, { grav: 140, size: 1.3 }); sfx.boom(); }
   if (f.type === 'hawk') { explode(x, y, 1); sparkBurst(x, y, 22, ['#d9a45c', '#8a5a2b', '#fff3d0', '#5a3818'], 230, 1, { grav: 120, size: 1.3 }); sfx.hawkDie(); }
   else if (f.type === 'crow') { sparkBurst(x, y, 14, ['#2a2d3c', '#555a78', '#161824', '#fff'], 190, .8, { grav: 150, size: 1.2 }); g.rings.push({ x, y, t: 0, max: .3, R: 34, c: '200,210,255' }); sfx.caw(); if (f.flock) { f.flock.alive--; if (f.flock.alive <= 0) { g.cookies += 5; floatText(x, y - 36, 'FLOCK DOWN! +5', '#9bff8a'); } } }
   else if (f.type === 'ufo') { explode(x, y, 1.4); sparkBurst(x, y, 26, ['#7be04a', '#c9ff8a', '#e6ecf2', '#ffb02e'], 260, 1.1, { grav: 160, size: 1.4 }); sfx.ufoDie(); }
@@ -1104,6 +1334,7 @@ function updateFoes(dt) {
       } else if (f.state === 'leave') { f.y -= 170 * dt; if (f.y < -70) { f.state = 'gone'; continue; } }
       if (f.recoil > 0) f.recoil -= dt;
       if (f.state !== 'enter' && canTouch() && Math.hypot((f.x - g.px) * .75, f.y - g.py) < f.r + HIT_R) { foeContact(f); if (g.mode !== 'play') return; }
+    } else if (NEW_FOES.includes(f.type)) { updateNewFoe(f, dt); if (g.mode !== 'play') return;
     } else if (f.type === 'jelly') {
       if (f.state === 'emerge') { f.sc = Math.min(1, f.t / .9); if (Math.random() < dt * 22) spark(f.x + (Math.random() - .5) * 30, f.y + 10, 0, -30, .5, 2 + Math.random() * 2, 'rgba(220,255,255,.85)', { grav: -20 }); if (f.t > .9) { f.state = 'float'; f.t = 0; } }
       else {
@@ -1209,7 +1440,7 @@ function drawJelly(f, t) {
 function drawFoes(t) {
   for (const f of g.foes) {
     if (f.state === 'gone' || f.y < -80 || f.y > H + 80) continue;
-    const fn = { hawk: drawHawk, crow: drawCrow, ufo: drawUfo, jelly: drawJelly }[f.type];
+    const fn = { hawk: drawHawk, crow: drawCrow, ufo: drawUfo, jelly: drawJelly }[f.type] || (NEW_FOES.includes(f.type) ? drawNewFoe : null); if (!fn) continue;
     scaled(f.x, f.y, S, () => fn(f, t));
     if (f.type === 'hawk' && f.state === 'lock') drawHawkTele(f, t);
   }
@@ -1412,7 +1643,7 @@ function hatRamAll() {   // ramming enemies, robot birds and junk destroys them 
   for (const f of g.foes) { if (f.state === 'gone') continue; if (Math.hypot(f.x - g.px, f.y - g.py) < f.r + HIT_R + 10) { killFoe(f); sparkBurst(g.px, g.py - 10, 8, ['#ffe14a', '#fff'], 180, .4, { glow: true, grav: 0 }); } }
   for (const r of g.robotsList) { if (!r.active || r.state === 'flee' || r.state === 'gone') continue; const ry = toSy(r.wy); if (Math.hypot(r.x - g.px, ry - g.py) < KEVIN_R + 22) killRobot(r, ry); }
   for (const d of g.debrisList) { if (d.dead || !d.active) continue; const sy = toSy(d.wy); if (!debrisHits(d, sy)) continue;
-    if (d.type === 'rock') { const a = Math.atan2(g.py - sy, g.px - d.x); g.px += Math.cos(a) * 10; g.py = clamp(g.py + Math.sin(a) * 10, PY_MIN, PY_MAX); g.vx = Math.cos(a) * 200; }
+    if (d.type === 'rock' || d.type === 'island' || d.type === 'bridge') { const a = Math.atan2(g.py - sy, g.px - d.x); g.px += Math.cos(a) * 10; g.py = clamp(g.py + Math.sin(a) * 10, PY_MIN, PY_MAX); g.vx = Math.cos(a) * 200; }
     else breakDebris(d, sy, false); }
   for (const w of g.wrecks) if (!w.dead && Math.hypot(g.px - w.x, g.py - w.y) < w.r + HIT_R + 6) { w.dead = true; explode(w.x, w.y, .8); }
   for (const e of g.ebullets) if (e.life > 0 && Math.hypot(e.x - g.px, e.y - g.py) < e.r + HIT_R + 6) { e.life = 0; sparkBurst(e.x, e.y, 4, ['#ffe14a', '#fff'], 120, .3, { glow: true, grav: 0 }); }
@@ -1509,7 +1740,7 @@ function loseLife(reason) {
   g.weapon = 'bolt'; g.wlvl = 1;
   if (g.lives <= 0) { g.hp = 0;   // v7: the last heart is gone, so leave the hearts at 0 (was refilled to 5 before the game-over screen)
    g.mode = 'over'; g.reason = { cliff: 'Kevin slammed into the gorge wall.', robot: 'The robot birds got him.', debris: 'River junk clobbered Kevin.', boss: 'An alien boss got the best of him.', foe: 'Wild birds and aliens got him.' }[reason] || 'Kevin went down.'; sfx.lose(); return; }
-  g.hp = MAX_HP;
+  g.hp = heroMaxHp();
   g.px = g.boss ? W / 2 : centerAt(kevinWy()); g.py = 580; g.vx = 0; g.vy = 0; g.invuln = 2.4;
   startCountdown(true);
   floatText(W / 2, 430, 'LIFE LOST - WEAPON RESET', '#ffb0a0');
@@ -1519,7 +1750,7 @@ function collect(p, x, y) {
   let col = '#ffffff';
   if (p.kind === 'hat') { activateHat(); return; }
   if (p.kind === 'bomb') { col = '#ffd24a'; if (g.bombs < MAX_BOMBS) { g.bombs++; floatText(x, y - 24, '+1 BOOM!', col); } else { g.cookies += 5; floatText(x, y - 24, 'BOOMS FULL +5', col); } sfx.bombGet(); }
-  else if (p.kind === 'heart') { col = '#ff5a7a'; if (g.hp < MAX_HP) { g.hp++; floatText(x, y - 24, 'HEALTH +1', col); } else { g.cookies += 5; floatText(x, y - 24, 'HEALTHY! +5', col); } sfx.heart(); }
+  else if (p.kind === 'heart') { col = '#ff5a7a'; if (g.hp < heroMaxHp()) { g.hp++; floatText(x, y - 24, 'HEALTH +1', col); } else { g.cookies += 5; floatText(x, y - 24, 'HEALTHY! +5', col); } sfx.heart(); }
   else { const W8 = WEAPONS[p.kind]; col = W8.color; if (g.weapon === p.kind) g.wlvl = Math.min(3, g.wlvl + 1); else g.weapon = p.kind; floatText(x, y - 24, W8.name + ' LV' + g.wlvl + '!', col); g.weaponFlash = 1.2; sfx.power(); }
   sparkBurst(x, y, 18, [col, '#ffffff'], 220, .6, { glow: true, streak: true, grav: 0 });
   g.rings.push({ x, y, t: 0, max: .4, R: 64, c: '255,255,255' });
@@ -1532,6 +1763,7 @@ function debrisHits(d, sy) {
   return Math.hypot(ax + vx * t - g.px, ay + vy * t - g.py) < d.r + HIT_R;
 }
 function update(dt) {
+  if (g.introCard) { g.introAge += dt; if (g.introAge > 3.4) g.introCard = false; }
   if (howto) howto.t += dt;
   if (g.mode === 'title' || g.mode === 'pause') return;
   fxUpdate(dt);
@@ -1541,15 +1773,16 @@ function update(dt) {
   const inp = KR.autopilot ? autoInput() : readInput();
   const locked = !!g.boss;
   g.boosting = inp.boost && !locked;
-  g.speed = locked ? 0 : BASE_SPEED * (g.boosting ? BOOST_MULT : 1) * (g.bossDone ? 1.5 : 1);
-  const agile = inp.fast ? 1.4 : 1;
+  g.speed = locked ? 0 : BASE_SPEED * (g.boosting ? BOOST_MULT : 1) * (g.bossDone ? 1.5 : 1) * (curLevel > 1 ? LV().spd : 1);
+  if (curLevel > 1 && LV().feat === 'falls' && !locked) { const ph = (kevinWy() % 2600) / 2600; if (ph > .80 && ph < .87) g.py = Math.min(PY_MAX, g.py + 70 * dt); }   // v8: waterfalls shove Kevin downstream
+  const agile = (inp.fast ? 1.4 : 1) * HERO().spd;
   g.vx += (inp.dx * 270 * agile - g.vx) * Math.min(1, dt * 9);
   g.vy += (inp.dy * 190 * agile - g.vy) * Math.min(1, dt * 9);
   g.fireCd -= dt;
   if ((inp.fire || tapShots > 0) && g.fireCd <= 0) { shoot(); g.fireCd = WEAPONS[g.weapon].cd[g.wlvl - 1]; if (tapShots > 0) tapShots--; }
   // the current: whitewater shoves Kevin sideways and drags him downstream
   const wk0 = kevinWy();
-  g.cur = (60 * Math.sin(wk0 / 610 + g.t * .55) + 26 * Math.sin(wk0 / 197 - g.t * 1.3)) * (locked ? .5 : 1);
+  g.cur = (60 * Math.sin(wk0 / 610 + g.t * .55) + 26 * Math.sin(wk0 / 197 - g.t * 1.3)) * (locked ? .5 : 1) * (curLevel > 1 ? LV().cur : 1);
   g.px += (g.vx + g.cur) * dt; g.py = clamp(g.py + (g.vy + 34) * dt, PY_MIN, PY_MAX); g.px = clamp(g.px, 10, W - 10);
   // angry steam puffs off the sides of his head
   g.steamT = (g.steamT || 0) - dt;
@@ -1605,7 +1838,8 @@ function update(dt) {
     if (d.dead) continue;
     let sy = toSy(d.wy);
     if (!d.active) { if (sy > -170) d.active = true; else continue; }
-    if (d.type !== 'rock') {
+    if (d.type === 'bridge') { d.x = centerAt(d.wy) + Math.sin(g.t * .7 + d.ph) * Math.max(20, widthAt(d.wy) / 2 - d.len / 2 - 20); }
+    if (d.type !== 'rock' && d.type !== 'island' && d.type !== 'bridge') {
       d.wy -= (FLOW * .3 + (d.type === 'branch' ? 25 : 0)) * dt;
       const c = centerAt(d.wy), w = widthAt(d.wy), half = (d.len ? d.len / 2 : 0) + d.r;
       d.x = clamp(d.x + (d.drift + g.cur * .5) * dt, c - w / 2 + half * .6 + 6, c + w / 2 - half * .6 - 6);
@@ -1614,19 +1848,21 @@ function update(dt) {
     if (d.hurt > 0) d.hurt -= dt;
     if (sy > H + 90) { d.dead = true; continue; }
     if (!hatOn() && debrisHits(d, sy)) {
-      if (d.type === 'rock') { const a = Math.atan2(g.py - sy, g.px - d.x); g.px += Math.cos(a) * 10; g.py = clamp(g.py + Math.sin(a) * 10, PY_MIN, PY_MAX); g.vx = Math.cos(a) * 200; }
-      if (g.invuln <= 0) { tipOnce('junk', g.px, g.py - 80, 'RIVER JUNK HURTS!', '#ffb0a0'); hurt('debris'); if (d.type !== 'rock') breakDebris(d, sy, true); if (g.mode !== 'play') return; }
+      const solid = d.type === 'rock' || d.type === 'island' || d.type === 'bridge';
+      if (solid) { const a = Math.atan2(g.py - sy, g.px - d.x); g.px += Math.cos(a) * 10; g.py = clamp(g.py + Math.sin(a) * 10, PY_MIN, PY_MAX); g.vx = Math.cos(a) * 200; }
+      if (g.invuln <= 0) { tipOnce('junk', g.px, g.py - 80, 'RIVER JUNK HURTS!', '#ffb0a0'); hurt('debris'); if (!solid) breakDebris(d, sy, true); if (g.mode !== 'play') return; }
     }
   }
-  if (!g.boss && !g.bossDone && !g.miniDone && !g.mini.started && g.mini.on && wk >= g.mini.at && g.dist < BOSS_DIST - 1500) startMini();
-  for (let i = 0; i < STAGES.length; i++) if (!g.boss && !g.bossDone && !g.stages[i].started && wk >= LEVEL_LEN * STAGES[i].at && g.dist < BOSS_DIST - 1500) { if (wk < LEVEL_LEN * STAGES[i].at + 1200) startStageBoss(i); else g.stages[i].started = true; }   // a jump far past a stage point skips that stage boss
-  if (!g.boss && !g.bossDone && g.dist >= BOSS_DIST) startBoss();
+  if (curLevel === 1 && !g.boss && !g.bossDone && !g.miniDone && !g.mini.started && g.mini.on && wk >= g.mini.at && g.dist < BOSS_DIST - 1500) startMini();
+  if (curLevel > 1) v8Triggers();
+  for (let i = 0; i < 2 && curLevel === 1; i++) if (!g.boss && !g.bossDone && !g.stages[i].started && wk >= LEVEL_LEN * STAGES[i].at && g.dist < BOSS_DIST - 1500) { if (wk < LEVEL_LEN * STAGES[i].at + 1200) startStageBoss(i); else g.stages[i].started = true; }   // a jump far past a stage point skips that stage boss
+  if (!g.boss && !g.bossDone && g.dist >= BOSS_DIST) { if (curLevel > 1 && LV().boss !== 'zargloop') startLevelBoss(LV().boss); else startBoss(); }
   if (g.boss) { updateBoss(dt); if (g.mode !== 'play') return; }
   updateEBullets(dt); if (g.mode !== 'play') return;
   updateWrecks(dt); if (g.mode !== 'play') return;
   stepShots(dt);
   g.debrisList = g.debrisList.filter(d => !d.dead);
-  if (wk >= LEVEL_LEN) { g.mode = 'win'; sfx.win(); burst(g.px, g.py, 40, ['#ffd24a', '#ff4a3a', '#fff', '#5ad1ff'], 260, 1.4); }
+  if (wk >= LEVEL_LEN) { g.mode = 'win'; unlockLevel(curLevel + 1); if (curLevel < LEVELS.length) saveLevelChoice(curLevel + 1); sfx.win(); burst(g.px, g.py, 40, ['#ffd24a', '#ff4a3a', '#fff', '#5ad1ff'], 260, 1.4); }
 }
 
 // ---------------------------------------------------------------- drawing primitives
@@ -1848,6 +2084,22 @@ function debrisBody(d, dl) {
     ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(-16, -11, 30, 3);
   }
   if (dmg > 0) { ctx.strokeStyle = 'rgba(20,10,4,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(0, 0); ctx.lineTo(-4, 8); if (dmg > .5) { ctx.moveTo(4, -9); ctx.lineTo(8, 2); ctx.lineTo(3, 9); } ctx.stroke(); }
+}
+function drawFeature(d, t) {   // v8: river islands (split river) and moving bridges
+  const y = toSy(d.wy); if (y < -200 || y > H + 200) return;
+  ctx.save(); ctx.translate(d.x, y); ctx.lineJoin = 'round';
+  if (d.type === 'island') {
+    ctx.beginPath(); ctx.ellipse(6, 8, d.r + 8, d.len / 2 + 10, 0, 0, 6.3); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0, d.r, d.len / 2, 0, 0, 6.3); ctx.fillStyle = '#7a9a4a'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-8, -10, d.r * .55, d.len * .3, 0, 0, 6.3); ctx.fillStyle = '#9fbf5e'; ctx.fill();
+    for (const [tx, ty, rr] of [[-14, -50, 16], [16, 10, 18], [-6, 60, 14]]) { ctx.beginPath(); ctx.arc(tx, ty, rr, 0, 6.3); ctx.fillStyle = '#2f7a3a'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); }
+  } else {
+    ctx.fillStyle = 'rgba(0,20,40,.3)'; ctx.fillRect(-d.len / 2 + 6, -d.r + 10, d.len, d.r * 2);
+    ctx.beginPath(); ctx.roundRect(-d.len / 2, -d.r, d.len, d.r * 2, 6); ctx.fillStyle = '#a8703e'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.strokeStyle = 'rgba(50,25,10,.6)'; ctx.lineWidth = 2; for (let x = -d.len / 2 + 16; x < d.len / 2; x += 18) { ctx.beginPath(); ctx.moveTo(x, -d.r + 3); ctx.lineTo(x, d.r - 3); ctx.stroke(); }
+    ctx.fillStyle = '#ffd24a'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * (d.len / 2 - 8), 0, 5, 0, 6.3); ctx.fill(); ctx.stroke(); }
+  }
+  ctx.restore();
 }
 function drawDebris(d, t) {
   const y = toSy(d.wy), x = d.x;
@@ -2246,23 +2498,213 @@ function drawMini(t) {
 const STAGES = [
   { at: .27, animal: 'gator',  name: 'GRITCHJAW', title: 'GRITCHJAW - MECH GATOR',        warn: 'GRITCHJAW THE MECH GATOR IS SURFACING!',    down: 'GATOR DOWN!' },
   { at: .62, animal: 'turtle', name: 'SHELLDON',  title: 'SHELLDON - MECH SNAPPING TURTLE', warn: 'SHELLDON THE MECH SNAPPING TURTLE BLOCKS THE RIVER!', down: 'TURTLE DOWN!' },
+  // v8 level bosses + dinosaur-mech mini-bosses (same heavy walker-mech parts)
+  { animal: 'bear',   name: 'BRUISER',   title: 'BRUISER - MECH BEAR',        warn: 'BRUISER THE MECH BEAR STOMPS INTO THE RIVER!', down: 'BEAR DOWN!', boss: true },
+  { animal: 'possum', name: 'POSSUMTRON', title: 'POSSUMTRON - MECH POSSUM', warn: 'POSSUMTRON THE MECH POSSUM PLAYS DEAD... THEN ATTACKS!', down: 'POSSUM DOWN!', boss: true },
+  { animal: 'slorpo', name: 'SLORPO',    title: 'SLORPO - MECH RACCOON',      warn: 'SLORPO THE MECH RACCOON IS BACK FOR YOUR COOKIES!', down: 'SLORPO DOWN!', boss: true },
+  { animal: 'trex',   name: 'GNASHMORE', title: 'GNASHMORE - MECH T-REX',  warn: 'MINI-BOSS: GNASHMORE THE MECH T-REX!', down: 'T-REX DOWN!', mini: true },
+  { animal: 'trike',  name: 'BONKFRILL', title: 'BONKFRILL - MECH TRICERATOPS', warn: 'MINI-BOSS: BONKFRILL THE MECH TRICERATOPS!', down: 'TRICERATOPS DOWN!', mini: true },
+  { animal: 'ptero',  name: 'FLAPSNORT', title: 'FLAPSNORT - MECH PTERODACTYL', warn: 'MINI-BOSS: FLAPSNORT THE MECH PTERODACTYL!', down: 'PTERODACTYL DOWN!', mini: true },
+  { animal: 'stego',  name: 'PLONKSPINE', title: 'PLONKSPINE - MECH STEGOSAURUS', warn: 'MINI-BOSS: PLONKSPINE THE MECH STEGOSAURUS!', down: 'STEGOSAURUS DOWN!', mini: true },
+  { animal: 'raptor', name: 'ZIPNIBBLE',   title: 'ZIPNIBBLE - MECH RAPTOR',      warn: 'MINI-BOSS: ZIPNIBBLE THE MECH RAPTOR!', down: 'RAPTOR DOWN!', mini: true },
+  { animal: 'anky',   name: 'CLOBBERLUMP', title: 'CLOBBERLUMP - MECH ANKYLOSAURUS', warn: 'MINI-BOSS: CLOBBERLUMP THE MECH ANKYLOSAURUS!', down: 'ANKYLOSAURUS DOWN!', mini: true },
 ];
+const DINO_STAGE = { trex: 5, trike: 6, ptero: 7, stego: 8, raptor: 9, anky: 10 };
+// sprite slots: drop a PNG (or frame sheet) named <animal>.png into assets/miniboss/ and it replaces the drawn art
+const MINI_SPRITES = {};
+KR.loadMiniSprite = (animal, url) => { const im = new Image(); im.src = url; MINI_SPRITES[animal] = im; return im; };   // v8 sprite slot: e.g. KR.loadMiniSprite('trex', 'assets/miniboss/trex.png')
+const spriteReady = a => { const im = MINI_SPRITES[a]; return im && im.complete && im.naturalWidth > 0; };
 const STAGE_PARTS = {
   gator:  { turretL: 'LEFT SHOULDER CANNON', turretR: 'RIGHT SHOULDER CANNON', podL: 'LEFT BACK CANNON', podR: 'RIGHT BACK CANNON', armL: 'LEFT CLAW', armR: 'RIGHT CLAW', jaw: 'JAW CANNONS', vault: 'ARMOR BELLY', core: 'GATOR CORE' },
   turtle: { turretL: 'LEFT SHELL TURRET', turretR: 'RIGHT SHELL TURRET', podL: 'LEFT FLIPPER CANNON', podR: 'RIGHT FLIPPER CANNON', armL: 'LEFT CLAW', armR: 'RIGHT CLAW', jaw: 'BEAK CANNON', vault: 'SHELL FORTRESS', core: 'TURTLE CORE' },
 };
+for (const st of STAGES.slice(2)) STAGE_PARTS[st.animal] = STAGE_PARTS[st.animal === 'turtle' || st.animal === 'stego' || st.animal === 'anky' ? 'turtle' : 'gator'];
 function startStageBoss(i) {
   startBoss();
   const b = g.boss, S_ = STAGES[i];
   b.stage = i; b.animal = S_.animal;
   for (const k in b.parts) { const q = b.parts[k]; q.name = STAGE_PARTS[S_.animal][k]; q.hp = Math.max(6, Math.round(q.max * .8)); q.max = q.hp; }
-  g.stages[i].started = true;
-  g.banner = { t: 0, max: 4.0, text: 'WARNING!', sub: S_.warn };
+  if (i < 2) g.stages[i].started = true;
+  g.banner = { t: 0, max: 4.0, text: S_.mini ? 'MINI-BOSS!' : 'WARNING!', sub: S_.warn };
   for (const d of g.debrisList) if (toSy(d.wy) > -230) d.dead = true;
   for (const r of g.robotsList) if (r.state !== 'gone' && toSy(r.wy) > -230) r.state = 'gone';
 }
+
+// ---- v8 level flow helpers
+function startLevelBoss(i) {
+  startStageBoss(i);
+  const b = g.boss; b.levelBoss = true;
+  const k = 1 + (curLevel - 2) * .025;   // gentle ramp
+  for (const q of Object.values(b.parts)) { q.hp = Math.round(q.hp * k); q.max = q.hp; }
+}
+function startDinoMini(kind) {
+  if (kind === 'slorpo') { startMini(); g.boss.levelMini = true; return; }
+  startStageBoss(DINO_STAGE[kind]);
+  const b = g.boss; b.miniBoss = true;
+  for (const q of Object.values(b.parts)) { q.hp = Math.max(4, Math.round(q.hp * .7)); q.max = q.hp; }
+  rigDinoSetup(b);   // mini-bosses are lighter than level bosses
+}
+function v8Triggers() {
+  const wk = kevinWy(), L_ = LV();
+  if (!g.boss && !g.bossDone && !g.miniDone && !g.v8mini && wk >= LEVEL_LEN * .46 && g.dist < BOSS_DIST - 1500) {
+    g.v8mini = true; startDinoMini(L_.mini);
+  }
+}
+const DINOS = {
+  trex:  { body: '#8a5a3a', belly: '#d8b080', accent: '#ffcf4a' },
+  trike: { body: '#6f8a4a', belly: '#c8d89a', accent: '#f0e0b0' },
+  ptero: { body: '#b0604a', belly: '#f0c0a0', accent: '#ffe08a' },
+  stego: { body: '#4f7f6a', belly: '#b8d8b0', accent: '#ff9a4a' },
+  raptor:{ body: '#7a6a9a', belly: '#d0c0e8', accent: '#ff7a5a' },
+};
+function mechPlate(x, y, rx, ry, c1, c2) {
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 6.3);
+  const gr = ctx.createLinearGradient(x - rx, y - ry, x + rx, y + ry); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+  ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+}
+function rivetsRing(cx, cy, r, n) { ctx.fillStyle = '#2a2018'; for (let i = 0; i < n; i++) { const a = i / n * 6.283; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2.2, 0, 6.3); ctx.fill(); } }
+function drawWalkerLegs(t, span, col) {
+  const sw = Math.sin(t * 5) * 6;
+  for (const sd of [-1, 1]) {
+    ctx.save(); ctx.translate(sd * span, 40);
+    ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sd * 22, 40 + sd * sw); ctx.lineTo(sd * 10, 78 + sd * sw); ctx.stroke();
+    ctx.lineWidth = 7; ctx.strokeStyle = col; ctx.stroke();
+    ctx.fillStyle = '#cfd6dc'; ctx.beginPath(); ctx.roundRect(sd * 10 - 16, 72 + sd * sw, 32, 12, 4); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.restore();
+  }
+}
+function dinoEye(x, y, angry) { ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.3); ctx.fillStyle = angry ? '#ff4a3a' : '#ffe14a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y + 1, 3, 0, 6.3); ctx.fillStyle = '#111'; ctx.fill(); }
+function drawDinoMech(t) {   // v8 dinosaur MECHS, heavy walker-mech comic ink style (used unless a sprite PNG is dropped in assets/miniboss/)
+  const b = g.boss, a = b.animal, D = DINOS[a], rage = b.phase >= 3 && !b.dying;
+  ctx.save(); ctx.translate(b.x, b.y + b.sinkY); ctx.scale(BS * .92, BS * .92);
+  if (b.dying) ctx.globalAlpha = clamp(b.dying / 1, 0, 1) * .9 + .1;
+  const metal = '#9aa3ad';
+  drawWalkerLegs(t, 48, metal);
+  if (a === 'ptero') {   // wings
+    const fl = Math.sin(t * 6) * .25;
+    for (const sd of [-1, 1]) { ctx.save(); ctx.scale(sd, 1); ctx.rotate(-fl); ctx.beginPath(); ctx.moveTo(30, -10); ctx.lineTo(150, -40); ctx.lineTo(120, 30); ctx.lineTo(60, 20); ctx.closePath(); ctx.fillStyle = D.body; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.strokeStyle = metal; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(34, -6); ctx.lineTo(140, -34); ctx.stroke(); ctx.restore(); }
+  }
+  // tail
+  ctx.beginPath(); ctx.moveTo(-30, -50); ctx.quadraticCurveTo(-10, -130, 20 + Math.sin(t * 3) * 12, -150); ctx.lineWidth = 16; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.lineWidth = 10; ctx.strokeStyle = D.body; ctx.stroke();
+  mechPlate(0, -6, 62, 70, D.body, '#3a2a20');
+  mechPlate(0, 14, 36, 40, D.belly, D.body);
+  rivetsRing(0, -6, 56, 12);
+  // armor shoulders
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.roundRect(sd * 62 - 18, -30, 36, 44, 8); ctx.fillStyle = metal; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); }
+  if (a === 'stego') for (let i = 0; i < 5; i++) { const px = -40 + i * 20; ctx.beginPath(); ctx.moveTo(px - 12, -60); ctx.lineTo(px, -100 - (i % 2) * 8); ctx.lineTo(px + 12, -60); ctx.closePath(); ctx.fillStyle = D.accent; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); }
+  // head toward Kevin (down)
+  const hy = 62, jaw = b.jawOpen || 0;
+  if (a === 'trex') {
+    mechPlate(0, hy, 40, 34, D.body, '#4a2e1a');
+    ctx.beginPath(); ctx.roundRect(-30, hy + 8, 60, 16 + jaw * 14, 6); ctx.fillStyle = '#f4ead0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = '#fff'; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(k * 11 - 4, hy + 8); ctx.lineTo(k * 11, hy + 20); ctx.lineTo(k * 11 + 4, hy + 8); ctx.fill(); }
+    for (const sd of [-1, 1]) { mechPlate(sd * 66, 10, 10, 18, metal, '#555'); }   // tiny arms
+  } else if (a === 'trike') {
+    mechPlate(0, hy - 6, 52, 30, D.accent, '#8a7a50');
+    mechPlate(0, hy + 12, 30, 24, D.body, '#3a4a20');
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * 22, hy); ctx.lineTo(sd * 34, hy + 50); ctx.lineTo(sd * 12, hy + 6); ctx.closePath(); ctx.fillStyle = '#f4ead0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-6, hy + 20); ctx.lineTo(0, hy + 50); ctx.lineTo(6, hy + 20); ctx.closePath(); ctx.fillStyle = '#f4ead0'; ctx.fill(); ctx.stroke();
+  } else if (a === 'ptero') {
+    mechPlate(0, hy - 10, 26, 22, D.body, '#5a2a20');
+    ctx.beginPath(); ctx.moveTo(-12, hy); ctx.lineTo(0, hy + 70); ctx.lineTo(12, hy); ctx.closePath(); ctx.fillStyle = D.accent; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8, hy - 26); ctx.lineTo(-30, hy - 60); ctx.lineTo(6, hy - 30); ctx.closePath(); ctx.fillStyle = D.accent; ctx.fill(); ctx.stroke();
+  } else if (a === 'raptor') {
+    mechPlate(0, hy, 28, 26, D.body, '#3a3050');
+    ctx.beginPath(); ctx.moveTo(-18, hy + 10); ctx.lineTo(0, hy + 44); ctx.lineTo(18, hy + 10); ctx.closePath(); ctx.fillStyle = D.belly; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  } else {
+    mechPlate(0, hy, 26, 22, D.body, '#2a4a3a');
+  }
+  dinoEye(-16, hy - 6, rage); dinoEye(16, hy - 6, rage);
+  // cockpit dome with pilot glow
+  ctx.beginPath(); ctx.arc(0, -16, 20, 0, 6.3); ctx.fillStyle = rage ? '#ff8a7a' : '#7fd0ff'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
+}
+function drawCritterMech(t) {   // v8 new level bosses: BRUISER the mech bear, POSSUMTRON the mech possum (SLORPO reuses the raccoon drawing)
+  const b = g.boss, a = b.animal, rage = b.phase >= 3 && !b.dying;
+  if (a === 'slorpo') { ctx.save(); ctx.translate(b.x, b.y + b.sinkY); ctx.scale(1.25, 1.25); ctx.translate(-b.x, -(b.y + b.sinkY)); drawMechGator(t); ctx.restore(); return; }
+  const C = a === 'bear' ? { body: '#7a4a2a', lite: '#b07a48', ear: '#5a3418' } : { body: '#8a8a96', lite: '#c8c8d2', ear: '#e8a0b0' };
+  ctx.save(); ctx.translate(b.x, b.y + b.sinkY); ctx.scale(BS, BS);
+  if (b.dying) ctx.globalAlpha = clamp(b.dying / 1, 0, 1) * .9 + .1;
+  drawWalkerLegs(t, 56, '#9aa3ad');
+  if (a === 'possum') { ctx.beginPath(); ctx.moveTo(0, -60); ctx.quadraticCurveTo(40, -120, 10 + Math.sin(t * 4) * 16, -160); ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = '#e8a0b0'; ctx.stroke(); }
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 50, -58, 22, 0, 6.3); ctx.fillStyle = C.ear; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.arc(sd * 50, -58, 11, 0, 6.3); ctx.fillStyle = a === 'possum' ? '#f4c8d4' : '#9a6a40'; ctx.fill(); }
+  mechPlate(0, 0, 78, 76, C.lite, C.body);
+  rivetsRing(0, 0, 66, 14);
+  for (const sd of [-1, 1]) { mechPlate(sd * 84, 20, 24, 30, '#cfd6dc', '#56605a'); ctx.fillStyle = '#f4ead0'; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(sd * 84 + k * 10 - 3, 44); ctx.lineTo(sd * 84 + k * 10, 58); ctx.lineTo(sd * 84 + k * 10 + 3, 44); ctx.fill(); } }
+  mechPlate(0, 58, 36, 28, C.lite, C.body);
+  ctx.beginPath(); ctx.ellipse(0, 76, 12, 8, 0, 0, 6.3); ctx.fillStyle = '#1a1410'; ctx.fill();
+  dinoEye(-18, 50, rage); dinoEye(18, 50, rage);
+  ctx.beginPath(); ctx.arc(0, -8, 24, 0, 6.3); ctx.fillStyle = rage ? '#ff8a7a' : '#7fd0ff'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
+}
+const MINI_RIG = {"gnashmore":{"order":["tail","legL","legR","body","back","armL","armR","jaw","head"],"parts":{"tail":{"label":"TAIL CANNON","parent":"body","shoot":true,"size":[96,187],"off":[208,23],"piv":[256,193],"pp":[48,170],"idle":[5.73,0.0,0.0,1,0,0]},"legL":{"label":"LEFT LEG","parent":"body","shoot":false,"size":[104,166],"off":[121,171],"piv":[194.8,229],"pp":[73.8,58],"idle":[-3.15,0.0,2.7,1,0,0]},"legR":{"label":"RIGHT LEG","parent":"body","shoot":false,"size":[99,166],"off":[301,171],"piv":[317.2,229],"pp":[16.2,58],"idle":[3.15,0.0,2.7,1,3.142,0]},"body":{"label":"HULL","parent":null,"shoot":false,"size":[213,233],"off":[152,135],"piv":[256,256],"pp":[104,121],"idle":[0.69,0.0,2.7,1,0,0]},"back":{"label":"MISSILE RACK","parent":"body","shoot":true,"size":[120,116],"off":[203,164],"piv":[256,230.8],"pp":[53,66.8],"idle":[1.72,0.0,1.8,2,0.6,0]},"armL":{"label":"LEFT BUZZ CLAW","parent":"body","shoot":true,"size":[80,103],"off":[125,326],"piv":[196.6,338.8],"pp":[71.6,12.8],"idle":[-12.61,0.0,0.0,2,0,0]},"armR":{"label":"RIGHT BUZZ CLAW","parent":"body","shoot":true,"size":[68,88],"off":[307,326],"piv":[315.4,338.8],"pp":[8.4,12.8],"idle":[12.61,0.0,0.0,2,1.2,0]},"jaw":{"label":"JAW","parent":"head","shoot":false,"size":[173,144],"off":[171,346],"piv":[256,355],"pp":[85,9],"idle":[0.0,0.0,3.6,2,0,1]},"head":{"label":"HEAD","parent":"body","shoot":true,"size":[162,161],"off":[164,318],"piv":[256,341.5],"pp":[92,23.5],"idle":[2.86,0.0,1.8,1,0.9,0]}}},"bonkfrill":{"order":["tail","legL","legR","body","armL","armR","back","jaw","head"],"parts":{"tail":{"label":"MORTAR TAIL","parent":"body","shoot":true,"size":[88,166],"off":[212,25],"piv":[256,166],"pp":[44,141],"idle":[5.16,0.0,0.0,1,0,0]},"legL":{"label":"LEFT HIND LEG","parent":"body","shoot":false,"size":[86,130],"off":[108,137],"piv":[184,193],"pp":[76,56],"idle":[-2.86,0.0,2.7,1,0,0]},"legR":{"label":"RIGHT HIND LEG","parent":"body","shoot":false,"size":[101,129],"off":[318,138],"piv":[328,193],"pp":[10,55],"idle":[2.86,0.0,2.7,1,3.142,0]},"body":{"label":"HULL","parent":null,"shoot":false,"size":[242,219],"off":[141,135],"piv":[256,256],"pp":[115,121],"idle":[0.57,0.0,2.25,1,0,0]},"armL":{"label":"LEFT STOMPER","parent":"body","shoot":true,"size":[87,134],"off":[108,241],"piv":[185.8,283],"pp":[77.8,42],"idle":[-3.44,0.0,2.7,1,3.142,0]},"armR":{"label":"RIGHT STOMPER","parent":"body","shoot":true,"size":[100,129],"off":[304,241],"piv":[326.2,283],"pp":[22.2,42],"idle":[3.44,0.0,2.7,1,0,0]},"back":{"label":"GATLING TURRET","parent":"body","shoot":true,"size":[115,120],"off":[208,174],"piv":[256,220],"pp":[48,46],"idle":[4.58,0.0,0.0,1,1.5,0]},"jaw":{"label":"LOWER BEAK","parent":"head","shoot":false,"size":[84,74],"off":[217,395],"piv":[256,418],"pp":[39,23],"idle":[0.0,0.0,3.6,2,0,1]},"head":{"label":"FRILL HEAD","parent":"body","shoot":true,"size":[242,200],"off":[135,258],"piv":[256,311.8],"pp":[121,53.8],"idle":[2.58,0.0,1.8,1,0.9,0]}}},"flapsnort":{"order":["tail","legL","legR","armL","armR","body","back","jaw","head"],"parts":{"tail":{"label":"RUDDER CANNON","parent":"body","shoot":true,"size":[76,156],"off":[218,45],"piv":[256,185.8],"pp":[38,140.8],"idle":[8.02,0.0,0.0,1,0.4,0]},"legL":{"label":"LEFT TALON","parent":"body","shoot":false,"size":[52,88],"off":[198,126],"piv":[236.2,200.2],"pp":[38.2,74.2],"idle":[-4.58,0.0,0.0,1,0,0]},"legR":{"label":"RIGHT TALON","parent":"body","shoot":false,"size":[74,103],"off":[242,111],"piv":[275.8,200.2],"pp":[33.8,89.2],"idle":[4.58,0.0,0.0,1,3.142,0]},"armL":{"label":"LEFT JET WING","parent":"body","shoot":true,"size":[218,130],"off":[22,167],"piv":[223.6,245.2],"pp":[201.6,78.2],"idle":[6.3,0.0,0.0,1,0,0]},"armR":{"label":"RIGHT JET WING","parent":"body","shoot":true,"size":[217,129],"off":[272,167],"piv":[288.4,245.2],"pp":[16.4,78.2],"idle":[-6.3,0.0,0.0,1,0,0]},"body":{"label":"FUSELAGE","parent":null,"shoot":false,"size":[126,158],"off":[198,166],"piv":[256,256],"pp":[58,90],"idle":[0.86,0.0,4.5,1,0,0]},"back":{"label":"THRUSTER PACK","parent":"body","shoot":true,"size":[82,90],"off":[211,174],"piv":[256,229],"pp":[45,55],"idle":[0.0,0.0,1.8,2,0.5,0]},"jaw":{"label":"LOWER BEAK","parent":"head","shoot":false,"size":[91,126],"off":[199,346],"piv":[256,346],"pp":[57,0],"idle":[0.0,0.0,3.6,2,0,1]},"head":{"label":"BEAK HEAD","parent":"body","shoot":true,"size":[78,222],"off":[215,258],"piv":[256,308.2],"pp":[41,50.2],"idle":[3.44,0.0,1.8,1,1,0]}}},"plonkspine":{"order":["tail","legL","legR","armL","armR","body","back","jaw","head"],"parts":{"tail":{"label":"SPIKE CANNON TAIL","parent":"body","shoot":true,"size":[94,151],"off":[209,38],"piv":[256,149.8],"pp":[47,111.8],"idle":[6.3,0.0,0.0,1,0,0]},"legL":{"label":"LEFT HIND LEG","parent":"body","shoot":false,"size":[78,140],"off":[129,138],"piv":[196.6,194.8],"pp":[67.6,56.8],"idle":[-2.86,0.0,2.7,1,0,0]},"legR":{"label":"RIGHT HIND LEG","parent":"body","shoot":false,"size":[84,137],"off":[305,138],"piv":[315.4,194.8],"pp":[10.4,56.8],"idle":[2.86,0.0,2.7,1,3.142,0]},"armL":{"label":"LEFT FRONT LEG","parent":"body","shoot":true,"size":[85,115],"off":[126,268],"piv":[203.8,302.8],"pp":[77.8,34.8],"idle":[-3.44,0.0,2.7,1,3.142,0]},"armR":{"label":"RIGHT FRONT LEG","parent":"body","shoot":true,"size":[76,121],"off":[301,261],"piv":[308.2,302.8],"pp":[7.2,41.8],"idle":[3.44,0.0,2.7,1,0,0]},"body":{"label":"HULL","parent":null,"shoot":false,"size":[209,230],"off":[162,121],"piv":[256,256],"pp":[94,135],"idle":[0.57,0.0,2.25,1,0,0]},"back":{"label":"ZAPPER PLATES","parent":"body","shoot":true,"size":[85,259],"off":[216,100],"piv":[256,229],"pp":[40,129],"idle":[1.43,0.0,1.8,2,0.8,0]},"jaw":{"label":"LOWER BEAK","parent":"head","shoot":false,"size":[85,55],"off":[222,401],"piv":[256,400],"pp":[34,-1],"idle":[0.0,0.0,3.15,2,0,1]},"head":{"label":"SIREN HEAD","parent":"body","shoot":true,"size":[85,157],"off":[215,297],"piv":[256,333.4],"pp":[41,36.4],"idle":[4.58,0.0,1.8,1,1,0]}}},"zipnibble":{"order":["tail","legL","legR","body","back","armL","armR","jaw","head"],"parts":{"tail":{"label":"STABILIZER CANNON","parent":"body","shoot":true,"size":[115,169],"off":[188,35],"piv":[256,189.4],"pp":[68,154.4],"idle":[8.59,0.0,0.0,1,0,0]},"legL":{"label":"LEFT LEG","parent":"body","shoot":false,"size":[79,143],"off":[159,173],"piv":[220,223.6],"pp":[61,50.6],"idle":[-4.58,0.0,3.6,2,0,0]},"legR":{"label":"RIGHT LEG","parent":"body","shoot":false,"size":[87,128],"off":[266,173],"piv":[292,223.6],"pp":[26,50.6],"idle":[4.58,0.0,3.6,2,3.142,0]},"body":{"label":"CHASSIS","parent":null,"shoot":false,"size":[157,181],"off":[175,166],"piv":[256,256],"pp":[81,90],"idle":[1.15,0.0,3.15,2,0,0]},"back":{"label":"ROCKET PACK","parent":"body","shoot":true,"size":[97,105],"off":[201,180],"piv":[256,238],"pp":[55,58],"idle":[0.0,0.0,1.8,2,1.2,0]},"armL":{"label":"LEFT SICKLE CLAW","parent":"body","shoot":true,"size":[76,120],"off":[157,300],"piv":[225.4,311.8],"pp":[68.4,11.8],"idle":[-10.31,0.0,0.0,2,0,0]},"armR":{"label":"RIGHT SICKLE CLAW","parent":"body","shoot":true,"size":[101,132],"off":[248,288],"piv":[286.6,311.8],"pp":[38.6,23.8],"idle":[10.31,0.0,0.0,2,1.5,0]},"jaw":{"label":"LOWER JAW","parent":"head","shoot":false,"size":[92,111],"off":[211,347],"piv":[256,342.4],"pp":[45,-4.6],"idle":[0.0,0.0,3.6,2,0.7,1]},"head":{"label":"VISOR HEAD","parent":"body","shoot":true,"size":[90,148],"off":[204,298],"piv":[256,320.8],"pp":[52,22.8],"idle":[5.16,0.0,1.8,2,1,0]}}},"clobberlump":{"order":["tail","legL","legR","armL","armR","body","back","jaw","head"],"parts":{"tail":{"label":"CLUB MORTAR","parent":"body","shoot":true,"size":[114,165],"off":[199,19],"piv":[256,158.8],"pp":[57,139.8],"idle":[6.88,0.0,0.0,1,0,0]},"legL":{"label":"LEFT HIND LEG","parent":"body","shoot":false,"size":[88,87],"off":[83,170],"piv":[166,193],"pp":[83,23],"idle":[-2.86,0.0,2.25,1,0,0]},"legR":{"label":"RIGHT HIND LEG","parent":"body","shoot":false,"size":[92,108],"off":[323,149],"piv":[346,193],"pp":[23,44],"idle":[2.86,0.0,2.25,1,3.142,0]},"armL":{"label":"LEFT STOMPER","parent":"body","shoot":true,"size":[92,89],"off":[85,274],"piv":[169.6,292],"pp":[84.6,18],"idle":[-3.44,0.0,2.25,1,3.142,0]},"armR":{"label":"RIGHT STOMPER","parent":"body","shoot":true,"size":[99,88],"off":[335,274],"piv":[342.4,292],"pp":[7.4,18],"idle":[3.44,0.0,2.25,1,0,0]},"body":{"label":"ARMOR SHELL","parent":null,"shoot":false,"size":[289,214],"off":[114,136],"piv":[256,256],"pp":[142,120],"idle":[0.46,0.0,1.8,1,0,0]},"back":{"label":"DOME TURRET","parent":"body","shoot":true,"size":[120,130],"off":[189,185],"piv":[256,234.4],"pp":[67,49.4],"idle":[5.73,0.0,0.0,1,1.4,0]},"jaw":{"label":"LOWER BEAK","parent":"head","shoot":false,"size":[102,55],"off":[214,392],"piv":[256,391],"pp":[42,-1],"idle":[0.0,0.0,3.15,2,0,1]},"head":{"label":"SNORKEL HEAD","parent":"body","shoot":true,"size":[154,147],"off":[179,289],"piv":[256,329.8],"pp":[77,40.8],"idle":[2.86,0.0,1.8,1,1,0]}}}};
+
+// ---- v8: Animator dino-mech mini-boss rigs (parts PNGs in assets/minis/<id>/, 1x art)
+const MINI_ART_ID = { trex: 'gnashmore', trike: 'bonkfrill', ptero: 'flapsnort', stego: 'plonkspine', raptor: 'zipnibble', anky: 'clobberlump' };
+const MINI_NAMES = { trex: 'GNASHMORE', trike: 'BONKFRILL', ptero: 'FLAPSNORT', stego: 'PLONKSPINE', raptor: 'ZIPNIBBLE', anky: 'CLOBBERLUMP' };
+const MINI_IMG = {};
+function miniImg(id, part, dmg) {
+  const key = id + '/' + part + (dmg ? '/d' : '');
+  let im = MINI_IMG[key];
+  if (!im) { im = new Image(); im.src = 'assets/minis/' + id + '/' + id + '-' + part + (dmg ? '-damaged' : '') + '-v1.png'; MINI_IMG[key] = im; }
+  return im;
+}
+const isDinoMini = b => b && b.miniBoss && !!MINI_ART_ID[b.animal];
+// game part id -> art part id
+const RIG_MAP = { armL: 'armL', armR: 'armR', vault: 'tail', turretL: 'back', jaw: 'head' };
+const RIG_INV = { armL: 'armL', armR: 'armR', tail: 'vault', back: 'turretL', head: 'jaw' };
+const MINI_SCALE = .6;
+function rigDinoSetup(b) {   // hit boxes sit on the art parts; unused weapon parts are removed so the core opens when the art parts are gone
+  const R = MINI_RIG[MINI_ART_ID[b.animal]], P = b.parts, k = MINI_SCALE;
+  for (const gid of ['turretR', 'podL', 'podR']) { P[gid].hp = 0; P[gid].max = 0; P[gid].gone = true; }
+  for (const gid in RIG_MAP) {
+    const a = R.parts[RIG_MAP[gid]], q = P[gid];
+    const cx = a.off[0] + a.size[0] / 2, cy = a.off[1] + a.size[1] / 2;
+    q.ox = (cx - 256) * k; q.oy = (cy - 256) * k; q.rx = Math.max(18, a.size[0] * k * .42); q.ry = Math.max(18, a.size[1] * k * .42);
+    q.name = a.label;
+  }
+  P.core.ox = 0; P.core.oy = 0; P.core.rx = 40; P.core.ry = 40;
+  b.rig = true; b.rigT = 0;
+  for (const id of ['tail', 'legL', 'legR', 'body', 'back', 'armL', 'armR', 'jaw', 'head']) { miniImg(MINI_ART_ID[b.animal], id, false); miniImg(MINI_ART_ID[b.animal], id, true); }
+}
+function rigS(idle, t) { const s = Math.sin(2 * Math.PI * idle[3] * t + idle[4]); return idle[5] ? .5 + .5 * s : s; }
+function drawDinoRig(t) {
+  const b = g.boss, id = MINI_ART_ID[b.animal], R = MINI_RIG[id], P = b.parts, k = MINI_SCALE;
+  const loop = ((b.t || 0) / 1.0) % 1;
+  const hurtBody = P.core.hp < P.core.max * .6 || Object.keys(RIG_MAP).filter(gid => P[gid].hp <= 0).length >= 2;
+  ctx.save(); ctx.translate(b.x, b.y + b.sinkY);
+  // procedural bob + sway on top of the part idle motion (smooths the steppy loop)
+  ctx.translate(Math.sin(b.t * 1.7) * 3, Math.sin(b.t * 3.1) * 4);
+  ctx.rotate(Math.sin(b.t * 1.3) * .025);
+  if (b.dying) ctx.globalAlpha = clamp(b.dying / 1, 0, 1) * .9 + .1;
+  const partGone = aid => { const gid = RIG_INV[aid]; return gid ? P[gid].hp <= 0 : false; };
+  const drawPart = (aid, dmgOverride) => {
+    const a = R.parts[aid]; if (!a) return;
+    const gone = partGone(aid) || (aid === 'jaw' && partGone('head'));
+    const dmg = dmgOverride || gone || (aid === 'body' && hurtBody) || ((aid === 'legL' || aid === 'legR') && hurtBody);
+    const im = miniImg(id, aid, dmg); if (!(im.complete && im.naturalWidth)) return;
+    ctx.save();
+    // parent (body) transform, then own
+    const chain = a.parent === 'head' ? ['head', aid] : (aid === 'body' ? ['body'] : [aid]);
+    if (a.parent) { const bp = R.parts.body, sb = rigS(bp.idle, loop); ctx.translate(bp.idle[1] * sb * k, bp.idle[2] * sb * k); ctx.translate((bp.piv[0] - 256) * k, (bp.piv[1] - 256) * k); ctx.rotate(bp.idle[0] * sb * Math.PI / 180); ctx.translate(-(bp.piv[0] - 256) * k, -(bp.piv[1] - 256) * k); }
+    for (const cid of chain) { if (cid === 'body') continue; const c = R.parts[cid], s = rigS(c.idle, loop); ctx.translate(c.idle[1] * s * k, c.idle[2] * s * k); ctx.translate((c.piv[0] - 256) * k, (c.piv[1] - 256) * k); ctx.rotate(c.idle[0] * s * Math.PI / 180); ctx.translate(-(c.piv[0] - 256) * k, -(c.piv[1] - 256) * k); }
+    if (dmg && aid !== 'body') ctx.filter = 'brightness(1.45) saturate(1.1)';
+    else if (dmg) ctx.filter = 'brightness(1.3)';
+    ctx.drawImage(im, (a.off[0] - 256) * k, (a.off[1] - 256) * k, a.size[0] * k, a.size[1] * k);
+    ctx.filter = 'none';
+    ctx.restore();
+  };
+  for (const aid of R.order) drawPart(aid);
+  ctx.restore();
+  // name card for the mini-boss (helps ZIPNIBBLE read at small size)
+  if (b.intro <= 0 && !b.dying) { const nm = MINI_NAMES[b.animal] + ' - MINI-BOSS'; ctx.save(); ctx.font = '900 13px "Arial Black", Impact, sans-serif'; const w = ctx.measureText(nm).width + 18, y = b.y + b.sinkY + 175; ctx.beginPath(); ctx.roundRect(b.x - w / 2, y - 11, w, 22, 8); ctx.fillStyle = 'rgba(20,10,6,.82)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd24a'; ctx.stroke(); outlined(nm, b.x, y + 1, 13, '#ffe08a', INK, 'center', 3); ctx.restore(); }
+}
 function drawStageBoss(t) {
-  const b = g.boss; if (b.animal === 'turtle') drawMechTurtle(t); else drawMechGator(t);
+  const b = g.boss; if (isDinoMini(b)) { drawDinoRig(t); return; }
+  if (spriteReady(b.animal)) { const im = MINI_SPRITES[b.animal]; ctx.save(); ctx.translate(b.x, b.y + b.sinkY); const w = 300 * BS * .8, h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); return; }
+  if (b.animal === 'turtle') drawMechTurtle(t); else if (DINOS[b.animal]) drawDinoMech(t); else if (b.animal === 'bear' || b.animal === 'possum' || b.animal === 'slorpo') drawCritterMech(t); else drawMechGator(t);
 }
 function drawMechGator(t) {   // GRITCHJAW: a giant mech gator / croc with jaw cannons, seen from above, snout pointing down at Kevin
   const b = g.boss, P = b.parts, rage = b.phase === 3 && !b.dying, x = b.x, y = b.y + b.sinkY;
@@ -2541,6 +2983,7 @@ function drawBossFxUnder(t, b) {
 }
 function drawBoss(t) {
   const b = g.boss; if (!b) return;
+  if (isDinoMini(b)) { drawBossFxUnder(t, b); drawDinoRig(t); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const k in b.parts) { const p = b.parts[k]; if (!(p.hurt > 0) || p.hp <= 0 || p.gone) continue; ctx.globalAlpha = Math.min(.6, p.hurt * 7); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, 6.3); ctx.fill(); } ctx.restore(); drawMilitaryFx(t); return; }
   drawBossFxUnder(t, b);
   const mini = b.kind === 'mini', bx = b.x, by = b.y + b.sinkY, box = mini ? BOSS_BOX.mini : BOSS_BOX.big, kind = mini ? 'm' : b.stage !== undefined ? 's' + b.stage : 'z';
   const sig = bossSig(b, t);
@@ -2635,7 +3078,7 @@ function drawCountdown() {
 const TREE_COLS = ['#a8884e', '#96763e', '#bd9a58', '#7f8a44', '#d9703a', '#b84a30', '#e8b040'];   // v7 comic: dry scrub and rusty scrap on dusty banks
 // ---- v7: the world is baked into chunks (banks + trees + hatching + water base, and the cliff strips with their props) so a frame is a few blits
 const CH = 512, CPAD = 32, SIDEW = 118;
-const chunkMap = new Map();
+const chunkMap = new Map(); window.__chunksReady = true;
 let hatchPat = null;
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * DPR)); c.height = Math.max(1, Math.ceil(h * DPR)); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
 const chunkTop = k => (k + 1) * CH + CPAD;
@@ -2966,6 +3409,46 @@ function drawWing(extra, flex) {   // right wing in local space; the left one is
   ctx.beginPath(); ctx.ellipse(-1, -3, 6, 3, -.3, 0, 6.3); ctx.fillStyle = 'rgba(255,170,150,.5)'; ctx.fill();
   ctx.restore();
 }
+
+function applyHero() { const h = HERO(); g.hp = h.hp; if (h.shot !== 'bolt') { g.weapon = h.shot; g.wlvl = 1; } }
+// ---- v8 heroes: alternate looks (comic ink), drawn in Kevin's local space
+function heroFace(x, y, angry, col) {
+  ctx.fillStyle = '#fff'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + sd * 9, y, 6, 7, 0, 0, 6.3); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
+  ctx.fillStyle = '#111'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(x + sd * 9 + (angry ? sd * 1 : 0), y + 1, 3, 0, 6.3); ctx.fill(); }
+  if (angry) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 15, y - 10); ctx.lineTo(x - 4, y - 6); ctx.moveTo(x + 15, y - 10); ctx.lineTo(x + 4, y - 6); ctx.stroke(); }
+}
+function drawHeroSprite(bank, bob, t, anger) {
+  const id = HERO().id;
+  if (id === 'kevin') { drawGlideSprite(bank, bob, t, anger); return; }
+  const fl = Math.sin(t * 16) * .35;
+  ctx.save(); ctx.lineJoin = 'round';
+  if (id === 'zippy') {   // ZIPPY ZOOMBEAK: slim teal swift with swept wings and a long beak
+    for (const sd of [-1, 1]) { ctx.save(); ctx.scale(sd, 1); ctx.rotate(-.25 + fl * .3 + bank * .2); ctx.beginPath(); ctx.moveTo(8, -4); ctx.lineTo(58, 10); ctx.lineTo(40, 20); ctx.lineTo(10, 12); ctx.closePath(); ctx.fillStyle = '#2fb8c8'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
+    ctx.beginPath(); ctx.moveTo(-8, 26); ctx.lineTo(0, 44); ctx.lineTo(8, 26); ctx.fillStyle = '#1f8a9a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 4, 17, 30, 0, 0, 6.3); ctx.fillStyle = '#3fd0dc'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 12, 10, 16, 0, 0, 6.3); ctx.fillStyle = '#e8fbff'; ctx.fill();
+    heroFace(0, -12, anger > .3, '');
+    ctx.beginPath(); ctx.moveTo(-5, -22); ctx.lineTo(0, -40); ctx.lineTo(5, -22); ctx.closePath(); ctx.fillStyle = '#ffb02e'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = '#ff5a7a'; ctx.beginPath(); ctx.moveTo(-10, -26); ctx.lineTo(-4, -34); ctx.lineTo(2, -26); ctx.fill();   // goggles strap hint
+  } else if (id === 'bruno') {   // BRUNO BRISTLEBOT: chunky turtle mech with a shell and stubby flippers
+    for (const sd of [-1, 1]) { ctx.save(); ctx.translate(sd * 30, 10); ctx.rotate(sd * (.5 + fl * .3)); ctx.beginPath(); ctx.ellipse(sd * 10, 0, 18, 9, 0, 0, 6.3); ctx.fillStyle = '#8ab05a'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
+    ctx.beginPath(); ctx.ellipse(0, 2, 36, 32, 0, 0, 6.3); ctx.fillStyle = '#5a7a3a'; ctx.fill(); ctx.lineWidth = 4.5; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.strokeStyle = 'rgba(30,40,10,.6)'; ctx.lineWidth = 2.5; for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 12, 2 + Math.sin(a) * 11); ctx.lineTo(Math.cos(a) * 32, 2 + Math.sin(a) * 28); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(0, 2, 13, 11, 0, 0, 6.3); ctx.fillStyle = '#7a9a4a'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#9aa3ad'; for (const [rx, ry] of [[-26, -18], [26, -18], [-26, 20], [26, 20]]) { ctx.beginPath(); ctx.arc(rx, ry, 3, 0, 6.3); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(0, -30, 17, 15, 0, 0, 6.3); ctx.fillStyle = '#a8c86a'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    heroFace(0, -32, anger > .3, '');
+  } else {   // PIP POPPYSEED: round pink songbird with little propeller cap
+    for (const sd of [-1, 1]) { ctx.save(); ctx.translate(sd * 18, 6); ctx.rotate(sd * fl); ctx.beginPath(); ctx.ellipse(sd * 12, 0, 16, 9, 0, 0, 6.3); ctx.fillStyle = '#ff8ab0'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
+    ctx.beginPath(); ctx.arc(0, 4, 27, 0, 6.3); ctx.fillStyle = '#ffa8c4'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 12, 16, 13, 0, 0, 6.3); ctx.fillStyle = '#fff0f6'; ctx.fill();
+    heroFace(0, -4, anger > .3, '');
+    ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(0, 12); ctx.lineTo(6, 4); ctx.closePath(); ctx.fillStyle = '#ffb02e'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = '#6fd8ff'; ctx.beginPath(); ctx.arc(0, -24, 12, Math.PI, 0); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.save(); ctx.translate(0, -30); ctx.rotate(t * 20); ctx.fillStyle = '#ffd24a'; ctx.fillRect(-16, -2, 32, 4); ctx.restore();
+  }
+  ctx.restore();
+}
 function drawGlideSprite(bank, bob, t, anger = 0) {
   const flex = Math.sin(t * 2.6) * .5 + .15;
   drawMechTail(t, g.boosting);
@@ -3070,7 +3553,7 @@ function drawKevinInner(x, y) {
     ctx.fillStyle = g.boosting ? 'rgba(255,120,40,.85)' : 'rgba(255,170,70,.6)'; ctx.beginPath(); ctx.moveTo(-11, 30); ctx.quadraticCurveTo(0, 30 + fl, 0, 34 + fl); ctx.quadraticCurveTo(0, 30 + fl, 11, 30); ctx.closePath(); ctx.fill();
     ctx.fillStyle = 'rgba(255,240,190,.9)'; ctx.beginPath(); ctx.moveTo(-5, 30); ctx.lineTo(0, 32 + fl * .55); ctx.lineTo(5, 30); ctx.closePath(); ctx.fill();
     ctx.restore(); }
-  drawGlideSprite(bank, bob, t, Math.min(1, (g.angerT || 0) * 1.6));
+  drawHeroSprite(bank, bob, t, Math.min(1, (g.angerT || 0) * 1.6));
   if (hatOn()) { ctx.save(); ctx.translate(0, -26 - bob * .35); ctx.rotate(-.1 - bank * .22); drawArmoredHat(0, 0, 1.08, true, t); ctx.restore(); }
   ctx.restore();
   drawHatAura(x, y + bob, t);
@@ -3106,7 +3589,7 @@ function drawHUD() {
   for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(160 + i * 14, y0 + 62, 5, 0, 6.3); ctx.fillStyle = i < g.wlvl ? W8.color : '#3a332c'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
   outlined('BOOM', 238, y0 + 62, 12, '#ffd24a', INK, 'center', 4);
   for (let i = 0; i < MAX_BOMBS; i++) { if (i < g.bombs) drawBombIcon(270 + i * 22, y0 + 65, 8, g.t); else { ctx.beginPath(); ctx.arc(270 + i * 22, y0 + 65, 7, 0, 6.3); ctx.strokeStyle = '#4a4038'; ctx.lineWidth = 2; ctx.stroke(); } }
-  for (let i = 0; i < MAX_HP; i++) drawHeart(W - 24 - i * (MAX_HP > 3 ? 25 : 30), y0 + 62, MAX_HP > 3 ? 9 : 10, i < g.hp ? '#ff4a6a' : '#3a2a2a');
+  for (let i = 0; i < heroMaxHp(); i++) drawHeart(W - 24 - i * (heroMaxHp() > 3 ? 25 : 30), y0 + 62, heroMaxHp() > 3 ? 9 : 10, i < g.hp ? '#ff4a6a' : '#3a2a2a');
   // row 3: progress to the bridge, with the boss marked
   const px0 = 30, px1 = W - 56, py = y0 + 96, prog = clamp(kevinWy() / LEVEL_LEN, 0, 1), bp = BOSS_DIST / LEVEL_LEN;
   ctx.fillStyle = '#0d0b09'; ctx.fillRect(px0, py - 4, px1 - px0, 8); ctx.fillStyle = '#d98a2b'; ctx.fillRect(px0, py - 3, (px1 - px0) * prog, 6);
@@ -3145,7 +3628,7 @@ function titleStatic() {   // everything on the title screen that never animates
   outlined('Hawks, crows, UFOs, jellies!', 196, row(5), 16, '#ffb878', INK, 'left', 4);
   outlined('FINAL BOSS: the alien MECH BIRD (chip thief!)', 92, row(6), 15, '#ff9ab8', INK, 'left', 4);
   outlined('RARE MINI-BOSS: SLORPO the mech raccoon!', 92, row(7), 15, '#9fe8ff', INK, 'left', 4);
-  outlined('M music   P pause   H how to play', W / 2, 696, 12, '#ddd', INK, 'center', 3);
+  outlined('M music   P pause   H how to play', W / 2, 730, 11, '#ddd', INK, 'center', 3);
 }
 function drawTitle() {
   if (!titleBake && gorgeImg.complete && gorgeImg.naturalWidth) {
@@ -3157,7 +3640,7 @@ function drawTitle() {
   const tt = performance.now() / 1000, bob = Math.sin(tt * 3.3) * 4;
   // ANGRY Kevin portrait: scowl, shouting beak, steam and an anger vein
   ctx.fillStyle = 'rgba(0,25,50,.3)'; ctx.beginPath(); ctx.ellipse(W / 2 + 10, 292, 70, 10, 0, 0, 6.3); ctx.fill();
-  ctx.save(); ctx.translate(W / 2, 214 + bob); ctx.scale(1.5, 1.5); drawGlideSprite(Math.sin(tt * 1.3) * .2, Math.sin(tt * 3.4) * 2.6, tt, 1); ctx.restore();
+  ctx.save(); ctx.translate(W / 2, 214 + bob); ctx.scale(1.5, 1.5); drawHeroSprite(Math.sin(tt * 1.3) * .2, Math.sin(tt * 3.4) * 2.6, tt, 1); ctx.restore();
   for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const u = (tt * .9 + i / 3) % 1; ctx.fillStyle = 'rgba(255,255,255,' + (.75 * (1 - u)) + ')'; ctx.beginPath(); ctx.arc(W / 2 + sx * (44 + u * 16), 196 + bob - u * 46, 4 + u * 10, 0, 6.3); ctx.fill(); }
   const ly = 330, row = (i) => ly + i * 34;
   drawCookie(52, row(0), 14, .3); scaled(420, row(0), .7, () => drawSeed(420, row(0), tt));
@@ -3174,7 +3657,7 @@ function drawTitle() {
   ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 23); ctx.stroke();
   ctx.beginPath(); ctx.arc(B.x + 28, B.y + B.h / 2, 15, 0, 6.3); ctx.fillStyle = '#3a8fe0'; ctx.fill(); ctx.stroke(); outlined('?', B.x + 28, B.y + B.h / 2 + 1, 22, '#fff', INK, 'center', 4);
   outlined('HOW TO PLAY', B.x + 56, B.y + 18, 20, '#fff', INK, 'left', 6); outlined('H key  /  pad CREATE  /  tap', B.x + 58, B.y + 36, 11, '#3a1c06', 'rgba(255,255,255,.0)', 'left', 0);
-  if (Math.floor(performance.now() / 500) % 2 === 0) outlined('CLICK / TAP / ENTER TO FLY', W / 2, 744, 24, '#ffe08a', INK, 'center', 7);
+  if (Math.floor(performance.now() / 500) % 2 === 0) outlined('CLICK / TAP / ENTER TO FLY', W / 2, 762, 18, '#ffe08a', INK, 'center', 7);
 }
 function drawEnd(win) {
   panel();
@@ -3196,15 +3679,21 @@ function hintText() {
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (bombBtn._n !== g.bombs) { bombBtn._n = g.bombs; bombBtn.innerHTML = 'BOMB<small>x' + g.bombs + '</small>'; }
-  if (g.mode === 'title') { drawTitle(); if (howto) drawHowTo(howto); return; }
+  if (g.mode === 'title') { drawTitle(); drawTitleButtons(); if (menu) drawMenu(); if (howto) drawHowTo(howto); return; }
   const t = g.t;
   ctx.save();
   if (g.shake > 0) ctx.translate((Math.random() - .5) * g.shake * 16, (Math.random() - .5) * g.shake * 16);
   drawTerrain();
+  if (curLevel > 1 && LV().tint) { const T_ = LV().tint; ctx.fillStyle = 'rgba(' + T_[0] + ',' + T_[1] + ',' + T_[2] + ',' + T_[3] + ')'; ctx.fillRect(0, 0, W, H - HUD + 4); }
+  if (curLevel > 1 && LV().feat === 'night') { ctx.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { const sx = hash(i, 3) * W, sy = (hash(i, 7) * 3000 + g.dist * .15) % (H - HUD); ctx.globalAlpha = .35 + .5 * Math.abs(Math.sin(g.t * 2 + i)); ctx.fillRect(sx, sy, 2, 2); } ctx.globalAlpha = 1; }
+  if (curLevel > 1 && LV().feat === 'mist') { for (let i = 0; i < 4; i++) { const my = ((g.t * 22 + i * 210) % (H + 200)) - 100; const mg = ctx.createLinearGradient(0, my - 70, 0, my + 70); mg.addColorStop(0, 'rgba(240,240,250,0)'); mg.addColorStop(.5, 'rgba(240,240,250,.28)'); mg.addColorStop(1, 'rgba(240,240,250,0)'); ctx.fillStyle = mg; ctx.fillRect(0, my - 70, W, 140); } }
+  if (curLevel > 1 && LV().feat === 'falls') { const base = kevinWy() - ((kevinWy() % 2600) - 2600 * .835); for (const wy of [base, base + 2600, base - 2600]) { const sy = toSy(wy); if (sy < -80 || sy > H) continue; ctx.fillStyle = 'rgba(235,245,255,.55)'; ctx.fillRect(leftEdge(wy), sy - 26, rightEdge(wy) - leftEdge(wy), 52); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 3; for (let x = leftEdge(wy) + 14; x < rightEdge(wy); x += 26) { ctx.beginPath(); ctx.moveTo(x, sy - 24); ctx.lineTo(x + Math.sin(g.t * 9 + x) * 3, sy + 24); ctx.stroke(); } } }
+  if (curLevel > 1 && LV().feat === 'storm' || (curLevel > 1 && LV().tod === 'STORM')) { if (Math.sin(g.t * .9) > .985) { ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(0, 0, W, H - HUD); } }
   drawBridge();
   const drawDeb = d => { const y = toSy(d.wy); scaled(d.x, y, S, () => drawDebris(Object.assign({}, d, { r: d.r / S, len: d.len / S }), t)); };
   for (const d of g.debrisList) if (!d.dead && d.type === 'rock') drawDeb(d);
-  for (const d of g.debrisList) if (!d.dead && d.type !== 'rock') drawDeb(d);
+  for (const d of g.debrisList) if (!d.dead && (d.type === 'island' || d.type === 'bridge')) drawFeature(d, t);
+  for (const d of g.debrisList) if (!d.dead && d.type !== 'rock' && d.type !== 'island' && d.type !== 'bridge') drawDeb(d);
   for (const s of g.seedsList) { if (s.got) continue; const sy = toSy(s.wy); if (sy > -50 && sy < H + 50) scaled(s.x, sy, S, () => drawSeed(s.x, sy, t + s.ph)); }
   for (const c of g.cookiesList) { if (c.got) continue; const sy = toSy(c.wy); if (sy > -30 && sy < H + 30) c.chip ? drawChip(c.x, sy, 13 * S, t * 1.5 + c.ph) : drawCookie(c.x, sy, 15 * S, Math.sin(t * 3 + c.ph) * .4); }
   for (const p of g.pickupsList) if (!p.got) scaled(p.x, toSy(p.wy), S, () => drawPickup(p, t));
@@ -3237,7 +3726,7 @@ function render() {
   if (g.boss) drawBossBar(t);
   else if (g.mode === 'play' || g.mode === 'pause') { drawRobot(W / 2 - 40, 26, 0, { scale: .36 }); outlined('x ' + g.stats.kills, W / 2 - 18, 26, 20, '#e6ecf2', INK, 'left', 5); }
   if (g.hint > 0 && g.mode === 'play') { ctx.globalAlpha = clamp(g.hint, 0, 1); outlined(hintText(), W / 2, H - HUD - 26, 18, '#ffe08a', INK, 'center', 6); ctx.globalAlpha = 1; }
-  drawBanner(t);
+  drawBanner(t); drawLevelIntro();
   if (g.mode === 'pause') { panel(); outlined('PAUSED', W / 2, 330, 50, '#ffe08a', INK, 'center', 10); outlined('Click / press P to resume', W / 2, 390, 18, '#fff', INK); outlined(hintText(), W / 2, 440, 16, '#fff', INK, 'center', 5); outlined('H  =  how to play', W / 2, 480, 15, '#9bd8ff', INK, 'center', 5); }
   if (g.mode === 'over') drawEnd(false);
   if (g.mode === 'win') drawEnd(true);
@@ -3264,6 +3753,7 @@ KR.toSy = toSy; KR.kevinWy = kevinWy; KR.music = music;
 KR.isMuted = () => muted;
 KR.jukebox = jukebox; KR.tracks = TRACKS; KR.nextTrack = () => { advanceTrack(); };
 KR.audio = () => ({ ctx: actx ? actx.state : 'none', musicPaused: music.paused, musicTime: music.currentTime });
+KR.level = () => curLevel; KR.levels = LEVELS; KR.highest = highestLevel; KR.menu = () => menu; KR.hero = () => HERO().id; KR.heroes = HEROES; KR.setLevel = n => { applyLevel(n); newGame(); };
 KR.autoFire = () => autoFire; KR.autoFireActive = autoFireActive; KR.setAuto = setAuto;
 KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, boostHeld, mouseDown });
 KR.useBomb = useBomb; KR.weapons = WEAPONS;
@@ -3453,7 +3943,7 @@ window.KR = KR;
 (function () {
   'use strict';
   var GP = window.JRGamepad, G = window.KR; if (!GP || !G) return;
-  var prev = {}, EDGE = ['confirm', 'r2', 'r1', 'square', 'back', 'l1', 'options', 'create', 'r3'];
+  var prev = {}, EDGE = ['confirm', 'r2', 'r1', 'square', 'back', 'l1', 'options', 'create', 'r3', 'triangle', 'l3', 'up', 'down', 'left', 'right'];
   function zero() { var p = G.pad; p.dx = 0; p.dy = 0; p.fire = false; p.boost = false; prev = {}; }
   GP.init({
     bar: 'tl', stickDirs: false,
