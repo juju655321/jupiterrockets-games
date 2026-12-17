@@ -15,35 +15,25 @@
   .tbtn.on{transform:translateY(3px) scale(.95);filter:brightness(1.3)}
   #fire{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:104px;height:104px;background:radial-gradient(circle at 35% 30%,#ffe27a,#e8431f 72%)}
   /* v11: black virtual joystick in the old BOOST spot (bottom-left of the touch controls) */
-  #joy{display:none;position:fixed;z-index:6;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;opacity:.95;
+  #joy{display:none;position:fixed;z-index:6;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:113px;height:113px;border-radius:50%;touch-action:none;   /* v14: joystick ~23% bigger */-webkit-user-select:none;user-select:none;cursor:pointer;opacity:.95;
     background:radial-gradient(circle at 50% 50%,#1c1c1f 0 58%,#0c0c0e 62% 100%);border:4px solid #1a0f08;box-sizing:border-box;
     box-shadow:0 4px 0 #1a0f08,0 0 18px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.16),inset 0 -3px 6px rgba(0,0,0,.7)}
   #joy::before{content:'';position:absolute;inset:7px;border-radius:50%;border:2px solid rgba(255,255,255,.07);box-shadow:inset 0 3px 8px rgba(0,0,0,.8);pointer-events:none}
-  #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;border:3px solid #050506;box-sizing:border-box;
+  #joy i{position:absolute;left:50%;top:50%;width:57px;height:57px;margin:-28.5px 0 0 -28.5px;   /* v14: knob ~23% bigger */border-radius:50%;pointer-events:none;border:3px solid #050506;box-sizing:border-box;
     background:radial-gradient(circle at 36% 30%,#5a5a62 0,#2a2a2f 38%,#111114 75%);box-shadow:0 4px 7px rgba(0,0,0,.75),inset 0 -3px 5px rgba(0,0,0,.6),inset 0 2px 2px rgba(255,255,255,.22)}
   #joy.on i{box-shadow:0 3px 6px rgba(0,0,0,.8),inset 0 -3px 5px rgba(0,0,0,.6),inset 0 2px 2px rgba(255,255,255,.3),0 0 0 2px rgba(255,255,255,.12)}
   #joy.spring i{transition:transform .14s cubic-bezier(.2,.9,.3,1.3)}
-  #bomb{left:calc(max(14px,env(safe-area-inset-left)) + 94px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 6px);width:78px;height:78px;font-size:15px;flex-direction:column;background:radial-gradient(circle at 35% 30%,#8a8f9c,#1d2028 75%)}
+  #bomb{left:calc((100vw + max(10px,env(safe-area-inset-left)) + 113px - max(14px,env(safe-area-inset-right)) - 104px - 78px) / 2);   /* v14: centered between the joystick and the FIRE ball */bottom:calc(max(14px,env(safe-area-inset-bottom)) + 6px);width:78px;height:78px;font-size:15px;flex-direction:column;background:radial-gradient(circle at 35% 30%,#8a8f9c,#1d2028 75%)}
   @media (pointer:coarse){#joy{display:block}}
   body.touch #joy{display:block}
   #bomb small{display:block;font-size:12px;margin-top:2px;color:#ffd24a}
-  @media (orientation:landscape){#bomb{left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px)}}
+  @media (orientation:landscape){#bomb{left:calc(max(10px,env(safe-area-inset-left)) + 17px);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 113px + 10px)}}   /* v14: above the bigger joystick */
   @media (pointer:coarse){.tbtn{display:flex}}
   /* v8: AUTO-FIRE toggle */
   #autoTop{top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 122px)}
-  #autoTop.on,#auto.on{background:#1f7a3a;border-color:#0d3a1a;color:#eafff0;box-shadow:0 0 14px 3px rgba(120,255,160,.75)}
-  #auto{display:none;position:fixed;z-index:6;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:72px;height:58px;padding:0;border-radius:16px;border:4px solid #1a0f08;background:#2b1a0e;color:#fff;font:900 13px/1 "Arial Black",Impact,sans-serif;letter-spacing:.5px;text-shadow:0 2px 0 #1a0f08;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;opacity:.95;box-shadow:0 4px 0 #1a0f08,0 0 18px rgba(0,0,0,.5);
-    right:calc(max(14px,env(safe-area-inset-right)) + 114px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 23px)}
-  #auto .sw{position:relative;display:block;width:46px;height:20px;border-radius:10px;background:#4a3a2c;border:2px solid #1a0f08;box-sizing:border-box}
-  #auto .sw i{position:absolute;top:1px;left:1px;width:14px;height:14px;border-radius:50%;background:#c9c9c9;transition:left .15s,background .15s}
-  #auto.on .sw{background:#7dff9e}
-  #auto.on .sw i{left:27px;background:#fff}
-  #auto .st{font-size:11px;color:#ffd0c0}
-  #auto.on .st{color:#b8ffc8}
-  @media (pointer:coarse){#auto{display:flex}#autoTop{display:none}}
-  body.touch #auto{display:flex}
+  #autoTop.on{background:#1f7a3a;border-color:#0d3a1a;color:#eafff0;box-shadow:0 0 14px 3px rgba(120,255,160,.75)}
+  @media (pointer:coarse){#autoTop{display:none}}
   body.touch #autoTop{display:none}
-  @media (orientation:landscape){#auto{right:calc(max(14px,env(safe-area-inset-right)) + 24px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 130px)}}
   #fire.auto{box-shadow:0 4px 0 #1a0f08,0 0 0 5px #b8ffc8,0 0 30px 10px rgba(125,255,158,.85)}
   @keyframes firePulse{0%,100%{box-shadow:0 4px 0 #1a0f08,0 0 0 5px #b8ffc8,0 0 22px 6px rgba(125,255,158,.75)}50%{box-shadow:0 4px 0 #1a0f08,0 0 0 8px #eafff0,0 0 40px 16px rgba(125,255,158,1)}}
   #fire.auto{background:radial-gradient(circle at 35% 30%,#eaffb0,#2fbf5a 72%);animation:firePulse 1s ease-in-out infinite}
@@ -62,7 +52,6 @@
 <button id="mute" class="btn" tabindex="-1" title="Mute / unmute music (M)">MUSIC: ON</button>
 <button id="autoTop" class="btn" tabindex="-1" title="Auto-fire on / off (F)" aria-pressed="false">AUTO: OFF</button>
 <button id="fire" class="tbtn" tabindex="-1" aria-label="Fire">FIRE</button>
-<button id="auto" class="atog" tabindex="-1" role="switch" aria-checked="false" aria-label="Auto-fire"><span>AUTO</span><span class="sw"><i></i></span><span class="st">OFF</span></button>
 <div id="joy" role="application" aria-label="Joystick: steer Kevin"><i></i></div>
 <button id="bomb" class="tbtn" tabindex="-1" aria-label="Bomb">BOMB<small>x1</small></button>
 <audio id="music" preload="none"></audio>
@@ -506,16 +495,15 @@ const sfx = {
 // ---------------------------------------------------------------- v8: AUTO-FIRE toggle (saved, default OFF)
 const AF_KEY = 'kr_autofire_v1';
 let autoFire = false; try { autoFire = localStorage.getItem(AF_KEY) === '1'; } catch (_) {}
-const autoTopBtn = document.getElementById('autoTop'), autoBtn = document.getElementById('auto');
+const autoTopBtn = document.getElementById('autoTop');   // v14: the separate touch AUTO switch is removed; the FIRE ball toggles auto-fire on touch
 function syncAuto() {
   autoTopBtn.textContent = autoFire ? 'AUTO: ON' : 'AUTO: OFF'; autoTopBtn.classList.toggle('on', autoFire); autoTopBtn.setAttribute('aria-pressed', autoFire ? 'true' : 'false');
-  autoBtn.classList.toggle('on', autoFire); autoBtn.setAttribute('aria-checked', autoFire ? 'true' : 'false'); autoBtn.querySelector('.st').textContent = autoFire ? 'ON' : 'OFF';
   fireBtn.classList.toggle('auto', autoFire);
 }
 function setAuto(v) { autoFire = !!v; try { localStorage.setItem(AF_KEY, autoFire ? '1' : '0'); } catch (_) {} syncAuto(); if (typeof tone === 'function') tone(autoFire ? 990 : 520, .08, 'square', .06); }
 function toggleAuto() { setAuto(!autoFire); }
 const autoFireActive = () => autoFire && g.mode === 'play' && !g.cd && !howto;
-for (const el of [autoTopBtn, autoBtn]) {
+for (const el of [autoTopBtn]) {
   el.addEventListener('mousedown', e => e.preventDefault());
   el.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.pointerType !== 'mouse') document.body.classList.add('touch'); });
   el.addEventListener('click', e => { e.stopPropagation(); startAudio(); toggleAuto(); el.blur(); });
@@ -2271,8 +2259,8 @@ function drawHowTo(h) {
     C('JOYSTICK', 'push to steer Kevin', 320, '#d6d6de', px + 56, py + ph - 38, A % 3 === 0);
     C('BOMB', 'BOOM! clears the screen', 392, '#ffd24a', px + 100, py + ph - 38, A % 3 === 1);
     htLabel('2nd finger shoots while you steer', 250, 436, 12, '#cfd8e2', 'left');
-    htLabel('AUTO switch: ON = Kevin shoots by himself', 250, 452, 12, '#7dff9e', 'left');
-    ctx.save(); ctx.beginPath(); ctx.roundRect(px + pw - 76, py + ph - 62, 26, 20, 6); ctx.fillStyle = '#2b1a0e'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = A % 3 === 2 ? '#fff' : INK; ctx.stroke(); htLabel('AUTO', px + pw - 63, py + ph - 52, 7, '#7dff9e', 'center'); ctx.restore();
+    htLabel('Tap the FIRE ball: AUTO ON = shoots by itself', 250, 452, 12, '#7dff9e', 'left');
+    ctx.save(); ctx.beginPath(); ctx.arc(px + pw - 40, py + ph - 40, 13, 0, 6.3); ctx.fillStyle = '#e8731f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = A % 3 === 2 ? '#fff' : INK; ctx.stroke(); htLabel('FIRE', px + pw - 40, py + ph - 40, 6, '#fff', 'center'); ctx.restore();
     // controller line
     ctx.beginPath(); ctx.roundRect(14, 462, W - 28, 50, 12); ctx.fillStyle = 'rgba(22,15,9,.86)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
     htLabel('Got a controller? \u2715 fire  R3 auto-fire  \u25CB / L1 BOOM', W / 2, 479, 14, '#ff9ad0', 'center'); htLabel('Left stick moves  Options pauses  Create = this help', W / 2, 499, 13, '#fff', 'center');
