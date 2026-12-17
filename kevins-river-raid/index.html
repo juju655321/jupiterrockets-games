@@ -4327,25 +4327,7 @@ function drawLevelWeather(front) {
       const cyc = (t * .37 + curLevel) % 1;
       if (cyc < .06) { ctx.fillStyle = 'rgba(235,240,255,' + (.45 * (1 - cyc / .06)) + ')'; ctx.fillRect(0, 0, W, bottom); }
     }
-    if (f === 'rapids') {   // bright foam streaks racing downstream (pre-rendered tile, blitted and clipped to the river)
-      if (!nightSprites.foam) {
-        const TW = 540, THH = 600, [c, x] = mkCanvas(TW, THH), R = mulberry(777);
-        x.lineCap = 'round';
-        for (let k = 0; k < 150; k++) { const px = R() * TW, py = R() * THH, len = 26 + R() * 40;
-          for (const oy of [-THH, 0, THH]) { x.strokeStyle = 'rgba(255,255,255,' + (.55 + .35 * R()) + ')'; x.lineWidth = 3 + R() * 3;
-            x.beginPath(); x.moveTo(px, py + oy - len); x.quadraticCurveTo(px + 5, py + oy, px, py + oy + len * .5); x.stroke(); } }
-        for (let k = 0; k < 7; k++) { const px = R() * TW, py = R() * THH, w = 120 + R() * 60;
-          for (const oy of [-THH, 0, THH]) { x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 3; x.beginPath(); x.moveTo(px - w, py + oy + 10); x.quadraticCurveTo(px, py + oy - 12, px + w, py + oy + 10); x.stroke(); } }
-        nightSprites.foam = c;
-      }
-      const off = ((g.dist + FLOW * t * 1.6) % 600 + 600) % 600;
-      ctx.save(); ctx.beginPath();
-      for (let sy = -10; sy <= H; sy += 16) { const wy = g.dist + (H - sy); ctx[sy < 0 ? 'moveTo' : 'lineTo'](leftEdge(wy) + 4, sy); }
-      for (let sy = H; sy >= -10; sy -= 16) { const wy = g.dist + (H - sy); ctx.lineTo(rightEdge(wy) - 4, sy); }
-      ctx.closePath(); ctx.clip();
-      ctx.drawImage(nightSprites.foam, 0, off - 600); ctx.drawImage(nightSprites.foam, 0, off); ctx.drawImage(nightSprites.foam, 0, off + 600);
-      ctx.restore();
-    }
+    // v18: level 2 rapids no longer add the extra 150 bright foam streaks + wave arcs (too busy); the calm current bands carry the motion
     if (f === 'night') {   // stars + moon glint on the navy water
       if (!nightSprites.stars) {   // star field baked once into a tile, blitted (scrolling) instead of hundreds of tiny rects
         const TH_ = 800, [c, x] = mkCanvas(W, TH_);
@@ -4361,7 +4343,7 @@ function drawLevelWeather(front) {
       ctx.globalAlpha = 1;
       const mx = W * .62;
       for (let i = 0; i < 16; i++) { const wy = g.dist + i * 52 + ((t * 30) % 52), sy = toSy(wy); if (sy < 0 || sy > bottom) continue; const ww = 14 + 18 * hash(i, 13) + 4 * Math.sin(t * 4 + i);
-        ctx.fillStyle = 'rgba(220,235,255,' + (.25 + .3 * hash(i, 15)) + ')'; ctx.beginPath(); ctx.ellipse(mx + Math.sin(i * 1.7) * 10, sy, ww, 3, 0, 0, 6.3); ctx.fill(); }
+        if (i % 2) continue; ctx.fillStyle = 'rgba(220,235,255,' + (.10 + .08 * hash(i, 15)) + ')'; ctx.beginPath(); ctx.ellipse(mx + Math.sin(i * 1.7) * 10, sy, ww, 3, 0, 0, 6.3); ctx.fill(); }   // v18: fewer, softer moon glints
     }
     if (f === 'falls') {   // waterfall ledges Kevin flies over: a rocky lip across the river with a white cascade below it
       const kw = kevinWy(), base = kw - ((kw % 2600) - 2600 * .835);
@@ -4369,10 +4351,10 @@ function drawLevelWeather(front) {
         const sy = toSy(wy); if (sy < -160 || sy > H + 60) continue;
         const le = leftEdge(wy), re = rightEdge(wy);
         // plunge pool foam below
-        const pg = ctx.createLinearGradient(0, sy + 14, 0, sy + 120); pg.addColorStop(0, 'rgba(255,255,255,.75)'); pg.addColorStop(1, 'rgba(255,255,255,0)');
+        const pg = ctx.createLinearGradient(0, sy + 14, 0, sy + 120); pg.addColorStop(0, 'rgba(255,255,255,.42)'); pg.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = pg; ctx.fillRect(le, sy + 14, re - le, 106);
-        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.beginPath();
-        for (let x = le + 10; x < re - 6; x += 18) { const wob = Math.sin(t * 10 + x) * 3; ctx.moveTo(x, sy + 16); ctx.lineTo(x + wob, sy + 50 + (x % 36)); }
+        ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.beginPath();   // v18: softer, fewer cascade lines, no fast wobble
+        for (let x = le + 10; x < re - 6; x += 54) { ctx.moveTo(x, sy + 16); ctx.lineTo(x, sy + 44 + (x % 36) * .5); }
         ctx.stroke();
         // rock ledge
         ctx.beginPath(); ctx.moveTo(le - 6, sy - 16); for (let x = le; x <= re; x += 22) ctx.lineTo(x, sy - 18 + 5 * Math.sin(x / 17 + wy)); ctx.lineTo(re + 6, sy + 14);
@@ -4556,27 +4538,26 @@ function drawTerrain() {
     const A = chunkPiece(k, 'a'), y = snap(toSy(chunkTop(k))) + CPAD - 1 / DPR;
     ctx.drawImage(A, 0, CPAD * DPR - 1, A.width, CH * DPR + 2, 0, y, W, CH + 2 / DPR);
   }
-  // animated whitewater: darker troughs, standing waves, foam streaks (all inside the river, so no clip needed)
-  ctx.fillStyle = TH().trough || 'rgba(70,20,110,.20)';
-  const d0 = Math.floor((g.dist + flowOff - 80) / 90), d1 = Math.floor((g.dist + flowOff + H + 80) / 90);
-  for (let q = d0; q <= d1; q++) { const wy = q * 90 + hash(q, 3) * 60 - flowOff, sy = toSy(wy), x = centerAt(wy) + (hash(q, 4) - .5) * widthAt(wy) * .7; ctx.beginPath(); ctx.ellipse(x, sy, 40 + hash(q, 5) * 36, 12, 0, 0, 6.3); ctx.fill(); }
-  ctx.strokeStyle = 'rgba(255,236,228,.6)'; ctx.lineCap = 'round'; ctx.lineWidth = 3;
-  const s0 = Math.floor((g.dist - 40) / 110), s1 = Math.floor((g.dist + H + 40) / 110);
+  // v18: calm moving water - the dense troughs, standing-wave arcs, foam streaks and bubbles are gone.
+  // A few broad, very soft low-contrast current bands drift downstream at the river's flow speed, so the water still clearly moves.
+  ctx.save();
   ctx.beginPath();
-  for (let q = s0; q <= s1; q++) {
-    const wy = q * 110 + hash(q, 41) * 50, sy = toSy(wy), c = centerAt(wy), w = widthAt(wy);
-    for (let kk = 0; kk < 3; kk++) { const x = c + (hash(q, kk + 50) - .5) * (w - 70), wob = Math.sin(ft * 9 + q + kk) * 3; ctx.moveTo(x - 24, sy + 6 + wob); ctx.quadraticCurveTo(x, sy - 8 - wob, x + 24, sy + 6 + wob); }
+  for (let sy = -10; sy <= H; sy += 20) { const wy = g.dist + (H - sy); ctx[sy < 0 ? 'moveTo' : 'lineTo'](leftEdge(wy) + 2, sy); }
+  for (let sy = H; sy >= -10; sy -= 20) { const wy = g.dist + (H - sy); ctx.lineTo(rightEdge(wy) - 2, sy); }
+  ctx.closePath(); ctx.clip();
+  const BAND = 300, bh = 120;
+  const b0 = Math.floor((g.dist + flowOff - bh - 40) / BAND), b1 = Math.floor((g.dist + flowOff + H + bh + 40) / BAND);
+  for (let q = b0; q <= b1; q++) {
+    const wy = q * BAND + (hash(q, 3) - .5) * 60 - flowOff, sy = toSy(wy);
+    const bg = ctx.createLinearGradient(0, sy - bh, 0, sy + bh);
+    bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(.5, 'rgba(255,255,255,.085)'); bg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = bg; ctx.fillRect(0, sy - bh, W, bh * 2);
+    // one very soft darker depth patch drifting between the light bands
+    const dy2 = sy + BAND * .5, c2 = centerAt(g.dist + (H - dy2));
+    const dg = ctx.createRadialGradient(c2, dy2, 10, c2, dy2, 210); dg.addColorStop(0, TH().troughSoft || 'rgba(60,20,100,.07)'); dg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save(); ctx.translate(c2, dy2); ctx.scale(1, .42); ctx.translate(-c2, -dy2); ctx.fillStyle = dg; ctx.fillRect(c2 - 220, dy2 - 220, 440, 440); ctx.restore();
   }
-  ctx.stroke();
-  const q0 = Math.floor((g.dist + flowOff - 60) / 30), q1 = Math.floor((g.dist + flowOff + H + 60) / 30);
-  const FOAM = ['255,255,255', '255,206,226', '255,214,178'];
-  for (let q = q0; q <= q1; q++) for (let kk = 0; kk < 5; kk++) {
-    const wy = q * 30 + hash(q, kk + 5) * 30 - flowOff, sy = toSy(wy), x = centerAt(wy) + (hash(q, kk + 11) - .5) * (widthAt(wy) - 30) + g.cur * .12;
-    const len = 10 + hash(q, kk + 13) * 26;
-    ctx.strokeStyle = 'rgba(' + FOAM[(q + kk) % 3] + ',' + (.45 + hash(q, kk + 19) * .45) + ')'; ctx.lineWidth = 2 + hash(q, kk + 17) * 2.5;
-    ctx.beginPath(); ctx.moveTo(x, sy - len); ctx.quadraticCurveTo(x + 4 * Math.sin(ft * 5 + q), sy, x, sy + len * .4); ctx.stroke();
-    if (hash(q, kk + 23) < .18) { ctx.fillStyle = 'rgba(255,240,244,.8)'; ctx.beginPath(); ctx.arc(x + 6, sy, 3 + hash(q, kk + 29) * 4, 0, 6.3); ctx.arc(x - 5, sy + 4, 2 + hash(q, kk + 31) * 3, 0, 6.3); ctx.fill(); }
-  }
+  ctx.restore();
   // cliff strips
   for (let k = k0; k <= k1; k++) {
     const L = chunkPiece(k, 'l'), R = chunkPiece(k, 'r'), y = snap(toSy(chunkTop(k))) + CPAD - 1 / DPR;
@@ -4587,8 +4568,8 @@ function drawTerrain() {
   const step = 8, rows = Math.ceil(H / step) + 3;
   for (const side of [-1, 1]) {
     ctx.beginPath();
-    for (let i = 0; i < rows; i++) { const sy = -step + i * step, wy = g.dist + (H - sy), e = side < 0 ? leftEdge(wy) : rightEdge(wy); ctx[i ? 'lineTo' : 'moveTo'](e - side * (6 + 3 * Math.sin(sy / 9 + ft * 8)), sy); }
-    ctx.lineWidth = 7; ctx.strokeStyle = TH().bankFoam || 'rgba(255,240,244,.6)'; ctx.stroke();
+    for (let i = 0; i < rows; i++) { const sy = -step + i * step, wy = g.dist + (H - sy), e = side < 0 ? leftEdge(wy) : rightEdge(wy); ctx[i ? 'lineTo' : 'moveTo'](e - side * 5, sy); }
+    ctx.lineWidth = 4; ctx.strokeStyle = TH().bankFoamCalm || 'rgba(255,240,244,.3)'; ctx.stroke();   // v18: calm, steady shoreline edge (was a fast-wobbling churning foam strip)
   }
   prefetchChunks(k1);
 }
