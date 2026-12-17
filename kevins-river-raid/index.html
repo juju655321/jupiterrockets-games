@@ -242,6 +242,7 @@ const HEROES = [
   { id: 'zippy',  name: 'MIKEY BLUEJAY',  desc: 'Fast flier, 4 hearts',        spd: 1.28, hp: 4, shot: 'bolt' },
   { id: 'bruno',  name: 'BRUNO BRISTLEBOT',desc: 'Tough turtle, 6 hearts, slower', spd: .84, hp: 6, shot: 'bolt' },
   { id: 'pip',    name: 'PIP POPPYSEED',   desc: 'Starts with SPREAD shots',    spd: 1,    hp: 5, shot: 'spread' },
+  { id: 'toby',   name: 'TOBY-WAN-KANOBI', desc: 'Loyal mech-pup, 5 hearts',  spd: 1.10, hp: 5, shot: 'bolt' },   // v13.1: 5th hero
 ];
 let heroIdx = 0; try { const s = localStorage.getItem(HERO_KEY); const i = HEROES.findIndex(h => h.id === s); if (i >= 0) heroIdx = i; } catch (_) {}
 const HERO = () => HEROES[heroIdx];
@@ -272,7 +273,7 @@ function menuPick() {
   else { setHero(menuIdx); closeMenu(); }
 }
 function levelCell(i) { const col = i % 2, row = Math.floor(i / 2); return { x: 30 + col * 246, y: 120 + row * 112, w: 234, h: 100 }; }
-function heroCell(i) { return { x: 40, y: 120 + i * 140, w: 460, h: 126 }; }
+function heroCell(i) { return { x: 40, y: 104 + i * 120, w: 460, h: 110 }; }   // v13.1: 5 cards fit above the footer
 function menuTap(p) {
   if (menu === 'levels') { for (let i = 0; i < LEVELS.length; i++) if (inRect(p, levelCell(i))) { menuIdx = i; menuPick(); return; } }
   else { for (let i = 0; i < HEROES.length; i++) if (inRect(p, heroCell(i))) { menuIdx = i; menuPick(); return; } }
@@ -300,9 +301,10 @@ function drawMenu() {
       const C = heroCell(i), h = HEROES[i], sel = i === menuIdx;
       ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 16); ctx.fillStyle = i === heroIdx ? '#3a5a2a' : '#3a2414'; ctx.fill();
       ctx.lineWidth = sel ? 6 : 3; ctx.strokeStyle = sel ? '#ffe08a' : INK; ctx.stroke();
-      const save = heroIdx; heroIdx = i; ctx.save(); ctx.translate(C.x + 70, C.y + 64); ctx.scale(1.1, 1.1); drawHeroSprite(0, 0, tt, 0); ctx.restore(); heroIdx = save;
-      outlined(h.name, C.x + 140, C.y + 48, 24, '#ffe08a', INK, 'left', 6);
-      outlined(h.desc, C.x + 140, C.y + 82, 16, '#fff', INK, 'left', 4);
+      const save = heroIdx; heroIdx = i; ctx.save(); ctx.translate(C.x + 84, C.y + C.h / 2); ctx.scale(.86, .86); drawHeroSprite(0, 0, tt, 0, true);   // v13.1: fully inside the card (Kevin's wingtip)
+      ctx.restore(); heroIdx = save;
+      outlined(h.name, C.x + 160, C.y + C.h / 2 - 14, 24, '#ffe08a', INK, 'left', 6);
+      outlined(h.desc, C.x + 160, C.y + C.h / 2 + 18, 16, '#fff', INK, 'left', 4);
       if (i === heroIdx) outlined('PICKED', C.x + C.w - 50, C.y + 22, 13, '#9bff8a', INK, 'center', 3);
     }
     outlined('ARROWS / STICK pick    FIRE / TAP choose    ESC back', W / 2, 720, 14, '#ffe08a', INK, 'center', 4);
@@ -4866,9 +4868,35 @@ function drawPipMech(bank, bob, t, anger) {   // PIP POPPYSEED: pink bird-mech w
   ctx.restore();
   ctx.fillStyle = '#ff9a2a'; ctx.beginPath(); ctx.arc(0, -41, 3, 0, 6.3); ctx.fill(); ctx.lineWidth = 1.8; ctx.stroke();
 }
-function drawHeroSprite(bank, bob, t, anger) {
+// ---- v13.1: TOBY-WAN-KANOBI (image sprite, lazy-loaded on first use)
+const TOBY_IMG = {}; let tobyAsked = false;
+function tobyLoad() {
+  if (tobyAsked) return; tobyAsked = true;
+  for (const k of ['toby', 'toby_idle', 'toby_boost', 'toby_dmg', 'toby_red']) { const im = new Image(); im.src = 'assets/toby/' + k + '.webp'; TOBY_IMG[k] = im; }
+}
+const tobyReady = im => im && im.complete && im.naturalWidth > 0;
+// longest side ~120 game px: the 512 art spans 450 px, frames are stored at 288 px
+const TOBY_K = 120 / 450 * 512 / 288;
+function drawTobySprite(t, menu) {
+  tobyLoad();
+  const fr = 288 * TOBY_K;   // full frame size in game px, image centred on the hero position
+  let im = null, strip = false;
+  const live = !menu && typeof g !== 'undefined' && g.mode !== 'title';
+  if (live && g.invuln > 2.0 && g.invuln < 5 && tobyReady(TOBY_IMG.toby_red)) im = TOBY_IMG.toby_red;          // just hit: red tint
+  else if (live && g.boosting && tobyReady(TOBY_IMG.toby_boost)) im = TOBY_IMG.toby_boost;                     // golden-hat boost
+  else if (live && g.hp <= 2 && tobyReady(TOBY_IMG.toby_dmg)) im = TOBY_IMG.toby_dmg;                          // low hearts: scorched
+  else if (tobyReady(TOBY_IMG.toby_idle)) { im = TOBY_IMG.toby_idle; strip = true; }
+  else if (tobyReady(TOBY_IMG.toby)) im = TOBY_IMG.toby;
+  if (!im) return;
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  if (strip) { const f = Math.floor(t * 8) % 8; ctx.drawImage(im, f * 288, 0, 288, 288, -fr / 2, -fr / 2, fr, fr); }
+  else ctx.drawImage(im, -fr / 2, -fr / 2, fr, fr);
+  ctx.restore();
+}
+function drawHeroSprite(bank, bob, t, anger, menu) {
   const id = HERO().id;
   if (id === 'kevin') { drawGlideSprite(bank, bob, t, anger); return; }
+  if (id === 'toby') { drawTobySprite(t, menu); return; }
   ctx.save(); ctx.lineJoin = 'round';
   if (id === 'zippy') drawMikeyMech(bank, bob, t, anger);
   else if (id === 'bruno') drawBrunoMech(bank, bob, t, anger);
@@ -5158,7 +5186,27 @@ function render() {
 
 // ---------------------------------------------------------------- loop
 let last = performance.now();
+// v13.1: analog stick (controller stick or the on-screen joystick) also moves the hero / level menus, one step per push
+let menuStickDir = null, menuStickT = 0;
+function menuStickNav(dt) {
+  if (!menu) { menuStickDir = null; return; }
+  const jy = JOY.id !== null ? JOY.dy : 0, jx = JOY.id !== null ? JOY.dx : 0;
+  let sx = 0, sy = 0;   // analog sticks only (the d-pad already moves the menu through padPress)
+  try { for (const pd of (navigator.getGamepads && navigator.getGamepads()) || []) if (pd && pd.axes) { if (Math.abs(pd.axes[1] || 0) > Math.abs(sy)) sy = pd.axes[1] || 0; if (Math.abs(pd.axes[0] || 0) > Math.abs(sx)) sx = pd.axes[0] || 0; if (Math.abs(pd.axes[3] || 0) > Math.abs(sy)) sy = pd.axes[3] || 0; if (Math.abs(pd.axes[2] || 0) > Math.abs(sx)) sx = pd.axes[2] || 0; } } catch (_) {}
+  const dy = sy || jy, dx = sx || jx;
+  let d = null;
+  if (Math.abs(dy) >= .5 && Math.abs(dy) >= Math.abs(dx)) d = dy > 0 ? 'down' : 'up';
+  else if (Math.abs(dx) >= .5) d = dx > 0 ? 'right' : 'left';
+  if (!d) { menuStickDir = null; return; }
+  menuStickT -= dt;
+  if (d !== menuStickDir) { menuStickDir = d; menuStickT = .38; }
+  else if (menuStickT <= 0) menuStickT = .16;
+  else return;
+  if (menu === 'levels') menuMove(d === 'up' ? -2 : d === 'down' ? 2 : d === 'left' ? -1 : 1);
+  else menuMove(d === 'up' || d === 'left' ? -1 : 1);
+}
 function frame(now) {
+  menuStickNav(Math.min(.05, (now - (frame._last || now)) / 1000)); frame._last = now;
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if ((g.mode === 'over' || g.mode === 'win') && !g.endAt) g.endAt = now;
   update(dt); updateHatLoop(); render(); requestAnimationFrame(frame);
@@ -5176,7 +5224,7 @@ KR.toSy = toSy; KR.kevinWy = kevinWy; KR.music = music;
 KR.isMuted = () => muted;
 KR.jukebox = jukebox; KR.tracks = TRACKS; KR.nextTrack = () => { advanceTrack(); };
 KR.audio = () => ({ ctx: actx ? actx.state : 'none', musicPaused: music.paused, musicTime: music.currentTime });
-KR.level = () => curLevel; KR.levels = LEVELS; KR.highest = highestLevel; KR.menu = () => menu; KR.hero = () => HERO().id; KR.heroes = HEROES; KR.setLevel = n => { applyLevel(n); newGame(); };
+KR.level = () => curLevel; KR.levels = LEVELS; KR.highest = highestLevel; KR.menu = () => menu; KR.menuIdx = () => menuIdx; KR.hero = () => HERO().id; KR.heroes = HEROES; KR.setLevel = n => { applyLevel(n); newGame(); };
 KR.autoFire = () => autoFire; KR.autoFireActive = autoFireActive; KR.setAuto = setAuto;
 KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, mouseDown, joy: { active: JOY.id !== null, dx: JOY.dx, dy: JOY.dy, mag: JOY.mag, kx: JOY.kx, ky: JOY.ky } });
 KR.useBomb = useBomb; KR.weapons = WEAPONS;
