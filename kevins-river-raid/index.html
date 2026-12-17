@@ -281,7 +281,7 @@ const OPTIONS_ITEMS = [
 ];
 const inRect = (p, R) => p.x > R.x && p.x < R.x + R.w && p.y > R.y && p.y < R.y + R.h;
 let menu = null, menuIdx = 0, titleIdx = 0;
-function mainMenuCell(i) { return { x: 70, y: 420 + i * 54, w: 400, h: 46 }; }
+function mainMenuCell(i) { return { x: 70, y: 436 + i * 50, w: 400, h: 44 }; }   // v19: nudged down to make room for the hero squad showcase
 function optionCell(i) { return { x: 54, y: 140 + i * 102, w: 432, h: 82 }; }
 function titleMove(d) { titleIdx = (titleIdx + d + MAIN_MENU_ITEMS.length) % MAIN_MENU_ITEMS.length; if (typeof tone === 'function') tone(520, .05, 'triangle', .04); }
 function titlePick() {
@@ -5213,6 +5213,40 @@ function titleStatic() {   // everything on the title screen that never animates
   outlined('RARE MINI-BOSS: SLORPO the mech raccoon!', 92, row(7), 15, '#9fe8ff', INK, 'left', 4);
   outlined('M music   P pause   H how to play', W / 2, 730, 11, '#ddd', INK, 'center', 3);
 }
+// v19: all playable heroes (live in-game mech sprites) in a gentle V-formation on the title screen
+const SQUAD = [   // left -> right; Kevin leads in the middle, a little larger and higher
+  { i: 1, x: 68,  y: 366, s: .46 },   // MIKEY BLUEJAY
+  { i: 3, x: 160, y: 340, s: .50 },   // PIP POPPYSEED
+  { i: 0, x: 270, y: 316, s: .74 },   // KEVIN
+  { i: 4, x: 380, y: 340, s: .50 },   // TOBY-WAN-KANOBI
+  { i: 2, x: 472, y: 366, s: .46 },   // BRUNO BRISTLEBOT
+];
+function drawMenuSquad(tt) {
+  const save = heroIdx;
+  try {
+    for (let k = 0; k < SQUAD.length; k++) {
+      const q = SQUAD[k], lead = q.i === 0, picked = q.i === save;
+      const bob = Math.sin(tt * 2.6 + k * 1.1) * (lead ? 4 : 3.2);
+      const x = q.x, y = q.y + bob;
+      // soft glow pad so each hero reads cleanly over the painted art
+      ctx.save();
+      const R = lead ? 78 : 58;
+      const gl = ctx.createRadialGradient(x, y, 4, x, y, R);
+      gl.addColorStop(0, picked ? 'rgba(255,225,120,.42)' : 'rgba(12,6,20,.55)');
+      gl.addColorStop(.6, picked ? 'rgba(255,200,90,.18)' : 'rgba(12,6,20,.32)');
+      gl.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.3); ctx.fill();
+      if (picked) { ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,226,120,' + (.55 + .25 * Math.sin(tt * 4)) + ')'; ctx.beginPath(); ctx.ellipse(x, y + 30 * q.s + 14, R * .62, 9, 0, 0, 6.3); ctx.stroke(); }
+      ctx.restore();
+      heroIdx = q.i;
+      ctx.save(); ctx.translate(x, y); ctx.scale(q.s, q.s);
+      drawHeroSprite(Math.sin(tt * 1.2 + k) * .12, Math.sin(tt * 3.1 + k) * 2, tt + k * .7, 0, true);
+      ctx.restore();
+      const nm = HEROES[q.i].name.split(' ')[0] === 'TOBY-WAN-KANOBI' ? 'TOBY' : HEROES[q.i].name.split(' ')[0];
+      outlined(nm, x, q.y + (lead ? 62 : 48), lead ? 14 : 12, picked ? '#ffe08a' : '#f4f2f8', '#09040e', 'center', 4);
+    }
+  } finally { heroIdx = save; }
+}
 function drawTitle() {
   const tt = performance.now() / 1000;
   // Crisp black outer surround + top title banner (inspired by classic stacked arcade main menu)
@@ -5255,11 +5289,8 @@ function drawTitle() {
   mg.addColorStop(0, 'rgba(10,5,18,.35)'); mg.addColorStop(1, 'rgba(10,5,18,0)');
   ctx.fillStyle = mg; ctx.fillRect(fx, 320, fw, fh - 234);
 
-  // Centered MAIN MENU heading
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
-  outlined('MAIN MENU', W / 2, 376, 34, '#ffffff', '#09040e', 'center', 8);
-  ctx.restore();
+  // v19: "MAIN MENU" heading removed; the whole playable hero squad is showcased here instead
+  drawMenuSquad(tt);
 
   // Clean stacked vertical list of 5 options floating over the art
   const pulse = .5 + .5 * Math.sin(tt * 6);
@@ -5476,6 +5507,21 @@ KR.god = () => godOn;
 KR.sfxMuted = () => sfxMuted;
 KR.titleIdx = () => titleIdx;
 KR.menuBgLoaded = () => !!(menuBgImg.complete && menuBgImg.naturalWidth > 0);
+// v19 test hooks: squad layout + pixel bounds of each showcased hero sprite (rendered alone on a transparent canvas)
+KR.squad = () => SQUAD.map(q => ({ ...q, id: HEROES[q.i].id, name: HEROES[q.i].name }));
+KR.squadBounds = (k, tt = 0) => {
+  const q = SQUAD[k], save = heroIdx, oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+  const o = oc.getContext('2d', { willReadFrequently: true }), real = ctx;
+  try {
+    ctx = o; heroIdx = q.i;
+    const bob = Math.sin(tt * 2.6 + k * 1.1) * (q.i === 0 ? 4 : 3.2);
+    o.translate(q.x, q.y + bob); o.scale(q.s, q.s);
+    drawHeroSprite(Math.sin(tt * 1.2 + k) * .12, Math.sin(tt * 3.1 + k) * 2, tt + k * .7, 0, true);
+  } finally { ctx = real; heroIdx = save; }
+  const d = o.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return { x0, y0, x1, y1 };
+};
 KR.mainMenuItems = () => MAIN_MENU_ITEMS.map((m, i) => ({ id: m.id, label: m.label, rect: mainMenuCell(i) }));
 KR.optionItems = () => OPTIONS_ITEMS.map((o, i) => ({ id: o.id, label: o.label, rect: optionCell(i) }));
 KR.backBtn = () => BACK_BTN;
