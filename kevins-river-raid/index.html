@@ -33,6 +33,11 @@
   #autoTop{top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 122px)}
   #autoTop.on{background:#1f7a3a;border-color:#0d3a1a;color:#eafff0;box-shadow:0 0 14px 3px rgba(120,255,160,.75)}
   @media (pointer:coarse){#autoTop{display:none}}
+  /* v16: INVINCIBLE toggle (god mode for playing through levels). Top-left, mirrors the MUSIC button; hidden outside play/pause. */
+  #invBtn{display:none;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  #invBtn.show{display:block}
+  #invBtn.on{background:#0f5f78;border-color:#06303d;color:#e6fbff;box-shadow:0 0 0 2px #8ff0ff,0 0 18px 5px rgba(90,230,255,.8)}
+  @media (max-width:699px){#invBtn{font-size:10px;padding:5px 8px;border-width:2px;border-radius:9px;top:max(6px,env(safe-area-inset-top));left:max(6px,env(safe-area-inset-left))}}
   body.touch #autoTop{display:none}
   #fire.auto{box-shadow:0 4px 0 #1a0f08,0 0 0 5px #b8ffc8,0 0 30px 10px rgba(125,255,158,.85)}
   @keyframes firePulse{0%,100%{box-shadow:0 4px 0 #1a0f08,0 0 0 5px #b8ffc8,0 0 22px 6px rgba(125,255,158,.75)}50%{box-shadow:0 4px 0 #1a0f08,0 0 0 8px #eafff0,0 0 40px 16px rgba(125,255,158,1)}}
@@ -49,6 +54,7 @@
 <div id="wrap">
   <canvas id="c" width="540" height="800" tabindex="0"></canvas>
 </div>
+<button id="invBtn" class="btn" tabindex="-1" title="Invincible on / off (I)" aria-pressed="false">INV OFF</button>
 <button id="mute" class="btn" tabindex="-1" title="Mute / unmute music (M)">MUSIC: ON</button>
 <button id="autoTop" class="btn" tabindex="-1" title="Auto-fire on / off (F)" aria-pressed="false">AUTO: OFF</button>
 <button id="fire" class="tbtn" tabindex="-1" aria-label="Fire">FIRE</button>
@@ -567,6 +573,17 @@ function advance() {
   else if (g.mode === 'over' || g.mode === 'win') { if (canRestart()) beginRun(); }
   else if (g.mode === 'pause') g.mode = 'play';
 }
+// ---------------------------------------------------------------- v16: INVINCIBLE toggle (starts OFF on every page load, not saved)
+let godOn = false;
+const invBtn = document.getElementById('invBtn');
+function syncGod() { invBtn.textContent = godOn ? 'INV ON' : 'INV OFF'; invBtn.classList.toggle('on', godOn); invBtn.setAttribute('aria-pressed', godOn ? 'true' : 'false'); }
+function setGod(v) { godOn = !!v; syncGod(); if (typeof tone === 'function') tone(godOn ? 880 : 440, .09, 'triangle', .06); }
+function toggleGod() { setGod(!godOn); }
+invBtn.addEventListener('mousedown', e => e.preventDefault());
+invBtn.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (e.pointerType !== 'mouse') document.body.classList.add('touch'); });
+invBtn.addEventListener('pointerup', e => e.stopPropagation());
+invBtn.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); startAudio(); toggleGod(); invBtn.blur(); });
+function syncInvBtn() { const show = (g.mode === 'play' || g.mode === 'pause') && !menu; if (invBtn.classList.contains('show') !== show) invBtn.classList.toggle('show', show); }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (menu) { e.preventDefault(); startAudio(); if (e.repeat) return; const mk = (e.key || '').toLowerCase(), ma = actOf(e);
@@ -576,12 +593,13 @@ addEventListener('keydown', e => {
     return; }
   if (howto) { e.preventDefault(); startAudio(); if (!e.repeat && !['shift', 'control', 'alt', 'meta'].includes((e.key || '').toLowerCase())) closeHowTo(); return; }
   const a = actOf(e), k = (e.key || '').toLowerCase();
-  if (!a && !['enter', 'p', 'escape', 'm', 'h', 'f', 'l', 'c'].includes(k)) return;
+  if (!a && !['enter', 'p', 'escape', 'm', 'h', 'f', 'l', 'c', 'i'].includes(k)) return;
   e.preventDefault(); lastInput = 'key'; startAudio();
   if (e.repeat) return;
   if (a === 'up' || a === 'down' || a === 'left' || a === 'right') mouseFollow = false;
   if (k === 'm') { setMute(!muted); return; }
   if (k === 'f') { toggleAuto(); return; }
+  if (k === 'i') { if (g.mode === 'play' || g.mode === 'pause') toggleGod(); return; }   // v16: INVINCIBLE toggle
   if (g.mode === 'title' && (k === 'l' || k === 'c')) { openMenu(k === 'l' ? 'levels' : 'heroes'); return; }
   if (k === 'h') { if (g.mode === 'title') openHowTo('title', false); else if (g.mode === 'play' || g.mode === 'pause') openHowTo('pause', false); return; }
   if (k === 'enter' || a === 'fire') { if (g.mode !== 'play') advance(); }
@@ -2403,6 +2421,7 @@ function drawHatHUD() {
   }
 }
 function hurt(reason) {
+  if (godOn) return false;   // v16: INVINCIBLE toggle: nothing hurts Kevin
   if (hatOn()) return false;   // v7 hat power: nothing hurts Kevin
   if (g.invuln > 0 || g.mode !== 'play') return false;
   g.hp--;
@@ -2493,6 +2512,7 @@ function update(dt) {
   if (!locked && !g.bossDone) {
     g.fuel -= FUEL_DRAIN * dt;
     if (g.fuel < 25) { g.lowBeep -= dt; if (g.lowBeep <= 0) { sfx.low(); g.lowBeep = .55; } }
+    if (godOn && g.fuel < 35) g.fuel = 35;   // v16: INVINCIBLE keeps the seed fuel from running dry
     if (g.fuel <= 0) { g.fuel = 0; g.mode = 'over'; g.reason = 'Kevin ran out of seeds and fell into the river.'; sfx.lose(); return; }
   }
   const wk = kevinWy();
@@ -5028,6 +5048,15 @@ function drawKevinInner(x, y) {
   if (hatOn()) { ctx.save(); ctx.translate(0, -26 - bob * .35); ctx.rotate(-.1 - bank * .22); drawArmoredHat(0, 0, 1.08, true, t); ctx.restore(); }
   ctx.restore();
   drawHatAura(x, y + bob, t);
+  if (godOn && g.mode !== 'title') {   // v16: subtle shimmering gold/cyan aura ring while INVINCIBLE is on
+    const tt2 = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tt2 * 4), R = 50 + pulse * 4;
+    ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter';
+    const ag = ctx.createRadialGradient(0, 0, R * .55, 0, 0, R + 14); ag.addColorStop(0, 'rgba(120,230,255,0)'); ag.addColorStop(.75, 'rgba(120,230,255,' + (.16 + .1 * pulse) + ')'); ag.addColorStop(1, 'rgba(255,220,110,0)');
+    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(0, 0, R + 14, 0, 6.3); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,226,120,' + (.55 + .3 * pulse) + ')'; ctx.beginPath(); ctx.ellipse(0, 2, R, R * .92, 0, 0, 6.3); ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(150,240,255,' + (.45 + .3 * (1 - pulse)) + ')'; ctx.setLineDash([7, 9]); ctx.lineDashOffset = -tt2 * 30; ctx.beginPath(); ctx.ellipse(0, 2, R + 7, (R + 7) * .92, 0, 0, 6.3); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 // ---------------------------------------------------------------- HUD + screens
@@ -5226,7 +5255,7 @@ function frame(now) {
   menuStickNav(Math.min(.05, (now - (frame._last || now)) / 1000)); frame._last = now;
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if ((g.mode === 'over' || g.mode === 'win') && !g.endAt) g.endAt = now;
-  update(dt); updateHatLoop(); render(); requestAnimationFrame(frame);
+  update(dt); updateHatLoop(); render(); syncInvBtn(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -5248,7 +5277,7 @@ KR.useBomb = useBomb; KR.weapons = WEAPONS;
 KR.give = (w, lvl) => { g.weapon = w; g.wlvl = lvl || 1; };
 KR.howto = () => howto; KR.HT_BTN = HT_BTN;
 KR.startMini = () => startMini();
-KR.bakes = () => bspr.bakes; KR.bossSig = () => bossSig(g.boss, g.t);
+KR.god = () => godOn; KR.bakes = () => bspr.bakes; KR.bossSig = () => bossSig(g.boss, g.t);
 KR.warpToMini = () => { g.mini.on = true; g.dist = Math.max(g.dist, g.mini.at - (H - g.py) + 10); };
 KR.hatLoopOn = () => !!hatLoop; KR.warpToBoss = () => { g.dist = BOSS_DIST - 40; for (const d of g.debrisList) d.dead = true; for (const r of g.robotsList) r.state = 'gone'; };
 
