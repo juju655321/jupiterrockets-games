@@ -191,6 +191,7 @@ function buildLevel() {
     let j9 = Math.floor(vr() * pool9.length);
     for (let wy = 1500; wy < fend; wy += (1250 + vr() * 450) * EASY.foeGap / LV().foe) foes.push({ type: pool9[j9++ % pool9.length], wy, x: place(wy, (vr() - .5) * 1.4) });
   }
+  e20AddSpawns(foes, place, fend);   // v12: 20 new mech enemies spread across the levels
   if (curLevel > 1) { const L_ = LV(), nr = mulberry(556 + curLevel * 31);
     if (L_.feat === 'split' || L_.feat === 'bog') { let isl = 0; for (let wy = 2200; wy < END - 1200; wy += (L_.feat === 'bog' ? 1500 : 2100) + nr() * 500) { const bog = L_.feat === 'bog'; debris.push({ type: 'island', bog, wy, x: centerAt(wy) + (isl++ % 2 ? -1 : 1) * (bog ? 70 : 40), rot: Math.PI / 2, spin: 0, active: false, dead: false, hurt: 0, ph: 0, drift: 0, hp: 1e9, max: 1, r: bog ? 92 : 66, len: bog ? 300 : 200, seed: 7 }); } }
     if (L_.feat === 'bridges') for (let wy = 2400; wy < END - 1200; wy += 2100 + nr() * 500) debris.push({ type: 'bridge', wy, x: centerAt(wy), rot: 0, spin: 0, active: false, dead: false, hurt: 0, ph: nr() * 6, drift: 0, hp: 1e9, max: 1, r: 16, len: 230, seed: 9 });
@@ -851,7 +852,7 @@ function collectTargets() {
     const c = Math.abs(Math.cos(d.rot)), s = Math.abs(Math.sin(d.rot));
     T.push({ t: 'debris', o: d, x: d.x, y, rx: d.len ? c * d.len / 2 + d.r : d.r, ry: d.len ? s * d.len / 2 + d.r : d.r, armored: d.type === 'rock' || d.type === 'island' || d.type === 'bridge' });
   }
-  for (const f of g.foes) { if (f.state === 'gone' || f.y < -10 || f.y > H - HUD + 10 || (f.type === 'jelly' && f.state === 'emerge')) continue; T.push({ t: 'foe', o: f, x: f.x, y: f.y, rx: f.rx, ry: f.ry }); }
+  for (const f of g.foes) { if (f.state === 'gone' || f.y < -10 || f.y > H - HUD + 10 || (f.type === 'jelly' && f.state === 'emerge') || (f.type === 'snorkelclunk' && f.sub)) continue; T.push({ t: 'foe', o: f, x: f.x, y: f.y, rx: f.rx, ry: f.ry }); }
   if (g.boss && !g.boss.dying && g.boss.intro <= 0) for (const p of bossParts()) if (p.hp > 0) T.push({ t: 'boss', o: p, x: p.x, y: p.y, rx: p.rx, ry: p.ry, armored: p.armored });
   return T;
 }
@@ -1280,6 +1281,10 @@ function updateEBullets(dt) {
       if (Math.random() < dt * 30) spark(e.x - Math.cos(e.ang) * 12, e.y - Math.sin(e.ang) * 12, (Math.random() - .5) * 20, (Math.random() - .5) * 20, .45, 3 + Math.random() * 2, Math.random() < .5 ? 'rgba(90,90,96,.6)' : '#ff9a3a', { grav: -5 });
       for (const sh of g.shots) { if (sh.dead) continue; if (Math.abs(sh.x - e.x) < 14 && Math.abs(sh.y - e.y) < 18) { sh.dead = !sh.pierce; e.hp -= sh.dmg; if (e.hp <= 0) { e.life = 0; explode(e.x, e.y, .7); g.cookies += 1; floatText(e.x, e.y - 16, 'MISSILE DOWN!', '#ffe08a'); } else sparkBurst(e.x, e.y, 4, ['#fff', '#ffd24a'], 140, .3, { glow: true }); } }
     }
+    if (e.kind === 'log20') {   // v12 LOGSPLOOSH logs tumble and can be shot down
+      e.rot = (e.rot || 0) + dt * 5;
+      for (const sh of g.shots) { if (sh.dead) continue; if (Math.abs(sh.x - e.x) < 16 && Math.abs(sh.y - e.y) < 16) { sh.dead = !sh.pierce; e.hp -= sh.dmg; if (e.hp <= 0) { e.life = 0; explode(e.x, e.y, .5); g.cookies += 1; floatText(e.x, e.y - 16, 'LOG SMASHED! +1', '#ffe6a8'); } } }
+    }
     e.x += e.vx * dt; e.y += e.vy * dt; e.life -= dt;
     if (Math.random() < .35) spark(e.x, e.y, (Math.random() - .5) * 20, -20, .25, e.r * .4, e.kind === 'fire' ? '#ff8a2a' : '#ff4a6a', { glow: true, grav: 0 });
     if (g.invuln <= 0 && !hatOn() && Math.hypot(e.x - g.px, e.y - g.py) < e.r + HIT_R - 2) { e.life = 0; hurt(e.kind === 'goo' || e.kind === 'zap' ? 'foe' : 'boss'); if (g.mode !== 'play') return; }
@@ -1672,6 +1677,7 @@ function drawGator(f, t) {
 ALL_NEW_FOES = NEW_FOES.concat(V9_FOES);
 function spawnFoe(sp) {
   if (sp.type === 'gator') { spawnGator(sp); tipOnce('foe_gator', W / 2, 200, FOE_INFO.gator.tip, '#ffe08a'); return; }
+  if (E20[sp.type]) { spawnE20(sp); return; }
   if (V9_FOES.includes(sp.type)) { spawnV9Foe(sp); tipOnce('foe_' + sp.type, W / 2, 200, FOE_INFO[sp.type].tip, '#ffe08a'); return; }
   if (NEW_FOES.includes(sp.type)) { spawnNewFoe(sp); tipOnce('foe_' + sp.type, W / 2, 200, FOE_INFO[sp.type].tip, '#ffe08a'); return; }
   const ph = Math.random() * 6, wk = g.dist + H * .4;
@@ -1685,6 +1691,236 @@ function spawnFoe(sp) {
   }
   tipOnce('foe_' + sp.type, W / 2, 200, FOE_INFO[sp.type === 'flock' ? 'crow' : sp.type].tip, '#ffe08a');
 }
+// ================================================================ v12: 20 new mech enemies (Animator designs, approved by Josh)
+// Sprites: assets/e20/<id>_idle.webp (8-frame strip, 192px frames) + <id>_dmg.webp, lazy-loaded per level.
+var E20_BB = {"bargeguzzle": [122, 33, 390, 495], "beakblorp": [21, 34, 490, 500], "bonkbuoy": [94, 16, 418, 433], "chugglepup": [107, 41, 393, 496], "clunkmine": [20, 21, 492, 491], "crabclonk": [25, 115, 487, 503], "gulpdunk": [102, 20, 410, 499], "logsploosh": [66, 14, 446, 498], "plesiobloop": [90, 52, 422, 496], "plumezap": [17, 36, 495, 482], "rexrafton": [107, 18, 405, 503], "skiffnort": [170, 16, 341, 456], "skreeklon": [19, 65, 493, 455], "snorkelclunk": [157, 16, 355, 448], "spinodunk": [131, 18, 381, 496], "stegoskim": [136, 13, 376, 478], "torpedoop": [148, 20, 364, 468], "trikepontoon": [108, 17, 404, 478], "turretbonk": [40, 62, 481, 494], "zapsnout": [135, 20, 376, 465]};
+var E20 = {
+  chugglepup:   { name: 'CHUGGLEPUP',   tier: 'r', hp: 4,  cookies: 3, size: 80,  tip: 'NEW: CHUGGLEPUP! Swaying paddle tug, aimed bolts!' },
+  skiffnort:    { name: 'SKIFFNORT',    tier: 'r', hp: 3,  cookies: 3, size: 92,  tip: 'NEW: SKIFFNORT! Zigzag skiff, 2-shot bursts!' },
+  turretbonk:   { name: 'TURRETBONK',   tier: 'r', hp: 5,  cookies: 4, size: 80,  tip: 'NEW: TURRETBONK! Bank turret tracks you!' },
+  clunkmine:    { name: 'CLUNKMINE',    tier: 'r', hp: 3,  cookies: 2, size: 60,  tip: 'NEW: CLUNKMINE! Shoot it before it bumps you!' },
+  skreeklon:    { name: 'SKREEKLON',    tier: 'r', hp: 3,  cookies: 3, size: 85,  tip: 'NEW: SKREEKLON! Swooping mech bird, 3-shot fan!' },
+  zapsnout:     { name: 'ZAPSNOUT',     tier: 'r', hp: 3,  cookies: 3, size: 92,  tip: 'NEW: ZAPSNOUT! Zap eel sends out zap rings!' },
+  gulpdunk:     { name: 'GULPDUNK',     tier: 'r', hp: 4,  cookies: 4, size: 80,  tip: 'NEW: GULPDUNK! Armored fish charges at you!' },
+  plesiobloop:  { name: 'PLESIOBLOOP',  tier: 'r', hp: 4,  cookies: 3, size: 80,  tip: 'NEW: PLESIOBLOOP! Plesiosaur spits aimed globs!' },
+  plumezap:     { name: 'PLUMEZAP',     tier: 'r', hp: 3,  cookies: 3, size: 85,  tip: 'NEW: PLUMEZAP! Darts sideways, straight bolts!' },
+  logsploosh:   { name: 'LOGSPLOOSH',   tier: 'r', hp: 5,  cookies: 4, size: 90,  tip: 'NEW: LOGSPLOOSH! Raft lobs logs, shoot them!' },
+  bonkbuoy:     { name: 'BONKBUOY',     tier: 'r', hp: 4,  cookies: 3, size: 80,  tip: 'NEW: BONKBUOY! Armed buoy fires shot rings!' },
+  beakblorp:    { name: 'BEAKBLORP',    tier: 'r', hp: 3,  cookies: 3, size: 85,  tip: 'NEW: BEAKBLORP! Glides, then dive-bombs!' },
+  torpedoop:    { name: 'TORPEDOOP',    tier: 'r', hp: 3,  cookies: 3, size: 88,  tip: 'NEW: TORPEDOOP! Locks on and rockets down!' },
+  crabclonk:    { name: 'CRABCLONK',    tier: 'r', hp: 4,  cookies: 4, size: 90,  tip: 'NEW: CRABCLONK! Mech crab scuttles sideways!' },
+  bargeguzzle:  { name: 'BARGEGUZZLE',  tier: 't', hp: 7,  cookies: 6, size: 104, tip: 'TOUGH: BARGEGUZZLE! Barge with two deck guns!' },
+  snorkelclunk: { name: 'SNORKELCLUNK', tier: 't', hp: 5,  cookies: 5, size: 100, tip: 'TOUGH: SNORKELCLUNK! Hit the sub when surfaced!' },
+  spinodunk:    { name: 'SPINODUNK',    tier: 'e', hp: 14, cookies: 12, size: 150, tip: 'ELITE: SPINODUNK! Jaws, mortars, tail cannon!' },
+  rexrafton:    { name: 'REXRAFTON',    tier: 'e', hp: 15, cookies: 12, size: 156, tip: 'ELITE: REXRAFTON! Gun raft, watch the lunge!' },
+  stegoskim:    { name: 'STEGOSKIM',    tier: 'e', hp: 13, cookies: 12, size: 150, tip: 'ELITE: STEGOSKIM! Sweeps, zaps and tail spikes!' },
+  trikepontoon: { name: 'TRIKEPONTOON', tier: 'e', hp: 14, cookies: 12, size: 156, tip: 'ELITE: TRIKEPONTOON! Gatling and horn charges!' },
+};
+var E20_IDS = Object.keys(E20);
+for (const id of E20_IDS) { const D = E20[id]; FOE_INFO[id] = { name: D.name, tip: D.tip, cookies: D.cookies, col: D.tier === 'e' ? '#ff9a3a' : D.tier === 't' ? '#c0c8d8' : '#9ad0ff' }; }
+ALL_NEW_FOES = ALL_NEW_FOES.concat(E20_IDS);
+var e20Img = {};
+function e20Load(id) {
+  if (e20Img[id]) return e20Img[id];
+  const o = { idle: new Image(), dmg: new Image(), ok: false }; e20Img[id] = o;
+  let n = 0; const done = () => { if (++n === 2) o.ok = true; };
+  o.idle.onload = done; o.dmg.onload = done;
+  o.idle.src = 'assets/e20/' + id + '_idle.webp'; o.dmg.src = 'assets/e20/' + id + '_dmg.webp';
+  return o;
+}
+// per-level roster: regulars early, tough ones mid, elites later and sparingly (elite spawned once per level)
+var E20_BY_LEVEL = {
+  1: ['chugglepup', 'clunkmine', 'skreeklon'],
+  2: ['skiffnort', 'turretbonk', 'chugglepup'],
+  3: ['zapsnout', 'plesiobloop', 'skreeklon', 'clunkmine'],
+  4: ['gulpdunk', 'plumezap', 'bonkbuoy', 'bargeguzzle'],
+  5: ['logsploosh', 'beakblorp', 'skiffnort', 'snorkelclunk'],
+  6: ['torpedoop', 'crabclonk', 'zapsnout', 'bargeguzzle'],
+  7: ['crabclonk', 'gulpdunk', 'logsploosh', 'snorkelclunk'],
+  8: ['torpedoop', 'plumezap', 'beakblorp', 'bargeguzzle'],
+  9: ['bonkbuoy', 'plesiobloop', 'turretbonk', 'snorkelclunk'],
+  10: ['skiffnort', 'torpedoop', 'crabclonk', 'bargeguzzle', 'snorkelclunk'],
+};
+var E20_ELITE_BY_LEVEL = { 6: 'spinodunk', 7: 'rexrafton', 8: 'stegoskim', 9: 'trikepontoon', 10: 'spinodunk' };
+var E20_ELITE2_BY_LEVEL = { 10: 'rexrafton' };
+function e20AddSpawns(foes, place, fend) {
+  if (!E20_BY_LEVEL) return;   // first buildLevel runs at load, before this block is initialised; rebuilt below
+  const pool = E20_BY_LEVEL[curLevel] || E20_BY_LEVEL[1], r = mulberry(2020 + curLevel * 41);
+  for (const id of pool) e20Load(id);
+  const gap = (curLevel <= 2 ? 2300 : curLevel <= 5 ? 2000 : 1800) * EASY.foeGap;
+  let j = Math.floor(r() * pool.length);
+  for (let wy = 2000; wy < fend; wy += gap + r() * 500) foes.push({ type: pool[j++ % pool.length], wy, x: place(wy, (r() - .5) * 1.3) });
+  const el = E20_ELITE_BY_LEVEL[curLevel];
+  if (el) { e20Load(el); foes.push({ type: el, wy: LEVEL_LEN * .7, x: place(LEVEL_LEN * .7, 0) }); }
+  const el2 = E20_ELITE2_BY_LEVEL[curLevel];
+  if (el2) { e20Load(el2); foes.push({ type: el2, wy: LEVEL_LEN * .38, x: place(LEVEL_LEN * .38, 0) }); }
+}
+function spawnE20(sp) {
+  const T = sp.type, D = E20[T]; e20Load(T);
+  const ph = Math.random() * 6, wk = g.dist + H * .4, cl = x => clamp(x, leftEdge(wk) + 60, rightEdge(wk) - 60);
+  const bb = E20_BB[T], ext = Math.max(bb[2] - bb[0], bb[3] - bb[1]) / 512 * D.size;   // longest visible side, px
+  const bw = (bb[2] - bb[0]) / 512 * D.size, bh = (bb[3] - bb[1]) / 512 * D.size;
+  const f = { type: T, e20: true, x: cl(sp.x), y: -ext / 2 - 20, hp: D.hp, maxhp: D.hp, r: Math.min(bw, bh) * .42 + 4, rx: bw * .44, ry: bh * .44,
+    state: 'fly', t: 0, hurt: 0, ph, cd: 1.4 + Math.random() * .8, ext, size: D.size, sd: Math.random() < .5 ? -1 : 1, shots: 0, tier: D.tier };
+  if (T === 'crabclonk') { f.y = 140 + Math.random() * 80; f.x = f.sd < 0 ? rightEdge(wk) + 50 : leftEdge(wk) - 50; }
+  if (T === 'gulpdunk') { f.y = 330 + Math.random() * 80; f.state = 'rise'; }
+  if (D.tier === 'e') { f.y = -ext / 2 - 20; f.cd = 1.6; }
+  g.foes.push(f);
+  f.tipPend = true;   // v12: new-enemy tips only take a free tip slot, so they never delay the existing enemy tips
+}
+var e20Aim = (f, ox, oy) => Math.atan2(g.py - (f.y + (oy || 0)), g.px - (f.x + (ox || 0)));
+function e20Fire(f, a, sp, kind, ox, oy) { eShot(f.x + (ox || 0), f.y + (oy || 0), a, sp, kind); f.fired = (f.fired || 0) + 1; }
+var e20CanShoot = f => f.y > 0 && f.y < g.py - 90;
+function updateE20(f, dt) {
+  if (f.tipPend && !g.boss && !g.tipCur && !(g.tipQ && g.tipQ.length)) { f.tipPend = false; const D = E20[f.type]; tipOnce('foe_' + f.type, W / 2, 200, D.tip, D.tier === 'e' ? '#ffb060' : '#ffe08a'); }
+  const T = f.type, wk = g.dist + (H - f.y), lo = leftEdge(wk) + f.ext * .4 + 6, hi = rightEdge(wk) - f.ext * .4 - 6;
+  const cx = clamp(f.x, lo, hi), flow = 60;   // current drift (screen px/s) for floating things
+  let touch = true;
+  switch (T) {
+    case 'chugglepup':   // slow side-to-side sway, single aimed bolts
+      f.y += 42 * dt; f.x = clamp(f.x + Math.cos(f.t * 1.3 + f.ph) * 55 * dt, lo, hi);
+      f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { f.cd = 2.4; e20Fire(f, e20Aim(f, 0, f.ext * .4), 170, 'orb', 0, f.ext * .4); }
+      break;
+    case 'skiffnort':    // fast zigzag, short 2-shot bursts
+      f.y += 120 * dt; f.x += f.sd * 150 * dt; if (f.x < lo || f.x > hi) { f.sd *= -1; f.x = clamp(f.x, lo, hi); }
+      f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { if (f.burst > 0) { f.burst--; f.cd = .18; } else { f.burst = 1; f.cd = 2.2; } const a = e20Aim(f); e20Fire(f, a - .08, 190); e20Fire(f, a + .08, 190); }
+      break;
+    case 'turretbonk':   // fixed on its rock, drifts with the river; aimed twin shots
+      f.y += flow * dt;
+      f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { f.cd = 2.6; const a = e20Aim(f, 0, f.ext * .4); e20Fire(f, a, 160, 'orb', -5, f.ext * .4); e20Fire(f, a, 160, 'orb', 5, f.ext * .4); }
+      break;
+    case 'clunkmine':    // floats and spins; explodes on contact
+      f.y += flow * 1.1 * dt; f.rot = (f.rot || 0) + dt * 1.2;
+      break;
+    case 'skreeklon':    // wide swooping arcs, 3-shot fan
+      f.y += 70 * dt; f.x = clamp(f.x0 === undefined ? (f.x0 = f.x, f.x) : f.x0 + Math.sin(f.t * 1.6 + f.ph) * 120, lo, hi);
+      f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { f.cd = 2.6; const a = e20Aim(f, 0, 10); for (const da of [-.3, 0, .3]) e20Fire(f, a + da, 160, 'orb', 0, 10); }
+      break;
+    case 'zapsnout':     // sine slither, periodic zap ring
+      f.y += 55 * dt; f.x = clamp(f.x + Math.cos(f.t * 2.2 + f.ph) * 90 * dt, lo, hi);
+      f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { f.cd = 3.4; const n = 8, off = Math.random() * 6; for (let i = 0; i < n; i++) { const a = off + i / n * 6.283; e20Fire(f, a, 120, 'zap'); } g.rings.push({ x: f.x, y: f.y, t: 0, max: .4, R: 60, c: '120,230,255' }); }
+      break;
+    case 'gulpdunk':     // surfaces from below, then charges straight at Kevin
+      if (f.state === 'rise') { f.y += flow * dt; if (f.t > .9) { f.state = 'charge'; f.t = 0; f.tx = g.px; f.ty = g.py; sfx.bubble && sfx.bubble(); } }
+      else { const a = Math.atan2(f.ty - f.y, f.tx - f.x); if (f.t < 1.2 && !f.locked) { f.tx += (g.px - f.tx) * dt * 2; f.ty += (g.py - f.ty) * dt * 2; } else f.locked = true;
+        f.x += Math.cos(a) * 230 * dt; f.y += Math.sin(a) * 230 * dt + 20 * dt; f.snap = Math.abs(Math.sin(f.t * 12)); }
+      break;
+    case 'plesiobloop':  // slow swim, neck weaving, single aimed glob
+      f.y += 40 * dt; f.x = clamp(f.x + Math.cos(f.t * 1.8 + f.ph) * 60 * dt, lo, hi);
+      f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { f.cd = 2.5; e20Fire(f, e20Aim(f, 0, f.ext * .45), 150, 'goo', 0, f.ext * .45); }
+      break;
+    case 'plumezap':     // hovers, darts sideways across lanes, straight bolt
+      if (f.state === 'fly') { f.y += 80 * dt; if (f.y > 120 + f.ph * 10) { f.state = 'hover'; f.t = 0; } }
+      else { f.y += 18 * dt; f.dt2 = (f.dt2 || 0) - dt; if (f.dt2 <= 0) { f.dt2 = 1.1; f.sd *= -1; f.dart = .35; } if (f.dart > 0) { f.dart -= dt; f.x = clamp(f.x + f.sd * 260 * dt, lo, hi); }
+        f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { f.cd = 2.2; e20Fire(f, Math.PI / 2, 240, 'zap', 0, f.ext * .45); } }
+      break;
+    case 'logsploosh':   // slow drift, bobbing, lobs logs
+      f.y += 36 * dt; f.bob = Math.sin(f.t * 3 + f.ph) * 3;
+      f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { f.cd = 3.0; const a = e20Aim(f); g.ebullets.push({ x: f.x, y: f.y, vx: Math.cos(a) * 150 * EASY.foeShotSpeed, vy: Math.sin(a) * 150 * EASY.foeShotSpeed, r: 11, kind: 'log20', life: 6, ph: 0, hp: 1 }); f.fired = (f.fired || 0) + 1; }
+      break;
+    case 'bonkbuoy':     // bobs, drifts, rotating 6-shot ring
+      f.y += flow * dt; f.bob = Math.sin(f.t * 2.6 + f.ph) * 4;
+      f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { f.cd = 3.2; f.ringOff = (f.ringOff || 0) + .5; for (let i = 0; i < 6; i++) e20Fire(f, f.ringOff + i / 6 * 6.283, 125, 'orb'); }
+      break;
+    case 'beakblorp':    // glides down, then dive-bombs; flicks 2 spread shots
+      if (f.state === 'fly') { f.y += 75 * dt; f.x += Math.sin(f.t * 2 + f.ph) * 30 * dt; if (f.y > 150) { f.state = 'dive'; f.t = 0; const a = e20Aim(f); f.vx = Math.cos(a) * 300; f.vy = Math.max(160, Math.sin(a) * 300); sfx.whoosh && sfx.whoosh(); for (const da of [-.25, .25]) e20Fire(f, Math.PI / 2 + da, 150); } }
+      else { f.x += f.vx * dt; f.y += f.vy * dt; }
+      break;
+    case 'torpedoop':    // locks on, then rockets straight down the lane
+      if (f.state === 'fly') { f.y += 50 * dt; f.x += (g.px - f.x) * Math.min(1, dt * 2); if (f.y > 90) { f.state = 'lock'; f.t = 0; } }
+      else if (f.state === 'lock') { f.y += 20 * dt; f.x += (g.px - f.x) * Math.min(1, dt * 3); if (f.t > .7) { f.state = 'rocket'; f.t = 0; } }
+      else { f.y += 380 * dt; if (Math.random() < dt * 30) spark(f.x, f.y - f.ext * .5, (Math.random() - .5) * 20, -60, .3, 3, '#bfefff', { glow: true }); }
+      break;
+    case 'crabclonk':    // scuttles sideways across the river, throws 2 sideways shots
+      f.x += f.sd * 95 * dt; f.y += 26 * dt + Math.sin(f.t * 7 + f.ph) * 18 * dt;
+      if ((f.sd < 0 && f.x < leftEdge(wk) - 80) || (f.sd > 0 && f.x > rightEdge(wk) + 80)) { f.state = 'gone'; return; }
+      f.cd -= dt; if (f.cd <= 0 && f.y < g.py - 60 && f.x > leftEdge(wk) + 10 && f.x < rightEdge(wk) - 10) { f.cd = 2.4; const a = e20Aim(f); e20Fire(f, a - .18, 160); e20Fire(f, a + .18, 160); }
+      break;
+    case 'bargeguzzle':  // slow and wide, blocks a lane; alternating aimed deck guns
+      f.y += 30 * dt;
+      f.cd -= dt; if (f.cd <= 0 && e20CanShoot(f)) { f.cd = 1.5; f.gun = -(f.gun || -1); const ox = f.gun * f.ext * .22; e20Fire(f, e20Aim(f, ox, f.ext * .4), 160, 'orb', ox, f.ext * .4); }
+      break;
+    case 'snorkelclunk': // submerges and surfaces; only vulnerable surfaced; homing torpedoes while surfaced
+      f.y += 40 * dt; f.sub = (f.t % 4.2) > 2.6; f.alpha = f.sub ? .38 : 1;
+      f.cd -= dt; if (f.cd <= 0 && !f.sub && e20CanShoot(f)) { f.cd = 3.6; const a = e20Aim(f); g.ebullets.push({ x: f.x, y: f.y + 10, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, r: 8 * S, kind: 'missile', life: 7, ph: 0, hp: 1, age: 0 }); f.fired = (f.fired || 0) + 1; }
+      break;
+    case 'spinodunk': case 'rexrafton': case 'stegoskim': case 'trikepontoon':
+      updateE20Elite(f, dt, lo, hi); break;
+  }
+  if (f.y > H + 90 || f.y < -260) { f.state = 'gone'; return; }
+  if (T === 'snorkelclunk' && f.sub) touch = false;
+  if (touch && canTouch() && Math.hypot(f.x - g.px, f.y - g.py) < f.r + HIT_R) {
+    foeContact(f); if (g.mode !== 'play') return;
+    if (T === 'clunkmine') { killFoe(f); }
+  }
+}
+function updateE20Elite(f, dt, lo, hi) {
+  const T = f.type;
+  // enter from the top, then hold around y 150-230 and do its signature moves
+  if (f.state === 'fly') { f.y += 90 * dt; if (f.y >= 150) { f.state = 'fight'; f.t = 0; f.hx = clamp(f.x, lo, hi); } return; }
+  f.ttl = (f.ttl || 0) + dt;
+  if (f.ttl > 16) { f.y -= 120 * dt; f.state = 'fight'; if (f.y < -f.ext) f.state = 'gone'; f.leaving = true; return; }
+  const fire = e20CanShoot(f) || f.y < g.py - 60;
+  if (T === 'spinodunk') {   // sways, stops mid-screen: jaw bursts, 3 mortars, tail cannon
+    f.x = clamp(f.hx + Math.sin(f.t * .8) * 70, lo, hi); f.y = 170 + Math.sin(f.t * 1.5) * 8;
+    f.cd -= dt; if (f.cd <= 0) { f.cd = 2.2; f.atk = ((f.atk || 0) + 1) % 3; const a = e20Aim(f, 0, f.ext * .45);
+      if (f.atk === 0) { for (let k = 0; k < 3; k++) g.ebullets.push({ x: f.x, y: f.y + f.ext * .45, vx: Math.cos(a) * (150 + k * 0) * EASY.foeShotSpeed, vy: Math.sin(a) * 150 * EASY.foeShotSpeed, r: 7 * S, kind: 'orb', life: 7 - k * .12, ph: 0 }); f.fired = (f.fired || 0) + 3; }
+      else if (f.atk === 1) { for (const da of [-.35, 0, .35]) { const tx = g.px + Math.sin(da) * 90; g.rings.push({ x: tx, y: g.py, t: 0, max: .9, R: 46, c: '255,120,60' }); e20Fire(f, Math.atan2(g.py - f.y, tx - f.x), 170, 'fire'); } }
+      else e20Fire(f, a, 200, 'orb'); }
+  } else if (T === 'rexrafton') {   // holds, strafes; arm spreads, pontoon cannons, occasional bite lunge
+    if (f.lunge > 0) { f.lunge -= dt; f.y += 260 * dt; if (f.lunge <= 0) f.back = true; }
+    else if (f.back) { f.y -= 150 * dt; if (f.y <= 170) { f.y = 170; f.back = false; } }
+    else { f.y = 170; f.x = clamp(f.hx + Math.sin(f.t * 1.1) * 110, lo, hi); }
+    f.cd -= dt; if (f.cd <= 0) { f.cd = 2.0; f.atk = ((f.atk || 0) + 1) % 3; const a = e20Aim(f, 0, f.ext * .4);
+      if (f.atk === 0) { for (const da of [-.28, 0, .28]) e20Fire(f, a + da, 170); }
+      else if (f.atk === 1) { for (const ox of [-f.ext * .3, f.ext * .3]) e20Fire(f, e20Aim(f, ox, f.ext * .2), 180, 'fire', ox, f.ext * .2); }
+      else if (!f.lunge && !f.back && f.t > 3) { f.lunge = .55; sfx.whoosh && sfx.whoosh(); } }
+  } else if (T === 'stegoskim') {   // fast side-to-side sweeps; chain zap + 4 tail spikes
+    f.y = 160 + Math.sin(f.t * 2) * 14; f.x += f.sd * 170 * dt; if (f.x < lo || f.x > hi) { f.sd *= -1; f.x = clamp(f.x, lo, hi); }
+    f.cd -= dt; if (f.cd <= 0) { f.cd = 2.1; f.atk = ((f.atk || 0) + 1) % 2; const a = e20Aim(f);
+      if (f.atk === 0) { for (const da of [-.12, 0, .12]) e20Fire(f, a + da, 230, 'zap'); g.rings.push({ x: f.x, y: f.y, t: 0, max: .35, R: 70, c: '140,240,255' }); }
+      else { for (const da of [-.45, -.15, .15, .45]) e20Fire(f, Math.PI / 2 + da, 170); } }
+  } else if (T === 'trikepontoon') {   // slow advance, gatling spray, horn charge, tail mortar
+    if (f.charge > 0) { f.charge -= dt; f.y += 230 * dt; if (f.charge <= 0) f.back = true; }
+    else if (f.back) { f.y -= 120 * dt; if (f.y <= 180) { f.y = 180; f.back = false; } }
+    else { f.y += (f.y < 180 ? 40 : 6) * dt; f.x = clamp(f.x + (g.px - f.x) * dt * .5, lo, hi); }
+    f.cd -= dt; if (f.cd <= 0) { f.cd = 1.9; f.atk = ((f.atk || 0) + 1) % 3;
+      if (f.atk === 0) { const a = e20Aim(f, 0, f.ext * .4); for (let k = -2; k <= 2; k++) e20Fire(f, a + k * .13 + (Math.random() - .5) * .06, 210, 'orb', 0, f.ext * .4); }
+      else if (f.atk === 1 && !f.charge && !f.back) { f.charge = .7; sfx.whoosh && sfx.whoosh(); }
+      else { g.rings.push({ x: g.px, y: g.py, t: 0, max: .9, R: 46, c: '255,120,60' }); e20Fire(f, e20Aim(f), 165, 'fire'); } }
+  }
+}
+function e20Hurt(f, dmg, kind) {   // returns true if the hit was ignored (submerged sub)
+  if (f.type === 'snorkelclunk' && f.sub) { sparkBurst(f.x, f.y, 6, ['#bfefff', '#fff'], 120, .3, { glow: true }); return true; }
+  return false;
+}
+function drawE20(f, t) {
+  const o = e20Load(f.type), D = E20[f.type];
+  const damaged = f.hp < f.maxhp * .5;
+  const img = damaged ? o.dmg : o.idle;
+  if (!img.complete || !img.naturalWidth) {   // fallback until loaded
+    ctx.save(); ctx.translate(f.x, f.y); ctx.fillStyle = '#8a8f9a'; ctx.beginPath(); ctx.arc(0, 0, f.r, 0, 6.3); ctx.fill(); ctx.restore(); return;
+  }
+  const k = D.size / 512 * (damaged ? 1 : 1);   // 512-space -> game px; strip frames are 192 = 512 * .375
+  const fw = damaged ? img.naturalWidth : img.naturalWidth / 8, fh = img.naturalHeight;
+  const fi = damaged ? 0 : Math.floor((t * 8 + f.ph) % 8);
+  const sc = D.size / 512 * (512 / fw) * (fw / 1) / 1;   // frame px -> game px
+  const s = D.size / fw * (fw / (damaged ? 512 : 512)) * (512 / 1) / 1;
+  const scale = D.size / (fw * (512 / fw));
+  ctx.save(); ctx.translate(f.x, f.y + (f.bob || 0));
+  if (f.type === 'clunkmine') ctx.rotate(f.rot || 0);
+  if (f.alpha !== undefined) ctx.globalAlpha = f.alpha;
+  if (f.type === 'torpedoop' && f.state === 'lock') ctx.translate(Math.sin(t * 40) * 2, 0);
+  ctx.drawImage(img, fi * fw, 0, fw, fh, -256 * scale, -256 * scale, 512 * scale, 512 * scale);
+  if (f.hurt > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(.6, f.hurt * 5) * (f.alpha === undefined ? 1 : f.alpha); ctx.drawImage(img, fi * fw, 0, fw, fh, -256 * scale, -256 * scale, 512 * scale, 512 * scale); }
+  ctx.restore();
+  if (D.tier === 'e' && f.state !== 'gone') {   // slim elite health bar
+    const w = 90, u = clamp(f.hp / f.maxhp, 0, 1);
+    ctx.fillStyle = 'rgba(10,6,4,.7)'; ctx.fillRect(f.x - w / 2, f.y - f.ext / 2 - 14, w, 7);
+    ctx.fillStyle = '#ff9a3a'; ctx.fillRect(f.x - w / 2 + 1, f.y - f.ext / 2 - 13, (w - 2) * u, 5);
+  }
+}
+
 function killFoe(f, quiet) {
   if (f.state === 'gone') return; const wasState = f.state; f.state = 'gone';
   g.stats.kills++; g.stats.foes = (g.stats.foes || 0) + 1;
@@ -1730,6 +1966,7 @@ function updateFoes(dt) {
       if (f.recoil > 0) f.recoil -= dt;
       if (f.state !== 'enter' && canTouch() && Math.hypot((f.x - g.px) * .75, f.y - g.py) < f.r + HIT_R) { foeContact(f); if (g.mode !== 'play') return; }
     } else if (f.type === 'gator') { updateGator(f, dt); if (g.mode !== 'play') return;
+    } else if (f.e20) { updateE20(f, dt); if (g.mode !== 'play') return;
     } else if (V9_FOES.includes(f.type)) { updateV9Foe(f, dt); if (g.mode !== 'play') return;
     } else if (NEW_FOES.includes(f.type)) { updateNewFoe(f, dt); if (g.mode !== 'play') return;
     } else if (f.type === 'jelly') {
@@ -1838,10 +2075,10 @@ const WING_HALF = { bat: 50, dragonfly: 42, ufo: 46, hawk: 46, crow: 40, heron: 
 function drawFoes(t) {
   for (const f of g.foes) {
     if (f.state === 'gone' || f.y < -80 || f.y > H + 80) continue;
-    const fn = { hawk: drawHawk, crow: drawCrow, ufo: drawUfo, jelly: drawJelly }[f.type] || (NEW_FOES.includes(f.type) ? drawNewFoe : f.type === 'gator' ? drawGator : V9_FOES.includes(f.type) ? drawV9Foe : null); if (!fn) continue;
+    const fn = { hawk: drawHawk, crow: drawCrow, ufo: drawUfo, jelly: drawJelly }[f.type] || (f.e20 ? drawE20 : NEW_FOES.includes(f.type) ? drawNewFoe : f.type === 'gator' ? drawGator : V9_FOES.includes(f.type) ? drawV9Foe : null); if (!fn) continue;
     const wh = WING_HALF[f.type];
     if (wh && f.state !== 'dive' && f.state !== 'leave') f.x = clamp(f.x, wh + 4, W - wh - 4);   // v10: keep the whole wings on screen
-    scaled(f.x, f.y, S, () => fn(f, t));
+    if (f.e20) fn(f, t); else scaled(f.x, f.y, S, () => fn(f, t));
     if (f.type === 'hawk' && f.state === 'lock') drawHawkTele(f, t);
   }
 }
@@ -2304,6 +2541,7 @@ function update(dt) {
   stepShots(dt);
   g.debrisList = g.debrisList.filter(d => !d.dead);
   if (wk >= LEVEL_LEN) { g.mode = 'win'; unlockLevel(curLevel + 1); if (curLevel < LEVELS.length) saveLevelChoice(curLevel + 1); sfx.win(); burst(g.px, g.py, 40, ['#ffd24a', '#ff4a3a', '#fff', '#5ad1ff'], 260, 1.4); }
+  if (g.boss && g.tipCur && g.tipQ) { g.tipQ.unshift({ s: g.tipCur.s, color: g.tipCur.color }); g.tipCur = null; }   // v12: a tip showing when a boss / mini-boss arrives waits in the queue and resumes after the fight
 }
 
 // ---------------------------------------------------------------- drawing primitives
@@ -2622,6 +2860,11 @@ function drawMissile(e, t) {
 function drawEBullet(e, t) {
   const K = { fire: ['rgba(255,240,170,.9)', 'rgba(255,110,20,.6)', '#ff9a2a'], goo: ['rgba(230,255,190,.9)', 'rgba(90,230,40,.6)', '#6fe03a'], zap: ['rgba(230,255,255,.95)', 'rgba(60,230,255,.65)', '#4fe8ff'] }[e.kind] || ['rgba(255,200,220,.9)', 'rgba(255,40,90,.6)', '#ff3a5a'];
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowDot(e.x, e.y, e.r * 2.6, K[0], K[1]); ctx.restore();
+  if (e.kind === 'log20') {   // v12 LOGSPLOOSH tumbling log
+    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.rot || 0); ctx.lineWidth = 3; ctx.strokeStyle = '#2a1a0e';
+    ctx.fillStyle = '#9a6532'; ctx.beginPath(); ctx.roundRect(-16, -7, 32, 14, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#c9975a'; ctx.beginPath(); ctx.ellipse(13, 0, 3.5, 6, 0, 0, 6.3); ctx.fill(); ctx.stroke(); ctx.restore(); return;
+  }
   if (e.kind === 'goo') {   // wobbling blob with a drippy tail
     ctx.save(); ctx.translate(e.x, e.y); const w = Math.sin(t * 14 + e.ph) * .15; ctx.scale(1 + w, 1 - w);
     ctx.beginPath(); ctx.moveTo(0, -e.r * 1.9); ctx.quadraticCurveTo(e.r * 1.1, -e.r * .4, e.r, e.r * .3); ctx.arc(0, e.r * .3, e.r, 0, Math.PI); ctx.quadraticCurveTo(-e.r * 1.1, -e.r * .4, 0, -e.r * 1.9); ctx.closePath();
@@ -4718,7 +4961,7 @@ KR.step = (dt) => update(dt);
 KR.render = render;
 KR.consts = { SHOT_SCALE, W, H, LEVEL_LEN, BOSS_DIST, FUEL_MAX, SEED_FUEL, STEAL_COOKIES };
 KR.geom = { leftEdge, rightEdge, centerAt, widthAt };
-KR.spawnFoe = (type, x, n) => spawnFoe({ type, wy: 0, x: x === undefined ? g.px : x, n: n || 5 }); KR.killFoe = killFoe; KR.S = S;
+KR.spawnFoe = (type, x, n) => spawnFoe({ type, wy: 0, x: x === undefined ? g.px : x, n: n || 5 }); KR.killFoe = killFoe; KR.hitBoss = hitBossPart; KR.S = S;
 KR.beginRun = beginRun; KR.start = () => { beginRun(); g.cd = null; g.invuln = 0; }; KR.countdown = startCountdown;   // test hook KR.start skips the countdown; real starts go through beginRun
 KR.toSy = toSy; KR.kevinWy = kevinWy; KR.music = music;
 KR.isMuted = () => muted;
@@ -4734,6 +4977,171 @@ KR.startMini = () => startMini();
 KR.bakes = () => bspr.bakes; KR.bossSig = () => bossSig(g.boss, g.t);
 KR.warpToMini = () => { g.mini.on = true; g.dist = Math.max(g.dist, g.mini.at - (H - g.py) + 10); };
 KR.hatLoopOn = () => !!hatLoop; KR.warpToBoss = () => { g.dist = BOSS_DIST - 40; for (const d of g.debrisList) d.dead = true; for (const r of g.robotsList) r.state = 'gone'; };
+
+// ================================================================ v12: LAST-LEVEL SONG + HIDDEN SECRET BATTLE (boss rush)
+// Josh's song plays on level 10 (including its boss) and in the secret battle, looping seamlessly. Lazy: fetched only when first needed.
+const LAST_SONG = 'music/last-level.mp3';
+const SECRET_KEY = 'kr_secret_v1';
+let secretRun = false, lastSongOn = false, jukeSavedSrc = null;
+function secretUnlocked() { try { return localStorage.getItem(SECRET_KEY) === '1'; } catch (_) { return false; } }
+function unlockSecret() { try { localStorage.setItem(SECRET_KEY, '1'); } catch (_) {} }
+function wantLastSong() { return secretRun || (curLevel === LEVELS.length && g && g.mode !== 'title'); }
+function syncLastSong() {
+  const want = wantLastSong();
+  if (want && !lastSongOn) {
+    lastSongOn = true; jukeSavedSrc = music.getAttribute('src');
+    music.loop = true; music.src = LAST_SONG; music.load();
+    if (jukebox.gesture && !muted && !document.hidden) { const p = music.play(); if (p && p.catch) p.catch(() => {}); }
+  } else if (!want && lastSongOn) {
+    lastSongOn = false; music.loop = false;
+    if (jukeSavedSrc) { music.src = jukeSavedSrc; music.load(); } else if (jukebox.cur >= 0) loadTrack(jukebox.cur);
+    if (jukebox.gesture && !muted && !document.hidden) { const p = music.play(); if (p && p.catch) p.catch(() => {}); }
+  }
+}
+music.addEventListener('ended', () => { if (lastSongOn) { music.currentTime = 0; if (!muted) { const p = music.play(); if (p && p.catch) p.catch(() => {}); } } });
+
+// ---- secret battle waves: elite mechs mixed with the five main bosses, back to back
+const SECRET_WAVES = [
+  { elites: ['spinodunk'] }, { boss: 0 },
+  { elites: ['rexrafton'] }, { boss: 1 },
+  { elites: ['stegoskim', 'spinodunk'] }, { boss: 2 },
+  { elites: ['trikepontoon', 'rexrafton'] }, { boss: 3 },
+  { elites: ['spinodunk', 'stegoskim', 'trikepontoon'] }, { boss: 'z' },
+];
+const SECRET_BOSS_HP = .8;   // a touch lighter so the rush stays beatable
+function secretScaleBoss(k) { const b = g.boss; if (!b) return; for (const q of Object.values(b.parts)) { q.hp = Math.max(4, Math.round(q.hp * k)); q.max = q.hp; } }
+function startSecret() {
+  secretRun = true; applyLevel(LEVELS.length); beginRun();
+  secretSetup();
+}
+function secretSetup() {
+  const s = g.secret = { wave: -1, phase: 'gap', t: 1.2, bossLive: false, done: false, t0: g.t };
+  g.foeSpawns.length = 0; g.foes.length = 0; g.v8mini = true; g.miniDone = true; g.mini.on = false;
+  g.debrisList = g.debrisList.filter(d => d.type !== 'rock' || Math.random() < .35);
+  for (const id of ['spinodunk', 'rexrafton', 'stegoskim', 'trikepontoon']) e20Load(id);
+  syncLastSong();
+}
+function secretDrops() {
+  const kinds = g.hp <= 3 ? ['heart', 'bomb', 'spread'] : ['heart', 'spread', 'bomb'];
+  kinds.forEach((kind, i) => { const wy = g.dist + H - 330; g.pickupsList.push({ kind, wy, x: 150 + i * 120, got: false, ph: i * 2, bossDrop: true }); });
+  g.rings.push({ x: W / 2, y: 330, t: 0, max: .6, R: 70, c: '255,240,170' });
+}
+function secretStartWave(i) {
+  const s = g.secret, Wv = SECRET_WAVES[i]; s.wave = i; s.phase = 'fight';
+  g.bossDone = false;
+  if (Wv.elites) {
+    Wv.elites.forEach((id, k) => { spawnE20({ type: id, x: Wv.elites.length > 1 ? (k % 2 ? 380 : 160) : 270 }); const f = g.foes[g.foes.length - 1]; f.stay = true; f.tipPend = false; f.hp = f.maxhp = Math.round(f.maxhp * .85); });
+    g.banner = { t: 0, max: 2.2, text: 'WAVE ' + (i + 1) + ' / ' + SECRET_WAVES.length, sub: Wv.elites.map(e => E20[e].name).join(' + ') };
+  } else {
+    if (Wv.boss === 'z') { startBoss(); bossSfxPreload(g.boss); bossSfx('entrance', g.boss); secretScaleBoss(SECRET_BOSS_HP); }
+    else { startLevelBoss(Wv.boss); secretScaleBoss(SECRET_BOSS_HP); }
+    s.bossLive = true;
+  }
+}
+function secretUpdate(dt) {
+  const s = g.secret; if (!s || g.mode !== 'play' || s.done) return;
+  if (g.dist > BOSS_DIST - 3000) g.dist = BOSS_DIST - 3000;   // the arena never reaches the level boss trigger or the bridge
+  g.bossDone = false; g.fuel = FUEL_MAX;   // arena: no fuel drain-out
+  for (const f of g.foes) if (f.stay) f.ttl = 0;   // rush elites stay until beaten
+  if (s.phase === 'fight') {
+    if (s.bossLive) { if (!g.boss) { s.bossLive = false; secretWaveClear(); } }
+    else if (!g.foes.some(f => f.stay && f.state !== 'gone')) secretWaveClear();
+  } else if (s.phase === 'gap') {
+    s.t -= dt; if (s.t <= 0 && !g.cd) secretStartWave(s.wave + 1);
+  }
+}
+function secretWaveClear() {
+  const s = g.secret;
+  if (s.wave + 1 >= SECRET_WAVES.length) { s.done = true; unlockSecret(); g.mode = 'win'; g.secretWin = true; sfx.win(); burst(g.px, g.py, 60, ['#ffd24a', '#ff4a3a', '#fff', '#c07aff']); return; }
+  s.phase = 'gap'; s.t = 3.2; secretDrops();
+  g.banner = { t: 0, max: 2.0, text: 'WAVE CLEAR!', sub: 'GRAB THE POWER-UPS!' };
+}
+function exitSecret() { secretRun = false; }
+
+// ---- hooks
+{ const _b = beginRun; beginRun = function () { _b(); if (secretRun) secretSetup(); syncLastSong(); }; }
+{ const _a = advance; advance = function () { _a(); if (secretRun && !g.secret) secretSetup(); syncLastSong(); }; }   // retry / fly again after the secret battle replays it
+{ const _u = update; update = function (dt) { _u(dt); if (secretRun) secretUpdate(dt); syncLastSong(); }; }
+{ const _al = applyLevel; applyLevel = function (n) { _al(n); }; }
+{ const _mp = menuPick; menuPick = function () { if (menu === 'levels' && menuIdx === LEVELS.length && secretUnlocked()) { closeMenu(); startSecret(); return; } exitSecret(); _mp(); syncLastSong(); }; }
+{ const _mm = menuMove; menuMove = function (d) { if (menu === 'levels' && secretUnlocked()) { const n = LEVELS.length + 1; menuIdx = (menuIdx + d + n) % n; return; } _mm(d); }; }
+{ const _mt = menuTap; menuTap = function (p) { if (menu === 'levels' && secretUnlocked() && inRect(p, SECRET_CELL)) { startSecret(); return; } _mt(p); }; }
+const SECRET_CELL = { x: 60, y: 669, w: 420, h: 27 };
+const SECRET_TITLE_BTN = { x: 14, y: 40, w: 124, h: 26 };
+cv.addEventListener('pointerdown', e => {
+  if (!secretUnlocked() || howto) return;
+  const p = canvasPos(e);
+  if (g.mode === 'title' && !menu && inRect(p, SECRET_TITLE_BTN)) { e.stopPropagation(); e.preventDefault(); startAudio(); startSecret(); }
+}, true);
+addEventListener('keydown', e => { if ((e.key || '').toLowerCase() === 's' && secretUnlocked() && g.mode === 'title' && !menu && !howto) { startAudio(); startSecret(); } }, true);
+
+// ---- drawing
+{ const _r = render; render = function () {
+  _r();
+  const tt = performance.now() / 1000;
+  if (secretRun && g.mode !== 'title') {
+    // dark dramatic arena tint drawn over the world but under the HUD: re-draw HUD-free overlay with multiply-like darkening on the backdrop only
+  }
+  if (g.mode === 'title' && !menu && !howto && secretUnlocked()) {
+    const R = SECRET_TITLE_BTN; ctx.save(); ctx.globalAlpha = .85;
+    ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 16); ctx.fillStyle = '#1a0a22'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#b060ff'; ctx.stroke();
+    outlined('\u2605 SECRET BATTLE \u2605', R.x + R.w / 2, R.y + R.h / 2 + 1, 12, '#e0b0ff', INK, 'center', 4); ctx.restore();
+  }
+  if (secretRun && g.mode === 'play' && g.secret && !g.boss) {
+    const s = g.secret; outlined('SECRET BATTLE   WAVE ' + Math.min(SECRET_WAVES.length, s.wave + 1 + (s.phase === 'gap' && s.wave >= 0 ? 1 : 0)) + ' / ' + SECRET_WAVES.length, W / 2, 60, 16, '#e0b0ff', INK, 'center', 4);
+  }
+  if (g.mode === 'win' && g.secretWin) drawSecretWin();
+  else if (g.mode === 'win' && curLevel === LEVELS.length && !secretRun) { unlockSecret(); drawSecretTeaser(tt); }
+}; }
+{ const _dt = drawTerrain; drawTerrain = function () {
+  _dt();
+  if (secretRun) {   // distinct dark, dramatic look
+    ctx.save(); ctx.fillStyle = 'rgba(18,4,34,.55)'; ctx.fillRect(0, 0, W, H);
+    const v = ctx.createRadialGradient(W / 2, H * .5, H * .25, W / 2, H * .5, H * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(60,0,40,.55)');
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+}; }
+{ const _dm = drawMenu; drawMenu = function () {
+  _dm();
+  if (menu === 'levels' && secretUnlocked()) {
+    const C = SECRET_CELL, sel = menuIdx === LEVELS.length;
+    ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 14); ctx.fillStyle = '#2a0e3a'; ctx.fill(); ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#ffe08a' : '#b060ff'; ctx.stroke();
+    outlined('\u2605 SECRET BATTLE \u2605   BOSS RUSH', C.x + C.w / 2, C.y + C.h / 2 + 1, 16, '#e0b0ff', INK, 'center', 4);
+  }
+}; }
+{ const _di = drawLevelIntro; drawLevelIntro = function () {
+  if (secretRun && g.introCard && g.mode === 'play') {
+    const age = g.introAge, a = clamp(Math.min(age / .3, (3.4 - age) / .5), 0, 1); if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(14,2,24,.85)'; ctx.fillRect(0, 84, W, 150);
+    ctx.fillStyle = '#b060ff'; ctx.fillRect(0, 84, W, 8); ctx.fillRect(0, 226, W, 8);
+    outlined('SECRET BATTLE', W / 2, 124, 30, '#e0b0ff', INK, 'center', 8);
+    outlined('BOSS RUSH', W / 2, 166, 36, '#fff', INK, 'center', 8);
+    outlined('Elite mechs and the big bosses, back to back!', W / 2, 206, 15, '#ffb8d8', INK, 'center', 4);
+    ctx.restore(); return;
+  }
+  _di();
+}; }
+function drawSecretTeaser(tt) {
+  const p = .5 + .5 * Math.sin(tt * 5);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(50, 640, 440, 64, 18); ctx.fillStyle = 'rgba(26,6,40,.92)'; ctx.fill(); ctx.lineWidth = 4 + p * 2; ctx.strokeStyle = '#c07aff'; ctx.stroke();
+  outlined('\u2605 SECRET BATTLE UNLOCKED \u2605', W / 2, 664, 22, '#f0c8ff', INK, 'center', 6);
+  outlined('Find it on the title screen or in LEVELS', W / 2, 690, 13, '#fff', INK, 'center', 3); ctx.restore();
+}
+function drawSecretWin() {
+  ctx.fillStyle = '#0c0414'; ctx.fillRect(0, 0, W, H); panel(); const tt = performance.now() / 1000;
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2 + tt * .4; ctx.fillStyle = i % 2 ? '#ffd24a' : '#c07aff'; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(a) * 230, 150 + Math.sin(a) * 60, 5, 0, 7); ctx.fill(); }
+  outlined('SECRET BATTLE WON!', W / 2, 130, 38, '#ffd24a', INK, 'center', 11);
+  outlined('Kevin beat every elite mech and all five big bosses!', W / 2, 180, 16, '#fff', INK, 'center', 5);
+  ctx.drawImage(kevinImg, W / 2 - 70, 210, 140, 158);
+  drawCookie(W / 2 - 78, 410, 18); outlined('x ' + g.cookies + ' cookies', W / 2 - 50, 410, 28, '#ffe6a8', INK, 'left', 6);
+  outlined('Waves cleared: ' + SECRET_WAVES.length + ' / ' + SECRET_WAVES.length + '   Lives left: ' + Math.max(0, g.lives), W / 2, 460, 17, '#fff', INK, 'center', 5);
+  outlined('TRUE RIVER RAID CHAMPION!', W / 2, 510, 24, '#e0b0ff', INK, 'center', 6);
+  if (Math.floor(performance.now() / 500) % 2 === 0) outlined('CLICK / TAP / ENTER TO FLY AGAIN', W / 2, 630, 21, '#ffe08a', INK, 'center', 6);
+}
+KR.secret = { start: startSecret, unlocked: secretUnlocked, unlock: unlockSecret, active: () => secretRun, waves: SECRET_WAVES, exit: exitSecret };
+KR.lastSong = () => ({ on: lastSongOn, src: music.getAttribute('src'), loop: music.loop, paused: music.paused });
+
+{ const m0 = g.mode; newGame(); g.mode = m0; }   // v12: rebuild the level now that the 20 new enemies are initialised (stay on the title screen)
 window.KR = KR;
 })();
 </script>
