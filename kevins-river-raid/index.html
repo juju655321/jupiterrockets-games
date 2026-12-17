@@ -45,6 +45,11 @@
   body.touch #autoTop{display:none}
   @media (orientation:landscape){#auto{right:calc(max(14px,env(safe-area-inset-right)) + 24px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 130px)}}
   #fire.auto{box-shadow:0 4px 0 #1a0f08,0 0 0 5px #b8ffc8,0 0 30px 10px rgba(125,255,158,.85)}
+  @keyframes firePulse{0%,100%{box-shadow:0 4px 0 #1a0f08,0 0 0 5px #b8ffc8,0 0 22px 6px rgba(125,255,158,.75)}50%{box-shadow:0 4px 0 #1a0f08,0 0 0 8px #eafff0,0 0 40px 16px rgba(125,255,158,1)}}
+  #fire.auto{background:radial-gradient(circle at 35% 30%,#eaffb0,#2fbf5a 72%);animation:firePulse 1s ease-in-out infinite}
+  @keyframes fireTap{0%{transform:scale(1)}40%{transform:scale(.9)}100%{transform:scale(1)}}
+  #fire.tapfx{animation:fireTap .22s ease-out}
+  #fire.auto.tapfx{animation:fireTap .22s ease-out,firePulse 1s ease-in-out infinite}
   #fire.auto::after{content:'AUTO';position:absolute;top:-12px;left:50%;transform:translateX(-50%);font:900 11px/1 "Arial Black",Impact,sans-serif;color:#0d3a1a;background:#b8ffc8;border:2px solid #0d3a1a;border-radius:8px;padding:3px 6px;text-shadow:none}
   #fire{position:fixed}
   body.touch .tbtn{display:flex}
@@ -656,7 +661,31 @@ function holdButton(el, set) {
   el.addEventListener('pointerup', rel); el.addEventListener('pointercancel', rel); el.addEventListener('lostpointercapture', rel);
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
-holdButton(fireBtn, v => { fireHeld = v; });
+// v14: a single TAP on the orange FIRE ball toggles AUTO-FIRE; HOLDING it still fires manually (fire starts at once, as before).
+// A press that turns into a hold cancels the tap. Presses that start the run, close How to Play, or happen while paused don't toggle.
+const FIRE_TAP_MS = 220;
+let firePress = null;
+function fireBallDown(e) {
+  firePress = { id: e.pointerId, t0: performance.now(), ok: g.mode === 'play' && !howto && !menu };
+  fireBtn.classList.remove('tapfx'); void fireBtn.offsetWidth;
+}
+function fireBallUp(e) {
+  const fp = firePress; firePress = null;
+  if (!fp || fp.id !== e.pointerId || e.type !== 'pointerup') return;
+  if (!fp.ok || g.mode !== 'play' || howto || menu) return;
+  if (performance.now() - fp.t0 > FIRE_TAP_MS) return;
+  toggleAuto();
+  fireBtn.classList.add('tapfx');
+}
+fireBtn.addEventListener('pointerdown', fireBallDown);
+fireBtn.addEventListener('pointerup', fireBallUp); fireBtn.addEventListener('pointercancel', fireBallUp); fireBtn.addEventListener('lostpointercapture', () => { firePress = null; });
+holdButton(fireBtn, (v, wasPlaying) => {   // v14: manual fire from the ball starts once the press is a HOLD (past the tap window), so a toggle tap doesn't shoot
+  clearTimeout(fireHoldT);
+  if (v && wasPlaying) fireHoldT = setTimeout(() => { fireHeld = true; }, FIRE_TAP_MS);
+  else if (!v) fireHeld = false;
+  else if (v) fireHeld = true;
+});
+let fireHoldT = 0;
 holdButton(bombBtn, (v, wasPlaying) => { if (v && wasPlaying) useBomb(); });
 // ---- v11: black virtual joystick (replaces the touch BOOST button). Analog steering, small dead zone, springs back on release, own pointer id so FIRE/BOMB work at the same time.
 const JOY_DEAD = .12;
