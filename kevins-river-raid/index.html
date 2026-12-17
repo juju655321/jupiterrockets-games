@@ -89,6 +89,7 @@ const DPR = Math.min(SMALL_SCREEN ? 1.5 : 2, window.devicePixelRatio || 1);   //
 cv.width = W * DPR; cv.height = H * DPR;
 const kevinImg = new Image(); kevinImg.src = 'assets/07e22192.png';
 const gorgeImg = new Image(); gorgeImg.src = 'assets/d62ce362.jpg';
+const menuBgImg = new Image(); menuBgImg.src = 'assets/menu_bg.webp';
 
 // ---------------------------------------------------------------- helpers
 function hash(a, b) { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
@@ -261,30 +262,79 @@ function newGame() {
 newGame();
 
 
-// ---- v8 menus: LEVEL SELECT + HERO PICKER (opened from the title; Enter / tap still starts at once)
+// ---- v17: Simplified Main Menu + Subscreens (HEROES, LEVELS, HOW TO PLAY, OPTIONS)
 const MENU_BTN = { lvl: { x: 26, y: 668, w: 236, h: 38 }, hero: { x: 278, y: 668, w: 236, h: 38 } };
+const BACK_BTN = { x: 20, y: 20, w: 96, h: 36 };
+const MAIN_MENU_ITEMS = [
+  { id: 'start',   label: 'START GAME' },
+  { id: 'heroes',  label: 'SELECT HERO' },
+  { id: 'levels',  label: 'SELECT LEVEL' },
+  { id: 'howto',   label: 'HOW TO PLAY' },
+  { id: 'options', label: 'OPTIONS' },
+];
+const OPTIONS_ITEMS = [
+  { id: 'music',      label: 'MUSIC',      sub: 'Toggle soundtrack (M)' },
+  { id: 'sfx',        label: 'SOUND FX',   sub: 'Toggle game sound effects' },
+  { id: 'autofire',   label: 'AUTO-FIRE',  sub: 'Fire automatically while flying (F)' },
+  { id: 'invincible', label: 'INVINCIBLE', sub: 'No damage & fuel stays safe (I)' },
+  { id: 'back',       label: 'BACK TO MAIN MENU', sub: '' },
+];
 const inRect = (p, R) => p.x > R.x && p.x < R.x + R.w && p.y > R.y && p.y < R.y + R.h;
-let menu = null, menuIdx = 0;
-function openMenu(kind) { menu = kind; menuIdx = kind === 'levels' ? curLevel - 1 : heroIdx; }
+let menu = null, menuIdx = 0, titleIdx = 0;
+function mainMenuCell(i) { return { x: 70, y: 420 + i * 54, w: 400, h: 46 }; }
+function optionCell(i) { return { x: 54, y: 140 + i * 102, w: 432, h: 82 }; }
+function titleMove(d) { titleIdx = (titleIdx + d + MAIN_MENU_ITEMS.length) % MAIN_MENU_ITEMS.length; if (typeof tone === 'function') tone(520, .05, 'triangle', .04); }
+function titlePick() {
+  const item = MAIN_MENU_ITEMS[titleIdx];
+  if (!item) return;
+  if (typeof tone === 'function') tone(740, .07, 'triangle', .05);
+  if (item.id === 'start') { if (!howtoSeen()) openHowTo('title', true); else beginRun(); }
+  else if (item.id === 'heroes') openMenu('heroes');
+  else if (item.id === 'levels') openMenu('levels');
+  else if (item.id === 'howto') openHowTo('title', false);
+  else if (item.id === 'options') openMenu('options');
+}
+function openMenu(kind) { menu = kind; menuIdx = kind === 'levels' ? curLevel - 1 : kind === 'heroes' ? heroIdx : 0; }
 function closeMenu() { menu = null; }
-function menuMove(d) { if (menu === 'levels') menuIdx = clamp(menuIdx + d, 0, LEVELS.length - 1); else menuIdx = (menuIdx + d + HEROES.length) % HEROES.length; }
+function menuMove(d) {
+  if (menu === 'levels') menuIdx = clamp(menuIdx + d, 0, LEVELS.length - 1);
+  else if (menu === 'options') menuIdx = (menuIdx + d + OPTIONS_ITEMS.length) % OPTIONS_ITEMS.length;
+  else menuIdx = (menuIdx + d + HEROES.length) % HEROES.length;
+}
 function menuPick() {
   if (menu === 'levels') { if (menuIdx + 1 <= highestLevel()) { applyLevel(menuIdx + 1); saveLevelChoice(curLevel); newGame(); g.mode = 'title'; closeMenu(); } else tone(200, .15, 'square', .06); }
+  else if (menu === 'options') {
+    const o = OPTIONS_ITEMS[menuIdx];
+    if (!o || o.id === 'back') { closeMenu(); return; }
+    if (o.id === 'music') setMute(!muted);
+    else if (o.id === 'sfx') setSfxMuted(!sfxMuted);
+    else if (o.id === 'autofire') toggleAuto();
+    else if (o.id === 'invincible') toggleGod();
+  }
   else { setHero(menuIdx); closeMenu(); }
 }
 function levelCell(i) { const col = i % 2, row = Math.floor(i / 2); return { x: 30 + col * 246, y: 120 + row * 112, w: 234, h: 100 }; }
 function heroCell(i) { return { x: 40, y: 104 + i * 120, w: 460, h: 110 }; }   // v13.1: 5 cards fit above the footer
 function menuTap(p) {
+  if (inRect(p, BACK_BTN)) { closeMenu(); return; }
   if (menu === 'levels') { for (let i = 0; i < LEVELS.length; i++) if (inRect(p, levelCell(i))) { menuIdx = i; menuPick(); return; } }
+  else if (menu === 'options') { for (let i = 0; i < OPTIONS_ITEMS.length; i++) if (inRect(p, optionCell(i))) { menuIdx = i; menuPick(); return; } return; }
   else { for (let i = 0; i < HEROES.length; i++) if (inRect(p, heroCell(i))) { menuIdx = i; menuPick(); return; } }
   closeMenu();
+}
+function drawBackBtn() {
+  const B = BACK_BTN;
+  ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 10); ctx.fillStyle = '#2a1812'; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#ffe08a'; ctx.stroke();
+  outlined('◀ BACK', B.x + B.w / 2, B.y + B.h / 2 + 1, 14, '#ffe08a', INK, 'center', 4);
 }
 function drawMenu() {
   const tt = performance.now() / 1000;
   ctx.fillStyle = '#0e0a08'; ctx.fillRect(0, 0, W, H);
   if (menu === 'levels') {
-    outlined('CHOOSE A LEVEL', W / 2, 60, 38, '#ffe08a', INK, 'center', 9);
-    outlined('Highest reached: ' + highestLevel(), W / 2, 96, 15, '#fff', INK, 'center', 4);
+    drawBackBtn();
+    outlined('SELECT LEVEL', W / 2 + 24, 42, 34, '#ffe08a', INK, 'center', 8);
+    outlined('Highest reached: ' + highestLevel(), W / 2, 92, 15, '#fff', INK, 'center', 4);
     const hi = highestLevel();
     for (let i = 0; i < LEVELS.length; i++) {
       const C = levelCell(i), L_ = LEVELS[i], locked = i + 1 > hi, sel = i === menuIdx;
@@ -294,9 +344,33 @@ function drawMenu() {
       outlined(locked ? 'LOCKED' : L_.name, C.x + C.w / 2, C.y + 50, L_.name.length > 18 ? 14 : 17, locked ? '#999' : '#fff', INK, 'center', 4);
       outlined(locked ? '' : L_.tod, C.x + C.w / 2, C.y + 76, 12, '#ffb8d8', INK, 'center', 3);
     }
-    outlined('ARROWS / STICK pick    FIRE / TAP choose    ESC back', W / 2, 720, 14, '#ffe08a', INK, 'center', 4);
+    outlined('ARROWS / STICK pick    ENTER / TAP choose    ESC back', W / 2, 734, 13, '#ffe08a', INK, 'center', 4);
+  } else if (menu === 'options') {
+    drawBackBtn();
+    outlined('OPTIONS', W / 2 + 12, 42, 38, '#ffe08a', INK, 'center', 9);
+    const vals = [!muted, !sfxMuted, autoFire, godOn, null];
+    for (let i = 0; i < OPTIONS_ITEMS.length; i++) {
+      const C = optionCell(i), o = OPTIONS_ITEMS[i], sel = i === menuIdx, v = vals[i];
+      ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 14);
+      ctx.fillStyle = o.id === 'back' ? '#2c1928' : (o.id === 'invincible' && v ? '#0f4c5e' : '#2a1a14');
+      ctx.fill();
+      ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#ffe08a' : (o.id === 'invincible' && v ? '#8ff0ff' : INK); ctx.stroke();
+      if (o.id === 'back') {
+        outlined('◀  ' + o.label, C.x + C.w / 2, C.y + C.h / 2 + 1, 20, sel ? '#ffe08a' : '#fff', INK, 'center', 5);
+      } else {
+        outlined(o.label, C.x + 24, C.y + 30, 22, sel ? '#ffe08a' : '#fff', INK, 'left', 5);
+        outlined(o.sub, C.x + 24, C.y + 58, 12, '#d8c8dc', INK, 'left', 3);
+        const bx = C.x + C.w - 94, by = C.y + 21, bw = 74, bh = 40;
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10);
+        ctx.fillStyle = v ? (o.id === 'invincible' ? '#148aa8' : '#2f7a38') : '#4a2824'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = v ? '#c6ffce' : '#8a6660'; ctx.stroke();
+        outlined(v ? 'ON' : 'OFF', bx + bw / 2, by + bh / 2 + 1, 18, '#fff', INK, 'center', 4);
+      }
+    }
+    outlined('ARROWS / STICK move    ENTER / TAP toggle    ESC back', W / 2, 742, 13, '#ffe08a', INK, 'center', 4);
   } else {
-    outlined('CHOOSE YOUR HERO', W / 2, 60, 38, '#ffe08a', INK, 'center', 9);
+    drawBackBtn();
+    outlined('SELECT HERO', W / 2 + 24, 42, 34, '#ffe08a', INK, 'center', 8);
     for (let i = 0; i < HEROES.length; i++) {
       const C = heroCell(i), h = HEROES[i], sel = i === menuIdx;
       ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 16); ctx.fillStyle = i === heroIdx ? '#3a5a2a' : '#3a2414'; ctx.fill();
@@ -307,16 +381,10 @@ function drawMenu() {
       outlined(h.desc, C.x + 160, C.y + C.h / 2 + 18, 16, '#fff', INK, 'left', 4);
       if (i === heroIdx) outlined('PICKED', C.x + C.w - 50, C.y + 22, 13, '#9bff8a', INK, 'center', 3);
     }
-    outlined('ARROWS / STICK pick    FIRE / TAP choose    ESC back', W / 2, 720, 14, '#ffe08a', INK, 'center', 4);
+    outlined('ARROWS / STICK pick    ENTER / TAP choose    ESC back', W / 2, 734, 13, '#ffe08a', INK, 'center', 4);
   }
 }
-function drawTitleButtons() {
-  for (const [R, txt] of [[MENU_BTN.lvl, 'LEVELS  (L)'], [MENU_BTN.hero, 'HERO: ' + HERO().name.split(' ')[0] + '  (C)']]) {
-    ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 20); ctx.fillStyle = '#2b1a0e'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
-    outlined(txt, R.x + R.w / 2, R.y + R.h / 2 + 1, 17, '#ffe08a', INK, 'center', 5);
-  }
-  if (LEVELS.length > 1) outlined('LEVEL ' + curLevel + ': ' + LV().name, W / 2, 717, 14, '#ffd6ec', INK, 'center', 4);
-}
+function drawTitleButtons() { /* v17: replaced by clean stacked MAIN MENU in drawTitle() */ }
 function drawLevelIntro() {
   if (!g.introCard || g.mode !== 'play') return;
 
@@ -367,6 +435,8 @@ function startAudio() {
   if (typeof cdPreload === 'function') cdPreload();   // v12: tiny countdown callouts (~17 KB) fetched on the first gesture so READY is voiced on level 1
   if (!muted && music.paused) { const p = music.play(); if (p && p.catch) p.catch(() => {}); }
 }
+let sfxMuted = false; try { sfxMuted = localStorage.getItem('kr_sfx_muted_v1') === '1'; } catch (_) {}
+function setSfxMuted(m) { sfxMuted = !!m; try { localStorage.setItem('kr_sfx_muted_v1', sfxMuted ? '1' : '0'); } catch (_) {} }
 function setMute(m) {
   muted = m; muteBtn.textContent = muted ? 'MUSIC: OFF' : 'MUSIC: ON';
   if (muted) music.pause(); else startAudio();
@@ -374,7 +444,7 @@ function setMute(m) {
 muteBtn.addEventListener('mousedown', e => e.preventDefault());
 muteBtn.addEventListener('click', e => { e.stopPropagation(); startAudio(); setMute(!muted); muteBtn.blur(); });
 function tone(freq, dur, type = 'square', vol = .08, slideTo = null, delay = 0) {
-  if (!actx || actx.state !== 'running') return;       // sound effects keep playing when only the music is switched off
+  if (sfxMuted || !actx || actx.state !== 'running') return;       // sound effects keep playing when only the music is switched off
   const t0 = actx.currentTime + delay, o = actx.createOscillator(), gn = actx.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t0);
   if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
@@ -382,7 +452,7 @@ function tone(freq, dur, type = 'square', vol = .08, slideTo = null, delay = 0) 
   o.connect(gn); gn.connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02);
 }
 function noise(dur, vol = .15) {
-  if (!actx || actx.state !== 'running') return;
+  if (sfxMuted || !actx || actx.state !== 'running') return;
   const n = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
   const s = actx.createBufferSource(), gn = actx.createGain(); s.buffer = buf; gn.gain.value = vol; s.connect(gn); gn.connect(actx.destination); s.start();
@@ -438,7 +508,7 @@ function bossSfx(ev, b) {
   if (ev === 'attack' && now - bossSfxLast.attack < 1.1) return;
   if (ev === 'hurt' || ev === 'attack') bossSfxLast[ev] = now;
   const name = k + '_' + ev, buf = bossSfxBuf[name];
-  const canPlay = !!(buf && actx && actx.state === 'running' && !muted);
+  const canPlay = !!(buf && actx && actx.state === 'running' && !muted && !sfxMuted);
   bossSfxLog.push({ key: k, ev, played: canPlay, muted });
   if (bossSfxLog.length > 200) bossSfxLog.shift();
   if (!buf) {   // v12: still loading (first appearance) - play the entrance/death as soon as it decodes if this boss is still here
@@ -537,7 +607,7 @@ let steer = null, fingers = 0, tapShots = 0, fireHeld = false;
 const JOY = { id: null, dx: 0, dy: 0, mag: 0, kx: 0, ky: 0 };   // v11 touch joystick: analog -1..1
 const ptrs = new Map();
 function heroMaxHp() { return HERO().hp; }
-function beginRun() { newGame(); applyHero(); g.introCard = true; g.introAge = 0; g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
+function beginRun() { menu = null; howto = null; newGame(); applyHero(); g.introCard = true; g.introAge = 0; g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
 // v6/v12: READY / SET / FLY! countdown at the start of every level (and after a continue). About .7 s per word.
 // READY and SET: the world is frozen and Kevin can't be hurt. Play resumes right on FLY! (FLY! stays on screen .7 s while play runs).
 const CD_STEP = .7, CD_FLY_SHOW = .7;
@@ -588,6 +658,12 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (menu) { e.preventDefault(); startAudio(); if (e.repeat) return; const mk = (e.key || '').toLowerCase(), ma = actOf(e);
     if (mk === 'escape') { closeMenu(); return; }
+    if (menu === 'options') {
+      if (ma === 'up') menuMove(-1); else if (ma === 'down') menuMove(1);
+      else if (ma === 'left' || ma === 'right') { if (menuIdx < OPTIONS_ITEMS.length - 1) menuPick(); }
+      else if (mk === 'enter' || ma === 'fire') menuPick();
+      return;
+    }
     if (ma === 'left') menuMove(menu === 'levels' ? -1 : -1); else if (ma === 'right') menuMove(1); else if (ma === 'up') menuMove(menu === 'levels' ? -2 : -1); else if (ma === 'down') menuMove(menu === 'levels' ? 2 : 1);
     else if (mk === 'enter' || ma === 'fire') menuPick();
     return; }
@@ -602,6 +678,12 @@ addEventListener('keydown', e => {
   if (k === 'i') { if (g.mode === 'play' || g.mode === 'pause') toggleGod(); return; }   // v16: INVINCIBLE toggle
   if (g.mode === 'title' && (k === 'l' || k === 'c')) { openMenu(k === 'l' ? 'levels' : 'heroes'); return; }
   if (k === 'h') { if (g.mode === 'title') openHowTo('title', false); else if (g.mode === 'play' || g.mode === 'pause') openHowTo('pause', false); return; }
+  if (g.mode === 'title') {
+    if (a === 'up') { titleMove(-1); return; }
+    if (a === 'down') { if (!(k === 's' && typeof secretUnlocked === 'function' && secretUnlocked())) titleMove(1); return; }
+    if (k === 'enter' || a === 'fire') { titlePick(); return; }
+    return;
+  }
   if (k === 'enter' || a === 'fire') { if (g.mode !== 'play') advance(); }
   else if (k === 'p' || k === 'escape') togglePause();
   else if (a === 'bomb') useBomb();
@@ -627,9 +709,23 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (howto) { closeHowTo(); return; }
   if (menu) { menuTap(canvasPos(e)); return; }
-  if (g.mode === 'title' && inHtBtn(canvasPos(e))) { openHowTo('title', false); return; }
-  if (g.mode === 'title' && inRect(canvasPos(e), MENU_BTN.lvl)) { openMenu('levels'); return; }
-  if (g.mode === 'title' && inRect(canvasPos(e), MENU_BTN.hero)) { openMenu('heroes'); return; }
+  if (g.mode === 'title') {
+    const tp = canvasPos(e);
+    for (let i = 0; i < MAIN_MENU_ITEMS.length; i++) if (inRect(tp, mainMenuCell(i))) { titleIdx = i; titlePick(); return; }
+    return;
+  }
+  if (g.mode === 'win' || g.mode === 'over') {
+    const ep = canvasPos(e);
+    if (inRect(ep, END_MENU_BTN)) { newGame(); g.mode = 'title'; return; }
+    if (inRect(ep, NEXT_LVL_BTN)) {
+      if (!g.endAt || performance.now() - g.endAt > 250) {
+        if (g.mode === 'win' && curLevel < LEVELS.length) { applyLevel(curLevel + 1); saveLevelChoice(curLevel); beginRun(); }
+        else beginRun();
+      }
+      return;
+    }
+    advance(); return;
+  }
   if (g.mode !== 'play') { advance(); if (g.mode !== 'play') return; }
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   const p = canvasPos(e);
@@ -640,7 +736,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const p = canvasPos(e);
-  if (e.pointerType === 'mouse') { mouseX = p.x; mouseY = p.y; if (g.mode === 'play') mouseFollow = true; lastInput = 'mouse'; return; }
+  if (e.pointerType === 'mouse') { mouseX = p.x; mouseY = p.y; if (g.mode === 'title' && !menu && !howto) { for (let i = 0; i < MAIN_MENU_ITEMS.length; i++) if (inRect(p, mainMenuCell(i))) { titleIdx = i; break; } } if (g.mode === 'play') mouseFollow = true; lastInput = 'mouse'; return; }
   const r = ptrs.get(e.pointerId); if (!r) return;
   if (r.role === 'steer') { r.tx = r.px0 + (p.x - r.sx); r.ty = r.py0 + (p.y - r.sy); }
   if (Math.hypot(p.x - r.sx, p.y - r.sy) > 14) r.moved = true;
@@ -757,10 +853,16 @@ KR.padPress = n => {
   startAudio(); lastInput = 'pad'; mouseFollow = false;
   setTimeout(() => { if (!muted && (music.paused || !actx || actx.state !== 'running') && window.JRGamepad) JRGamepad.toast('Press any key or click once to turn the sound on'); }, 700);
   if (howto) { closeHowTo(); return; }
-  if (menu) { if (n === 'back') closeMenu(); else if (n === 'up') menuMove(menu === 'levels' ? -2 : -1); else if (n === 'down') menuMove(menu === 'levels' ? 2 : 1); else if (n === 'left') menuMove(-1); else if (n === 'right') menuMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); return; }
+  if (menu) { if (n === 'back') closeMenu(); else if (menu === 'options') { if (n === 'up') menuMove(-1); else if (n === 'down') menuMove(1); else if ((n === 'left' || n === 'right') && menuIdx < OPTIONS_ITEMS.length - 1) menuPick(); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); } else if (n === 'up') menuMove(menu === 'levels' ? -2 : -1); else if (n === 'down') menuMove(menu === 'levels' ? 2 : 1); else if (n === 'left') menuMove(-1); else if (n === 'right') menuMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); return; }
   if (g.mode === 'title' && n === 'triangle') { openMenu('levels'); return; }
   if (g.mode === 'title' && n === 'l3') { openMenu('heroes'); return; }
   if (n === 'create') { if (g.mode === 'title') openHowTo('title', false); else if (g.mode === 'play' || g.mode === 'pause') openHowTo('pause', false); return; }
+  if (g.mode === 'title') {
+    if (n === 'up') { titleMove(-1); return; }
+    if (n === 'down') { titleMove(1); return; }
+    if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') { titlePick(); return; }
+    return;
+  }
   if (n === 'r3') { toggleAuto(); return; }   // v8: R3 / right-stick click = AUTO-FIRE on / off
   else if (n === 'options') togglePause();
   else if (n === 'back' || n === 'l1') { if (g.mode === 'play') useBomb(); }
@@ -2192,7 +2294,7 @@ function drawHowKevin(x, y, k, t, anger) { scaled(x, y, k, () => { ctx.save(); c
 function drawHowTo(h) {
   const t = h.t, tt = performance.now() / 1000, touch = isTouchLayout();
   const iw = H * 16 / 9; ctx.drawImage(gorgeImg, W / 2 - iw / 2, 0, iw, H); ctx.fillStyle = 'rgba(8,6,4,.84)'; ctx.fillRect(0, 0, W, H);
-  htLabel('HOW TO PLAY', W / 2 - 18, 36, 38, '#ffe08a', 'center'); ctx.save();
+  drawBackBtn(); htLabel('HOW TO PLAY', W / 2 + 12, 36, 34, '#ffe08a', 'center'); ctx.save();
   htLabel(touch ? 'Drag to fly, shoot the baddies, grab the goodies!' : 'Fly the gorge, shoot the baddies, grab the goodies!', W / 2 - 18, 68, touch ? 15 : 14, '#fff', 'center'); ctx.restore();
   drawHowKevin(W - 50, 46, .62, tt, 1);
   const A = Math.floor(tt * 1.15) % 6;
@@ -5131,45 +5233,154 @@ function titleStatic() {   // everything on the title screen that never animates
   outlined('M music   P pause   H how to play', W / 2, 730, 11, '#ddd', INK, 'center', 3);
 }
 function drawTitle() {
-  if (!titleBake && gorgeImg.complete && gorgeImg.naturalWidth) {
-    const c = document.createElement('canvas'); c.width = Math.ceil(W * DPR); c.height = Math.ceil(H * DPR); const cc = c.getContext('2d'); cc.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const m = ctx; ctx = cc; try { titleStatic(); } finally { ctx = m; } titleBake = c;
+  const tt = performance.now() / 1000;
+  // Crisp black outer surround + top title banner (inspired by classic stacked arcade main menu)
+  ctx.fillStyle = '#07050a'; ctx.fillRect(0, 0, W, H);
+
+  // Top bold title banner: KEVIN'S RIVER RAID
+  ctx.save();
+  const tg = ctx.createLinearGradient(0, 14, 0, 68);
+  tg.addColorStop(0, '#ffffff'); tg.addColorStop(.55, '#fff0c8'); tg.addColorStop(1, '#f4b84a');
+  ctx.font = '900 40px "Arial Black",Impact,"Trebuchet MS",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 8; ctx.strokeStyle = '#180c1e'; ctx.strokeText("KEVIN'S RIVER RAID", W / 2, 44);
+  ctx.fillStyle = tg; ctx.fillText("KEVIN'S RIVER RAID", W / 2, 44);
+  ctx.restore();
+
+  // Framed dramatic custom illustration filling the canvas beneath the title banner
+  const fx = 12, fy = 86, fw = W - 24, fh = H - 100;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(fx, fy, fw, fh); ctx.clip();
+  if (menuBgImg.complete && menuBgImg.naturalWidth) {
+    const iw = menuBgImg.naturalWidth, ih = menuBgImg.naturalHeight;
+    const sc = Math.max(fw / iw, fh / ih);
+    const dw = iw * sc, dh = ih * sc;
+    ctx.drawImage(menuBgImg, fx + (fw - dw) / 2, fy + (fh - dh) * .18, dw, dh);
+  } else {
+    const bg = ctx.createLinearGradient(0, fy, 0, fy + fh);
+    bg.addColorStop(0, '#2a1026'); bg.addColorStop(.5, '#6b2218'); bg.addColorStop(1, '#120810');
+    ctx.fillStyle = bg; ctx.fillRect(fx, fy, fw, fh);
   }
-  if (titleBake) ctx.drawImage(titleBake, 0, 0, W, H); else titleStatic();
-  outlined('Music: "' + TRACKS[Math.max(0, jukebox.cur)].title + '" by svenfromsveden', W / 2, 783, 11, '#ddd', INK, 'center', 3);
-  const tt = performance.now() / 1000, bob = Math.sin(tt * 3.3) * 4;
-  // ANGRY Kevin portrait: scowl, shouting beak, steam and an anger vein
-  ctx.fillStyle = 'rgba(0,25,50,.3)'; ctx.beginPath(); ctx.ellipse(W / 2 + 10, 292, 70, 10, 0, 0, 6.3); ctx.fill();
-  ctx.save(); ctx.translate(W / 2, 214 + bob); ctx.scale(1.5, 1.5); drawHeroSprite(Math.sin(tt * 1.3) * .2, Math.sin(tt * 3.4) * 2.6, tt, 1); ctx.restore();
-  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const u = (tt * .9 + i / 3) % 1; ctx.fillStyle = 'rgba(255,255,255,' + (.75 * (1 - u)) + ')'; ctx.beginPath(); ctx.arc(W / 2 + sx * (44 + u * 16), 196 + bob - u * 46, 4 + u * 10, 0, 6.3); ctx.fill(); }
-  const ly = 330, row = (i) => ly + i * 34;
-  drawCookie(52, row(0), 14, .3); scaled(420, row(0), .7, () => drawSeed(420, row(0), tt));
-  scaled(52, row(1), .6, () => drawDebris({ type: 'rock', wy: g.dist + H - row(1), x: 52, r: 16, seed: 3, ph: 0, len: 0 }, tt));
-  ctx.save(); ctx.translate(52, row(2)); ctx.scale(.7, .7); ctx.beginPath(); ctx.roundRect(-20, -15, 40, 30, 8); ctx.fillStyle = '#d4321e'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
-  ['spread', 'rapid', 'laser', 'homing'].forEach((k, i) => scaled(46 + i * 44, row(3), .62, () => drawPickup({ kind: k, x: 46 + i * 44, wy: g.dist + H - row(3), ph: i }, tt + 99)));
-  drawBombIcon(52, row(4) + 2, 10, tt);
-  ['hawk', 'crow', 'ufo', 'jelly'].forEach((k, i) => htFoeIcons(34 + i * 40, row(5), tt, k, .55));
-  drawSaucerIcon(52, row(6) - 2, .15, tt);
-  drawHaulerIcon(52, row(7) - 4, .13, tt, true);
-  // HOW TO PLAY button
-  const pulse = .5 + .5 * Math.sin(tt * 4), B = HT_BTN;
-  ctx.save(); ctx.shadowColor = 'rgba(255,200,80,' + (.4 + .4 * pulse) + ')'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 23); const bgr = ctx.createLinearGradient(0, B.y, 0, B.y + B.h); bgr.addColorStop(0, '#ffd86a'); bgr.addColorStop(1, '#e8861f'); ctx.fillStyle = bgr; ctx.fill(); ctx.restore();
-  ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 23); ctx.stroke();
-  ctx.beginPath(); ctx.arc(B.x + 28, B.y + B.h / 2, 15, 0, 6.3); ctx.fillStyle = '#3a8fe0'; ctx.fill(); ctx.stroke(); outlined('?', B.x + 28, B.y + B.h / 2 + 1, 22, '#fff', INK, 'center', 4);
-  outlined('HOW TO PLAY', B.x + 56, B.y + 18, 20, '#fff', INK, 'left', 6); outlined('H key  /  pad CREATE  /  tap', B.x + 58, B.y + 36, 11, '#3a1c06', 'rgba(255,255,255,.0)', 'left', 0);
-  if (Math.floor(performance.now() / 500) % 2 === 0) outlined('CLICK / TAP / ENTER TO FLY', W / 2, 762, 18, '#ffe08a', INK, 'center', 7);
+  // Smooth dark vignette over lower-middle so crisp white/gold arcade menu text pops cleanly
+  const scrim = ctx.createLinearGradient(0, 320, 0, fy + fh);
+  scrim.addColorStop(0, 'rgba(8,4,14,0)');
+  scrim.addColorStop(.26, 'rgba(8,4,14,.56)');
+  scrim.addColorStop(.78, 'rgba(8,4,14,.76)');
+  scrim.addColorStop(1, 'rgba(6,3,10,.88)');
+  ctx.fillStyle = scrim; ctx.fillRect(fx, 320, fw, fy + fh - 320);
+
+  // Subtle radial glow behind MAIN MENU area
+  const mg = ctx.createRadialGradient(W / 2, 540, 20, W / 2, 540, 240);
+  mg.addColorStop(0, 'rgba(10,5,18,.35)'); mg.addColorStop(1, 'rgba(10,5,18,0)');
+  ctx.fillStyle = mg; ctx.fillRect(fx, 320, fw, fh - 234);
+
+  // Centered MAIN MENU heading
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
+  outlined('MAIN MENU', W / 2, 376, 34, '#ffffff', '#09040e', 'center', 8);
+  ctx.restore();
+
+  // Clean stacked vertical list of 5 options floating over the art
+  const pulse = .5 + .5 * Math.sin(tt * 6);
+  for (let i = 0; i < MAIN_MENU_ITEMS.length; i++) {
+    const C = mainMenuCell(i), item = MAIN_MENU_ITEMS[i], sel = i === titleIdx;
+    const cy = C.y + C.h / 2;
+    ctx.save();
+    if (sel) {
+      ctx.shadowColor = 'rgba(255,210,80,' + (.45 + .35 * pulse) + ')';
+      ctx.shadowBlur = 16;
+      outlined(item.label, W / 2, cy, 26, '#ffe066', '#09040e', 'center', 7);
+      ctx.font = '900 26px "Arial Black",Impact,"Trebuchet MS",sans-serif';
+      const tw = ctx.measureText(item.label).width;
+      const dx = 18 + pulse * 5;
+      outlined('▶', W / 2 - tw / 2 - dx, cy + 1, 18, '#ff9848', '#09040e', 'center', 5);
+      outlined('◀', W / 2 + tw / 2 + dx, cy + 1, 18, '#ff9848', '#09040e', 'center', 5);
+    } else {
+      ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+      outlined(item.label, W / 2, cy, 23, '#f4f2f8', '#09040e', 'center', 6);
+    }
+    ctx.restore();
+  }
+
+  // Subtle status footer inside the frame (clear of iPad bottom touch controls)
+  outlined('HERO: ' + HERO().name + '   •   LEVEL ' + curLevel + (godOn ? '   •   INV ON' : ''), W / 2, 700, 12, '#e8dcf5', '#09040e', 'center', 4);
+  if (!isTouchLayout()) outlined('↑↓ / STICK move    ENTER / TAP select', W / 2, 722, 11, '#b8a8cc', '#09040e', 'center', 3);
+  ctx.restore();
+
+  // Crisp magenta-violet arcade border framing the artwork (like the reference)
+  ctx.lineWidth = 3; ctx.strokeStyle = '#c83ca8';
+  ctx.strokeRect(fx + 1.5, fy + 1.5, fw - 3, fh - 3);
+}
+const NEXT_LVL_BTN = { x: 86, y: 576, w: 368, h: 54 };
+const END_MENU_BTN = { x: 165, y: 640, w: 210, h: 36 };
+function computeRunRank(win) {
+  const pts = Math.max(0, g.lives) * 30 + Math.max(0, g.hp) * 6 + Math.min(40, g.cookies) + (g.stats.bossBeat && g.stats.bossTime < 45 ? 15 : 0) + (win ? 15 : 0);
+  if (win && pts >= 120) return { letter: 'S', title: 'GORGE LEGEND', color: '#ffd84a', rim: '#fff5b0', bg: '#5a3a08' };
+  if (pts >= 90)         return { letter: 'A', title: 'ACE PILOT',    color: '#6ef0ff', rim: '#cdfaff', bg: '#0c3f52' };
+  if (pts >= 60)         return { letter: 'B', title: 'RIVER RAIDER', color: '#88ff7a', rim: '#d4ffcd', bg: '#16451e' };
+  return                        { letter: 'C', title: 'WING ROOKIE',  color: '#ffaa5a', rim: '#ffe0b8', bg: '#4a2410' };
 }
 function drawEnd(win) {
+  const tt = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tt * 5);
   panel();
-  outlined(win ? 'BRIDGE REACHED!' : 'RUN OVER', W / 2, 160, win ? 44 : 50, win ? '#ffd24a' : '#ff5a4a', INK, 'center', 11);
-  outlined(win ? 'Kevin downed the alien mech bird and flew the whole gorge!' : g.reason, W / 2, 210, win ? 16 : 15, '#fff', INK, 'center', 5);
-  ctx.drawImage(kevinImg, W / 2 - 64, 236, 128, 144);
-  drawCookie(W / 2 - 78, 420, 18); outlined('x ' + g.cookies + ' cookies', W / 2 - 50, 420, 28, '#ffe6a8', INK, 'left', 6);
-  outlined('Stolen by robots: ' + g.stats.stolen + '   Seeds eaten: ' + g.stats.seeds, W / 2, 466, 16, '#fff', INK, 'center', 5);
-  outlined('Gorge flown: ' + Math.round(clamp(g.stats.bestKevinWy / LEVEL_LEN, 0, 1) * 100) + '%   Lives left: ' + Math.max(0, g.lives) + (win ? '' : '   Hearts left: ' + Math.max(0, g.hp)), W / 2, 494, 16, '#fff', INK, 'center', 5);
-  outlined('Robot birds downed: ' + g.stats.kills + '   Junk smashed: ' + g.stats.junk, W / 2, 522, 16, '#ffe08a', INK, 'center', 5);
-  outlined(g.stats.bossBeat ? 'ZARGLOOP DOWN in ' + Math.round(g.stats.bossTime) + 's   Booms used: ' + g.stats.bombs : 'Booms used: ' + g.stats.bombs, W / 2, 552, 18, g.stats.bossBeat ? '#9bff8a' : '#fff', INK, 'center', 5);
-  if (Math.floor(performance.now() / 500) % 2 === 0) outlined('CLICK / TAP / ENTER TO FLY AGAIN', W / 2, 630, 21, '#ffe08a', INK, 'center', 6);
+  outlined(win ? 'BRIDGE REACHED!' : 'RUN OVER', W / 2, 134, win ? 42 : 48, win ? '#ffd24a' : '#ff5a4a', INK, 'center', 10);
+  const heroName = HERO().name.split(' ')[0];
+  outlined(win ? heroName + ' cleared Level ' + curLevel + ' (' + LV().name + ')!' : g.reason, W / 2, 178, win ? 15 : 14, '#fff', INK, 'center', 5);
+
+  // Left-center: Mech Kevin (or active hero's mech sprite) inside a glowing spotlight halo
+  const hx = 186, hy = 286;
+  ctx.save();
+  const hg = ctx.createRadialGradient(hx, hy, 12, hx, hy, 82);
+  hg.addColorStop(0, win ? 'rgba(255,220,100,.42)' : 'rgba(255,100,80,.30)');
+  hg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, 82, 0, 6.3); ctx.fill();
+  ctx.translate(hx, hy + Math.sin(tt * 3.2) * 3.5);
+  const hScale = HERO().id === 'toby' ? 1.05 : 1.32;
+  ctx.scale(hScale, hScale);
+  drawHeroSprite(Math.sin(tt * 1.4) * .12, Math.sin(tt * 3.2) * 2.2, tt, win ? 0 : 1, true);
+  ctx.restore();
+
+  // Right-center: Arcade Rank Badge + fun rank title
+  const rk = computeRunRank(win), rx = 370, ry = 282;
+  ctx.save();
+  ctx.translate(rx, ry);
+  ctx.shadowColor = rk.color; ctx.shadowBlur = 16 + pulse * 8;
+  ctx.beginPath(); ctx.arc(0, 0, 50, 0, 6.3); ctx.fillStyle = rk.bg; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = rk.color; ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.beginPath(); ctx.arc(0, 0, 42, 0, 6.3); ctx.lineWidth = 2; ctx.strokeStyle = rk.rim; ctx.stroke();
+  outlined('RANK', 0, -64, 14, '#ffe08a', INK, 'center', 4);
+  outlined(rk.letter, 0, 3, 56, rk.color, INK, 'center', 10);
+  outlined(rk.title, 0, 68, 15, rk.rim, INK, 'center', 5);
+  ctx.restore();
+
+  // Compact stats block
+  drawCookie(W / 2 - 78, 396, 17); outlined('x ' + g.cookies + ' cookies', W / 2 - 50, 396, 26, '#ffe6a8', INK, 'left', 6);
+  outlined('Stolen by robots: ' + g.stats.stolen + '   Seeds eaten: ' + g.stats.seeds, W / 2, 438, 15, '#fff', INK, 'center', 5);
+  outlined('Gorge flown: ' + Math.round(clamp(g.stats.bestKevinWy / LEVEL_LEN, 0, 1) * 100) + '%   Lives left: ' + Math.max(0, g.lives) + (win ? '' : '   Hearts left: ' + Math.max(0, g.hp)), W / 2, 466, 15, '#fff', INK, 'center', 5);
+  outlined('Robot birds downed: ' + g.stats.kills + '   Junk smashed: ' + g.stats.junk, W / 2, 494, 15, '#ffe08a', INK, 'center', 5);
+  outlined(g.stats.bossBeat ? 'BOSS DOWN in ' + Math.round(g.stats.bossTime) + 's   Booms used: ' + g.stats.bombs : 'Booms used: ' + g.stats.bombs, W / 2, 524, 17, g.stats.bossBeat ? '#9bff8a' : '#fff', INK, 'center', 5);
+
+  // Clear clickable / tappable PLAY NEXT LEVEL (or TRY AGAIN / FLY AGAIN) button
+  const B = NEXT_LVL_BTN, hasNext = win && curLevel < LEVELS.length;
+  ctx.save();
+  ctx.shadowColor = hasNext ? 'rgba(90,255,130,' + (.45 + .35 * pulse) + ')' : 'rgba(255,200,80,' + (.4 + .3 * pulse) + ')';
+  ctx.shadowBlur = 16;
+  ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16);
+  const bgr = ctx.createLinearGradient(0, B.y, 0, B.y + B.h);
+  if (hasNext) { bgr.addColorStop(0, '#5ae064'); bgr.addColorStop(1, '#1d8a32'); }
+  else { bgr.addColorStop(0, '#ffd86a'); bgr.addColorStop(1, '#e07a1a'); }
+  ctx.fillStyle = bgr; ctx.fill();
+  ctx.restore();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#ffe88a'; ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16); ctx.stroke();
+  const btnTxt = hasNext ? 'PLAY NEXT LEVEL  ▶' : (win ? 'FLY AGAIN  ▶' : 'TRY AGAIN  ▶');
+  outlined(btnTxt, B.x + B.w / 2, B.y + B.h / 2 + 1, 22, '#fff', INK, 'center', 6);
+
+  // Clean MAIN MENU secondary button
+  const M = END_MENU_BTN;
+  ctx.beginPath(); ctx.roundRect(M.x, M.y, M.w, M.h, 11); ctx.fillStyle = '#2a1828'; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#d498e8'; ctx.stroke();
+  outlined('MAIN MENU', M.x + M.w / 2, M.y + M.h / 2 + 1, 15, '#f4e6ff', INK, 'center', 4);
 }
 function hintText() {
   const coarse = document.body.classList.contains('touch') || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
@@ -5235,7 +5446,8 @@ let last = performance.now();
 // v13.1: analog stick (controller stick or the on-screen joystick) also moves the hero / level menus, one step per push
 let menuStickDir = null, menuStickT = 0;
 function menuStickNav(dt) {
-  if (!menu) { menuStickDir = null; return; }
+  const onTitle = g.mode === 'title' && !menu && !howto;
+  if (!menu && !onTitle) { menuStickDir = null; return; }
   const jy = JOY.id !== null ? JOY.dy : 0, jx = JOY.id !== null ? JOY.dx : 0;
   let sx = 0, sy = 0;   // analog sticks only (the d-pad already moves the menu through padPress)
   try { for (const pd of (navigator.getGamepads && navigator.getGamepads()) || []) if (pd && pd.axes) { if (Math.abs(pd.axes[1] || 0) > Math.abs(sy)) sy = pd.axes[1] || 0; if (Math.abs(pd.axes[0] || 0) > Math.abs(sx)) sx = pd.axes[0] || 0; if (Math.abs(pd.axes[3] || 0) > Math.abs(sy)) sy = pd.axes[3] || 0; if (Math.abs(pd.axes[2] || 0) > Math.abs(sx)) sx = pd.axes[2] || 0; } } catch (_) {}
@@ -5248,7 +5460,9 @@ function menuStickNav(dt) {
   if (d !== menuStickDir) { menuStickDir = d; menuStickT = .38; }
   else if (menuStickT <= 0) menuStickT = .16;
   else return;
+  if (onTitle) { if (d === 'up') titleMove(-1); else if (d === 'down') titleMove(1); return; }
   if (menu === 'levels') menuMove(d === 'up' ? -2 : d === 'down' ? 2 : d === 'left' ? -1 : 1);
+  else if (menu === 'options') { if (d === 'up') menuMove(-1); else if (d === 'down') menuMove(1); else if (menuIdx < OPTIONS_ITEMS.length - 1) menuPick(); }
   else menuMove(d === 'up' || d === 'left' ? -1 : 1);
 }
 function frame(now) {
@@ -5277,7 +5491,17 @@ KR.useBomb = useBomb; KR.weapons = WEAPONS;
 KR.give = (w, lvl) => { g.weapon = w; g.wlvl = lvl || 1; };
 KR.howto = () => howto; KR.HT_BTN = HT_BTN;
 KR.startMini = () => startMini();
-KR.god = () => godOn; KR.bakes = () => bspr.bakes; KR.bossSig = () => bossSig(g.boss, g.t);
+KR.god = () => godOn;
+KR.sfxMuted = () => sfxMuted;
+KR.titleIdx = () => titleIdx;
+KR.menuBgLoaded = () => !!(menuBgImg.complete && menuBgImg.naturalWidth > 0);
+KR.mainMenuItems = () => MAIN_MENU_ITEMS.map((m, i) => ({ id: m.id, label: m.label, rect: mainMenuCell(i) }));
+KR.optionItems = () => OPTIONS_ITEMS.map((o, i) => ({ id: o.id, label: o.label, rect: optionCell(i) }));
+KR.backBtn = () => BACK_BTN;
+KR.openMenu = openMenu;
+KR.nextLvlBtn = () => NEXT_LVL_BTN;
+KR.endMenuBtn = () => END_MENU_BTN;
+KR.runRank = () => computeRunRank(g.mode === 'win'); KR.bakes = () => bspr.bakes; KR.bossSig = () => bossSig(g.boss, g.t);
 KR.warpToMini = () => { g.mini.on = true; g.dist = Math.max(g.dist, g.mini.at - (H - g.py) + 10); };
 KR.hatLoopOn = () => !!hatLoop; KR.warpToBoss = () => { g.dist = BOSS_DIST - 40; for (const d of g.debrisList) d.dead = true; for (const r of g.robotsList) r.state = 'gone'; };
 
@@ -5370,7 +5594,7 @@ function exitSecret() { secretRun = false; }
 { const _mm = menuMove; menuMove = function (d) { if (menu === 'levels' && secretUnlocked()) { const n = LEVELS.length + 1; menuIdx = (menuIdx + d + n) % n; return; } _mm(d); }; }
 { const _mt = menuTap; menuTap = function (p) { if (menu === 'levels' && secretUnlocked() && inRect(p, SECRET_CELL)) { startSecret(); return; } _mt(p); }; }
 const SECRET_CELL = { x: 60, y: 669, w: 420, h: 27 };
-const SECRET_TITLE_BTN = { x: 14, y: 40, w: 124, h: 26 };
+const SECRET_TITLE_BTN = { x: 20, y: 96, w: 132, h: 26 };
 cv.addEventListener('pointerdown', e => {
   if (!secretUnlocked() || howto) return;
   const p = canvasPos(e);
