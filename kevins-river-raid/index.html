@@ -90,6 +90,7 @@ cv.width = W * DPR; cv.height = H * DPR;
 const kevinImg = new Image(); kevinImg.src = 'assets/07e22192.png';
 const gorgeImg = new Image(); gorgeImg.src = 'assets/d62ce362.jpg';
 const menuBgImg = new Image(); menuBgImg.src = 'assets/menu_bg.webp';
+const usernameBgImg = new Image(); usernameBgImg.src = 'assets/username_bg_v2.jpg';   // v27: Seneca Rocks sunset background for the username / profile screens
 
 // ---------------------------------------------------------------- helpers
 function hash(a, b) { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
@@ -791,6 +792,7 @@ function drawProfiles() {
   if (!prof) return;
   const tt = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tt * 5);
   ctx.save(); ctx.fillStyle = '#0e0a08'; ctx.fillRect(0, 0, W, H);
+  if (usernameBgImg.complete && usernameBgImg.naturalWidth > 0) ctx.drawImage(usernameBgImg, 0, 0, W, H);   // v27 Seneca Rocks background (frame baked in); dark fill stays as the fallback while loading
   drawBackBtn();
   if (prof.name) {
     outlined('NEW GAME', W / 2 + 20, 42, 34, '#ffe08a', INK, 'center', 8);
@@ -1059,6 +1061,7 @@ function drawMenu() {
 }
 function drawTitleButtons() { /* v17: replaced by clean stacked MAIN MENU in drawTitle() */ }
 function drawLevelIntro() {
+  return;   // v27: the full-width LEVEL card (dark band + yellow bars across the whole screen) is removed
   if (!g.introCard || g.mode !== 'play') return;
 
   const age = g.introAge, a = clamp(Math.min(age / .3, (3.4 - age) / .5), 0, 1); if (a <= 0) return;
@@ -3593,10 +3596,12 @@ function update(dt) {
   if (g.mode === 'title' || g.mode === 'pause') return;
   fxUpdate(dt);
   if (g.mode !== 'play') return;
-  if (g.cd) { updateCountdown(dt); if (!g.cd || !g.cd.fly) { g.t += dt; return; } }   // v12: frozen through READY and SET; on FLY! the world runs while FLY! is still shown
+  if (g.cd) { updateCountdown(dt); }   // v27 (Josh: 'make the level seamless and only pauses when the mini boss shows up'): no READY / SET freeze; the river scrolls from the first frame
   g.t += dt; g.hint -= dt; if (g.weaponFlash > 0) g.weaponFlash -= dt;
   const inp = KR.autopilot ? autoInput() : readInput();
-  const locked = !!g.boss;
+  const midStageBoss = !!g.boss && curLevel === 1 && g.boss.stage !== undefined && g.boss.stage < 2 && !g.boss.levelBoss && !g.boss.miniBoss;
+  const locked = !!g.boss && !midStageBoss;
+  // v27: the river only stops for a mini-boss fight, or for the end-of-level boss arena. Level 1's mid-level stage bosses (GRITCHJAW, SHELLDON) no longer stop the scroll.
   g.boosting = hatOn() && !locked && g.mode === 'play';   // v11: hat boost, active only while the golden hat is on (and the river is scrolling)
   g.speed = locked ? 0 : BASE_SPEED * (g.boosting ? HAT_BOOST_MULT : 1) * (g.bossDone ? 1.5 : 1) * (curLevel > 1 ? LV().spd : 1);
   if (curLevel > 1 && LV().feat === 'falls' && !locked) { const ph = (kevinWy() % 2600) / 2600; if (ph > .80 && ph < .87) g.py = Math.min(PY_MAX, g.py + 70 * dt); }   // v8: waterfalls shove Kevin downstream
@@ -5195,6 +5200,7 @@ function fitFont(text, size, maxW, weight) {   // v10: shrink text until it fits
 }
 function tickSavedToast(dt) { if (savedToast > 0) savedToast -= dt; }
 function drawBanner(t) {
+  return;   // v27 (Josh: 'remove the big warning sign that goes across the entire screen'): no full-width striped banner across the playfield
   const B = g.banner; if (!B) return;
   const a = clamp(Math.min(B.t / .25, (B.max - B.t) / .4), 0, 1), y = 300, M = 22;   // v10: safe side margins so nothing is cut off
   ctx.save(); ctx.globalAlpha = a;
@@ -6206,8 +6212,8 @@ function drawHUD() {
   ctx.fillStyle = 'rgba(255,150,210,.05)'; for (let i = 0; i < 40; i++) { const hx = hash(i, 5) * W, hy = y0 + hash(i, 6) * HUD; ctx.beginPath(); ctx.ellipse(hx, hy, 3 + hash(i, 7) * 8, 2 + hash(i, 8) * 3, 0, 0, 6.3); ctx.fill(); }
   ctx.strokeStyle = 'rgba(255,120,200,.08)'; ctx.lineWidth = 1.4; for (let x = -HUD; x < W; x += 16) { ctx.beginPath(); ctx.moveTo(x, y0 + HUD); ctx.lineTo(x + HUD, y0); ctx.stroke(); }
   // hazard-striped top edge with neon magenta line and heavy ink
-  ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, 7); ctx.clip(); ctx.fillStyle = '#ff9a1f'; ctx.fillRect(0, y0, W, 7);
-  ctx.fillStyle = '#14101a'; for (let sx = -7; sx < W + 7; sx += 16) { ctx.beginPath(); ctx.moveTo(sx, y0 + 7); ctx.lineTo(sx + 7, y0 + 7); ctx.lineTo(sx + 14, y0); ctx.lineTo(sx + 7, y0); ctx.closePath(); ctx.fill(); } ctx.restore();
+  // v27 (Josh: 'remove the big warning sign that goes across the entire screen'): the full-width orange/black hazard-stripe band above the HUD is removed; plain HUD plate + ink edge instead
+  ctx.fillStyle = '#221626'; ctx.fillRect(0, y0, W, 7);
   ctx.fillStyle = '#ff3fd0'; ctx.fillRect(0, y0 + 7, W, 2);
   ctx.fillStyle = INK; ctx.fillRect(0, y0 - 3, W, 3);
   // row 1: cookies, fuel, lives
@@ -6750,12 +6756,7 @@ addEventListener('keydown', e => { if (e.target === nameInput || prof) return; i
 { const _di = drawLevelIntro; drawLevelIntro = function () {
   if (secretRun && g.introCard && g.mode === 'play') {
     const age = g.introAge, a = clamp(Math.min(age / .3, (3.4 - age) / .5), 0, 1); if (a <= 0) return;
-    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(14,2,24,.85)'; ctx.fillRect(0, 84, W, 150);
-    ctx.fillStyle = '#b060ff'; ctx.fillRect(0, 84, W, 8); ctx.fillRect(0, 226, W, 8);
-    outlined('SECRET BATTLE', W / 2, 124, 30, '#e0b0ff', INK, 'center', 8);
-    outlined('BOSS RUSH', W / 2, 166, 36, '#fff', INK, 'center', 8);
-    outlined('Elite mechs and the big bosses, back to back!', W / 2, 206, 15, '#ffb8d8', INK, 'center', 4);
-    ctx.restore(); return;
+    return;   // v27: full-width secret battle intro band removed too
   }
   _di();
 }; }
