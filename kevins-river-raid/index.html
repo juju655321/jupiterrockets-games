@@ -4134,7 +4134,7 @@ function drawBossBar(t) {
   ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0, y0, w * f, 4);
   ctx.strokeStyle = '#d9c9a5'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, w, h);
   let nm;
-  if (isMini) nm = (mini ? 'SLORPO' : (MINI_NAMES[b.animal] || (b.stage !== undefined ? STAGES[b.stage].name : 'MINI-BOSS'))) + ' - MINI-BOSS';
+  if (isMini) nm = (mini ? 'SLORPO' : (MINI_NAMES[b.animal] || (b.stage !== undefined ? STAGES[b.stage].name : 'MINI-BOSS')));   // v21: name only (Josh: "leave the name of the mini boss only")
   else nm = b.stage !== undefined ? STAGES[b.stage].title : 'ZARGLOOP - ALIEN MECH BIRD';
   const rage = mini ? b.phase === 2 : b.phase === 3;
   const sz = fitFont(nm, 12, w - 16); outlined(nm, W / 2, y0 + h / 2 + 1, sz, rage ? '#ff9a9a' : '#fff6d0', INK, 'center', 3.5);
@@ -4556,6 +4556,35 @@ function drawTerrain() {
     const dy2 = sy + BAND * .5, c2 = centerAt(g.dist + (H - dy2));
     const dg = ctx.createRadialGradient(c2, dy2, 10, c2, dy2, 210); dg.addColorStop(0, TH().troughSoft || 'rgba(60,20,100,.07)'); dg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.save(); ctx.translate(c2, dy2); ctx.scale(1, .42); ctx.translate(-c2, -dy2); ctx.fillStyle = dg; ctx.fillRect(c2 - 220, dy2 - 220, 440, 440); ctx.restore();
+  }
+  // v21: a little more life in the water - a sparse handful of soft, low-contrast curved ripple lines that drift smoothly downstream with the current.
+  ctx.lineCap = 'round';
+  const RIP = 150, ripCol = TH().rippleCalm || '235,248,255';
+  const r0 = Math.floor((g.dist + flowOff - 60) / RIP), r1 = Math.floor((g.dist + flowOff + H + 60) / RIP);
+  for (let q = r0; q <= r1; q++) for (let kk = 0; kk < 2; kk++) {
+    const wy = q * RIP + hash(q, kk + 61) * RIP * .8 - flowOff, sy = toSy(wy), c = centerAt(wy), w = widthAt(wy);
+    const x = c + (hash(q, kk + 64) - .5) * (w - 120), len = 34 + hash(q, kk + 67) * 30, bend = 5 + hash(q, kk + 69) * 4;
+    const rg = ctx.createLinearGradient(x - len, 0, x + len, 0);
+    rg.addColorStop(0, 'rgba(' + ripCol + ',0)'); rg.addColorStop(.5, 'rgba(' + ripCol + ',' + (.16 + .05 * hash(q, kk + 71)) + ')'); rg.addColorStop(1, 'rgba(' + ripCol + ',0)');
+    ctx.strokeStyle = rg; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(x - len, sy + bend * .6); ctx.quadraticCurveTo(x, sy - bend, x + len, sy + bend * .6); ctx.stroke();
+  }
+  // v21: Level 2 (Gauley Rapids) gets a light, clean rapids accent - soft translucent whitewater crests, far fewer and softer than the old 150 bright streaks.
+  if (LEVELS[curLevel - 1] && LEVELS[curLevel - 1].feat === 'rapids') {
+    const CR = 110, c0 = Math.floor((g.dist + flowOff - 60) / CR), c1 = Math.floor((g.dist + flowOff + H + 60) / CR);
+    for (let q = c0; q <= c1; q++) for (let kk = 0; kk < 3; kk++) {
+      const wy = q * CR + hash(q, kk + 81) * CR * .85 - flowOff, sy = toSy(wy), c = centerAt(wy), w = widthAt(wy);
+      const x = c + (hash(q, kk + 84) - .5) * (w - 90), len = 26 + hash(q, kk + 87) * 26, bend = 6 + hash(q, kk + 89) * 4;
+      const a = .22 + .08 * hash(q, kk + 91);
+      // soft pale swell under the crest
+      const sg = ctx.createRadialGradient(x, sy + 4, 2, x, sy + 4, len);
+      sg.addColorStop(0, 'rgba(255,255,255,' + (a * .45) + ')'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.save(); ctx.translate(x, sy + 4); ctx.scale(1, .38); ctx.translate(-x, -(sy + 4)); ctx.fillStyle = sg; ctx.fillRect(x - len, sy + 4 - len, len * 2, len * 2); ctx.restore();
+      const cg = ctx.createLinearGradient(x - len, 0, x + len, 0);
+      cg.addColorStop(0, 'rgba(255,255,255,0)'); cg.addColorStop(.5, 'rgba(255,255,255,' + a + ')'); cg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = cg; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x - len, sy + bend * .7); ctx.quadraticCurveTo(x, sy - bend, x + len, sy + bend * .7); ctx.stroke();
+    }
   }
   ctx.restore();
   // cliff strips
