@@ -232,8 +232,8 @@ let curLevel = 1, levelOverride = null, levelSel = null, heroSel = null;
 { const q = /[?&]level=(\d+)/.exec(location.search); if (q) levelOverride = clamp(parseInt(q[1], 10) || 1, 1, LEVELS.length); }
 function highestLevel() { try { return clamp(parseInt(localStorage.getItem(LV_MAX_KEY) || '1', 10) || 1, 1, LEVELS.length); } catch (_) { return 1; } }
 function savedLevel() { try { return clamp(parseInt(localStorage.getItem(LV_KEY) || '1', 10) || 1, 1, highestLevel()); } catch (_) { return 1; } }
-function saveLevelChoice(n) { try { localStorage.setItem(LV_KEY, String(n)); } catch (_) {} }
-function unlockLevel(n) { try { if (n > highestLevel()) localStorage.setItem(LV_MAX_KEY, String(Math.min(n, LEVELS.length))); } catch (_) {} }
+function saveLevelChoice(n) { try { localStorage.setItem(LV_KEY, String(n)); } catch (_) {} if (typeof syncActiveProfile === 'function') syncActiveProfile(); }
+function unlockLevel(n) { try { if (n > highestLevel()) localStorage.setItem(LV_MAX_KEY, String(Math.min(n, LEVELS.length))); } catch (_) {} if (typeof syncActiveProfile === 'function') syncActiveProfile(); }
 curLevel = levelOverride || savedLevel();
 const LV = () => LEVELS[curLevel - 1];
 function applyLevel(n) {
@@ -254,7 +254,7 @@ const HEROES = [
 ];
 let heroIdx = 0; try { const s = localStorage.getItem(HERO_KEY); const i = HEROES.findIndex(h => h.id === s); if (i >= 0) heroIdx = i; } catch (_) {}
 const HERO = () => HEROES[heroIdx];
-function setHero(i) { heroIdx = (i + HEROES.length) % HEROES.length; try { localStorage.setItem(HERO_KEY, HERO().id); } catch (_) {} }
+function setHero(i) { heroIdx = (i + HEROES.length) % HEROES.length; try { localStorage.setItem(HERO_KEY, HERO().id); } catch (_) {} if (typeof syncActiveProfile === 'function') syncActiveProfile(); }
 function newGame() {
   const lv = buildLevel();
   g = { mode: g ? 'play' : 'title', t: 0, dist: 0, px: W / 2, py: 540, vx: 0, vy: 0, fuel: FUEL_MAX, cookies: 0, lives: START_LIVES, hp: MAX_HP,
@@ -269,11 +269,274 @@ function newGame() {
 newGame();
 
 
+
+// ---------------------------------------------------------------- v25: Cookie Bank + RPG Upgrades shop (Josh: use the cookies to upgrade your body, weapons, speed etc.)
+const BANK_KEY = 'kr_cookie_bank_v1', UP_KEY = 'kr_upgrades_v1';
+const UP_COSTS = [15, 35, 70, 120, 200], UP_MAX = 5;
+const UPGRADES = [
+  { id: 'body',    name: 'BODY',          sub: '+1 max heart per level',            col: '#ff5a7a', col2: '#ff9ab0' },
+  { id: 'weapons', name: 'WEAPONS',       sub: '+10% damage, faster fire per level', col: '#ffb02e', col2: '#ffe08a' },
+  { id: 'speed',   name: 'SPEED',         sub: '+8% thruster speed per level',       col: '#3fe0ff', col2: '#bff6ff' },
+  { id: 'fuel',    name: 'FUEL TANK',     sub: '10% slower fuel drain per level',    col: '#7dff5a', col2: '#d2ffc2' },
+  { id: 'magnet',  name: 'COOKIE MAGNET', sub: 'Pulls nearby cookies to you',        col: '#c98cff', col2: '#ecd6ff' },
+];
+let cookieBank = 0, upLv = { body: 0, weapons: 0, speed: 0, fuel: 0, magnet: 0 };
+try { const v = parseInt(localStorage.getItem(BANK_KEY) || '0', 10); if (Number.isFinite(v) && v > 0) cookieBank = v; } catch (_) {}
+try { const o = JSON.parse(localStorage.getItem(UP_KEY) || '{}'); if (o && typeof o === 'object') for (const u of UPGRADES) { const n = parseInt(o[u.id], 10); if (Number.isFinite(n)) upLv[u.id] = clamp(n, 0, UP_MAX); } } catch (_) {}
+function saveBank() { try { localStorage.setItem(BANK_KEY, String(cookieBank)); } catch (_) {} if (typeof syncActiveProfile === 'function') syncActiveProfile(); }
+function saveUpgrades() { try { localStorage.setItem(UP_KEY, JSON.stringify(upLv)); } catch (_) {} if (typeof syncActiveProfile === 'function') syncActiveProfile(); }
+const upBody = () => upLv.body, upDmg = () => 1 + .10 * upLv.weapons, upFire = () => 1 + .05 * upLv.weapons, upSpd = () => 1 + .08 * upLv.speed, upFuel = () => 1 - .10 * upLv.fuel, MAGNET_R = [0, 90, 125, 160, 195, 230];
+function bankSync() {   // every cookie gained in a run is banked right away (stolen cookies never un-bank)
+  if (!g) return;
+  if (g.bankSeen === undefined) g.bankSeen = 0;   // new run starts at 0 cookies
+  if (g.cookies > g.bankSeen) { cookieBank += g.cookies - g.bankSeen; saveBank(); }
+  g.bankSeen = g.cookies;
+}
+addEventListener('pagehide', bankSync); document.addEventListener('visibilitychange', () => { if (document.hidden) bankSync(); });
+let shop = null;   // { from: 'title' | 'end', idx, fx: {id: t}, deny: {id: t}, bankPop }
+const SHOP_BACK = { x: 170, y: 724, w: 200, h: 48 };
+function shopCard(i) { return { x: 26, y: 150 + i * 112, w: 488, h: 102 }; }
+function shopBuyRect(i) { const C = shopCard(i); return { x: C.x + C.w - 132, y: C.y + 14, w: 118, h: C.h - 28 }; }
+function openShop(from) { bankSync(); shop = { from, idx: 0, fx: {}, deny: {}, t: 0 }; if (typeof tone === 'function') tone(660, .08, 'triangle', .05); }
+function closeShop() { shop = null; if (typeof tone === 'function') tone(420, .07, 'triangle', .04); }
+const shopWin = () => !!shop && shop.from === 'win';
+const shopCount = () => shopWin() ? 7 : 6;   // win popup: 5 upgrades + PLAY NEXT LEVEL + LEVEL RESULTS
+function shopMove(d) { if (!shop) return; const n = shopCount(); shop.idx = (shop.idx + d + n) % n; if (typeof tone === 'function') tone(520, .05, 'triangle', .04); }
+function sfxUpgrade() { if (typeof tone !== 'function') return; [523, 659, 784, 1046].forEach((f, i) => { tone(f, .12, 'square', .06, null, i * .06); tone(f * 2, .1, 'triangle', .03, null, i * .06); }); }
+function sfxDeny() { if (typeof tone !== 'function') return; tone(160, .16, 'sawtooth', .06, 110); tone(120, .18, 'square', .04, 90, .05); }
+function shopNextLevel() {   // PLAY NEXT LEVEL from the end-of-level upgrade popup
+  shop = null;
+  if (g.mode === 'win' && curLevel < LEVELS.length) { applyLevel(curLevel + 1); saveLevelChoice(curLevel); beginRun(); }
+  else if (g.mode === 'over' || g.mode === 'win') beginRun();
+}
+function shopMenu() { shop = null; newGame(); g.mode = 'title'; }
+function buyUpgrade(i) {
+  if (!shop) return;
+  if (shopWin() && i === 5) { shopNextLevel(); return; }
+  if (i >= UPGRADES.length) { closeShop(); return; }   // BACK, or LEVEL RESULTS on the win popup
+  const u = UPGRADES[i], lv = upLv[u.id];
+  if (lv >= UP_MAX || cookieBank < UP_COSTS[lv]) { shop.deny[u.id] = .4; sfxDeny(); return; }
+  cookieBank -= UP_COSTS[lv]; upLv[u.id] = lv + 1; saveBank(); saveUpgrades();
+  shop.fx[u.id] = .6; shop.bankPop = .5; sfxUpgrade();
+  if (u.id === 'body' && g && g.mode === 'play') g.hp = Math.min(heroMaxHp(), g.hp + 1);
+}
+function magnetPull(dt) {
+  const R = MAGNET_R[upLv.magnet]; if (!R || !g.cookiesList) return;
+  for (const c of g.cookiesList) { if (c.got) continue; const sy = toSy(c.wy); if (sy < -40 || sy > H + 40) continue;
+    const dx = g.px - c.x, dy = g.py - sy, d = Math.hypot(dx, dy);
+    if (d < R && d > 1) { const pull = (260 + 420 * (1 - d / R)) * dt; c.x += dx / d * pull; c.wy -= dy / d * pull; }
+  }
+}
+function drawUpIcon(id, x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = INK;
+  if (id === 'body') {
+    ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(20, -16); ctx.lineTo(18, 6); ctx.quadraticCurveTo(14, 20, 0, 26); ctx.quadraticCurveTo(-14, 20, -18, 6); ctx.lineTo(-20, -16); ctx.closePath();
+    const gr = ctx.createLinearGradient(0, -24, 0, 26); gr.addColorStop(0, '#ff8aa0'); gr.addColorStop(1, '#c4163c'); ctx.fillStyle = gr; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -12); ctx.bezierCurveTo(-12, -22, -18, -6, 0, 10); ctx.bezierCurveTo(18, -6, 12, -22, 0, -12); ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  } else if (id === 'weapons') {
+    for (const dx of [-12, 0, 12]) { ctx.save(); ctx.translate(dx, 0); ctx.shadowColor = '#ffb02e'; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.roundRect(-4, -22 + Math.abs(dx) * .4, 8, 40 - Math.abs(dx) * .6, 4); const gr = ctx.createLinearGradient(-4, 0, 4, 0); gr.addColorStop(0, '#ff7a1a'); gr.addColorStop(.5, '#fff6c0'); gr.addColorStop(1, '#ff7a1a'); ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0; ctx.stroke(); ctx.restore(); }
+  } else if (id === 'speed') {
+    ctx.beginPath(); ctx.moveTo(4, -26); ctx.quadraticCurveTo(20, -10, 12, 12); ctx.lineTo(-6, 12); ctx.quadraticCurveTo(-14, -8, 4, -26); ctx.closePath(); ctx.fillStyle = '#d8dee8'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(3, -8, 5, 0, 6.3); ctx.fillStyle = '#3fe0ff'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6, 12); ctx.lineTo(12, 12); ctx.lineTo(8, 18); ctx.lineTo(-2, 18); ctx.closePath(); ctx.fillStyle = '#6b7280'; ctx.fill(); ctx.stroke();
+    const fl = 8 + Math.sin(t * 30) * 4; ctx.beginPath(); ctx.moveTo(-3, 18); ctx.lineTo(3, 18 + fl); ctx.lineTo(9, 18); ctx.closePath(); ctx.fillStyle = '#ffb02e'; ctx.fill();
+    ctx.strokeStyle = 'rgba(190,246,255,.9)'; ctx.lineWidth = 2.5; for (const yy of [-14, -2, 10]) { ctx.beginPath(); ctx.moveTo(-26, yy); ctx.lineTo(-16, yy); ctx.stroke(); }
+  } else if (id === 'fuel') {
+    ctx.beginPath(); ctx.roundRect(-16, -20, 32, 44, 7); const gr = ctx.createLinearGradient(-16, 0, 16, 0); gr.addColorStop(0, '#2f8a1e'); gr.addColorStop(.5, '#8ef06a'); gr.addColorStop(1, '#2f8a1e'); ctx.fillStyle = gr; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-7, -27, 14, 8, 2); ctx.fillStyle = '#c8ccd4'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff3a0'; ctx.beginPath(); ctx.moveTo(2, -12); ctx.lineTo(-6, 3); ctx.lineTo(0, 3); ctx.lineTo(-2, 14); ctx.lineTo(7, -2); ctx.lineTo(1, -2); ctx.closePath(); ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(0, -2, 20, Math.PI * .0, Math.PI, false); ctx.lineTo(-10, 18); ctx.lineTo(-10, -2); ctx.arc(0, -2, 10, Math.PI, 0, true); ctx.lineTo(10, 18); ctx.lineTo(20, 18); ctx.closePath();
+    ctx.fillStyle = '#d8232a'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e8ecf2'; ctx.fillRect(-20, 12, 10, 8); ctx.fillRect(10, 12, 10, 8); ctx.strokeRect(-20, 12, 10, 8); ctx.strokeRect(10, 12, 10, 8);
+    ctx.save(); ctx.translate(0, 4); ctx.rotate(t * 2); drawCookie(0, 0, 8, 0); ctx.restore();
+  }
+  ctx.restore();
+}
+function drawUpButton(R, label, sel, tt, style) {
+  const pulse = .5 + .5 * Math.sin(tt * 5);
+  ctx.save();
+  ctx.shadowColor = sel ? 'rgba(255,220,110,' + (.55 + .35 * pulse) + ')' : 'rgba(255,190,70,.35)'; ctx.shadowBlur = sel ? 18 : 10;
+  ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 13);
+  const gr = ctx.createLinearGradient(0, R.y, 0, R.y + R.h);
+  if (style === 'back') { gr.addColorStop(0, '#4a2a58'); gr.addColorStop(1, '#24122e'); } else { gr.addColorStop(0, '#ffcf4a'); gr.addColorStop(1, '#d8701a'); }
+  ctx.fillStyle = gr; ctx.fill(); ctx.restore();
+  ctx.lineWidth = sel ? 4 : 3; ctx.strokeStyle = sel ? '#fff3b0' : style === 'back' ? '#d498e8' : '#5a2a08'; ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 13); ctx.stroke();
+  if (style !== 'back') { if (R.w < 160) { drawCookie(R.x + 17, R.y + R.h / 2, 10, tt * .8); outlined(label, R.x + R.w / 2 + 10, R.y + R.h / 2 + 1, 15, '#fff8e0', INK, 'center', 4); }
+  else { drawCookie(R.x + 24, R.y + R.h / 2, 12, tt * .8); outlined(label, R.x + R.w / 2 + 12, R.y + R.h / 2 + 1, R.h > 40 ? 20 : 17, '#fff8e0', INK, 'center', 5); } }
+  else outlined(label, R.x + R.w / 2, R.y + R.h / 2 + 1, 18, '#f4e6ff', INK, 'center', 5);
+}
+const MENU_UP_BTN = { x: 150, y: 736, w: 240, h: 42 };
+const END_UP_BTN = { x: 22, y: 640, w: 134, h: 36 };   // v25: left of MAIN MENU, above the HUD
+const END_BANK = { x: 452, y: 658 };
+function drawBankBadge(x, y, tt, scale = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+  const txt = '' + cookieBank; ctx.font = '900 18px "Arial Black",Impact,sans-serif'; const w = Math.max(92, 52 + ctx.measureText(txt).width + 14);
+  ctx.shadowColor = 'rgba(255,200,80,.55)'; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.roundRect(-w / 2, -17, w, 34, 17); ctx.fillStyle = 'rgba(28,14,34,.92)'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 3; ctx.strokeStyle = '#ffcf4a'; ctx.stroke();
+  drawCookie(-w / 2 + 19, 0, 12, Math.sin(tt * 2) * .3); outlined(txt, -w / 2 + 36, 1, 18, '#ffe6a8', INK, 'left', 4);
+  ctx.restore();
+}
+const WIN_CARD_Y = 196, WIN_CARD_H = 70, WIN_CARD_STEP = 76;
+const WIN_NEXT_BTN = { x: 86, y: 588, w: 368, h: 54 };
+const WIN_RESULTS_BTN = { x: 40, y: 656, w: 222, h: 42 };
+const WIN_MENU_BTN = { x: 278, y: 656, w: 222, h: 42 };
+function winCard(i) { return { x: 26, y: WIN_CARD_Y + i * WIN_CARD_STEP, w: 488, h: WIN_CARD_H }; }
+function drawWinShop() {   // v25: end-of-level upgrade popup, keeps the level-clear title, Mech hero, Rank and PLAY NEXT LEVEL
+  const tt = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tt * 5);
+  for (const k in shop.fx) shop.fx[k] = Math.max(0, shop.fx[k] - 1 / 60);
+  for (const k in shop.deny) shop.deny[k] = Math.max(0, shop.deny[k] - 1 / 60);
+  if (shop.bankPop > 0) shop.bankPop -= 1 / 60;
+  ctx.save();
+  ctx.fillStyle = '#0a0610'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, 60); ctx.rotate(tt * .15); for (let i = 0; i < 18; i++) { ctx.rotate(Math.PI * 2 / 18); ctx.fillStyle = i % 2 ? 'rgba(255,190,60,.10)' : 'rgba(255,120,40,.06)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(420, -40); ctx.lineTo(420, 40); ctx.closePath(); ctx.fill(); } ctx.restore();
+  outlined('BRIDGE REACHED!', W / 2, 40, 36, '#ffd24a', INK, 'center', 9);
+  // mech hero (left) + rank badge (right)
+  const hx = 118, hy = 122;
+  ctx.save(); const hg = ctx.createRadialGradient(hx, hy, 8, hx, hy, 60); hg.addColorStop(0, 'rgba(255,220,100,.42)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, 60, 0, 6.3); ctx.fill();
+  ctx.translate(hx, hy + Math.sin(tt * 3.2) * 3); const hs = HERO().id === 'toby' ? .72 : .9; ctx.scale(hs, hs); drawHeroSprite(Math.sin(tt * 1.4) * .12, Math.sin(tt * 3.2) * 2.2, tt, 0, false); ctx.restore();
+  const rk = computeRunRank(true), rx = 424, ry = 118;
+  ctx.save(); ctx.translate(rx, ry); ctx.shadowColor = rk.color; ctx.shadowBlur = 14 + pulse * 6; ctx.beginPath(); ctx.arc(0, 0, 36, 0, 6.3); ctx.fillStyle = rk.bg; ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 4; ctx.strokeStyle = rk.color; ctx.stroke();
+  outlined('RANK', 0, -48, 12, '#ffe08a', INK, 'center', 4); outlined(rk.letter, 0, 2, 40, rk.color, INK, 'center', 8); outlined(rk.title, 0, 50, 12, rk.rim, INK, 'center', 4); ctx.restore();
+  // centre: upgrades title + bank
+  outlined('UPGRADES', W / 2, 100, 28, '#ffe066', INK, 'center', 7);
+  outlined('SPEND COOKIES!', W / 2, 130, 12, '#f0d8ff', INK, 'center', 3);
+  const pop = shop.bankPop > 0 ? 1 + .18 * Math.sin(shop.bankPop / .5 * Math.PI) : 1; drawBankBadge(W / 2, 174, tt, .9 * pop);
+  for (let i = 0; i < UPGRADES.length; i++) {
+    const u = UPGRADES[i], C = winCard(i), lv = upLv[u.id], sel = shop.idx === i, maxed = lv >= UP_MAX, cost = maxed ? 0 : UP_COSTS[lv], afford = !maxed && cookieBank >= cost;
+    const fx = shop.fx[u.id] || 0, deny = shop.deny[u.id] || 0, shake = deny > 0 ? Math.sin(deny * 60) * 5 * deny / .4 : 0;
+    ctx.save(); ctx.translate(shake, 0);
+    ctx.save(); ctx.shadowColor = sel ? u.col : 'rgba(0,0,0,.6)'; ctx.shadowBlur = sel ? 18 : 6;
+    ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 14);
+    const bg = ctx.createLinearGradient(C.x, C.y, C.x + C.w, C.y + C.h); bg.addColorStop(0, sel ? '#3a2244' : '#26162e'); bg.addColorStop(1, '#140a1a'); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
+    if (fx > 0) { ctx.save(); ctx.globalAlpha = fx / .6 * .55; ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 14); ctx.fillStyle = u.col2; ctx.fill(); ctx.restore(); }
+    ctx.lineWidth = sel ? 4.5 : 3; ctx.strokeStyle = sel ? '#ffe27a' : '#0a0510'; ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 14); ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = u.col; ctx.beginPath(); ctx.roundRect(C.x + 4, C.y + 4, C.w - 8, C.h - 8, 11); ctx.stroke();
+    const ix = C.x + 40, iy = C.y + C.h / 2;
+    ctx.beginPath(); ctx.arc(ix, iy, 28, 0, 6.3); ctx.fillStyle = '#1c0f24'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = u.col; ctx.stroke();
+    drawUpIcon(u.id, ix, iy, (fx > 0 ? 1 + .25 * Math.sin(fx / .6 * Math.PI) : 1) * .78, tt + i);
+    outlined(u.name, C.x + 78, C.y + 24, 19, u.col2, INK, 'left', 5);
+    ctx.font = 'bold 19px "Arial Black", Impact, "DejaVu Sans", sans-serif'; const nw = ctx.measureText(u.name).width;
+    outlined('LV ' + lv + '/' + UP_MAX, C.x + 78 + nw + 12, C.y + 25, 12, '#fff', INK, 'left', 3);
+    outlined(u.sub, C.x + 78, C.y + 48, 11, '#e6dcf0', INK, 'left', 3);
+    for (let k = 0; k < UP_MAX; k++) { const px = C.x + 296 + k * 18, py = C.y + 48; ctx.beginPath(); ctx.roundRect(px, py - 6, 15, 12, 3); ctx.fillStyle = k < lv ? u.col : '#2a2030'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
+    const B = { x: C.x + C.w - 112, y: C.y + 10, w: 100, h: C.h - 20 };
+    ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 11);
+    const bgr = ctx.createLinearGradient(0, B.y, 0, B.y + B.h);
+    if (maxed) { bgr.addColorStop(0, '#6a5a78'); bgr.addColorStop(1, '#3a2c44'); } else if (afford) { bgr.addColorStop(0, '#6ee06a'); bgr.addColorStop(1, '#1f8a2c'); } else { bgr.addColorStop(0, '#5a4a50'); bgr.addColorStop(1, '#33262c'); }
+    ctx.fillStyle = bgr; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = sel ? '#fff3b0' : INK; ctx.stroke();
+    if (maxed) outlined('MAX', B.x + B.w / 2, B.y + B.h / 2 + 1, 20, '#ffe27a', INK, 'center', 5);
+    else { drawCookie(B.x + 24, B.y + 18, 10, 0); outlined('' + cost, B.x + 40, B.y + 19, 19, afford ? '#fff8d0' : '#c8b8b0', INK, 'left', 5); outlined(afford ? 'UPGRADE' : 'NEED MORE', B.x + B.w / 2, B.y + B.h - 13, 11, afford ? '#fff' : '#d8a0a0', INK, 'center', 3); }
+    if (fx > 0) { const k = 1 - fx / .6; outlined('UPGRADED!', C.x + 300, C.y + 50 - k * 10, 14, '#fff6b0', INK, 'center', 4); }
+    ctx.restore();
+  }
+  // PLAY NEXT LEVEL (same look as the win screen)
+  const B = WIN_NEXT_BTN, hasNext = curLevel < LEVELS.length, selN = shop.idx === 5;
+  ctx.save(); ctx.shadowColor = hasNext ? 'rgba(90,255,130,' + (.45 + .35 * pulse) + ')' : 'rgba(255,200,80,' + (.4 + .3 * pulse) + ')'; ctx.shadowBlur = selN ? 24 : 16;
+  ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16); const ng = ctx.createLinearGradient(0, B.y, 0, B.y + B.h);
+  if (hasNext) { ng.addColorStop(0, '#5ae064'); ng.addColorStop(1, '#1d8a32'); } else { ng.addColorStop(0, '#ffd86a'); ng.addColorStop(1, '#e07a1a'); }
+  ctx.fillStyle = ng; ctx.fill(); ctx.restore();
+  ctx.lineWidth = selN ? 6 : 4; ctx.strokeStyle = selN ? '#fff3b0' : '#ffe88a'; ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16); ctx.stroke();
+  outlined(hasNext ? 'PLAY NEXT LEVEL  ▶' : 'FLY AGAIN  ▶', B.x + B.w / 2, B.y + B.h / 2 + 1, 22, '#fff', INK, 'center', 6);
+  for (const [R, label, idx] of [[WIN_RESULTS_BTN, 'LEVEL RESULTS', 6], [WIN_MENU_BTN, 'MAIN MENU', -1]]) {
+    const sel = shop.idx === idx; ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 12); ctx.fillStyle = '#2a1828'; ctx.fill();
+    ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff3b0' : '#d498e8'; ctx.stroke();
+    outlined(label, R.x + R.w / 2, R.y + R.h / 2 + 1, 16, '#f4e6ff', INK, 'center', 4);
+  }
+  if (!isTouchLayout()) outlined('ARROWS move    ENTER select    ESC level results', W / 2, 730, 11, '#b8a8cc', '#09040e', 'center', 3);
+  ctx.restore();
+}
+function drawShop(dt) {
+  if (!shop) return;
+  if (shop.from === 'win') { drawWinShop(); return; }
+  const tt = performance.now() / 1000; shop.t += dt;
+  for (const k in shop.fx) shop.fx[k] = Math.max(0, shop.fx[k] - dt);
+  for (const k in shop.deny) shop.deny[k] = Math.max(0, shop.deny[k] - dt);
+  if (shop.bankPop > 0) shop.bankPop -= dt;
+  ctx.save();
+  ctx.fillStyle = '#0a0610'; ctx.fillRect(0, 0, W, H);
+  // comic sunburst behind the title
+  ctx.save(); ctx.translate(W / 2, 62); ctx.rotate(tt * .15); for (let i = 0; i < 18; i++) { ctx.rotate(Math.PI * 2 / 18); ctx.fillStyle = i % 2 ? 'rgba(255,190,60,.10)' : 'rgba(255,120,40,.06)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(420, -40); ctx.lineTo(420, 40); ctx.closePath(); ctx.fill(); } ctx.restore();
+  outlined('UPGRADES', W / 2, 56, 44, '#ffd84a', INK, 'center', 10);
+  drawProfileBadge(W - 20, 26, tt, false, true);
+  outlined('SPEND YOUR COOKIES TO POWER UP', W / 2, 92, 14, '#f0d8ff', INK, 'center', 4);
+  ctx.save(); const pop = shop.bankPop > 0 ? 1 + .18 * Math.sin(shop.bankPop / .5 * Math.PI) : 1; drawBankBadge(W / 2, 122, tt, 1.05 * pop); ctx.restore();
+  outlined('COOKIE BANK', W / 2 - 118, 122, 12, '#e8d0a0', INK, 'right', 3);
+  for (let i = 0; i < UPGRADES.length; i++) {
+    const u = UPGRADES[i], C = shopCard(i), lv = upLv[u.id], sel = shop.idx === i, maxed = lv >= UP_MAX, cost = maxed ? 0 : UP_COSTS[lv], afford = !maxed && cookieBank >= cost;
+    const fx = shop.fx[u.id] || 0, deny = shop.deny[u.id] || 0, shake = deny > 0 ? Math.sin(deny * 60) * 5 * deny / .4 : 0;
+    ctx.save(); ctx.translate(shake, 0);
+    ctx.save(); ctx.shadowColor = sel ? u.col : 'rgba(0,0,0,.6)'; ctx.shadowBlur = sel ? 20 : 8;
+    ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 16);
+    const bg = ctx.createLinearGradient(C.x, C.y, C.x + C.w, C.y + C.h); bg.addColorStop(0, sel ? '#3a2244' : '#26162e'); bg.addColorStop(1, '#140a1a'); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
+    if (fx > 0) { ctx.save(); ctx.globalAlpha = fx / .6 * .55; ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 16); ctx.fillStyle = u.col2; ctx.fill(); ctx.restore(); }
+    ctx.lineWidth = sel ? 5 : 3.5; ctx.strokeStyle = sel ? '#ffe27a' : '#0a0510'; ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 16); ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = u.col; ctx.beginPath(); ctx.roundRect(C.x + 5, C.y + 5, C.w - 10, C.h - 10, 12); ctx.stroke();
+    // icon medallion
+    const ix = C.x + 52, iy = C.y + C.h / 2;
+    ctx.beginPath(); ctx.arc(ix, iy, 38, 0, 6.3); const mg = ctx.createRadialGradient(ix, iy, 4, ix, iy, 38); mg.addColorStop(0, 'rgba(255,255,255,.18)'); mg.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = '#1c0f24'; ctx.fill(); ctx.fillStyle = mg; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = u.col; ctx.stroke();
+    const bump = fx > 0 ? 1 + .25 * Math.sin(fx / .6 * Math.PI) : 1;
+    drawUpIcon(u.id, ix, iy, 1.05 * bump, tt + i);
+    outlined(u.name, C.x + 102, C.y + 28, 22, u.col2, INK, 'left', 6);
+    ctx.font = 'bold 22px "Arial Black", Impact, "DejaVu Sans", sans-serif'; const nw_ = ctx.measureText(u.name).width; outlined('LV ' + lv + '/' + UP_MAX, C.x + 102 + nw_ + 14, C.y + 29, 13, '#fff', INK, 'left', 4);
+    outlined(u.sub, C.x + 102, C.y + 52, 12, '#e6dcf0', INK, 'left', 3);
+    // tier pips
+    for (let k = 0; k < UP_MAX; k++) { const px = C.x + 104 + k * 26, py = C.y + 78; ctx.beginPath(); ctx.roundRect(px, py - 7, 20, 14, 4); ctx.fillStyle = k < lv ? u.col : '#2a2030'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); if (k < lv) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(px + 3, py - 5, 14, 3); } }
+    // buy badge
+    const B = shopBuyRect(i);
+    ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 12);
+    const bgr = ctx.createLinearGradient(0, B.y, 0, B.y + B.h);
+    if (maxed) { bgr.addColorStop(0, '#6a5a78'); bgr.addColorStop(1, '#3a2c44'); }
+    else if (afford) { bgr.addColorStop(0, '#6ee06a'); bgr.addColorStop(1, '#1f8a2c'); }
+    else { bgr.addColorStop(0, '#5a4a50'); bgr.addColorStop(1, '#33262c'); }
+    ctx.fillStyle = bgr; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = sel ? '#fff3b0' : INK; ctx.stroke();
+    if (maxed) outlined('MAX', B.x + B.w / 2, B.y + B.h / 2 + 1, 22, '#ffe27a', INK, 'center', 6);
+    else {
+      drawCookie(B.x + 24, B.y + 26, 12, 0); outlined('' + cost, B.x + 42, B.y + 27, 22, afford ? '#fff8d0' : '#c8b8b0', INK, 'left', 5);
+      outlined(afford ? 'UPGRADE' : 'NEED MORE', B.x + B.w / 2, B.y + B.h - 18, 12, afford ? '#ffffff' : '#d8a0a0', INK, 'center', 3);
+    }
+    if (fx > 0) { const k = 1 - fx / .6; for (let s = 0; s < 8; s++) { const a = s / 8 * Math.PI * 2 + i, rr = 20 + k * 60; ctx.globalAlpha = 1 - k; ctx.fillStyle = s % 2 ? '#fff6b0' : u.col; ctx.beginPath(); ctx.arc(ix + Math.cos(a) * rr, iy + Math.sin(a) * rr, 4 * (1 - k) + 1, 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1;
+      outlined('UPGRADED!', C.x + 240, C.y + 28 - k * 14, 16, '#fff6b0', INK, 'center', 4); }
+    ctx.restore();
+  }
+  drawUpButton(SHOP_BACK, 'BACK', shop.idx === 5, tt, 'back');
+  if (!isTouchLayout()) outlined('ARROWS move    ENTER buy    ESC back', W / 2, 788, 11, '#b8a8cc', '#09040e', 'center', 3);
+  ctx.restore();
+}
+function shopTap(p) {
+  if (!shop) return;
+  if (shop.from === 'win') {
+    if (inRect(p, WIN_NEXT_BTN)) { shopNextLevel(); return; }
+    if (inRect(p, WIN_RESULTS_BTN)) { closeShop(); return; }
+    if (inRect(p, WIN_MENU_BTN)) { shopMenu(); return; }
+    for (let i = 0; i < UPGRADES.length; i++) if (inRect(p, winCard(i))) { shop.idx = i; buyUpgrade(i); return; }
+    return;
+  }
+  if (inRect(p, SHOP_BACK)) { closeShop(); return; }
+  for (let i = 0; i < UPGRADES.length; i++) if (inRect(p, shopCard(i))) { shop.idx = i; buyUpgrade(i); return; }
+}
+function drawArmorTrim(x, y, t) {   // v25 BODY upgrade: armor plates + glow trim on the hero at higher tiers
+  const lv = upLv.body; if (lv < 2) return;
+  ctx.save(); ctx.translate(x, y);
+  const a = .35 + .12 * lv / UP_MAX + .08 * Math.sin(t * 4);
+  ctx.strokeStyle = 'rgba(120,220,255,' + a + ')'; ctx.lineWidth = 2 + lv * .6; ctx.shadowColor = '#7fe0ff'; ctx.shadowBlur = 6 + lv * 2;
+  ctx.beginPath(); ctx.ellipse(0, 6, 30 + lv, 24 + lv * .6, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+  ctx.shadowBlur = 0;
+  for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * 27, 4); ctx.rotate(sx * .35); ctx.beginPath(); ctx.roundRect(-6, -12, 12, 24, 4); const gr = ctx.createLinearGradient(-6, 0, 6, 0); gr.addColorStop(0, '#8a94a6'); gr.addColorStop(.5, '#e6ecf5'); gr.addColorStop(1, '#6a7486'); ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = '#3a4050'; for (const yy of [-7, 7]) { ctx.beginPath(); ctx.arc(0, yy, 1.6, 0, 6.3); ctx.fill(); } ctx.restore(); }
+  if (lv >= 4) { ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-12, -30); ctx.lineTo(0, -36); ctx.lineTo(12, -30); ctx.stroke(); }
+  ctx.restore();
+}
+
 // ---- v17: Simplified Main Menu + Subscreens (HEROES, LEVELS, HOW TO PLAY, OPTIONS)
 const MENU_BTN = { lvl: { x: 26, y: 668, w: 236, h: 38 }, hero: { x: 278, y: 668, w: 236, h: 38 } };
 const BACK_BTN = { x: 20, y: 20, w: 96, h: 36 };
 const MAIN_MENU_ITEMS = [
-  { id: 'start',   label: 'START GAME' },
+  { id: 'continue', label: 'CONTINUE' },   // v25: CONTINUE / NEW GAME replace START GAME
+  { id: 'newgame',  label: 'NEW GAME' },
   { id: 'heroes',  label: 'SELECT HERO' },
   { id: 'levels',  label: 'SELECT LEVEL' },
   { id: 'howto',   label: 'HOW TO PLAY' },
@@ -288,14 +551,301 @@ const OPTIONS_ITEMS = [
 ];
 const inRect = (p, R) => p.x > R.x && p.x < R.x + R.w && p.y > R.y && p.y < R.y + R.h;
 let menu = null, menuIdx = 0, titleIdx = 0;
-function mainMenuCell(i) { return { x: 70, y: 436 + i * 50, w: 400, h: 44 }; }   // v19: nudged down to make room for the hero squad showcase
+function mainMenuCell(i) {   // v25: CONTINUE | NEW GAME side by side on the top row, then the stacked list
+  if (i === 0) return { x: 46, y: 430, w: 216, h: 46 };
+  if (i === 1) return { x: 278, y: 430, w: 216, h: 46 };
+  return { x: 70, y: 484 + (i - 2) * 48, w: 400, h: 42 };
+}   // v19: nudged down to make room for the hero squad showcase
 function optionCell(i) { return { x: 54, y: 140 + i * 102, w: 432, h: 82 }; }
-function titleMove(d) { titleIdx = (titleIdx + d + MAIN_MENU_ITEMS.length) % MAIN_MENU_ITEMS.length; if (typeof tone === 'function') tone(520, .05, 'triangle', .04); }
+// ---------------------------------------------------------------- v25: 5 save profile slots with custom usernames (Josh)
+const PROF_KEY = 'kr_profiles_v1', PROF_ACTIVE_KEY = 'kr_active_profile_v1';
+let profiles = [null, null, null, null, null], activeProf = -1, profLoading = false;
+function cleanProfile(o) {
+  if (!o || typeof o !== 'object') return null;
+  const ups = { body: 0, weapons: 0, speed: 0, fuel: 0, magnet: 0 };
+  if (o.upgrades && typeof o.upgrades === 'object') for (const u of UPGRADES) { const n = parseInt(o.upgrades[u.id], 10); if (Number.isFinite(n)) ups[u.id] = clamp(n, 0, UP_MAX); }
+  const lv = parseInt(o.level, 10), lm = parseInt(o.levelMax, 10), bk = parseInt(o.bank, 10);
+  const hero = HEROES.some(h => h.id === o.hero) ? o.hero : 'kevin';
+  let name = typeof o.name === 'string' ? o.name.replace(/[<>]/g, '').trim().slice(0, 16) : '';
+  if (!name) name = 'PILOT';
+  return { name, hero, level: Number.isFinite(lv) ? clamp(lv, 1, LEVELS.length) : 1, levelMax: Number.isFinite(lm) ? clamp(lm, 1, LEVELS.length) : 1, bank: Number.isFinite(bk) && bk > 0 ? bk : 0, upgrades: ups, updatedAt: +o.updatedAt || Date.now() };
+}
+function saveProfiles() { try { localStorage.setItem(PROF_KEY, JSON.stringify(profiles)); localStorage.setItem(PROF_ACTIVE_KEY, String(activeProf)); } catch (_) {} }
+function syncActiveProfile() {
+  if (profLoading || activeProf < 0 || !profiles[activeProf]) return;
+  const P = profiles[activeProf];
+  P.hero = HERO().id; P.bank = cookieBank; P.upgrades = { ...upLv };
+  P.level = savedLevel(); P.levelMax = Math.max(highestLevel(), P.level); P.updatedAt = Date.now();
+  saveProfiles();
+}
+(function loadProfiles() {
+  let had = false;
+  try { const raw = localStorage.getItem(PROF_KEY); if (raw) { const a = JSON.parse(raw); if (Array.isArray(a)) { had = true; for (let i = 0; i < 5; i++) profiles[i] = cleanProfile(a[i]); } } } catch (_) {}
+  try { const n = parseInt(localStorage.getItem(PROF_ACTIVE_KEY) || '-1', 10); if (Number.isFinite(n) && n >= 0 && n < 5 && profiles[n]) activeProf = n; } catch (_) {}
+  if (!had) {   // migrate an existing single save (pre-profile v25 preview) into Slot 1
+    let legacy = false;
+    try { legacy = (parseInt(localStorage.getItem(BANK_KEY) || '0', 10) > 0) || (parseInt(localStorage.getItem(LV_MAX_KEY) || '1', 10) > 1) || UPGRADES.some(u => upLv[u.id] > 0); } catch (_) {}
+    if (legacy) { profiles[0] = { name: 'PILOT 1', hero: HERO().id, level: 1, levelMax: 1, bank: cookieBank, upgrades: { ...upLv }, updatedAt: Date.now() }; activeProf = 0; }
+  }
+  if (activeProf < 0) { const f = profiles.findIndex(p => p); activeProf = f; }
+  if (activeProf >= 0) applyProfile(activeProf, true);
+  saveProfiles();
+})();
+function applyProfile(i, boot) {
+  const P = profiles[i]; if (!P) return;
+  profLoading = true; activeProf = i;
+  cookieBank = P.bank; upLv = { ...P.upgrades };
+  try { localStorage.setItem(LV_KEY, String(P.level)); localStorage.setItem(LV_MAX_KEY, String(Math.max(P.levelMax, P.level))); } catch (_) {}
+  const hi = HEROES.findIndex(h => h.id === P.hero); heroIdx = hi >= 0 ? hi : 0;
+  try { localStorage.setItem(HERO_KEY, HERO().id); } catch (_) {}
+  saveBank(); saveUpgrades();
+  applyLevel(clamp(P.level, 1, LEVELS.length));
+  profLoading = false; saveProfiles();
+  if (!boot && g && g.mode === 'title') { newGame(); g.mode = 'title'; }
+}
+function anyProfile() { return profiles.some(p => p); }
+function firstEmptySlot() { return profiles.findIndex(p => !p); }
+function profileUpCount(P) { let n = 0; for (const u of UPGRADES) n += P.upgrades[u.id] || 0; return n; }
+// profile screens: prof = null | { view: 'continue' | 'new', idx, confirm: null | { kind: 'del' | 'overwrite', slot, sel }, name: null | { slot } }
+let prof = null, newSlot = -1, pendingName = '';
+function openProfiles(view) { prof = { view, idx: 0, confirm: null, name: null }; if (view === 'continue') { const a = profiles.findIndex(p => p); prof.idx = activeProf >= 0 ? activeProf : Math.max(0, a); } else { const e = firstEmptySlot(); prof.idx = e >= 0 ? e : 0; } tone(660, .08, 'triangle', .05); }
+function closeProfiles() { hideNameInput(); prof = null; tone(420, .07, 'triangle', .04); }
+function profSlotRect(i) { return { x: 30, y: 118 + i * 118, w: 480, h: 108 }; }
+function profDelRect(i) { const C = profSlotRect(i); return { x: C.x + C.w - 70, y: C.y + C.h - 42, w: 58, h: 32 }; }
+const PROF_BACK = { x: 20, y: 20, w: 96, h: 36 };
+const PC_YES = { x: 92, y: 420, w: 160, h: 56 }, PC_CANCEL = { x: 288, y: 420, w: 160, h: 56 };
+// username HTML input overlay
+const nameInput = document.createElement('input');
+nameInput.id = 'krName'; nameInput.maxLength = 16; nameInput.autocomplete = 'off'; nameInput.spellcheck = false; nameInput.setAttribute('aria-label', 'Username');
+nameInput.style.cssText = 'position:fixed;display:none;z-index:50;box-sizing:border-box;text-align:center;font:900 26px "Arial Black",Impact,sans-serif;color:#fff6d0;background:#1a0e22;border:4px solid #ffe08a;border-radius:14px;outline:none;text-transform:uppercase;letter-spacing:1px;';
+document.body.appendChild(nameInput);
+const NAME_BOX = { x: 90, y: 300, w: 360, h: 64 };
+const NAME_NEXT = { x: 150, y: 400, w: 240, h: 58 };
+function placeNameInput() {
+  if (nameInput.style.display === 'none') return;
+  const r = cv.getBoundingClientRect(), s = r.width / W;
+  nameInput.style.left = (r.left + NAME_BOX.x * s) + 'px'; nameInput.style.top = (r.top + NAME_BOX.y * s) + 'px';
+  nameInput.style.width = (NAME_BOX.w * s) + 'px'; nameInput.style.height = (NAME_BOX.h * s) + 'px'; nameInput.style.fontSize = Math.max(14, 26 * s) + 'px';
+}
+addEventListener('resize', () => setTimeout(placeNameInput, 50));
+function showNameInput(slot) {
+  prof.name = { slot }; nameInput.value = ''; nameInput.placeholder = 'PILOT ' + (slot + 1);
+  nameInput.style.display = 'block'; placeNameInput();
+  setTimeout(() => { try { nameInput.focus({ preventScroll: true }); } catch (_) {} placeNameInput(); }, 30);
+}
+function hideNameInput() { nameInput.style.display = 'none'; try { nameInput.blur(); } catch (_) {} }
+function nameTyping() { return document.activeElement === nameInput; }
+function submitName() {
+  if (!prof || !prof.name) return;
+  const slot = prof.name.slot; let nm = (nameInput.value || '').replace(/[<>]/g, '').trim().slice(0, 16).toUpperCase();
+  if (!nm) nm = 'PILOT ' + (slot + 1);
+  pendingName = nm; newSlot = slot; hideNameInput(); prof = null;
+  menu = 'heroes'; menuIdx = heroIdx; heroNewGame = true; tone(740, .07, 'triangle', .05);
+}
+nameInput.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); submitName(); } else if (e.key === 'Escape') { e.preventDefault(); hideNameInput(); prof.name = null; } });
+nameInput.addEventListener('pointerdown', e => e.stopPropagation());
+function chooseSlotForNew(i) {
+  if (profiles[i]) { prof.confirm = { kind: 'overwrite', slot: i, sel: 1 }; tone(520, .08, 'triangle', .05); return; }
+  showNameInput(i);
+}
+function pickContinueSlot(i) {
+  if (!profiles[i]) { prof.view = 'new'; chooseSlotForNew(i); return; }   // empty slot -> create a profile there
+  applyProfile(i);
+  prof = null;
+  const lv = clamp(savedLevel(), 1, LEVELS.length); applyLevel(lv);
+  if (!howtoSeen()) openHowTo('title', true); else beginRun();
+}
+function profConfirmAnswer(yes) {
+  const c = prof && prof.confirm; if (!c) return;
+  prof.confirm = null;
+  if (!yes) { tone(420, .07, 'triangle', .04); return; }
+  if (c.kind === 'del') {
+    profiles[c.slot] = null;
+    if (activeProf === c.slot) { activeProf = -1; const f = profiles.findIndex(p => p); if (f >= 0) applyProfile(f); else { cookieBank = 0; saveBank(); for (const u of UPGRADES) upLv[u.id] = 0; saveUpgrades(); try { localStorage.setItem(LV_KEY, '1'); localStorage.setItem(LV_MAX_KEY, '1'); } catch (_) {} applyLevel(1); } }
+    saveProfiles(); tone(300, .12, 'square', .05);
+    if (!anyProfile() && prof.view === 'continue') prof = null;
+  } else if (c.kind === 'overwrite') { showNameInput(c.slot); }
+}
+function profMove(d) { if (!prof) return; prof.idx = (prof.idx + d + 5) % 5; tone(520, .05, 'triangle', .04); }
+function profPick(i) { if (prof.view === 'continue') pickContinueSlot(i); else chooseSlotForNew(i); }
+function drawProfHero(heroId, x, y, s, tt) {
+  const save = heroIdx, hi = HEROES.findIndex(h => h.id === heroId); heroIdx = hi >= 0 ? hi : 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); drawHeroSprite(0, 0, tt, 0, false); ctx.restore(); heroIdx = save;
+}
+function drawProfiles() {
+  if (!prof) return;
+  const tt = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tt * 5);
+  ctx.save(); ctx.fillStyle = '#0e0a08'; ctx.fillRect(0, 0, W, H);
+  drawBackBtn();
+  if (prof.name) {
+    outlined('NEW GAME', W / 2 + 20, 42, 34, '#ffe08a', INK, 'center', 8);
+    outlined('SLOT ' + (prof.name.slot + 1) + '  -  ENTER YOUR USERNAME', W / 2, 200, 20, '#fff', INK, 'center', 5);
+    outlined('Up to 16 letters', W / 2, 236, 13, '#d8c8dc', INK, 'center', 3);
+    drawCookie(W / 2, 270, 14, 0);
+    placeNameInput();
+    const B = NAME_NEXT; ctx.save(); ctx.shadowColor = 'rgba(90,255,130,' + (.45 + .35 * pulse) + ')'; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16); const bg = ctx.createLinearGradient(0, B.y, 0, B.y + B.h); bg.addColorStop(0, '#5ae064'); bg.addColorStop(1, '#1d8a32'); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#ffe88a'; ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16); ctx.stroke();
+    outlined('NEXT: PICK HERO  ▶', B.x + B.w / 2, B.y + B.h / 2 + 1, 20, '#fff', INK, 'center', 6);
+    outlined('Leave it blank for PILOT ' + (prof.name.slot + 1), W / 2, 490, 13, '#d8c8dc', INK, 'center', 3);
+    ctx.restore(); return;
+  }
+  outlined(prof.view === 'continue' ? 'SAVE PROFILES' : 'NEW GAME: PICK A SLOT', W / 2, 76, prof.view === 'continue' ? 34 : 28, '#ffe08a', INK, 'center', 8);
+  outlined(prof.view === 'continue' ? 'Pick a profile to continue its campaign' : 'Each slot is its own pilot, hero and campaign', W / 2, 103, 14, '#fff', INK, 'center', 4);
+  for (let i = 0; i < 5; i++) {
+    const C = profSlotRect(i), P = profiles[i], sel = i === prof.idx, act = i === activeProf && P;
+    ctx.save(); if (sel) { ctx.shadowColor = 'rgba(255,220,110,.6)'; ctx.shadowBlur = 16; }
+    ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 16);
+    const bg = ctx.createLinearGradient(C.x, C.y, C.x + C.w, C.y + C.h);
+    if (P) { bg.addColorStop(0, act ? '#3a5a2a' : '#3a2414'); bg.addColorStop(1, '#1c0f0a'); } else { bg.addColorStop(0, '#241a2a'); bg.addColorStop(1, '#140c18'); }
+    ctx.fillStyle = bg; ctx.fill(); ctx.restore();
+    ctx.lineWidth = sel ? 6 : 3; ctx.strokeStyle = sel ? '#ffe08a' : P ? INK : '#6a5a78'; ctx.stroke();
+    outlined('SLOT ' + (i + 1), C.x + 16, C.y + 16, 11, '#d8c8dc', INK, 'left', 3);
+    if (P) {
+      const hx = C.x + 70, hy = C.y + C.h / 2 + 6;
+      ctx.beginPath(); ctx.arc(hx, hy, 40, 0, 6.3); ctx.fillStyle = 'rgba(255,220,120,.14)'; ctx.fill();
+      drawProfHero(P.hero, hx, hy, .62, tt);
+      { let fs = 24; ctx.save(); for (; fs > 12; fs--) { ctx.font = 'bold ' + fs + 'px "Arial Black", Impact, "DejaVu Sans", sans-serif'; if (ctx.measureText(P.name).width <= C.w - 124 - 186) break; } ctx.restore(); outlined(P.name, C.x + 124, C.y + 36, fs, '#ffe066', INK, 'left', Math.max(3, fs / 4)); }
+      const hn = (HEROES.find(h => h.id === P.hero) || HEROES[0]).name;
+      outlined(hn, C.x + 124, C.y + 64, 14, '#fff', INK, 'left', 4);
+      outlined('LV ' + P.level + '   UPGRADES ' + profileUpCount(P) + '/25', C.x + 124, C.y + 88, 13, '#bff6ff', INK, 'left', 3);
+      drawCookie(C.x + C.w - 128, C.y + 32, 12, 0); outlined('' + P.bank, C.x + C.w - 110, C.y + 33, 18, '#ffe6a8', INK, 'left', 4);
+      if (act) outlined('ACTIVE', C.x + C.w - 46, C.y + 14, 10, '#9bff8a', INK, 'center', 3);
+      if (prof.view === 'continue') { const D = profDelRect(i); ctx.beginPath(); ctx.roundRect(D.x, D.y, D.w, D.h, 9); ctx.fillStyle = '#5a1a1a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ff9a8a'; ctx.stroke(); outlined('DEL', D.x + D.w / 2, D.y + D.h / 2 + 1, 13, '#ffd0c8', INK, 'center', 3); }
+      else outlined('OVERWRITE', C.x + C.w - 60, C.y + C.h - 22, 11, '#ffb08a', INK, 'center', 3);
+    } else {
+      ctx.save(); ctx.setLineDash([8, 6]); ctx.lineWidth = 3; ctx.strokeStyle = '#8a7a98'; ctx.beginPath(); ctx.arc(C.x + 70, C.y + C.h / 2 + 4, 30, 0, 6.3); ctx.stroke(); ctx.restore();
+      outlined('+', C.x + 70, C.y + C.h / 2 + 4, 34, '#b8a8cc', INK, 'center', 5);
+      outlined('EMPTY SLOT', C.x + 124, C.y + C.h / 2 - 6, 22, '#b8a8cc', INK, 'left', 5);
+      outlined(prof.view === 'continue' ? 'Tap to create a new profile here' : 'Tap to start a new campaign here', C.x + 124, C.y + C.h / 2 + 22, 12, '#9a8aa8', INK, 'left', 3);
+    }
+  }
+  outlined('ARROWS / STICK pick    ENTER / TAP choose    ESC back', W / 2, 740, 13, '#ffe08a', INK, 'center', 4);
+  if (prof.confirm) {
+    const c = prof.confirm;
+    ctx.fillStyle = 'rgba(6,3,10,.78)'; ctx.fillRect(0, 0, W, H);
+    const X = 56, Y = 270, Wd = 428, Ht = 236;
+    ctx.beginPath(); ctx.roundRect(X, Y, Wd, Ht, 22); ctx.fillStyle = '#2a1830'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#ffe08a'; ctx.stroke();
+    outlined(c.kind === 'del' ? 'DELETE PROFILE?' : 'OVERWRITE SLOT?', W / 2, Y + 60, 30, '#ffd84a', INK, 'center', 8);
+    const P = profiles[c.slot];
+    outlined((P ? P.name : '') + '  -  SLOT ' + (c.slot + 1) + ' will be erased', W / 2, Y + 104, 15, '#ffd0d0', INK, 'center', 4);
+    for (const [R, label, idx, yes] of [[PC_YES, 'YES', 0, true], [PC_CANCEL, 'CANCEL', 1, false]]) {
+      const s2 = c.sel === idx; ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 14);
+      const b2 = ctx.createLinearGradient(0, R.y, 0, R.y + R.h);
+      if (yes) { b2.addColorStop(0, '#ff8a5a'); b2.addColorStop(1, '#c4301a'); } else { b2.addColorStop(0, '#5ae064'); b2.addColorStop(1, '#1d8a32'); }
+      ctx.fillStyle = b2; ctx.fill(); ctx.lineWidth = s2 ? 5 : 3; ctx.strokeStyle = s2 ? '#fff6c0' : INK; ctx.stroke();
+      outlined(label, R.x + R.w / 2, R.y + R.h / 2 + 1, 22, '#fff', INK, 'center', 6);
+    }
+  }
+  ctx.restore();
+}
+function profTap(p) {
+  if (!prof) return;
+  if (prof.confirm) { const c = prof.confirm; if (inRect(p, PC_YES)) profConfirmAnswer(true); else if (inRect(p, PC_CANCEL)) profConfirmAnswer(false); return; }
+  if (prof.name) { if (inRect(p, NAME_NEXT)) { submitName(); return; } if (inRect(p, PROF_BACK)) { hideNameInput(); prof.name = null; } return; }
+  if (inRect(p, PROF_BACK)) { closeProfiles(); return; }
+  for (let i = 0; i < 5; i++) {
+    if (prof.view === 'continue' && profiles[i] && inRect(p, profDelRect(i))) { prof.idx = i; prof.confirm = { kind: 'del', slot: i, sel: 1 }; return; }
+    if (inRect(p, profSlotRect(i))) { prof.idx = i; profPick(i); return; }
+  }
+}
+function profKey(k, a) {   // returns true if handled
+  if (!prof) return false;
+  if (prof.confirm) { const c = prof.confirm; if (k === 'escape') profConfirmAnswer(false); else if (a === 'left' || a === 'right') c.sel = 1 - c.sel; else if (k === 'enter' || a === 'fire') profConfirmAnswer(c.sel === 0); return true; }
+  if (prof.name) { if (k === 'escape') { hideNameInput(); prof.name = null; } else if (k === 'enter') submitName(); return true; }
+  if (k === 'escape') { closeProfiles(); return true; }
+  if (a === 'up') profMove(-1); else if (a === 'down') profMove(1);
+  else if (k === 'delete' || k === 'backspace' || k === 'x') { if (prof.view === 'continue' && profiles[prof.idx]) prof.confirm = { kind: 'del', slot: prof.idx, sel: 1 }; }
+  else if (k === 'enter' || a === 'fire') profPick(prof.idx);
+  return true;
+}
+function profPad(n) {
+  if (!prof) return;
+  if (prof.confirm) { const c = prof.confirm; if (n === 'back') profConfirmAnswer(false); else if (n === 'left' || n === 'right') c.sel = 1 - c.sel; else if (n === 'confirm') profConfirmAnswer(c.sel === 0); return; }
+  if (prof.name) { if (n === 'back') { hideNameInput(); prof.name = null; } else if (n === 'confirm' || n === 'start') submitName(); return; }
+  if (n === 'back') { closeProfiles(); return; }
+  if (n === 'up') profMove(-1); else if (n === 'down') profMove(1);
+  else if (n === 'square' || n === 'triangle') { if (prof.view === 'continue' && profiles[prof.idx]) prof.confirm = { kind: 'del', slot: prof.idx, sel: 1 }; }
+  else if (n === 'confirm') profPick(prof.idx);
+}
+function drawProfileBadge(cx, y, tt, withBank, right) {
+  if (activeProf < 0 || !profiles[activeProf]) return;
+  const P = profiles[activeProf];
+  const hn = (HEROES.find(h => h.id === P.hero) || HEROES[0]).name;
+  const txt = P.name + '  •  ' + hn + (withBank ? '  •  ' + P.bank + ' COOKIES' : '');
+  ctx.save(); ctx.font = '900 13px "Arial Black",Impact,sans-serif'; const w0 = Math.min(330, ctx.measureText(txt).width + 52); ctx.restore();
+  if (right) cx = cx - w0 / 2;
+  ctx.save(); ctx.font = '900 13px "Arial Black",Impact,sans-serif'; const w = Math.min(500, ctx.measureText(txt).width + 52);
+  ctx.beginPath(); ctx.roundRect(cx - w / 2, y - 14, w, 28, 14); ctx.fillStyle = 'rgba(28,14,34,.9)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#c8a0ff'; ctx.stroke();
+  drawProfHero(P.hero, cx - w / 2 + 18, y, .2, tt);
+  outlined(txt, cx - w / 2 + 34, y + 1, 13, '#ecd6ff', INK, 'left', 3);
+  ctx.restore();
+}
+// ---- v25: CONTINUE / NEW GAME flow
+let heroNewGame = false, ngConfirm = null, ngSel = 1, titleFocusInit = false;
+const NG_YES = { x: 92, y: 420, w: 160, h: 56 }, NG_CANCEL = { x: 288, y: 420, w: 160, h: 56 };
+function hasSave() { return anyProfile(); }   // v25 profiles: CONTINUE is available when at least one profile exists
+function initTitleFocus() { if (titleFocusInit) return; titleFocusInit = true; titleIdx = hasSave() ? 0 : 1; }
+function continueGame() {
+  if (!hasSave()) { tone(200, .15, 'square', .06); return; }
+  openProfiles('continue');   // v25 profiles: choose which saved pilot to continue
+}
+function resetRpgSave() {   // keep audio / options / how-to-seen settings
+  cookieBank = 0; saveBank();
+  for (const u of UPGRADES) upLv[u.id] = 0; saveUpgrades();
+  try { localStorage.setItem(LV_KEY, '1'); localStorage.setItem(LV_MAX_KEY, '1'); } catch (_) {}
+  applyLevel(1);
+}
+function startNewGameFlow() {
+  ngConfirm = null; openProfiles('new');   // v25 profiles: pick a slot, then username, then hero
+}
+function requestNewGame() { startNewGameFlow(); }
+function ngAnswer(yes) { if (yes) startNewGameFlow(); else { ngConfirm = null; tone(420, .07, 'triangle', .04); } }
+function launchNewGameHero(i) {
+  heroNewGame = false; menu = null;
+  const slot = newSlot >= 0 && newSlot < 5 ? newSlot : Math.max(0, firstEmptySlot());
+  newSlot = -1;
+  profLoading = true;
+  cookieBank = 0; for (const u of UPGRADES) upLv[u.id] = 0;
+  try { localStorage.setItem(LV_KEY, '1'); localStorage.setItem(LV_MAX_KEY, '1'); } catch (_) {}
+  heroIdx = (i + HEROES.length) % HEROES.length;
+  profLoading = false;
+  profiles[slot] = { name: pendingName || ('PILOT ' + (slot + 1)), hero: HERO().id, level: 1, levelMax: 1, bank: 0, upgrades: { ...upLv }, updatedAt: Date.now() };
+  activeProf = slot; pendingName = '';
+  try { localStorage.setItem(HERO_KEY, HERO().id); } catch (_) {}
+  saveBank(); saveUpgrades(); saveProfiles();
+  applyLevel(1); saveLevelChoice(1); beginRun();
+}
+function drawNgConfirm() {
+  if (!ngConfirm) return;
+  const tt = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tt * 6);
+  ctx.save(); ctx.fillStyle = 'rgba(6,3,10,.78)'; ctx.fillRect(0, 0, W, H);
+  const X = 56, Y = 270, Wd = 428, Ht = 236;
+  ctx.shadowColor = 'rgba(255,190,70,.55)'; ctx.shadowBlur = 22;
+  ctx.beginPath(); ctx.roundRect(X, Y, Wd, Ht, 22); const gr = ctx.createLinearGradient(0, Y, 0, Y + Ht); gr.addColorStop(0, '#3a2244'); gr.addColorStop(1, '#160c1e'); ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 5; ctx.strokeStyle = '#ffe08a'; ctx.stroke();
+  drawCookie(W / 2, Y + 40, 18, Math.sin(tt * 2) * .3);
+  outlined('START NEW GAME?', W / 2, Y + 84, 30, '#ffd84a', INK, 'center', 8);
+  outlined('Resets cookies & upgrades', W / 2, Y + 118, 16, '#ffd0d0', INK, 'center', 4);
+  for (const [R, label, idx, yes] of [[NG_YES, 'YES', 0, true], [NG_CANCEL, 'CANCEL', 1, false]]) {
+    const sel = ngSel === idx;
+    ctx.save(); if (sel) { ctx.shadowColor = 'rgba(255,230,120,' + (.5 + .4 * pulse) + ')'; ctx.shadowBlur = 16; }
+    ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 14); const bg = ctx.createLinearGradient(0, R.y, 0, R.y + R.h);
+    if (yes) { bg.addColorStop(0, '#ff8a5a'); bg.addColorStop(1, '#c4301a'); } else { bg.addColorStop(0, '#5ae064'); bg.addColorStop(1, '#1d8a32'); }
+    ctx.fillStyle = bg; ctx.fill(); ctx.restore();
+    ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff6c0' : INK; ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 14); ctx.stroke();
+    outlined(label, R.x + R.w / 2, R.y + R.h / 2 + 1, 22, '#fff', INK, 'center', 6);
+  }
+  ctx.restore();
+}
+function titleMove(d) { const N_ = MAIN_MENU_ITEMS.length + 1; titleIdx = (titleIdx + d + N_) % N_;   if (typeof tone === 'function') tone(520, .05, 'triangle', .04); }   // v25: + UPGRADES button
 function titlePick() {
+  if (titleIdx === MAIN_MENU_ITEMS.length) { openShop('title'); return; }   // v25
   const item = MAIN_MENU_ITEMS[titleIdx];
   if (!item) return;
   if (typeof tone === 'function') tone(740, .07, 'triangle', .05);
-  if (item.id === 'start') { if (!howtoSeen()) openHowTo('title', true); else beginRun(); }
+  if (item.id === 'continue') { continueGame(); }
+  else if (item.id === 'newgame') { requestNewGame(); }
   else if (item.id === 'heroes') openMenu('heroes');
   else if (item.id === 'levels') openMenu('levels');
   else if (item.id === 'howto') openHowTo('title', false);
@@ -318,12 +868,13 @@ function menuPick() {
     else if (o.id === 'autofire') toggleAuto();
     else if (o.id === 'invincible') toggleGod();
   }
+  else if (heroNewGame) { launchNewGameHero(menuIdx); }   // v25: NEW GAME -> pick hero -> Level 1
   else { setHero(menuIdx); closeMenu(); }
 }
 function levelCell(i) { const col = i % 2, row = Math.floor(i / 2); return { x: 30 + col * 246, y: 120 + row * 112, w: 234, h: 100 }; }
 function heroCell(i) { return { x: 40, y: 104 + i * 120, w: 460, h: 110 }; }   // v13.1: 5 cards fit above the footer
 function menuTap(p) {
-  if (inRect(p, BACK_BTN)) { closeMenu(); return; }
+  if (inRect(p, BACK_BTN)) { heroNewGame = false; newSlot = -1; closeMenu(); return; }
   if (menu === 'levels') { for (let i = 0; i < LEVELS.length; i++) if (inRect(p, levelCell(i))) { menuIdx = i; menuPick(); return; } }
   else if (menu === 'options') { for (let i = 0; i < OPTIONS_ITEMS.length; i++) if (inRect(p, optionCell(i))) { menuIdx = i; menuPick(); return; } return; }
   else { for (let i = 0; i < HEROES.length; i++) if (inRect(p, heroCell(i))) { menuIdx = i; menuPick(); return; } }
@@ -377,7 +928,7 @@ function drawMenu() {
     outlined('ARROWS / STICK move    ENTER / TAP toggle    ESC back', W / 2, 742, 13, '#ffe08a', INK, 'center', 4);
   } else {
     drawBackBtn();
-    outlined('SELECT HERO', W / 2 + 24, 42, 34, '#ffe08a', INK, 'center', 8);
+    outlined(heroNewGame ? 'SELECT YOUR HERO' : 'SELECT HERO', W / 2 + 24, 42, heroNewGame ? 30 : 34, '#ffe08a', INK, 'center', 8);
     for (let i = 0; i < HEROES.length; i++) {
       const C = heroCell(i), h = HEROES[i], sel = i === menuIdx;
       ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 16); ctx.fillStyle = i === heroIdx ? '#3a5a2a' : '#3a2414'; ctx.fill();
@@ -388,7 +939,7 @@ function drawMenu() {
       outlined(h.desc, C.x + 160, C.y + C.h / 2 + 18, 16, '#fff', INK, 'left', 4);
       if (i === heroIdx) outlined('PICKED', C.x + C.w - 50, C.y + 22, 13, '#9bff8a', INK, 'center', 3);
     }
-    outlined('ARROWS / STICK pick    ENTER / TAP choose    ESC back', W / 2, 734, 13, '#ffe08a', INK, 'center', 4);
+    outlined(heroNewGame ? 'TAP / ENTER a hero to fly Level 1 as that hero' : 'ARROWS / STICK pick    ENTER / TAP choose    ESC back', W / 2, 734, 13, '#ffe08a', INK, 'center', 4);
   }
 }
 function drawTitleButtons() { /* v17: replaced by clean stacked MAIN MENU in drawTitle() */ }
@@ -616,8 +1167,9 @@ let lastInput = 'key', mouseFollow = false, mouseX = W / 2, mouseY = 540, mouseD
 let steer = null, fingers = 0, tapShots = 0, fireHeld = false;
 const JOY = { id: null, dx: 0, dy: 0, mag: 0, kx: 0, ky: 0 };   // v11 touch joystick: analog -1..1
 const ptrs = new Map();
-function heroMaxHp() { return HERO().hp; }
-function beginRun() { menu = null; howto = null; newGame(); applyHero(); g.introCard = true; g.introAge = 0; g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
+function heroMaxHp() { return HERO().hp + upLv.body; }   // v25: BODY upgrade +1 max heart per tier
+function beginRun() { if (!secretRun) saveLevelChoice(curLevel);   // v25: remember the level for CONTINUE
+  menu = null; howto = null; newGame(); applyHero(); g.introCard = true; g.introAge = 0; g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
 // v6/v12: READY / SET / FLY! countdown at the start of every level (and after a continue). About .7 s per word.
 // READY and SET: the world is frozen and Kevin can't be hurt. Play resumes right on FLY! (FLY! stays on screen .7 s while play runs).
 const CD_STEP = .7, CD_FLY_SHOW = .7;
@@ -665,9 +1217,21 @@ invBtn.addEventListener('pointerup', e => e.stopPropagation());
 invBtn.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); startAudio(); toggleGod(); invBtn.blur(); });
 function syncInvBtn() { const show = (g.mode === 'play' || g.mode === 'pause') && !menu; if (invBtn.classList.contains('show') !== show) invBtn.classList.toggle('show', show); }
 addEventListener('keydown', e => {
+  if (e.target === nameInput || nameTyping()) return;   // v25 profiles: typing a username must not trigger game keys
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (prof) { e.preventDefault(); startAudio(); if (e.repeat) return; profKey((e.key || '').toLowerCase(), actOf(e)); return; }
+  if (ngConfirm) { e.preventDefault(); startAudio(); if (e.repeat) return; const nk = (e.key || '').toLowerCase(), na = actOf(e);   // v25 new game confirm
+    if (nk === 'escape') { ngAnswer(false); return; }
+    if (na === 'left' || na === 'right' || na === 'up' || na === 'down') { ngSel = 1 - ngSel; tone(520, .05, 'triangle', .04); }
+    else if (nk === 'enter' || na === 'fire') ngAnswer(ngSel === 0);
+    return; }
+  if (shop) { e.preventDefault(); startAudio(); if (e.repeat) return; const sk = (e.key || '').toLowerCase(), sa = actOf(e);   // v25 shop keys
+    if (sk === 'escape') { closeShop(); return; }
+    if (sa === 'up' || sa === 'left') shopMove(-1); else if (sa === 'down' || sa === 'right') shopMove(1);
+    else if (sk === 'enter' || sa === 'fire') buyUpgrade(shop.idx);
+    return; }
   if (menu) { e.preventDefault(); startAudio(); if (e.repeat) return; const mk = (e.key || '').toLowerCase(), ma = actOf(e);
-    if (mk === 'escape') { closeMenu(); return; }
+    if (mk === 'escape') { heroNewGame = false; newSlot = -1; closeMenu(); return; }
     if (menu === 'options') {
       if (ma === 'up') menuMove(-1); else if (ma === 'down') menuMove(1);
       else if (ma === 'left' || ma === 'right') { if (menuIdx < OPTIONS_ITEMS.length - 1) menuPick(); }
@@ -689,6 +1253,7 @@ addEventListener('keydown', e => {
   if (g.mode === 'title' && (k === 'l' || k === 'c')) { openMenu(k === 'l' ? 'levels' : 'heroes'); return; }
   if (k === 'h') { if (g.mode === 'title') openHowTo('title', false); else if (g.mode === 'play' || g.mode === 'pause') openHowTo('pause', false); return; }
   if (g.mode === 'title') {
+    if (a === 'left' || a === 'right') { if (titleIdx < 2) titleIdx = 1 - titleIdx; return; }   // v25 top row CONTINUE | NEW GAME
     if (a === 'up') { titleMove(-1); return; }
     if (a === 'down') { if (!(k === 's' && typeof secretUnlocked === 'function' && secretUnlocked())) titleMove(1); return; }
     if (k === 'enter' || a === 'fire') { titlePick(); return; }
@@ -718,15 +1283,20 @@ cv.addEventListener('pointerdown', e => {
   if (touchy) document.body.classList.add('touch');
   e.preventDefault();
   if (howto) { closeHowTo(); return; }
+  if (shop) { shopTap(canvasPos(e)); return; }   // v25
+  if (prof) { profTap(canvasPos(e)); return; }   // v25 profiles
+  if (ngConfirm) { const q = canvasPos(e); if (inRect(q, NG_YES)) ngAnswer(true); else if (inRect(q, NG_CANCEL)) ngAnswer(false); return; }
   if (menu) { menuTap(canvasPos(e)); return; }
   if (g.mode === 'title') {
     const tp = canvasPos(e);
+    if (!menu && inRect(tp, MENU_UP_BTN)) { openShop('title'); return; }   // v25
     for (let i = 0; i < MAIN_MENU_ITEMS.length; i++) if (inRect(tp, mainMenuCell(i))) { titleIdx = i; titlePick(); return; }
     return;
   }
   if (g.mode === 'win' || g.mode === 'over') {
     const ep = canvasPos(e);
     if (inRect(ep, END_MENU_BTN)) { newGame(); g.mode = 'title'; return; }
+    if (inRect(ep, END_UP_BTN)) { openShop('end'); return; }   // v25
     if (inRect(ep, NEXT_LVL_BTN)) {
       if (!g.endAt || performance.now() - g.endAt > 250) {
         if (g.mode === 'win' && curLevel < LEVELS.length) { applyLevel(curLevel + 1); saveLevelChoice(curLevel); beginRun(); }
@@ -746,7 +1316,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const p = canvasPos(e);
-  if (e.pointerType === 'mouse') { mouseX = p.x; mouseY = p.y; if (g.mode === 'title' && !menu && !howto) { for (let i = 0; i < MAIN_MENU_ITEMS.length; i++) if (inRect(p, mainMenuCell(i))) { titleIdx = i; break; } } if (g.mode === 'play') mouseFollow = true; lastInput = 'mouse'; return; }
+  if (e.pointerType === 'mouse') { mouseX = p.x; mouseY = p.y; if (g.mode === 'title' && !menu && !howto) { for (let i = 0; i < MAIN_MENU_ITEMS.length; i++) if (inRect(p, mainMenuCell(i))) { titleIdx = i; break; } if (!menu && inRect(p, MENU_UP_BTN)) titleIdx = MAIN_MENU_ITEMS.length; } if (g.mode === 'play') mouseFollow = true; lastInput = 'mouse'; return; }
   const r = ptrs.get(e.pointerId); if (!r) return;
   if (r.role === 'steer') { r.tx = r.px0 + (p.x - r.sx); r.ty = r.py0 + (p.y - r.sy); }
   if (Math.hypot(p.x - r.sx, p.y - r.sy) > 14) r.moved = true;
@@ -863,11 +1433,15 @@ KR.padPress = n => {
   startAudio(); lastInput = 'pad'; mouseFollow = false;
   setTimeout(() => { if (!muted && (music.paused || !actx || actx.state !== 'running') && window.JRGamepad) JRGamepad.toast('Press any key or click once to turn the sound on'); }, 700);
   if (howto) { closeHowTo(); return; }
-  if (menu) { if (n === 'back') closeMenu(); else if (menu === 'options') { if (n === 'up') menuMove(-1); else if (n === 'down') menuMove(1); else if ((n === 'left' || n === 'right') && menuIdx < OPTIONS_ITEMS.length - 1) menuPick(); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); } else if (n === 'up') menuMove(menu === 'levels' ? -2 : -1); else if (n === 'down') menuMove(menu === 'levels' ? 2 : 1); else if (n === 'left') menuMove(-1); else if (n === 'right') menuMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); return; }
+  if (prof) { profPad(n); return; }
+  if (ngConfirm) { if (n === 'back') ngAnswer(false); else if (n === 'left' || n === 'right' || n === 'up' || n === 'down') { ngSel = 1 - ngSel; } else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') ngAnswer(ngSel === 0); return; }
+  if (shop) { if (n === 'back' || n === 'options') closeShop(); else if (n === 'up' || n === 'left') shopMove(-1); else if (n === 'down' || n === 'right') shopMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') buyUpgrade(shop.idx); return; }   // v25
+  if (menu) { if (n === 'back') { heroNewGame = false; newSlot = -1; closeMenu(); } else if (menu === 'options') { if (n === 'up') menuMove(-1); else if (n === 'down') menuMove(1); else if ((n === 'left' || n === 'right') && menuIdx < OPTIONS_ITEMS.length - 1) menuPick(); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); } else if (n === 'up') menuMove(menu === 'levels' ? -2 : -1); else if (n === 'down') menuMove(menu === 'levels' ? 2 : 1); else if (n === 'left') menuMove(-1); else if (n === 'right') menuMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); return; }
   if (g.mode === 'title' && n === 'triangle') { openMenu('levels'); return; }
   if (g.mode === 'title' && n === 'l3') { openMenu('heroes'); return; }
   if (n === 'create') { if (g.mode === 'title') openHowTo('title', false); else if (g.mode === 'play' || g.mode === 'pause') openHowTo('pause', false); return; }
   if (g.mode === 'title') {
+    if (n === 'left' || n === 'right') { if (titleIdx < 2) titleIdx = 1 - titleIdx; return; }
     if (n === 'up') { titleMove(-1); return; }
     if (n === 'down') { titleMove(1); return; }
     if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') { titlePick(); return; }
@@ -916,7 +1490,7 @@ function explode(x, y, size = 1) {
   sparkBurst(x, y, Math.round(18 * size), ['#ffd24a', '#ff8a2a', '#ff4a2e', '#fff'], 300 * size, .75, { glow: true, streak: true, grav: 90 });
   sparkBurst(x, y, 7, ['rgba(45,45,52,.85)'], 55, 1.1, { grav: -25, size: 3 * size });
 }
-function addShot(o) { g.shots.push(Object.assign({ kind: 'bolt', vx: 0, vy: -SHOT_SPEED, life: 1.3, ph: Math.random() * 6, dmg: 1, pierce: false, hitSet: null }, o)); }
+function addShot(o) { const sh = Object.assign({ kind: 'bolt', vx: 0, vy: -SHOT_SPEED, life: 1.3, ph: Math.random() * 6, dmg: 1, pierce: false, hitSet: null }, o); sh.dmg *= upDmg(); g.shots.push(sh); }   // v25: WEAPONS upgrade +10% damage per tier
 function shoot() {
   const x = g.px, y = g.py - 28, L = g.wlvl, w = g.weapon;
   if (w === 'bolt') { if (L === 1) addShot({ x, y }); else { addShot({ x: x - 5, y }); addShot({ x: x + 5, y }); if (L === 3) addShot({ x, y: y - 7, dmg: 1.2 }); } sfx.shoot(); }
@@ -2809,11 +3383,11 @@ function update(dt) {
   g.boosting = hatOn() && !locked && g.mode === 'play';   // v11: hat boost, active only while the golden hat is on (and the river is scrolling)
   g.speed = locked ? 0 : BASE_SPEED * (g.boosting ? HAT_BOOST_MULT : 1) * (g.bossDone ? 1.5 : 1) * (curLevel > 1 ? LV().spd : 1);
   if (curLevel > 1 && LV().feat === 'falls' && !locked) { const ph = (kevinWy() % 2600) / 2600; if (ph > .80 && ph < .87) g.py = Math.min(PY_MAX, g.py + 70 * dt); }   // v8: waterfalls shove Kevin downstream
-  const agile = (inp.fast ? 1.4 : 1) * HERO().spd;
+  const agile = (inp.fast ? 1.4 : 1) * HERO().spd * upSpd();   // v25: SPEED upgrade +8% per tier
   g.vx += (inp.dx * 270 * agile - g.vx) * Math.min(1, dt * 9);
   g.vy += (inp.dy * 190 * agile - g.vy) * Math.min(1, dt * 9);
   g.fireCd -= dt;
-  if ((inp.fire || tapShots > 0) && g.fireCd <= 0) { shoot(); g.fireCd = WEAPONS[g.weapon].cd[g.wlvl - 1]; if (tapShots > 0) tapShots--; }
+  if ((inp.fire || tapShots > 0) && g.fireCd <= 0) { shoot(); g.fireCd = WEAPONS[g.weapon].cd[g.wlvl - 1] / upFire();   if (tapShots > 0) tapShots--; }   // v25: WEAPONS upgrade 5% faster fire per tier
   // the current: whitewater shoves Kevin sideways and drags him downstream
   const wk0 = kevinWy();
   g.cur = (60 * Math.sin(wk0 / 610 + g.t * .55) + 26 * Math.sin(wk0 / 197 - g.t * 1.3)) * (locked ? .5 : 1) * (curLevel > 1 ? LV().cur : 1);
@@ -2829,7 +3403,7 @@ function update(dt) {
   updateFire(dt);   // v23
   g.invuln = Math.max(0, g.invuln - dt); g.shake = Math.max(0, g.shake - dt); g.flash = Math.max(0, g.flash - dt);
   if (!locked && !g.bossDone) {
-    g.fuel -= FUEL_DRAIN * dt;
+    g.fuel -= FUEL_DRAIN * upFuel() * dt;   // v25: FUEL TANK upgrade -10% drain per tier
     if (g.fuel < 25) { g.lowBeep -= dt; if (g.lowBeep <= 0) { sfx.low(); g.lowBeep = .55; } }
     if (godOn && g.fuel < 35) g.fuel = 35;   // v16: INVINCIBLE keeps the seed fuel from running dry
     if (g.fuel <= 0) { g.fuel = 0; g.mode = 'over'; g.reason = 'Kevin ran out of seeds and fell into the river.'; sfx.lose(); return; }
@@ -2843,6 +3417,7 @@ function update(dt) {
     if (g.px + KEVIN_HALF > re) { g.px = re - KEVIN_HALF - 2; g.vx = -230; hurt('cliff'); break; }
   }
   if (g.mode !== 'play') return;
+  magnetPull(dt);   // v25: COOKIE MAGNET upgrade
   for (const c of g.cookiesList) { if (c.got) continue; const sy = toSy(c.wy); if (sy < -40 || sy > H + 40) continue;
     if (Math.hypot(c.x - g.px, sy - g.py) < KEVIN_R + 18) { c.got = true; g.cookies++; g.stats.collected++; sfx.cookie(); burst(c.x, sy, 6, ['#f6c27a', '#6b3a1a'], 90, .45); floatText(c.x, sy - 10, '+1', '#fff3c0'); } }
   for (const s of g.seedsList) { if (s.got) continue; const sy = toSy(s.wy); if (sy < -40 || sy > H + 40) continue;
@@ -5010,7 +5585,7 @@ function drawWing(extra, flex) {   // right wing in local space; the left one is
   ctx.restore();
 }
 
-function applyHero() { const h = HERO(); g.hp = h.hp; if (h.shot !== 'bolt') { g.weapon = h.shot; g.wlvl = 1; } }
+function applyHero() { const h = HERO(); g.hp = heroMaxHp();   /* v25 BODY upgrade */ if (h.shot !== 'bolt') { g.weapon = h.shot; g.wlvl = 1; } }
 // ---- v8 heroes: alternate looks (comic ink), drawn in Kevin's local space
 function heroFace(x, y, angry, col) {
   ctx.fillStyle = '#fff'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + sd * 9, y, 6, 7, 0, 0, 6.3); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
@@ -5389,6 +5964,7 @@ function drawKevinInner(x, y) {
     ctx.fillStyle = 'rgba(255,240,190,.9)'; ctx.beginPath(); ctx.moveTo(-5, 30); ctx.lineTo(0, 32 + fl * .55); ctx.lineTo(5, 30); ctx.closePath(); ctx.fill();
     ctx.restore(); }
   drawHeroSprite(bank, bob, t, Math.min(1, (g.angerT || 0) * 1.6));
+  drawArmorTrim(x, y, t);
   if (hatOn()) { ctx.save(); ctx.translate(0, -26 - bob * .35); ctx.rotate(-.1 - bank * .22); drawArmoredHat(0, 0, 1.08, true, t); ctx.restore(); }
   ctx.restore();
   drawHatAura(x, y + bob, t);
@@ -5433,7 +6009,8 @@ function drawHUD() {
   for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(160 + i * 14, y0 + 62, 5, 0, 6.3); ctx.fillStyle = i < g.wlvl ? W8.color : '#3a332c'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
   outlined('BOOM', 238, y0 + 62, 12, '#ffd24a', INK, 'center', 4);
   for (let i = 0; i < MAX_BOMBS; i++) { if (i < g.bombs) drawBombIcon(270 + i * 22, y0 + 65, 8, g.t); else { ctx.beginPath(); ctx.arc(270 + i * 22, y0 + 65, 7, 0, 6.3); ctx.strokeStyle = '#4a4038'; ctx.lineWidth = 2; ctx.stroke(); } }
-  for (let i = 0; i < heroMaxHp(); i++) drawHeart(W - 24 - i * (heroMaxHp() > 3 ? 25 : 30), y0 + 62, heroMaxHp() > 3 ? 9 : 10, i < g.hp ? '#ff4a6a' : '#3a2a2a');
+  { const mh = heroMaxHp(), sp = mh > 6 ? 14 : mh > 3 ? 25 : 30, hr = mh > 6 ? 6.5 : mh > 3 ? 9 : 10;   // v25: up to 11 hearts fit beside the booms
+    for (let i = 0; i < mh; i++) drawHeart(W - 24 - i * sp, y0 + 62, hr, i < g.hp ? '#ff4a6a' : '#3a2a2a'); }
   // row 3: progress to the bridge, with the boss marked
   const px0 = 30, px1 = W - 56, py = y0 + 96, prog = clamp(kevinWy() / LEVEL_LEN, 0, 1), bp = BOSS_DIST / LEVEL_LEN;
   ctx.fillStyle = '#0d0b09'; ctx.fillRect(px0, py - 4, px1 - px0, 8); ctx.fillStyle = '#d98a2b'; ctx.fillRect(px0, py - 3, (px1 - px0) * prog, 6);
@@ -5551,33 +6128,43 @@ function drawTitle() {
   ctx.fillStyle = mg; ctx.fillRect(fx, 320, fw, fh - 234);
 
   // v19: "MAIN MENU" heading removed; the whole playable hero squad is showcased here instead
+  if (!menu) drawProfileBadge(W / 2, 112, tt, true);   // v25 profiles
   drawMenuSquad(tt);
 
   // Clean stacked vertical list of 5 options floating over the art
   const pulse = .5 + .5 * Math.sin(tt * 6);
   for (let i = 0; i < MAIN_MENU_ITEMS.length; i++) {
     const C = mainMenuCell(i), item = MAIN_MENU_ITEMS[i], sel = i === titleIdx;
-    const cy = C.y + C.h / 2;
+    const cy = C.y + C.h / 2, cx = C.x + C.w / 2, top = i < 2, dis = item.id === 'continue' && !hasSave();
+    const badge = item.id === 'continue' && !dis ? 'LV ' + clamp(savedLevel(), 1, LEVELS.length) : '';
     ctx.save();
-    if (sel) {
+    if (dis) {
+      ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 6;
+      outlined(item.label, cx, cy, 22, '#8a8094', '#09040e', 'center', 5);
+    } else if (sel) {
       ctx.shadowColor = 'rgba(255,210,80,' + (.45 + .35 * pulse) + ')';
       ctx.shadowBlur = 16;
-      outlined(item.label, W / 2, cy, 26, '#ffe066', '#09040e', 'center', 7);
+      outlined(item.label, cx, cy - (badge ? 7 : 0), top ? 24 : 25, '#ffe066', '#09040e', 'center', 7);
+      if (badge) outlined(badge, cx, cy + 14, 11, '#bff6ff', '#09040e', 'center', 3);
       ctx.font = '900 26px "Arial Black",Impact,"Trebuchet MS",sans-serif';
       const tw = ctx.measureText(item.label).width;
-      const dx = 18 + pulse * 5;
-      outlined('▶', W / 2 - tw / 2 - dx, cy + 1, 18, '#ff9848', '#09040e', 'center', 5);
-      outlined('◀', W / 2 + tw / 2 + dx, cy + 1, 18, '#ff9848', '#09040e', 'center', 5);
+      const dx = (top ? 12 : 18) + pulse * 5;
+      outlined('▶', cx - tw / 2 - dx, cy + 1, top ? 15 : 18, '#ff9848', '#09040e', 'center', 5);
+      outlined('◀', cx + tw / 2 + dx, cy + 1, top ? 15 : 18, '#ff9848', '#09040e', 'center', 5);
     } else {
       ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
-      outlined(item.label, W / 2, cy, 23, '#f4f2f8', '#09040e', 'center', 6);
+      outlined(item.label, cx, cy - (badge ? 7 : 0), top ? 22 : 22, '#f4f2f8', '#09040e', 'center', 6);
+      if (badge) outlined(badge, cx, cy + 13, 11, '#9fd8ea', '#09040e', 'center', 3);
     }
     ctx.restore();
   }
+  initTitleFocus();
 
   // Subtle status footer inside the frame (clear of iPad bottom touch controls)
   outlined('HERO: ' + HERO().name + '   •   LEVEL ' + curLevel + (godOn ? '   •   INV ON' : ''), W / 2, 700, 12, '#e8dcf5', '#09040e', 'center', 4);
   if (!isTouchLayout()) outlined('↑↓ / STICK move    ENTER / TAP select', W / 2, 722, 11, '#b8a8cc', '#09040e', 'center', 3);
+  drawUpButton(MENU_UP_BTN, 'UPGRADES', titleIdx === MAIN_MENU_ITEMS.length, tt);   // v25
+  drawBankBadge(452, 757, tt, .8);
   ctx.restore();
 
   // Crisp magenta-violet arcade border framing the artwork (like the reference)
@@ -5654,6 +6241,7 @@ function drawEnd(win) {
   ctx.beginPath(); ctx.roundRect(M.x, M.y, M.w, M.h, 11); ctx.fillStyle = '#2a1828'; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = '#d498e8'; ctx.stroke();
   outlined('MAIN MENU', M.x + M.w / 2, M.y + M.h / 2 + 1, 15, '#f4e6ff', INK, 'center', 4);
+  bankSync(); drawUpButton(END_UP_BTN, 'UPGRADES', false, tt); drawBankBadge(END_BANK.x, END_BANK.y, tt, .8);   // v25
 }
 function hintText() {
   const coarse = document.body.classList.contains('touch') || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
@@ -5744,7 +6332,9 @@ function frame(now) {
   menuStickNav(Math.min(.05, (now - (frame._last || now)) / 1000)); frame._last = now;
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if ((g.mode === 'over' || g.mode === 'win') && !g.endAt) g.endAt = now;
-  update(dt); updateHatLoop(); updateFireLoop(); render(); syncInvBtn(); requestAnimationFrame(frame);
+  update(dt); bankSync();
+  if (g.mode === 'win' && !g.secretWin) { if (!g.upShopShown && (!g.endAt || performance.now() - g.endAt > 700)) { g.upShopShown = true; openShop('win'); } } else if (g.mode !== 'win' && shop && shop.from === 'win') shop = null;   // v25: upgrade shop pops up at the end of every level
+  updateHatLoop(); updateFireLoop(); render(); syncInvBtn(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -5765,7 +6355,8 @@ KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, m
 KR.useBomb = useBomb; KR.weapons = WEAPONS;
 KR.give = (w, lvl) => { g.weapon = w; g.wlvl = lvl || 1; };
 KR.fireLoopOn = () => !!fireLoop; KR.activateFire = () => activateFire();   // v23 test hooks
-KR.howto = () => howto; KR.HT_BTN = HT_BTN;
+KR.profiles = () => JSON.parse(JSON.stringify(profiles)); KR.activeProfile = () => activeProf; KR.prof = () => prof ? JSON.parse(JSON.stringify(prof)) : null; KR.profSlotRect = i => profSlotRect(i); KR.profDelRect = i => profDelRect(i); KR.nameNext = () => NAME_NEXT; KR.profBack = () => BACK_BTN; KR.pcRects = () => ({ yes: PC_YES, cancel: PC_CANCEL }); KR.nameInputShown = () => nameInput.style.display !== 'none';
+KR.howto = () => howto; KR.shop = () => shop; KR.hasSave = () => hasSave(); KR.ngConfirm = () => !!ngConfirm; KR.heroNewGame = () => heroNewGame; KR.savedLevel = () => savedLevel(); KR.ngRects = () => ({ yes: NG_YES, cancel: NG_CANCEL }); KR.winShopRects = () => ({ next: WIN_NEXT_BTN, results: WIN_RESULTS_BTN, menu: WIN_MENU_BTN, cards: UPGRADES.map((u, i) => winCard(i)) }); KR.endUpBtn = () => END_UP_BTN; KR.menuUpBtn = () => MENU_UP_BTN; KR.openShop = openShop; KR.closeShop = closeShop; KR.bank = () => cookieBank; KR.upgrades = () => ({ ...upLv }); KR.upConsts = () => ({ costs: UP_COSTS, magnetR: MAGNET_R }); KR.setBank = v => { cookieBank = v; saveBank(); }; KR.maxHp = () => heroMaxHp();   // v25 test hooks KR.HT_BTN = HT_BTN;
 KR.startMini = () => startMini();
 KR.god = () => godOn;
 KR.sfxMuted = () => sfxMuted;
@@ -5891,7 +6482,7 @@ cv.addEventListener('pointerdown', e => {
   const p = canvasPos(e);
   if (g.mode === 'title' && !menu && inRect(p, SECRET_TITLE_BTN)) { e.stopPropagation(); e.preventDefault(); startAudio(); startSecret(); }
 }, true);
-addEventListener('keydown', e => { if ((e.key || '').toLowerCase() === 's' && secretUnlocked() && g.mode === 'title' && !menu && !howto) { startAudio(); startSecret(); } }, true);
+addEventListener('keydown', e => { if (e.target === nameInput || prof) return; if ((e.key || '').toLowerCase() === 's' && secretUnlocked() && g.mode === 'title' && !menu && !howto) { startAudio(); startSecret(); } }, true);
 
 // ---- drawing
 { const _r = render; render = function () {
@@ -5910,6 +6501,9 @@ addEventListener('keydown', e => { if ((e.key || '').toLowerCase() === 's' && se
   }
   if (g.mode === 'win' && g.secretWin) drawSecretWin();
   else if (g.mode === 'win' && curLevel === LEVELS.length && !secretRun) { unlockSecret(); drawSecretTeaser(tt); }
+  if (shop) drawShop(1 / 60);   // v25 upgrade shop on top of everything
+  if (ngConfirm) drawNgConfirm();
+  if (prof) drawProfiles();   // v25 profiles
 }; }
 { const _dt = drawTerrain; drawTerrain = function () {
   _dt();
