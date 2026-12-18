@@ -890,8 +890,9 @@ function sparkBurst(x, y, n, colors, spd, life, o = {}) {
   }
 }
 function burst(x, y, n, colors, spd = 140, life = .8) { sparkBurst(x, y, n, colors, spd, life, {}); }
-function floatText(x, y, s, color) { g.texts.push({ x, y, s, color, life: 1, max: 1 }); }
+function floatText(x, y, s, color, size) { g.texts.push({ x, y, s, color, life: 1, max: 1, size }); }   // v22: optional size
 function tipOnce(key, x, y, s, color) {   // tips queue up: one on screen at a time, never the same tip twice
+  if (/^(NEW|TOUGH|ELITE): /.test(s)) return;   // v22: no enemy/dinosaur name callouts across the screen (Josh)
   if (g.tips[key]) return; g.tips[key] = 1;
   if (!g.tipQ) g.tipQ = [];
   if (g.tipQ.some(q => q.s === s) || (g.tipCur && g.tipCur.s === s)) return;
@@ -934,7 +935,7 @@ function killRobot(r, ry) {
   explode(x, y, 1);
   sparkBurst(x, y, 14, ['#c3ccd6', '#7a8694', '#e6ecf2', '#ffb02e'], 210, 1, { grav: 280 });
   g.cookies += 2 + back;
-  floatText(x, y - 30, 'BOT DOWN! +' + (2 + back), '#ffe08a');
+  floatText(x, y - 30, '' + (2 + back), '#ffe08a', 13);   // v22: score number only
   if (back) floatText(x, y - 54, back + ' COOKIES BACK!', '#9bff8a');
   g.shake = Math.max(g.shake, .22); sfx.boom(); rumble(140, .6, .9);
 }
@@ -1325,7 +1326,7 @@ function updateBoss(dt) {
       spillChips(W / 2, 180, 36);   // v7: chocolate chips rain down when the mech bird is beaten
     }
     if (b.dying <= 0 && b.stage !== undefined && b.levelBoss) { const S_ = STAGES[b.stage]; g.boss = null; g.wrecks.length = 0; g.bossDone = true; g.stats.bossBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: S_.down, sub: 'LEVEL CLEAR! FLY ON!' }; sfx.win(); unlockLevel(curLevel + 1); return; }
-    if (b.dying <= 0 && b.stage !== undefined && b.miniBoss) { const S_ = STAGES[b.stage]; g.boss = null; g.wrecks.length = 0; g.miniDone = true; g.stats.miniBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: S_.down, sub: 'MINI-BOSS BEATEN! FLY ON!' }; sfx.win(); startCountdown(true); return; }
+    if (b.dying <= 0 && b.stage !== undefined && b.miniBoss) { const S_ = STAGES[b.stage]; g.boss = null; g.wrecks.length = 0; g.miniDone = true; g.stats.miniBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = null; sfx.win(); startCountdown(true); return; }   // v22: no post-defeat dino banner ('T-REX DOWN!' etc.) across the screen (Josh)
     if (b.dying <= 0 && b.stage !== undefined) { const S_ = STAGES[b.stage]; g.stages[b.stage].done = true; g.boss = null; g.wrecks.length = 0; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: S_.down, sub: 'STAGE CLEAR! FLY ON DOWN THE GORGE!' }; sfx.win(); startCountdown(true); return; }
     if (b.dying <= 0) { g.boss = null; g.bossDone = true; g.stats.bossBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: 'BOSS DOWN!', sub: 'FLY ON TO THE BRIDGE!' }; sfx.win(); }
     return;
@@ -2066,10 +2067,10 @@ function killFoe(f, quiet) {
   const info = FOE_INFO[f.type], x = f.x, y = f.y;
   if (ALL_NEW_FOES.includes(f.type)) { explode(x, y, .9); sparkBurst(x, y, 18, [info.col, '#ffb02e', '#fff', '#9aa3ad'], 220, 1, { grav: 140, size: 1.3 }); sfx.boom(); }
   if (f.type === 'hawk') { explode(x, y, 1); sparkBurst(x, y, 22, ['#d9a45c', '#8a5a2b', '#fff3d0', '#5a3818'], 230, 1, { grav: 120, size: 1.3 }); sfx.hawkDie(); }
-  else if (f.type === 'crow') { sparkBurst(x, y, 14, ['#2a2d3c', '#555a78', '#161824', '#fff'], 190, .8, { grav: 150, size: 1.2 }); g.rings.push({ x, y, t: 0, max: .3, R: 34, c: '200,210,255' }); sfx.caw(); if (f.flock) { f.flock.alive--; if (f.flock.alive <= 0) { g.cookies += 5; floatText(x, y - 36, 'FLOCK DOWN! +5', '#9bff8a'); } } }
+  else if (f.type === 'crow') { sparkBurst(x, y, 14, ['#2a2d3c', '#555a78', '#161824', '#fff'], 190, .8, { grav: 150, size: 1.2 }); g.rings.push({ x, y, t: 0, max: .3, R: 34, c: '200,210,255' }); sfx.caw(); if (f.flock) { f.flock.alive--; if (f.flock.alive <= 0) { g.cookies += 5; floatText(x, y - 36, '5', '#9bff8a', 13); } } }
   else if (f.type === 'ufo') { explode(x, y, 1.4); sparkBurst(x, y, 26, ['#7be04a', '#c9ff8a', '#e6ecf2', '#ffb02e'], 260, 1.1, { grav: 160, size: 1.4 }); sfx.ufoDie(); }
   else { sparkBurst(x, y, 28, ['#c88bff', '#6ff0e0', '#ffffff', '#ff8adf'], 210, 1.1, { grav: 90, size: 1.5 }); g.rings.push({ x, y, t: 0, max: .5, R: 70, c: '170,255,240' }); sfx.jellyDie(); }
-  g.cookies += info.cookies; floatText(x, y - 22, info.name + ' DOWN! +' + info.cookies, '#ffe08a');
+  g.cookies += info.cookies; floatText(x, y - 22, '' + info.cookies, '#ffe08a', 13);   // v22: enemy kill popup = score number only, a little smaller
   g.shake = Math.max(g.shake, .2); rumble(120, .5, .8);
 }
 function foeContact(f) { if (hatOn()) { if (f.state !== 'gone') killFoe(f); return; } if (g.invuln > 0 || g.mode !== 'play') return; hurt('foe'); }
@@ -5463,7 +5464,7 @@ function render() {
   drawKevin(g.px, g.py);
   drawMuzzle();
   if (g.cd) drawCountdown();
-  for (const tx of g.texts) { ctx.globalAlpha = clamp(tx.life / .5, 0, 1); outlined(tx.s, clamp(tx.x, 110, W - 110), tx.y, 17, tx.color, INK, 'center', 5); }
+  for (const tx of g.texts) { ctx.globalAlpha = clamp(tx.life / .5, 0, 1); outlined(tx.s, clamp(tx.x, 110, W - 110), tx.y, tx.size || 17, tx.color, INK, 'center', tx.size ? 4 : 5); }
   if (g.tipCur && !g.introCard && !g.cd && !g.boss) { const tc = g.tipCur; ctx.globalAlpha = Math.min(1, tc.t / .2, (2.4 - tc.t) / .4); outlined(tc.s, W / 2, 150, 17, tc.color, INK, 'center', 5); }
   ctx.globalAlpha = 1;
   if (g.flash > 0) { ctx.fillStyle = 'rgba(255,60,40,' + (g.flash * .5) + ')'; ctx.fillRect(0, 0, W, H); }
@@ -5614,7 +5615,7 @@ function secretStartWave(i) {
   g.bossDone = false;
   if (Wv.elites) {
     Wv.elites.forEach((id, k) => { spawnE20({ type: id, x: Wv.elites.length > 1 ? (k % 2 ? 380 : 160) : 270 }); const f = g.foes[g.foes.length - 1]; f.stay = true; f.tipPend = false; f.hp = f.maxhp = Math.round(f.maxhp * .85); });
-    g.banner = { t: 0, max: 2.2, text: 'WAVE ' + (i + 1) + ' / ' + SECRET_WAVES.length, sub: Wv.elites.map(e => E20[e].name).join(' + ') };
+    g.banner = { t: 0, max: 2.2, text: 'WAVE ' + (i + 1) + ' / ' + SECRET_WAVES.length, sub: '' };   // v22: no enemy names across the screen
   } else {
     if (Wv.boss === 'z') { startBoss(); bossSfxPreload(g.boss); bossSfx('entrance', g.boss); secretScaleBoss(SECRET_BOSS_HP); }
     else { startLevelBoss(Wv.boss); secretScaleBoss(SECRET_BOSS_HP); }
