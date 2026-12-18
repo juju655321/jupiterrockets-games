@@ -167,6 +167,13 @@ function buildLevel() {
   { const hr = Math.random, spots = [2300 + hr() * 1500, 12600 + hr() * 1900];
     const n = hr() < .5 ? 1 : 2, pick = n === 2 ? [0, 1] : [hr() < .5 ? 0 : 1];
     for (const i of pick) { const wy = spots[i]; pickups.push({ kind: 'hat', wy, x: place(wy, (hr() - .5) * 1.2), got: false, ph: hr() * 6 }); } }
+  // v23 FIRE POWER (like the hat): always 1 per level, 50% chance of a 2nd, in open stretches between the hat spots
+  { const fr2 = Math.random, far = BOSS_DIST - 2200, spots = [Math.min(6200 + fr2() * 1800, far), Math.min(far, 9000 + fr2() * 2500)];
+    const n = fr2() < .5 || spots[1] - spots[0] < 1500 ? 1 : 2, pick = n === 2 ? [0, 1] : [fr2() < .5 ? 0 : 1];
+    for (const i of pick) { const wy = spots[i]; pickups.push({ kind: 'fire', wy, x: place(wy, (fr2() - .5) * 1.2), got: false, ph: fr2() * 6 }); } }
+  // v23 TRIPLE LASER: one dedicated pickup per level, plus it can drop from the hauler
+  { const tr = Math.random, wy = 3600 + tr() * 1600; pickups.push({ kind: 'triple', wy, x: place(wy, (tr() - .5) * 1.5), got: false, ph: tr() * 6 });
+    const wy2 = 9800 + tr() * 2200; if (tr() < .6 && wy2 < END - 1500 && BOSS_DIST - wy2 > 1500) pickups.push({ kind: 'triple', wy: wy2, x: place(wy2, (tr() - .5) * 1.5), got: false, ph: tr() * 6 }); }
   // keep things fair: no junk sitting on a pickup, no cookies inside rocks
   const clear = (x, wy, rad) => { for (const d of debris) if (Math.abs(d.wy - wy) < rad + d.r + (d.len || 0) / 2 && Math.abs(d.x - x) < rad + d.r + (d.len || 0) / 2) d.dead = true; };
   for (const p of pickups) clear(p.x, p.wy, 50);
@@ -251,7 +258,7 @@ function setHero(i) { heroIdx = (i + HEROES.length) % HEROES.length; try { local
 function newGame() {
   const lv = buildLevel();
   g = { mode: g ? 'play' : 'title', t: 0, dist: 0, px: W / 2, py: 540, vx: 0, vy: 0, fuel: FUEL_MAX, cookies: 0, lives: START_LIVES, hp: MAX_HP,
-    hatT: 0, hatCd: 0, hatBanner: 0, invuln: 0, shake: 0, flash: 0, reason: '', speed: BASE_SPEED, lowBeep: 0,
+    hatT: 0, hatCd: 0, hatBanner: 0, fireT: 0, fireBanner: 0, fireSfxT: 0, invuln: 0, shake: 0, flash: 0, reason: '', speed: BASE_SPEED, lowBeep: 0,
     foes: [], flocks: [], foeSpawns: lv.foes.map(o => Object.assign({ done: false }, o)), cookiesList: lv.cookies, seedsList: lv.seeds, robotsList: lv.robots, debrisList: lv.debris, pickupsList: lv.pickups, parts: [], wrecks: [], texts: [],
     stats: { collected: 0, stolen: 0, seeds: 0, crashes: 0, bestKevinWy: 0, kills: 0, junk: 0, bombs: 0, bossTime: 0, bossBeat: false },
     shots: [], rings: [], booms: [], ebullets: [], fireCd: 0, muzzle: 0, recoil: 0, hint: 6, endAt: 0,
@@ -549,6 +556,9 @@ const sfx = {
   bombGet() { tone(180, .2, 'sawtooth', .08, 90); tone(880, .14, 'square', .05, 1760, .08); },
   bomb() { noise(1.1, .32); tone(140, 1, 'sawtooth', .14, 24); tone(70, 1.1, 'sine', .22, 25); tone(2000, .3, 'square', .05, 200); [0, .12, .25].forEach(d => tone(420, .4, 'triangle', .06, 60, d)); },
   hurt() { tone(700, .12, 'square', .07, 200); noise(.15, .12); },
+  tripleLaser() { tone(3200, .2, 'sawtooth', .04, 500); tone(1900, .18, 'square', .03, 700, .015); tone(4200, .12, 'sine', .035, 1400, .03); noise(.05, .05); },   // v23
+  fireIgnite() { noise(.9, .3); tone(70, .9, 'sawtooth', .12, 260); tone(140, .6, 'square', .05, 420, .1); [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .16, 'square', .05, null, .05 + i * .05)); },   // v23
+  sizzle() { noise(.12, .09); tone(1800, .08, 'sawtooth', .02, 600); },   // v23
   hatPower() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tone(f, .22, 'square', .08, f * 1.01, i * .06); tone(f * 2, .18, 'triangle', .04, f * 2, i * .06); }); tone(120, .5, 'sawtooth', .08, 480); noise(.3, .08); },
   heart() { tone(660, .12, 'triangle', .08, 990); tone(990, .16, 'triangle', .07, 1320, .08); },
   siren() { for (let i = 0; i < 4; i++) { tone(440, .28, 'sawtooth', .06, 880, i * .6); tone(880, .28, 'sawtooth', .06, 440, i * .6 + .3); } },
@@ -878,6 +888,7 @@ const WEAPONS = {
   spread: { name: 'SPREAD SHOT',  color: '#ff7a2a', letter: 'S', cd: [.22, .21, .19] },
   rapid:  { name: 'RAPID FIRE',   color: '#6fd8ff', letter: 'R', cd: [.075, .062, .05] },
   laser:  { name: 'PIERCE LASER', color: '#ff4fd8', letter: 'L', cd: [.3, .27, .24] },
+  triple: { name: 'TRIPLE LASER', color: '#3fe0ff', letter: '3', cd: [.26, .23, .2] },   // v23: 3 piercing beams
   homing: { name: 'HOMING SEEDS', color: '#7dff5a', letter: 'H', cd: [.24, .22, .2] }
 };
 function spark(x, y, vx, vy, life, r, c, o = {}) {
@@ -922,6 +933,11 @@ function shoot() {
     const mk = dx => addShot({ kind: 'laser', x: x + dx, y: y - 13, vy: -1500, dmg: 1.6 + .5 * L, pierce: true, hitSet: new Set(), life: 1 });
     if (L < 3) mk(0); else { mk(-5); mk(5); }
     sfx.laser();
+  } else if (w === 'triple') {   // v23: 3 piercing laser beams at once - straight centre + two slightly fanned side beams
+    const fan = 0;   // parallel beams: a fan would clip the river banks when flying near an edge
+    const mk = (dx, a) => addShot({ kind: 'triple', x: x + dx, y: y - 13, vx: Math.sin(a) * 1500, vy: -Math.cos(a) * 1500, dmg: 1.5 + .45 * L, pierce: true, hitSet: new Set(), life: 1 });
+    mk(0, 0); mk(-11, -fan); mk(11, fan);
+    sfx.tripleLaser();
   } else if (w === 'homing') {
     for (let i = 0; i < L; i++) { const a = -Math.PI / 2 + (L === 1 ? 0 : (i / (L - 1) - .5) * 1.5); addShot({ kind: 'homing', x, y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, dmg: 1.3, life: 1.9 }); }
     sfx.homing();
@@ -996,7 +1012,7 @@ function collectTargets() {
   if (g.boss && !g.boss.dying && g.boss.intro <= 0) for (const p of bossParts()) if (p.hp > 0) T.push({ t: 'boss', o: p, x: p.x, y: p.y, rx: p.rx, ry: p.ry, armored: p.armored });
   return T;
 }
-const SHOT_COL = { bolt: ['#ffb02e', '#fff3a0'], spread: ['#ff5a1e', '#ffd27a'], rapid: ['#6fd8ff', '#e8fbff'], laser: ['#ff4fd8', '#ffd0f6'], homing: ['#7dff5a', '#eaffd8'] };
+const SHOT_COL = { bolt: ['#ffb02e', '#fff3a0'], spread: ['#ff5a1e', '#ffd27a'], rapid: ['#6fd8ff', '#e8fbff'], laser: ['#ff4fd8', '#ffd0f6'], triple: ['#3fe0ff', '#e0fbff'], homing: ['#7dff5a', '#eaffd8'] };
 function stepShots(dt) {
   const T = collectTargets();
   for (const s of g.shots) {
@@ -1010,7 +1026,7 @@ function stepShots(dt) {
     const oy = s.y; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
     const col = SHOT_COL[s.kind];
     if (s.kind !== 'rapid' || Math.random() < .5) spark(s.x + (Math.random() - .5) * 8 * SHOT_SCALE, s.y + 18 * SHOT_SCALE, (Math.random() - .5) * 30, 120 + Math.random() * 90, .32, (2 + Math.random() * 1.5) * SHOT_SCALE, Math.random() < .5 ? col[0] : col[1], { glow: true, grav: 0 });
-    const sr = (s.kind === 'laser' ? 7 : s.kind === 'rapid' ? 6 : 9) * SHOT_SCALE, len = s.kind === 'laser' ? 70 * SHOT_SCALE : 0;
+    const sr = (s.kind === 'laser' || s.kind === 'triple' ? 7 : s.kind === 'rapid' ? 6 : 9) * SHOT_SCALE, len = s.kind === 'laser' || s.kind === 'triple' ? 70 * SHOT_SCALE : 0;
     for (const tg of T) {
       if (tg.dead || (s.pierce && s.hitSet.has(tg.o))) continue;
       const top = Math.min(s.y, oy), bot = Math.max(s.y, oy) + len;
@@ -1073,7 +1089,7 @@ const outerIds = ['turretL', 'turretR', 'podL', 'podR', 'armL', 'armR', 'jaw', '
 const outerUp = P => outerIds.some(k => P[k] && P[k].hp > 0);
 function bossContact(x, y, r) {   // touching the boss costs ONE heart, with the normal invulnerability frames (never an instakill)
   if (!canTouch() || g.mode !== 'play') return false;
-  if (Math.hypot(g.px - x, g.py - y) < r + HIT_R) { if (hatOn()) { hatRamBoss(x, y); return true; } hurt('boss'); g.py = Math.min(PY_MAX, g.py + 46); g.vy = 0; return true; }
+  if (Math.hypot(g.px - x, g.py - y) < r + HIT_R) { if (ramOn()) { hatRamBoss(x, y); return true; } hurt('boss'); g.py = Math.min(PY_MAX, g.py + 46); g.vy = 0; return true; }
   return false;
 }
 function spillChips(x, y, n) {   // chocolate chips spill out of the chip vault as pickups
@@ -1093,7 +1109,7 @@ function updateWrecks(dt) {
     w.t += dt; w.vy = Math.min(230, w.vy + 150 * dt); w.y += w.vy * dt; w.x += w.vx * dt; w.rot += w.spin * dt;
     if (w.x < 30 + w.r || w.x > W - 30 - w.r) w.vx *= -1;
     if (Math.random() < dt * 20) spark(w.x + (Math.random() - .5) * w.r, w.y, (Math.random() - .5) * 30, -40 - Math.random() * 40, .6, 3 + Math.random() * 3, Math.random() < .5 ? 'rgba(60,60,66,.7)' : '#ff9a3a', { grav: -20 });
-    if (g.invuln <= 0 && !hatOn() && Math.hypot(g.px - w.x, g.py - w.y) < w.r + HIT_R - 2) { w.dead = true; hurt('boss'); explode(w.x, w.y, .8); }
+    if (g.invuln <= 0 && !ramOn() && Math.hypot(g.px - w.x, g.py - w.y) < w.r + HIT_R - 2) { w.dead = true; hurt('boss'); explode(w.x, w.y, .8); }
     // Kevin's shots break the wreck apart
     for (const s of g.shots) { if (s.dead) continue; if (Math.abs(s.x - w.x) < w.r + 6 && Math.abs(s.y - w.y) < w.r + 10) { s.dead = !s.pierce; w.hp -= s.dmg; if (w.hp <= 0) { w.dead = true; explode(w.x, w.y, 1); g.cookies += 2; } else sparkBurst(w.x, w.y, 5, ['#fff', '#ffd24a'], 160, .3, { glow: true }); } }
     if (w.y > H + 60) w.dead = true;
@@ -1244,7 +1260,7 @@ function updateMini(dt) {
       g.cookies += 30; floatText(W / 2, 330, 'COOKIE HAULER BUSTED! +30', '#ffe08a');
       // the loot: a shower of cookies to scoop up, plus a weapon orb and a BOOM
       for (let i = 0; i < 24; i++) { const sy = 240 + Math.floor(i / 8) * 46 + (i % 2) * 14, wy = g.dist + H - sy, x = clamp(W / 2 + ((i % 8) - 3.5) * 46, leftEdge(wy) + 30, rightEdge(wy) - 30); g.cookiesList.push({ wy, x, got: false, ph: Math.random() * 6 }); }
-      const kinds = ['spread', 'rapid', 'laser', 'homing'].filter(k => k !== g.weapon), kind = kinds[Math.floor(Math.random() * kinds.length)];
+      const kinds = ['spread', 'rapid', 'laser', 'homing', 'triple'].filter(k => k !== g.weapon), kind = kinds[Math.floor(Math.random() * kinds.length)];
       g.pickupsList.push({ kind, wy: g.dist + H - 400, x: clamp(W / 2 - 70, 60, W - 60), got: false, ph: 0 }, { kind: 'bomb', wy: g.dist + H - 400, x: clamp(W / 2 + 70, 60, W - 60), got: false, ph: 1 });
       b.loot = kind;
     }
@@ -1293,8 +1309,8 @@ function updateMini(dt) {
   for (const f of b.flies) { f.t += dt / .45; if (f.t >= 1 && !f.done) { f.done = 1; b.gulp = .22; b.stash++; sfx.gulp(); } }
   b.flies = b.flies.filter(f => f.t < 1);
   // the nozzle bonks Kevin
-  if (P.nozzle.hp > 0 && b.ext > .5 && hatOn() && Math.hypot(g.px - b.nz.x, g.py - (b.nz.y + 6)) < 30 * MS / S) hatRamBoss(b.nz.x, b.nz.y);
-  if (P.nozzle.hp > 0 && b.ext > .5 && g.invuln <= 0 && !hatOn() && Math.hypot(g.px - b.nz.x, g.py - (b.nz.y + 6)) < 30 * MS / S) {
+  if (P.nozzle.hp > 0 && b.ext > .5 && ramOn() && Math.hypot(g.px - b.nz.x, g.py - (b.nz.y + 6)) < 30 * MS / S) hatRamBoss(b.nz.x, b.nz.y);
+  if (P.nozzle.hp > 0 && b.ext > .5 && g.invuln <= 0 && !ramOn() && Math.hypot(g.px - b.nz.x, g.py - (b.nz.y + 6)) < 30 * MS / S) {
     const n = Math.min(STEAL_COOKIES, g.cookies); g.cookies -= n; g.stats.stolen += n; b.stash += n;
     floatText(g.px, g.py - 44, n ? '-' + n + ' COOKIES GULPED!' : 'GULP!', '#ff5a4a'); sfx.steal(); hurt('boss'); g.py = Math.min(PY_MAX, g.py + 70); g.vy = 0;
   }
@@ -1305,7 +1321,7 @@ function updateMini(dt) {
     if (v.st === 'dead') { b.ringCd -= dt; if (b.ringCd <= 0) { b.ringCd = 3.2; const off = Math.random() * 6; for (let i = 0; i < 10; i++) eShot(b.x, b.y + 10, off + i / 10 * 6.283, 150, 'orb'); sfx.eshot(); g.rings.push({ x: b.x, y: b.y, t: 0, max: .3, R: 50, c: '255,150,60' }); } }
   }
   const inHull = ((g.px - b.x) / (70 * MS)) ** 2 + ((g.py - (b.y + 4 * MS)) / (80 * MS)) ** 2 < 1;
-  if (inHull && canTouch()) { if (hatOn()) hatRamBoss(g.px, g.py - 40); else { hurt('boss'); g.py = Math.min(PY_MAX, g.py + 50); } }
+  if (inHull && canTouch()) { if (ramOn()) hatRamBoss(g.px, g.py - 40); else { hurt('boss'); g.py = Math.min(PY_MAX, g.py + 50); } }
 }
 function updateBoss(dt) {
   if (g.boss.kind === 'mini') { updateMini(dt); return; }
@@ -1406,7 +1422,7 @@ function updateBoss(dt) {
   // ramming / body contact: one heart + invulnerability frames, never an instakill
   const byy = b.y + b.sinkY;
   const inHull = ((g.px - b.x) / (152 * BS)) ** 2 + ((g.py - (byy + 8 * BS)) / (92 * BS)) ** 2 < 1;
-  if (inHull && canTouch()) { if (hatOn()) hatRamBoss(g.px, g.py - 40); else { hurt('boss'); g.py = Math.min(PY_MAX, g.py + 50); } }
+  if (inHull && canTouch()) { if (ramOn()) hatRamBoss(g.px, g.py - 40); else { hurt('boss'); g.py = Math.min(PY_MAX, g.py + 50); } }
   if (canTouch()) for (const k of ['podL', 'podR', 'armL', 'armR']) { const p = P[k]; if (p.hp > 0 && bossContact(p.x, p.y, Math.min(p.rx, p.ry) * .9)) break; }
   // arm segments between the hull and the claw
   if (canTouch()) for (const k of ['armL', 'armR']) { const p = P[k]; if (p.hp <= 0) continue; for (const f of [.35, .68]) { const ax = b.x + (p.x - b.x) * f + (k === 'armL' ? -20 : 20), ay = byy + 60 * BS + (p.y - byy - 60 * BS) * f; if (bossContact(ax, ay, 17 * BS)) break; } }
@@ -1427,7 +1443,7 @@ function updateEBullets(dt) {
     }
     e.x += e.vx * dt; e.y += e.vy * dt; e.life -= dt;
     if (Math.random() < .35) spark(e.x, e.y, (Math.random() - .5) * 20, -20, .25, e.r * .4, e.kind === 'fire' ? '#ff8a2a' : '#ff4a6a', { glow: true, grav: 0 });
-    if (g.invuln <= 0 && !hatOn() && Math.hypot(e.x - g.px, e.y - g.py) < e.r + HIT_R - 2) { e.life = 0; hurt(e.kind === 'goo' || e.kind === 'zap' ? 'foe' : 'boss'); if (g.mode !== 'play') return; }
+    if (g.invuln <= 0 && !ramOn() && Math.hypot(e.x - g.px, e.y - g.py) < e.r + HIT_R - 2) { e.life = 0; hurt(e.kind === 'goo' || e.kind === 'zap' ? 'foe' : 'boss'); if (g.mode !== 'play') return; }
     if (e.x < -30 || e.x > W + 30 || e.y < -40 || e.y > H + 30) e.life = 0;
   }
   g.ebullets = g.ebullets.filter(e => e.life > 0);
@@ -1770,7 +1786,7 @@ function updateGator(f, dt) {
   }
   if (f.snap > 0) f.snap -= dt;
   if (f.y > H + 70) { f.state = 'gone'; return; }
-  if (f.state !== 'lurk' && canTouchSafe() && Math.hypot(f.x - g.px, f.y - g.py) < f.r + HIT_R) { foeContact(f); if (f.state !== 'gone' && !hatOn()) {} }
+  if (f.state !== 'lurk' && canTouchSafe() && Math.hypot(f.x - g.px, f.y - g.py) < f.r + HIT_R) { foeContact(f); if (f.state !== 'gone' && !ramOn()) {} }
 }
 function drawGator(f, t) {
   ctx.save(); ctx.translate(f.x, f.y); ctx.scale(1.6, 1.6); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -2073,7 +2089,7 @@ function killFoe(f, quiet) {
   g.cookies += info.cookies; floatText(x, y - 22, '' + info.cookies, '#ffe08a', 13);   // v22: enemy kill popup = score number only, a little smaller
   g.shake = Math.max(g.shake, .2); rumble(120, .5, .8);
 }
-function foeContact(f) { if (hatOn()) { if (f.state !== 'gone') killFoe(f); return; } if (g.invuln > 0 || g.mode !== 'play') return; hurt('foe'); }
+function foeContact(f) { if (ramOn()) { if (f.state !== 'gone') killFoe(f); return; } if (g.invuln > 0 || g.mode !== 'play') return; hurt('foe'); }
 function updateFoes(dt) {
   if (!g.boss && !g.bossDone) for (const sp of g.foeSpawns) { if (!sp.done && toSy(sp.wy) > -40) { sp.done = true; spawnFoe(sp); } }
   for (const fl of g.flocks) {
@@ -2394,7 +2410,9 @@ function drawHowTo(h) {
 // ================= v7 HAT POWER: golden armored hat = 10 s invincibility =================
 const HAT_TIME = 10;
 const hatOn = () => g.hatT > 0;
-const canTouch = () => g.invuln <= 0 || hatOn();
+const fireOn = () => g.fireT > 0;          // v23 fire power
+const ramOn = () => hatOn() || fireOn();   // v23: hat or fire = invincible + destroys what it touches
+const canTouch = () => g.invuln <= 0 || ramOn();
 function activateHat() {
   g.hatT = HAT_TIME; g.hatBanner = 1.6; g.hatCd = 0;
   floatText(g.px, g.py - 70, 'HAT POWER!', '#ffe14a');
@@ -2414,13 +2432,13 @@ function hatRamBoss(x, y) {   // ramming a boss while hat power is on hurts the 
   g.shake = Math.max(g.shake, .2);
 }
 function hatRamAll() {   // ramming enemies, robot birds and junk destroys them while hat power is on
-  if (!hatOn() || g.mode !== 'play') return;
+  if (!ramOn() || g.mode !== 'play') return;
   for (const f of g.foes) { if (f.state === 'gone') continue; if (Math.hypot(f.x - g.px, f.y - g.py) < f.r + HIT_R + 10) { killFoe(f); sparkBurst(g.px, g.py - 10, 8, ['#ffe14a', '#fff'], 180, .4, { glow: true, grav: 0 }); } }
   for (const r of g.robotsList) { if (!r.active || r.state === 'flee' || r.state === 'gone') continue; const ry = toSy(r.wy); if (Math.hypot(r.x - g.px, ry - g.py) < KEVIN_R + 22) killRobot(r, ry); }
   for (const d of g.debrisList) { if (d.dead || !d.active) continue; const sy = toSy(d.wy); if (!debrisHits(d, sy)) continue;
     breakDebris(d, sy, true); rockDust(d, sy); sfx.crunch();   // v9: hat power smashes rocks, islands and bridges too
   }
-  if (hatOn()) {   // v9: hat aura zaps nearby enemies and enemy shots
+  if (ramOn()) {   // v9: hat aura zaps nearby enemies and enemy shots
     for (const f of g.foes) { if (f.state === 'gone') continue; if (Math.hypot(f.x - g.px, f.y - g.py) < f.r + HIT_R + 44) killFoe(f); }
     for (const e of g.ebullets) if (e.life > 0 && Math.hypot(e.x - g.px, e.y - g.py) < e.r + HIT_R + 44) { e.life = 0; sparkBurst(e.x, e.y, 4, ['#ffe14a', '#fff'], 120, .3, { glow: true, grav: 0 }); }
   }
@@ -2523,9 +2541,203 @@ function drawHatHUD() {
     ctx.restore();
   }
 }
+
+// ================= v23 FIRE POWER: flamethrower pickup (like the hat) = blazing hero for 10 s =================
+const FIRE_TIME = 10;
+function activateFire() {
+  g.fireT = FIRE_TIME; g.fireBanner = 1.6; g.fireSfxT = 0;
+  floatText(g.px, g.py - 70, 'FIRE POWER!', '#ffb23a');
+  g.rings.push({ x: g.px, y: g.py, t: 0, max: .6, R: 160, c: '255,150,40' });
+  sparkBurst(g.px, g.py, 36, ['#fff4b0', '#ffd23a', '#ff8a1a', '#ff4a1a', '#ffffff'], 280, .9, { glow: true, streak: true, grav: 0 });
+  g.flash = .3; g.shake = Math.max(g.shake, .3); sfx.fireIgnite(); rumble(260, .9, .9);
+}
+function inFlameCone(x, y, pad) {   // forward flamethrower cone: ahead of the hero, widening with distance
+  const dy = g.py - y; if (dy < -34 || dy > 330) return false;
+  const half = 30 + Math.max(0, dy) * .42 + pad;
+  return Math.abs(x - g.px) < half;
+}
+function fireScorch(x, y) { sparkBurst(x, y, 9, ['#fff4b0', '#ffb02e', '#ff5a1a', '#ff3a0a'], 190, .45, { glow: true, grav: -40 }); if (!g.fireSfxT || g.t - g.fireSfxT > .12) { sfx.sizzle(); g.fireSfxT = g.t; } }
+function fireBurnAll() {   // the flame cone torches enemies, robot birds, breakable junk and enemy shots ahead of the hero
+  if (!fireOn() || g.mode !== 'play') return;
+  for (const f of g.foes) { if (f.state === 'gone') continue; if (inFlameCone(f.x, f.y, f.r)) { killFoe(f); fireScorch(f.x, f.y); } }
+  for (const r of g.robotsList) { if (!r.active || r.state === 'flee' || r.state === 'gone') continue; const ry = toSy(r.wy); if (inFlameCone(r.x, ry, 18)) { killRobot(r, ry); fireScorch(r.x, ry); } }
+  for (const d of g.debrisList) { if (d.dead || !d.active || d.type === 'rock' || d.type === 'island' || d.type === 'bridge') continue; const sy = toSy(d.wy); if (inFlameCone(d.x, sy, d.r)) { breakDebris(d, sy, true); fireScorch(d.x, sy); } }
+  for (const e of g.ebullets) if (e.life > 0 && inFlameCone(e.x, e.y, e.r)) { e.life = 0; sparkBurst(e.x, e.y, 4, ['#ffd23a', '#ff6a1a', '#fff'], 120, .3, { glow: true, grav: 0 }); }
+  for (const w of g.wrecks) if (!w.dead && inFlameCone(w.x, w.y, w.r)) { w.dead = true; explode(w.x, w.y, .8); }
+  // bosses: the cone licks the nearest live part for steady tick damage (same paced ram damage as the hat, never a one-shot)
+  const b = g.boss;
+  if (b && !b.dying && b.intro <= 0 && g.hatCd <= 0) {
+    const live = bossParts().filter(p => p.hp > 0 && !p.armored && inFlameCone(p.x, p.y, Math.max(p.rx, p.ry)));
+    if (live.length) { live.sort((a, c) => Math.hypot(a.x - g.px, a.y - g.py) - Math.hypot(c.x - g.px, c.y - g.py)); g.hatCd = .45; hitBossPart(live[0], 7, g.px, g.py, true); fireScorch(live[0].x, live[0].y + live[0].ry * .5); }
+  }
+}
+let fireLoop = null;
+function fireLoopStart() {
+  if (fireLoop || !actx || actx.state !== 'running') return;
+  const t0 = actx.currentTime, src = actx.createBufferSource(), flt = actx.createBiquadFilter(), gn = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain();
+  const buf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  src.buffer = buf; src.loop = true;
+  flt.type = 'bandpass'; flt.frequency.value = 520; flt.Q.value = .8;
+  lfo.type = 'sine'; lfo.frequency.value = 7; lg.gain.value = 160; lfo.connect(lg); lg.connect(flt.frequency);
+  gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(.07, t0 + .2);
+  src.connect(flt); flt.connect(gn); gn.connect(actx.destination);
+  src.start(t0); lfo.start(t0);
+  fireLoop = { gn, oscs: [src, lfo] };
+}
+function fireLoopStop() {
+  if (!fireLoop) return; const h = fireLoop; fireLoop = null;
+  try { const t0 = actx.currentTime; h.gn.gain.cancelScheduledValues(t0); h.gn.gain.setValueAtTime(h.gn.gain.value, t0); h.gn.gain.linearRampToValueAtTime(0, t0 + .15); h.oscs.forEach(o => o.stop(t0 + .18)); } catch (e) {}
+}
+function updateFireLoop() {
+  const want = g && fireOn() && g.mode === 'play' && !howto;
+  if (want) fireLoopStart(); else fireLoopStop();
+}
+function updateFire(dt) {
+  if (g.fireBanner > 0) g.fireBanner -= dt;
+  if (g.fireT > 0) {
+    g.fireT -= dt;
+    if (g.fireT <= 0) { g.fireT = 0; g.invuln = Math.max(g.invuln, .8); floatText(g.px, g.py - 60, 'FIRE POWER OVER', '#ffc890'); }
+    else if (g.mode === 'play' && Math.random() < dt * 40) {   // ember trail
+      spark(g.px + (Math.random() - .5) * 30, g.py + 20 + Math.random() * 10, (Math.random() - .5) * 40 - g.vx * .1, 60 + Math.random() * 80, .5 + Math.random() * .4, 2 + Math.random() * 2.5, Math.random() < .5 ? '#ffb02e' : '#ff5a1a', { glow: true, grav: -30 });
+    }
+  }
+  fireBurnAll();
+}
+function flameShape(x, y, w, h, sway, col) {   // a single flame tongue pointing up from (x, y)
+  ctx.beginPath(); ctx.moveTo(x - w, y);
+  ctx.quadraticCurveTo(x - w * 1.1, y - h * .45, x + sway, y - h);
+  ctx.quadraticCurveTo(x + w * 1.1, y - h * .45, x + w, y);
+  ctx.quadraticCurveTo(x, y + w * .6, x - w, y);
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+}
+function drawFirePickup(p, t) {
+  const x = p.x, y = toSy(p.wy) + Math.sin(t * 2.4 + p.ph) * 6;
+  if (y < -70 || y > H + 70) return;
+  const pulse = .5 + .5 * Math.sin(t * 5 + p.ph);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowDot(x, y - 6, 50 + pulse * 10, 'rgba(255,150,60,.55)', 'rgba(255,80,10,.5)'); ctx.restore();
+  // warm rotating sunburst rays (normal blend so they stay orange)
+  ctx.save(); ctx.translate(x, y - 4); ctx.rotate(t * 1.1);
+  for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.fillStyle = i % 2 ? 'rgba(255,110,20,.45)' : 'rgba(255,190,60,.4)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(52 + pulse * 5, -5); ctx.lineTo(52 + pulse * 5, 5); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // pulsing ring
+  ctx.save(); ctx.strokeStyle = 'rgba(255,170,50,' + (.5 + .4 * pulse) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 2, 36 + pulse * 4, 0, 6.3); ctx.stroke(); ctx.restore();
+  // flamethrower canister with ink outline
+  ctx.save(); ctx.translate(x, y + 12); ctx.scale(1.25, 1.25);
+  ctx.fillStyle = '#c43a12'; ctx.beginPath(); ctx.roundRect(-12, -13, 24, 28, 6); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = '#ff8a2a'; ctx.fillRect(-9, -5, 18, 6); ctx.lineWidth = 1.5; ctx.strokeRect(-9, -5, 18, 6);
+  ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(0, 7, 3.2, 0, 6.3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6a707a'; ctx.fillRect(-4, -19, 8, 7); ctx.lineWidth = 2; ctx.strokeRect(-4, -19, 8, 7);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-9, -11, 4, 20);
+  ctx.restore();
+  // big dancing flame roaring out of the nozzle
+  ctx.save(); ctx.translate(x, y - 10);
+  flameShape(-9, 4, 10, 28 + Math.sin(t * 13 + p.ph) * 5, -4 + Math.sin(t * 10) * 4, '#c8300a');
+  flameShape(9, 4, 10, 26 + Math.sin(t * 15 + p.ph) * 5, 4 + Math.sin(t * 12 + 1) * 4, '#c8300a');
+  flameShape(0, 5, 16, 48 + Math.sin(t * 14 + p.ph) * 7, Math.sin(t * 11 + 2) * 6, '#f04a0c');
+  flameShape(0, 5, 11, 36 + Math.sin(t * 16 + p.ph) * 5, Math.sin(t * 12) * 4, '#ff9a22');
+  flameShape(0, 4, 6, 22 + Math.sin(t * 18 + p.ph) * 3, Math.sin(t * 13) * 2, '#fff2a8');
+  ctx.restore();
+  outlined('FIRE', x, y - 66, 14, '#ffb23a', INK, 'center', 4);
+}
+function drawFireBack(x, y, t) {   // behind the hero: ember trail glow + roaring flame aura
+  if (!fireOn()) return;
+  const blink = g.fireT < 2 && Math.floor(g.fireT * 6) % 2 === 0;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 3; i++) {
+    const tg = ctx.createLinearGradient(0, y, 0, y + 190);
+    tg.addColorStop(0, 'rgba(255,' + (170 - i * 40) + ',40,' + (blink ? .25 : .62) + ')'); tg.addColorStop(1, 'rgba(255,60,10,0)');
+    ctx.strokeStyle = tg; ctx.lineWidth = 16 - i * 4; ctx.beginPath(); ctx.moveTo(x + (i - 1) * 14, y + 18); ctx.quadraticCurveTo(x + (i - 1) * 20 + Math.sin(t * 9 + i) * 10, y + 100, x + (i - 1) * 12 - g.vx * .15, y + 190); ctx.stroke();
+  }
+  const R = 70 + Math.sin(t * 12) * 4;
+  const rg = ctx.createRadialGradient(x, y, 10, x, y, R); rg.addColorStop(0, 'rgba(255,240,180,.55)'); rg.addColorStop(.5, 'rgba(255,140,30,.35)'); rg.addColorStop(1, 'rgba(255,60,10,0)');
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.3); ctx.fill();
+  ctx.restore();
+}
+function flameJet(x0, y0, len, w0, sway, t, ph) {   // tapered flamethrower stream from (x0,y0) upward, wavy edges
+  const N = 16, L = [], R = [];
+  for (let k = 0; k <= N; k++) {
+    const u = k / N, yy = y0 - u * len, wob = Math.sin(t * 16 + ph + u * 9) * (2 + u * 10) + sway * u;
+    const hw = w0 * (1 - u * .15) * (0.75 + 0.25 * Math.sin(u * 12 + t * 20 + ph)) + u * w0 * 1.6;
+    L.push([x0 + wob - hw, yy]); R.push([x0 + wob + hw, yy]);
+  }
+  ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
+  for (const q of L) ctx.lineTo(q[0], q[1]);
+  ctx.quadraticCurveTo(x0 + sway, y0 - len - w0 * 1.8, R[N][0], R[N][1]);
+  for (let k = N; k >= 0; k--) ctx.lineTo(R[k][0], R[k][1]);
+  ctx.closePath();
+}
+function drawFireFront(x, y, t) {   // over the hero: flame tongues wreathing him + forward flamethrower jets
+  if (!fireOn()) return;
+  const blink = g.fireT < 2 && Math.floor(g.fireT * 6) % 2 === 0;
+  ctx.save(); ctx.globalAlpha = blink ? .55 : 1;
+  // forward flamethrower: outer red, mid orange, inner gold, white-hot core
+  ctx.save(); ctx.translate(x, y - 30);
+  const layers = [[1, 'rgba(230,50,10,.55)'], [.72, 'rgba(255,120,20,.75)'], [.46, 'rgba(255,190,40,.85)'], [.22, 'rgba(255,245,190,.95)']];
+  for (const [k, col] of layers) {
+    ctx.save(); ctx.scale(k, 1 - (1 - k) * .25);
+    flameJet(0, 0, 270 + Math.sin(t * 17) * 22, 15, Math.sin(t * 9) * 6, t, 0); ctx.fillStyle = col; ctx.fill();
+    ctx.restore();
+  }
+  // side licks peeling off the stream
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 5; i++) {
+    const u = .25 + i * .15, yy = -u * 250, sd = i % 2 ? 1 : -1;
+    ctx.save(); ctx.translate(sd * (16 + u * 26), yy); ctx.rotate(sd * (.5 + .2 * Math.sin(t * 13 + i)));
+    flameShape(0, 0, 7, 26 + Math.sin(t * 15 + i) * 6, sd * 4, i % 2 ? 'rgba(255,140,30,.7)' : 'rgba(255,80,20,.65)');
+    ctx.restore();
+  }
+  ctx.restore();
+  // flame tongues wreathing the hero (drawn normally so they read as fire, hero stays visible in the middle)
+  const ring = [[-34, 14, -.35], [34, 14, .35], [-30, -6, -.2], [30, -6, .2], [-20, 26, -.1], [20, 26, .1], [-40, 4, -.5], [40, 4, .5]];
+  ring.forEach(([dx, dy, rot], i) => {
+    const h = 40 + Math.sin(t * 14 + i * 1.7) * 9;
+    ctx.save(); ctx.translate(x + dx, y + dy); ctx.rotate(rot);
+    flameShape(0, 0, 13, h + 8, Math.sin(t * 11 + i) * 5, '#d83a0c');
+    flameShape(0, -1, 9, h, Math.sin(t * 13 + i) * 4, '#ff7a1a');
+    flameShape(0, -2, 5, h * .62, Math.sin(t * 15 + i) * 3, '#ffd24a');
+    ctx.restore();
+  });
+  // crown of flames above the hero
+  for (let i = -1; i <= 1; i++) {
+    const h = 30 + Math.sin(t * 16 + i * 2) * 7;
+    ctx.save(); ctx.translate(x + i * 13, y - 30);
+    flameShape(0, 0, 10, h + 6, Math.sin(t * 12 + i) * 4, '#e8430e');
+    flameShape(0, -1, 6.5, h, Math.sin(t * 14 + i) * 3, '#ffb02e');
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawFlameIcon(cx, cy, k, t) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+  flameShape(0, 14, 16, 40 + Math.sin(t * 12) * 4, Math.sin(t * 9) * 3, '#ff5a14');
+  flameShape(0, 14, 10, 28 + Math.sin(t * 15) * 3, Math.sin(t * 11) * 2, '#ffb02e');
+  flameShape(0, 14, 5, 16, 0, '#fff4b0');
+  ctx.restore();
+}
+function drawFireHUD() {
+  if (!fireOn() && !(g.fireBanner > 0)) return;
+  if (fireOn()) {
+    const cx = 44, cy = 118 + (hatOn() ? 0 : 0), R = 24, f = g.fireT / FIRE_TIME, blink = g.fireT < 2 && Math.floor(g.fireT * 6) % 2 === 0;
+    ctx.save();
+    ctx.fillStyle = 'rgba(20,10,16,.7)'; ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.3); ctx.stroke();
+    ctx.strokeStyle = blink ? '#ff3f6a' : (g.fireT < 2 ? '#ff9a2a' : '#ff7a1a'); ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + f * 6.283); ctx.stroke();
+    drawFlameIcon(cx, cy, .8, g.t);
+    outlined(Math.ceil(g.fireT) + 's', cx, cy + R + 18, 15, blink ? '#ff6a8a' : '#ffb23a', INK, 'center', 4);
+    ctx.restore();
+  }
+  if (g.fireBanner > 0) {
+    const u = 1 - g.fireBanner / 1.6, sc = u < .2 ? .6 + u * 2.6 : 1.12 - Math.min(.12, (u - .2) * .3);
+    ctx.save(); ctx.translate(W / 2, 300); ctx.rotate(-.06); ctx.scale(sc, sc); ctx.globalAlpha = clamp(g.fireBanner / .3, 0, 1);
+    outlined('FIRE POWER!', 0, 0, 58, '#ffb23a', INK, 'center', 12);
+    outlined('BLAZING FOR 10 SECONDS - BURN EVERYTHING!', 0, 44, 17, '#ffe08a', INK, 'center', 5);
+    ctx.restore();
+  }
+}
 function hurt(reason) {
   if (godOn) return false;   // v16: INVINCIBLE toggle: nothing hurts Kevin
-  if (hatOn()) return false;   // v7 hat power: nothing hurts Kevin
+  if (ramOn()) return false;   // v7 hat power: nothing hurts Kevin
   if (g.invuln > 0 || g.mode !== 'play') return false;
   g.hp--;
   if (g.wlvl > 1) { g.wlvl--; floatText(g.px, g.py - 66, 'POWER DOWN', '#ff9a8a'); }
@@ -2550,6 +2762,7 @@ function collect(p, x, y) {
   p.got = true;
   let col = '#ffffff';
   if (p.kind === 'hat') { activateHat(); return; }
+  if (p.kind === 'fire') { activateFire(); return; }   // v23
   if (p.kind === 'bomb') { col = '#ffd24a'; if (g.bombs < MAX_BOMBS) { g.bombs++; floatText(x, y - 24, '+1 BOOM!', col); } else { g.cookies += 5; floatText(x, y - 24, 'BOOMS FULL +5', col); } sfx.bombGet(); }
   else if (p.kind === 'heart') { col = '#ff5a7a'; if (g.hp < heroMaxHp()) { g.hp++; floatText(x, y - 24, 'HEALTH +1', col); } else { g.cookies += 5; floatText(x, y - 24, 'HEALTHY! +5', col); } sfx.heart(); }
   else { const W8 = WEAPONS[p.kind]; col = W8.color; if (g.weapon === p.kind) g.wlvl = Math.min(3, g.wlvl + 1); else g.weapon = p.kind; floatText(x, y - 24, W8.name + ' LV' + g.wlvl + '!', col); g.weaponFlash = 1.2; sfx.power(); }
@@ -2564,7 +2777,7 @@ function debrisHits(d, sy) {
   return Math.hypot(ax + vx * t - g.px, ay + vy * t - g.py) < d.r + HIT_R;
 }
 // ---- v9: power-ups around bosses (mini-boss and level-boss fights): steady drops near Kevin so fights are winnable on phone/iPad
-const BOSS_DROP_KINDS = ['heart', 'bomb', 'rapid', 'spread', 'heart', 'laser', 'bomb', 'homing'];
+const BOSS_DROP_KINDS = ['heart', 'bomb', 'rapid', 'spread', 'heart', 'laser', 'bomb', 'homing', 'triple'];   // v23
 function updateBossDrops(dt) {
   const b = g.boss;
   if (!b || b.dying || g.mode !== 'play') { if (!b) g.bossDropT = 0; return; }
@@ -2611,6 +2824,7 @@ function update(dt) {
   if (g.sprayT <= 0) { g.sprayT = .03; for (const sx of [-1, 1]) spark(g.px + sx * (4 + Math.random() * 5), g.py + 24, sx * (25 + Math.random() * 55) - g.vx * .15, 70 + Math.random() * 90, .35 + Math.random() * .25, 1.4 + Math.random() * 1.6, 'rgba(255,255,255,.85)', { grav: -30 }); }
   g.dist += g.speed * dt; if (!g.bossDone && g.dist > BOSS_DIST) g.dist = BOSS_DIST;
   updateHat(dt);
+  updateFire(dt);   // v23
   g.invuln = Math.max(0, g.invuln - dt); g.shake = Math.max(0, g.shake - dt); g.flash = Math.max(0, g.flash - dt);
   if (!locked && !g.bossDone) {
     g.fuel -= FUEL_DRAIN * dt;
@@ -2644,7 +2858,7 @@ function update(dt) {
     else { const sy2 = toSy(r.wy); if (sy2 < g.py - 30 && sy2 > -60) { const d = g.px - r.x; r.x += clamp(d, -95, 95) * dt * (Math.abs(d) > 6 ? 1 : 0); } }
     const ry = toSy(r.wy);
     if (ry > H + 80) { r.state = 'gone'; continue; }
-    if (g.invuln <= 0 && !hatOn() && Math.hypot(r.x - g.px, ry - g.py) < KEVIN_R + 14) {
+    if (g.invuln <= 0 && !ramOn() && Math.hypot(r.x - g.px, ry - g.py) < KEVIN_R + 14) {
       const n = Math.min(STEAL_COOKIES, g.cookies);
       g.cookies -= n; g.stats.stolen += n; r.state = 'flee'; r.carry = n; r.vx = r.x < g.px ? -90 : 90; sfx.steal();
       g.shake = .3; g.flash = .25; burst(g.px, g.py, 10, ['#c3ccd6', '#f6c27a', '#ff4a3a'], 170, .6);
@@ -2667,7 +2881,7 @@ function update(dt) {
     }
     if (d.hurt > 0) d.hurt -= dt;
     if (sy > H + 90) { d.dead = true; continue; }
-    if (!hatOn() && debrisHits(d, sy)) {
+    if (!ramOn() && debrisHits(d, sy)) {
       const solid = d.type === 'rock' || d.type === 'island' || d.type === 'bridge';
       if (solid) { const a = Math.atan2(g.py - sy, g.px - d.x); g.px += Math.cos(a) * 10; g.py = clamp(g.py + Math.sin(a) * 10, PY_MIN, PY_MAX); g.vx = Math.cos(a) * 200; }
       if (g.invuln <= 0) { tipOnce('junk', g.px, g.py - 80, 'RIVER JUNK HURTS!', '#ffb0a0'); hurt('debris'); if (!solid) breakDebris(d, sy, true); if (g.mode !== 'play') return; }
@@ -2806,6 +3020,19 @@ function drawShot(s, t) {
 }
 function drawShotFull(s, t) {
   const x = s.x, y = s.y, pulse = .5 + .5 * Math.sin(t * 40 + s.ph);
+  if (s.kind === 'triple') {   // v23: glowing cyan beam with white-hot core and crackling side arcs
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(s.vy, s.vx) + Math.PI / 2);
+    ctx.globalCompositeOperation = 'lighter';
+    const lg = ctx.createLinearGradient(0, -12, 0, 96); lg.addColorStop(0, 'rgba(240,255,255,1)'); lg.addColorStop(.5, 'rgba(60,225,255,.85)'); lg.addColorStop(1, 'rgba(30,150,255,0)');
+    ctx.fillStyle = 'rgba(40,200,255,.32)'; ctx.fillRect(-11, -14, 22, 104);
+    ctx.fillStyle = lg; ctx.fillRect(-5.5, -12, 11, 104);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-2, -12, 4, 80);
+    ctx.strokeStyle = 'rgba(180,245,255,.8)'; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let k = 0; k < 6; k++) { const yy = -6 + k * 15, sd = (k % 2 ? 1 : -1) * (5 + 3 * Math.sin(t * 30 + s.ph + k)); if (k === 0) ctx.moveTo(sd, yy); else ctx.lineTo(sd, yy); }
+    ctx.stroke();
+    glowDot(0, -10, 24 + pulse * 6, 'rgba(255,255,255,.95)', 'rgba(60,220,255,.6)');
+    ctx.restore(); return;
+  }
   if (s.kind === 'laser') {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const lg = ctx.createLinearGradient(0, y - 10, 0, y + 90); lg.addColorStop(0, 'rgba(255,230,250,1)'); lg.addColorStop(.5, 'rgba(255,80,220,.8)'); lg.addColorStop(1, 'rgba(255,40,200,0)');
@@ -2964,12 +3191,14 @@ function drawWeaponIcon(kind, x, y, s, t) {
   if (kind === 'spread') { for (const a of [-.5, 0, .5]) { ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, -10); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = c; ctx.stroke(); ctx.restore(); } }
   else if (kind === 'rapid') { ctx.beginPath(); ctx.moveTo(3, -12); ctx.lineTo(-5, 1); ctx.lineTo(1, 1); ctx.lineTo(-3, 12); ctx.lineTo(6, -2); ctx.lineTo(0, -2); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); }
   else if (kind === 'laser') { ctx.fillStyle = INK; ctx.fillRect(-5, -13, 10, 26); ctx.fillStyle = c; ctx.fillRect(-3, -11, 6, 22); ctx.fillStyle = '#fff'; ctx.fillRect(-1, -11, 2, 22); }
+  else if (kind === 'triple') { for (const [dx, a] of [[-7, -.22], [0, 0], [7, .22]]) { ctx.save(); ctx.translate(dx, 0); ctx.rotate(a); ctx.fillStyle = INK; ctx.fillRect(-3, -13, 6, 26); ctx.fillStyle = c; ctx.fillRect(-1.8, -11.5, 3.6, 23); ctx.fillStyle = '#fff'; ctx.fillRect(-.7, -11.5, 1.4, 21); ctx.restore(); } }   // v23
   else if (kind === 'homing') { ctx.beginPath(); ctx.moveTo(-8, 10); ctx.quadraticCurveTo(-8, -6, 6, -6); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = c; ctx.stroke(); ctx.beginPath(); ctx.moveTo(4, -12); ctx.lineTo(11, -6); ctx.lineTo(4, 0); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
   else { seedPath(12, 6); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
   ctx.restore();
 }
 function drawPickup(p, t) {
   if (p.kind === 'hat') { drawHatPickup(p, t); return; }
+  if (p.kind === 'fire') { drawFirePickup(p, t); return; }   // v23
   const x = p.x, y = toSy(p.wy) + Math.sin(t * 2.4 + p.ph) * 6;
   if (y < -50 || y > H + 50) return;
   const col = p.kind === 'bomb' ? '#ffd24a' : p.kind === 'heart' ? '#ff5a7a' : WEAPONS[p.kind].color, pulse = .5 + .5 * Math.sin(t * 5 + p.ph);
@@ -5198,7 +5427,7 @@ function drawHUD() {
   const W8 = WEAPONS[g.weapon], wf = g.weaponFlash > 0 && Math.floor(g.t * 10) % 2 === 0;
   ctx.fillStyle = wf ? 'rgba(255,255,255,.25)' : 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.roundRect(10, y0 + 48, 196, 28, 9); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = W8.color; ctx.stroke();
   drawWeaponIcon(g.weapon, 26, y0 + 62, .8, g.t);
-  outlined(W8.name, 42, y0 + 62, 13, W8.color, INK, 'left', 4);
+  outlined(W8.name, 42, y0 + 62, W8.name.length > 12 ? 11 : 13, W8.color, INK, 'left', 4);   // v23: long names like TRIPLE LASER fit before the level dots
   for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(160 + i * 14, y0 + 62, 5, 0, 6.3); ctx.fillStyle = i < g.wlvl ? W8.color : '#3a332c'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
   outlined('BOOM', 238, y0 + 62, 12, '#ffd24a', INK, 'center', 4);
   for (let i = 0; i < MAX_BOMBS; i++) { if (i < g.bombs) drawBombIcon(270 + i * 22, y0 + 65, 8, g.t); else { ctx.beginPath(); ctx.arc(270 + i * 22, y0 + 65, 7, 0, 6.3); ctx.strokeStyle = '#4a4038'; ctx.lineWidth = 2; ctx.stroke(); } }
@@ -5461,7 +5690,9 @@ function render() {
     ctx.fill(); ctx.globalCompositeOperation = 'source-over';
   }
   ctx.globalAlpha = 1;
+  drawFireBack(g.px, g.py, t);   // v23
   drawKevin(g.px, g.py);
+  drawFireFront(g.px, g.py, t);   // v23
   drawMuzzle();
   if (g.cd) drawCountdown();
   for (const tx of g.texts) { ctx.globalAlpha = clamp(tx.life / .5, 0, 1); outlined(tx.s, clamp(tx.x, 110, W - 110), tx.y, tx.size || 17, tx.color, INK, 'center', tx.size ? 4 : 5); }
@@ -5472,7 +5703,7 @@ function render() {
   if (g.whiteout > 0) { ctx.fillStyle = 'rgba(255,255,240,' + Math.min(1, g.whiteout * 2.2) + ')'; ctx.fillRect(0, 0, W, H); }
   ctx.restore();
   drawHUD();
-  if (g.mode === 'play' || g.mode === 'pause') drawHatHUD();
+  if (g.mode === 'play' || g.mode === 'pause') { drawHatHUD(); drawFireHUD(); }   // v23
   if (g.boss) drawBossBar(t);
   // v12: bird kill counter removed from the top of the playfield (stats.kills is still tallied for the end screen)
   if (g.hint > 0 && g.mode === 'play') { ctx.globalAlpha = clamp(g.hint, 0, 1); outlined(hintText(), W / 2, H - HUD - 26, 18, '#ffe08a', INK, 'center', 6); ctx.globalAlpha = 1; }
@@ -5511,7 +5742,7 @@ function frame(now) {
   menuStickNav(Math.min(.05, (now - (frame._last || now)) / 1000)); frame._last = now;
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if ((g.mode === 'over' || g.mode === 'win') && !g.endAt) g.endAt = now;
-  update(dt); updateHatLoop(); render(); syncInvBtn(); requestAnimationFrame(frame);
+  update(dt); updateHatLoop(); updateFireLoop(); render(); syncInvBtn(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -5531,6 +5762,7 @@ KR.autoFire = () => autoFire; KR.autoFireActive = autoFireActive; KR.setAuto = s
 KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, mouseDown, joy: { active: JOY.id !== null, dx: JOY.dx, dy: JOY.dy, mag: JOY.mag, kx: JOY.kx, ky: JOY.ky } });
 KR.useBomb = useBomb; KR.weapons = WEAPONS;
 KR.give = (w, lvl) => { g.weapon = w; g.wlvl = lvl || 1; };
+KR.fireLoopOn = () => !!fireLoop; KR.activateFire = () => activateFire();   // v23 test hooks
 KR.howto = () => howto; KR.HT_BTN = HT_BTN;
 KR.startMini = () => startMini();
 KR.god = () => godOn;
