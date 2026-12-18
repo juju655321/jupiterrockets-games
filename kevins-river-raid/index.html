@@ -976,9 +976,10 @@ function breakDebris(d, y, quiet) {
     if (!quiet) { g.cookies += 1; floatText(d.x, y - 22, d.type === 'log' ? 'TIMBER! +1' : 'SNAP! +1', '#ffe6a8'); }
   }
 }
+const ENEMY_DEF_MULT = 1.1;   // v24: enemy defence +10% (Josh): player damage to foes, robot birds, mini-bosses and bosses is divided by 1.1; bombs, hat/fire contact kills unchanged
 function blastAt(x, y, R, dmg) {   // barrel blasts hurt everything nearby, including the boss
   for (const r of g.robotsList) { if (!r.active || r.state === 'gone') continue; const ry = toSy(r.wy); if (Math.hypot(r.x - x, ry - y) < R) killRobot(r, ry); }
-  for (const f of g.foes) { if (f.state === 'gone') continue; if (Math.hypot(f.x - x, f.y - y) < R) { f.hp -= dmg; f.hurt = .12; if (f.hp <= 0) killFoe(f); } }
+  for (const f of g.foes) { if (f.state === 'gone') continue; if (Math.hypot(f.x - x, f.y - y) < R) { f.hp -= dmg / ENEMY_DEF_MULT; f.hurt = .12; if (f.hp <= 0) killFoe(f); } }
   for (const d of g.debrisList) { if (d.dead || !d.active || d.type === 'rock' || d.type === 'island' || d.type === 'bridge') continue; const dy = toSy(d.wy); if (Math.hypot(d.x - x, dy - y) < R) { d.hp -= dmg; if (d.hp <= 0) breakDebris(d, dy); } }
   if (g.boss && !g.boss.dying) for (const p of bossParts()) if (p.hp > 0 && !p.armored && Math.hypot(p.x - x, p.y - y) < R + p.rx) hitBossPart(p, dmg * 2, p.x, p.y);
 }
@@ -1056,9 +1057,9 @@ function damageTarget(tg, dmg, x, y, kind) {
   sparkBurst(x, y, 10, ['#fff7c0', col[0], col[1]], 280, .34, { glow: true, streak: true, grav: 0 });
   g.rings.push({ x, y, t: 0, max: .26, R: 28, c: '255,230,150' });
   const snd = () => { if (!g.hitSndT || g.t - g.hitSndT > .05) { sfx.hit(); g.hitSndT = g.t; } };
-  if (tg.t === 'robot') { const r = tg.o; r.hp -= dmg; r.hurt = .14; if (r.hp <= 0) { killRobot(r, tg.y); tg.dead = true; } else { snd(); r.wy += 14; rumble(40, .2, .4); } }
+  if (tg.t === 'robot') { const r = tg.o; r.hp -= dmg / ENEMY_DEF_MULT; r.hurt = .14; if (r.hp <= 0) { killRobot(r, tg.y); tg.dead = true; } else { snd(); r.wy += 14; rumble(40, .2, .4); } }
   else if (tg.t === 'debris') { const d = tg.o; d.hp -= dmg; d.hurt = .12; if (d.hp <= 0) { breakDebris(d, tg.y); tg.dead = true; } else snd(); }
-  else if (tg.t === 'foe') { const f = tg.o; f.hp -= dmg; f.hurt = .12; if (f.hp <= 0) { killFoe(f); tg.dead = true; } else snd(); }
+  else if (tg.t === 'foe') { const f = tg.o; f.hp -= dmg / ENEMY_DEF_MULT; f.hurt = .12; if (f.hp <= 0) { killFoe(f); tg.dead = true; } else snd(); }
   else { hitBossPart(tg.o, dmg); if (tg.o.hp <= 0) tg.dead = true; }
 }
 function fxUpdate(dt) {
@@ -1208,6 +1209,7 @@ function miniJam(d) {
   floatText(b.nz.x, b.nz.y - 40, 'VACUUM JAMMED!', '#9fe8ff'); sfx.jam(); g.shake = Math.max(g.shake, .3); b.jams = (b.jams || 0) + 1;
 }
 function hitBossPart(p, dmg, x, y, fromBomb) {
+  dmg /= ENEMY_DEF_MULT;   // v24: +10% boss/mini-boss defence (shots, bombs, hat ram, fire burn)
   if (p.hp <= 0 || !g.boss || g.boss.dying) return;
   if (p.armored && !fromBomb) return;
   const b = g.boss;
