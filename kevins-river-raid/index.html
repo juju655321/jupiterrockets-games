@@ -360,6 +360,7 @@ const UPGRADES = [
   { id: 'magnet',  name: 'COOKIE MAGNET', sub: 'Pulls nearby cookies to you',        col: '#c98cff', col2: '#ecd6ff' },
 ];
 let cookieBank = 0, upLv = { body: 0, weapons: 0, speed: 0, fuel: 0, magnet: 0 };
+let armorTier = 0, equippedSkin = 0;   // v33: armorTier = highest unlocked armor (perks), equippedSkin = look worn (0..armorTier)
 try { const v = parseInt(localStorage.getItem(BANK_KEY) || '0', 10); if (Number.isFinite(v) && v > 0) cookieBank = v; } catch (_) {}
 try { const o = JSON.parse(localStorage.getItem(UP_KEY) || '{}'); if (o && typeof o === 'object') for (const u of UPGRADES) { const n = parseInt(o[u.id], 10); if (Number.isFinite(n)) upLv[u.id] = clamp(n, 0, UP_MAX); } } catch (_) {}
 function saveBank() { try { localStorage.setItem(BANK_KEY, String(cookieBank)); } catch (_) {} if (typeof syncActiveProfile === 'function') syncActiveProfile(); }
@@ -373,13 +374,14 @@ function bankSync() {   // every cookie gained in a run is banked right away (st
 }
 addEventListener('pagehide', bankSync); document.addEventListener('visibilitychange', () => { if (document.hidden) bankSync(); });
 let shop = null;   // { from: 'title' | 'end', idx, fx: {id: t}, deny: {id: t}, bankPop }
-const SHOP_BACK = { x: 170, y: 724, w: 200, h: 48 };
-function shopCard(i) { return { x: 26, y: 146 + i * 94, w: 488, h: 86 }; }   // v29: tighter cards make room for supplies
+const SHOP_BACK = { x: 170, y: 730, w: 200, h: 44 };
+function shopCard(i) { return { x: 26, y: 142 + i * 93, w: 488, h: 86 }; }   // v29: tighter cards make room for supplies
 function shopBuyRect(i) { const C = shopCard(i); return { x: C.x + C.w - 132, y: C.y + 10, w: 118, h: C.h - 20 }; }
 function openShop(from) { bankSync(); shop = { from, idx: 0, fx: {}, deny: {}, t: 0 }; if (typeof tone === 'function') tone(660, .08, 'triangle', .05); }
 function closeShop() { shop = null; if (typeof tone === 'function') tone(420, .07, 'triangle', .04); }
 const shopWin = () => !!shop && shop.from === 'win';
-const shopCount = () => shopWin() ? 9 : 8;   // v29: + SPECIAL +1, EXTRA LIFE   // win popup: 5 upgrades + PLAY NEXT LEVEL + LEVEL RESULTS
+const ARMOR_IDX = 5, SUPPLY_IDX = 6;   // v33: armor row takes index 5; supplies move to 6/7
+const shopCount = () => shopWin() ? 10 : 9;   // v33: + ARMOR SKIN   // v29: + SPECIAL +1, EXTRA LIFE   // win popup: 5 upgrades + PLAY NEXT LEVEL + LEVEL RESULTS
 function shopMove(d) { if (!shop) return; const n = shopCount(); shop.idx = (shop.idx + d + n) % n; if (typeof tone === 'function') tone(520, .05, 'triangle', .04); }
 function sfxUpgrade() { if (typeof tone !== 'function') return; [523, 659, 784, 1046].forEach((f, i) => { tone(f, .12, 'square', .06, null, i * .06); tone(f * 2, .1, 'triangle', .03, null, i * .06); }); }
 function sfxDeny() { if (typeof tone !== 'function') return; tone(160, .16, 'sawtooth', .06, 110); tone(120, .18, 'square', .04, 90, .05); }
@@ -396,10 +398,11 @@ function winSaveQuit() {   // v29: save the campaign (next level already unlocke
 function shopMenu() { shop = null; newGame(); g.mode = 'title'; }
 function buyUpgrade(i) {
   if (!shop) return;
-  if (i === 5) { buySupply('special'); return; }   // v29
-  if (i === 6) { buySupply('life'); return; }      // v29
-  if (shopWin() && i === 7) { shopNextLevel(); return; }
-  if (shopWin() && i === 8) { winSaveQuit(); return; }   // v29: SAVE & QUIT on the end-of-level upgrade screen
+  if (i === ARMOR_IDX) { buyArmor(); return; }      // v33
+  if (i === 6) { buySupply('special'); return; }   // v29
+  if (i === 7) { buySupply('life'); return; }      // v29
+  if (shopWin() && i === 8) { shopNextLevel(); return; }
+  if (shopWin() && i === 9) { winSaveQuit(); return; }   // v29: SAVE & QUIT on the end-of-level upgrade screen
   if (i >= UPGRADES.length) { closeShop(); return; }   // BACK
   const u = UPGRADES[i], lv = upLv[u.id];
   if (lv >= UP_MAX || cookieBank < UP_COSTS[lv]) { shop.deny[u.id] = .4; sfxDeny(); return; }
@@ -466,12 +469,70 @@ function drawBankBadge(x, y, tt, scale = 1) {
   drawCookie(-w / 2 + 19, 0, 12, Math.sin(tt * 2) * .3); outlined(txt, -w / 2 + 36, 1, 18, '#ffe6a8', INK, 'left', 4);
   ctx.restore();
 }
-const WIN_CARD_Y = 190, WIN_CARD_H = 56, WIN_CARD_STEP = 60;   // v29: tighter cards make room for the SPECIAL / EXTRA LIFE supply row
+const WIN_CARD_Y = 186, WIN_CARD_H = 46, WIN_CARD_STEP = 50;   // v33: tighter cards make room for the ARMOR SKIN row   // v29: tighter cards make room for the SPECIAL / EXTRA LIFE supply row
 const WIN_NEXT_BTN = { x: 86, y: 588, w: 368, h: 54 };
 const WIN_RESULTS_BTN = { x: 40, y: 656, w: 222, h: 42 };
 const WIN_MENU_BTN = { x: 278, y: 656, w: 222, h: 42 };
-function winCard(i) { return { x: 26, y: WIN_CARD_Y + i * WIN_CARD_STEP, w: 488, h: WIN_CARD_H }; }
+function winCard(i) { return winCard33(i); }
 
+
+// ---- v33 armor shop logic
+function buyArmor() {
+  if (!shop) return;
+  if (armorTier >= 3 || cookieBank < ARMOR_COSTS[armorTier]) { shop.deny.armor = .4; sfxDeny(); return; }
+  cookieBank -= ARMOR_COSTS[armorTier]; armorTier++; equippedSkin = armorTier;
+  saveBank(); syncActiveProfile();
+  shop.fx.armor = .8; shop.bankPop = .5; sfxUpgrade();
+  if (g && g.mode === 'play') g.hp = Math.min(heroMaxHp(), g.hp + (armorTier === 3 ? 1 : 1));
+  if (g && armorTier >= 2) { g.armorShield = 1; g.armorShieldT = 0; }
+}
+function cycleSkin(d) {
+  if (armorTier < 1) return;
+  equippedSkin = (equippedSkin + d + armorTier + 1) % (armorTier + 1);
+  syncActiveProfile(); if (typeof tone === 'function') tone(d > 0 ? 880 : 660, .07, 'triangle', .05);
+}
+// geometry: win shop compresses the 5 upgrade cards to make room for the armor row
+function winCard33(i) { return { x: 26, y: 186 + i * 50, w: 488, h: 46 }; }
+function armorRowRect(win) { return win ? { x: 26, y: 436, w: 488, h: 52 } : { x: 26, y: 612, w: 488, h: 62 }; }
+function armorBuyRect(win) { const R = armorRowRect(win); return win ? { x: R.x + R.w - 112, y: R.y + 5, w: 100, h: R.h - 10 } : { x: R.x + R.w - 132, y: R.y + 8, w: 118, h: R.h - 16 }; }
+function armorPrevRect(win) { const R = armorRowRect(win); return win ? { x: R.x + 272, y: R.y + R.h - 20, w: 18, h: 16 } : { x: R.x + 244, y: R.y + 25, w: 20, h: 20 }; }   // v33: title shop cycler sits on the middle line, right of the skin name and left of the buy button   // v33: shifted right so long WORN skin names never touch the arrows
+function armorNextRect(win) { const A = armorPrevRect(win); return { x: A.x + A.w + (win ? 42 : 36), y: A.y, w: A.w, h: A.h }; }
+function drawSkinHero(id, tier, x, y, s, t) {
+  const save = heroIdx, hi = HEROES.findIndex(h => h.id === id); heroIdx = hi >= 0 ? hi : 0;
+  const old = armorShowcase; armorShowcase = { [id]: tier };
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); drawHeroSprite(0, 0, t, 0, true); ctx.restore();
+  armorShowcase = old; heroIdx = save;
+}
+function drawArmorRow(win, tt) {
+  const R = armorRowRect(win), sel = shop.idx === ARMOR_IDX, id = armorOwnerId();
+  const maxed = armorTier >= 3, cost = maxed ? 0 : ARMOR_COSTS[armorTier], afford = !maxed && cookieBank >= cost;
+  const fx = shop.fx.armor || 0, deny = shop.deny.armor || 0, shake = deny > 0 ? Math.sin(deny * 60) * 5 * deny / .4 : 0;
+  ctx.save(); ctx.translate(shake, 0);
+  shopArmorPlate(R, sel, '#8fd8ff', '#d8f4ff', fx);
+  // live preview: the next armor to buy, or the worn skin when maxed
+  const pvTier = maxed ? equippedSkin : armorTier + 1;
+  const px = R.x + (win ? 30 : 40), py = R.y + R.h / 2 + 2;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(R.x + 5, R.y + 4, win ? 50 : 68, R.h - 8, 8); ctx.fillStyle = 'rgba(6,10,18,.75)'; ctx.fill(); ctx.clip();
+  drawSkinHero(id, pvTier, px, py, win ? .34 : .44, tt); ctx.restore();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#8fd8ff'; ctx.beginPath(); ctx.roundRect(R.x + 5, R.y + 4, win ? 50 : 68, R.h - 8, 8); ctx.stroke();
+  const tx = R.x + (win ? 62 : 84);
+  outlined('ARMOR SKIN', tx, R.y + (win ? 14 : 17), win ? 15 : 18, '#d8f4ff', INK, 'left', 4);
+  ctx.font = 'bold ' + (win ? 15 : 18) + 'px "Arial Black", Impact, sans-serif'; const nw = ctx.measureText('ARMOR SKIN').width;
+  outlined('TIER ' + armorTier + '/3', tx + nw + 22, R.y + (win ? 14 : 17), win ? 11 : 12, '#fff', INK, 'left', 3);
+  const label = armorTier >= 1 ? armorSkinName(id, equippedSkin) : 'NEXT: ' + armorSkinName(id, 1);   // v33: show the skin being worn once any tier is unlocked
+  outlined(label, tx, R.y + (win ? 28 : 35), 10, '#ffe9a0', INK, 'left', 3);   // v33: 10px so long skin names clear the title-shop cycler
+  // bottom line: perk + skin cycler
+  const by = R.y + R.h - (win ? 12 : 15);
+  if (armorTier >= 1) {
+    const A = armorPrevRect(win), N = armorNextRect(win);
+    for (const [Q, ch] of [[A, '◀'], [N, '▶']]) { ctx.beginPath(); ctx.roundRect(Q.x, Q.y, Q.w, Q.h, 5); ctx.fillStyle = '#1d3a52'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#9fe8ff'; ctx.stroke(); outlined(ch, Q.x + Q.w / 2, Q.y + Q.h / 2 + 1, win ? 10 : 12, '#e8f8ff', INK, 'center', 3); }
+    outlined('SKIN ' + equippedSkin, (A.x + A.w + N.x) / 2, A.y + A.h / 2 + 1, win ? 10 : 12, '#fff', INK, 'center', 3);
+    outlined(armorSkinsFor(id)[armorTier].perk.replace(', ARMOR SHIELD', ' + SHIELD').replace(', FAST SHIELD', ' + SHIELD'), tx, by, win ? 9 : 11, '#bff6c8', INK, 'left', 3);
+  } else outlined('BUY: ' + armorSkinsFor(id)[1].perk.replace(', ARMOR SHIELD', ' + SHIELD').replace(', FAST SHIELD', ' + SHIELD'), tx, by, win ? 9 : 11, '#bff6c8', INK, 'left', 3);
+  mechBuyButton(armorBuyRect(win), sel, maxed, afford, cost, true);
+  if (fx > 0) { const k = 1 - fx / .8; outlined('ARMOR UP!', armorBuyRect(win).x + armorBuyRect(win).w / 2, R.y + 1 - k * 10, 13, '#fff6b0', INK, 'center', 4); }
+  ctx.restore();
+}
 // ---------------------------------------------------------------- v26: mech-style Upgrade Console (design by Animator, approved by Josh for the v26 preview)
 const MECH_INK = '#120a06';
 const MECH_ICON = {};
@@ -621,13 +682,13 @@ function mechBankBadge(x, y, tt, scale) {   // cookie bank readout in a steel-ri
 
 // v29 supply row: SPECIAL +1 (hero's special icon) and EXTRA LIFE
 function supplyRect(win, k) {
-  if (win) return { x: 26 + k * 248, y: 492, w: 240, h: 46 };
-  return { x: 26 + k * 248, y: 618, w: 240, h: 62 };
+  if (win) return { x: 26 + k * 248, y: 494, w: 240, h: 44 };
+  return { x: 26 + k * 248, y: 680, w: 240, h: 44 };
 }
 function drawSupplyRow(win, tt) {
   syncStock();
   for (let k = 0; k < 2; k++) {
-    const R = supplyRect(win, k), kind = k ? 'life' : 'special', idx = 5 + k, sel = shop.idx === idx;
+    const R = supplyRect(win, k), kind = k ? 'life' : 'special', idx = SUPPLY_IDX + k, sel = shop.idx === idx;
     const have = k ? extraLives : stockSpecials, cap = k ? EXTRA_LIFE_CAP : SPECIAL_CAP, cost = k ? lifeCost() : specialCost();
     const full = have >= cap, afford = !full && cookieBank >= cost;
     const fx = shop.fx[kind] || 0, deny = shop.deny[kind] || 0, shake = deny > 0 ? Math.sin(deny * 60) * 5 * deny / .4 : 0;
@@ -699,16 +760,17 @@ function drawWinShop() {   // v25: end-of-level upgrade popup, keeps the level-c
     if (fx > 0) { const k = 1 - fx / .6; outlined('UPGRADED!', C.x + 300, C.y + 50 - k * 10, 14, '#fff6b0', INK, 'center', 4); }
     ctx.restore();
   }
+  drawArmorRow(true, tt);   // v33
   drawSupplyRow(true, tt);
   // PLAY NEXT LEVEL (same look as the win screen)
-  const B = WIN_NEXT_BTN, hasNext = curLevel < LEVELS.length, selN = shop.idx === 5;
+  const B = WIN_NEXT_BTN, hasNext = curLevel < LEVELS.length, selN = shop.idx === 8;
   ctx.save(); ctx.shadowColor = hasNext ? 'rgba(90,255,130,' + (.45 + .35 * pulse) + ')' : 'rgba(255,200,80,' + (.4 + .3 * pulse) + ')'; ctx.shadowBlur = selN ? 24 : 16;
   ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16); const ng = ctx.createLinearGradient(0, B.y, 0, B.y + B.h);
   if (hasNext) { ng.addColorStop(0, '#5ae064'); ng.addColorStop(1, '#1d8a32'); } else { ng.addColorStop(0, '#ffd86a'); ng.addColorStop(1, '#e07a1a'); }
   ctx.fillStyle = ng; ctx.fill(); ctx.restore();
   ctx.lineWidth = selN ? 6 : 4; ctx.strokeStyle = selN ? '#fff3b0' : '#ffe88a'; ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16); ctx.stroke();
   outlined(hasNext ? 'NEXT LEVEL  ▶' : 'FLY AGAIN  ▶', B.x + B.w / 2, B.y + B.h / 2 + 1, 22, '#fff', INK, 'center', 6);   // v29
-  for (const [R, label, idx] of [[WIN_RESULTS_BTN, 'SAVE & QUIT', 6], [WIN_MENU_BTN, 'MAIN MENU', -1]]) {
+  for (const [R, label, idx] of [[WIN_RESULTS_BTN, 'SAVE & QUIT', 9], [WIN_MENU_BTN, 'MAIN MENU', -1]]) {
     const sel = shop.idx === idx; ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 12); ctx.fillStyle = '#2a1828'; ctx.fill();
     ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff3b0' : '#d498e8'; ctx.stroke();
     outlined(label, R.x + R.w / 2, R.y + R.h / 2 + 1, 16, '#f4e6ff', INK, 'center', 4);
@@ -751,9 +813,9 @@ function drawShop(dt) {
       outlined('UPGRADED!', C.x + 240, C.y + 28 - k * 14, 16, '#fff6b0', INK, 'center', 4); }
     ctx.restore();
   }
+  drawArmorRow(false, tt);   // v33
   drawSupplyRow(false, tt);
-  mechHazard(690);
-  mechBackButton(SHOP_BACK, shop.idx === 7);
+  mechBackButton(SHOP_BACK, shop.idx === 8);
   if (!isTouchLayout()) outlined('ARROWS move    ENTER buy    ESC back', W / 2, 788, 11, '#b8a8cc', '#09040e', 'center', 3);
   ctx.restore();
 }
@@ -764,12 +826,18 @@ function shopTap(p) {
     if (inRect(p, WIN_RESULTS_BTN)) { winSaveQuit(); return; }
     if (inRect(p, WIN_MENU_BTN)) { shopMenu(); return; }
     for (let i = 0; i < UPGRADES.length; i++) if (inRect(p, winCard(i))) { shop.idx = i; buyUpgrade(i); return; }
-    for (let k = 0; k < 2; k++) if (inRect(p, supplyRect(true, k))) { shop.idx = 5 + k; buySupply(k ? 'life' : 'special'); return; }
+    if (armorTier >= 1 && inRect(p, armorPrevRect(true))) { shop.idx = ARMOR_IDX; cycleSkin(-1); return; }
+    if (armorTier >= 1 && inRect(p, armorNextRect(true))) { shop.idx = ARMOR_IDX; cycleSkin(1); return; }
+    if (inRect(p, armorRowRect(true))) { shop.idx = ARMOR_IDX; buyArmor(); return; }
+    for (let k = 0; k < 2; k++) if (inRect(p, supplyRect(true, k))) { shop.idx = SUPPLY_IDX + k; buySupply(k ? 'life' : 'special'); return; }
     return;
   }
   if (inRect(p, SHOP_BACK)) { closeShop(); return; }
   for (let i = 0; i < UPGRADES.length; i++) if (inRect(p, shopCard(i))) { shop.idx = i; buyUpgrade(i); return; }
-  for (let k = 0; k < 2; k++) if (inRect(p, supplyRect(false, k))) { shop.idx = 5 + k; buySupply(k ? 'life' : 'special'); return; }
+  if (armorTier >= 1 && inRect(p, armorPrevRect(false))) { shop.idx = ARMOR_IDX; cycleSkin(-1); return; }
+  if (armorTier >= 1 && inRect(p, armorNextRect(false))) { shop.idx = ARMOR_IDX; cycleSkin(1); return; }
+  if (inRect(p, armorRowRect(false))) { shop.idx = ARMOR_IDX; buyArmor(); return; }
+  for (let k = 0; k < 2; k++) if (inRect(p, supplyRect(false, k))) { shop.idx = SUPPLY_IDX + k; buySupply(k ? 'life' : 'special'); return; }
 }
 function drawArmorTrim(x, y, t) {   // v25 BODY upgrade: armor plates + glow trim on the hero at higher tiers
   const lv = upLv.body; if (lv < 2) return;
@@ -822,13 +890,16 @@ function cleanProfile(o) {
   let name = typeof o.name === 'string' ? o.name.replace(/[<>]/g, '').trim().slice(0, 16) : '';
   if (!name) name = 'PILOT';
   const psp = parseInt(o.specials, 10), plv = parseInt(o.extraLives, 10);
-  return { specials: Number.isFinite(psp) ? clamp(psp, 0, 9) : undefined, extraLives: Number.isFinite(plv) ? clamp(plv, 0, 5) : 0, name, hero, level: Number.isFinite(lv) ? clamp(lv, 1, LEVELS.length) : 1, levelMax: Number.isFinite(lm) ? clamp(lm, 1, LEVELS.length) : 1, bank: Number.isFinite(bk) && bk > 0 ? bk : 0, upgrades: ups, updatedAt: +o.updatedAt || Date.now() };
+  const pat = parseInt(o.armorTier, 10), pes = parseInt(o.equippedSkin, 10);
+  const aT = Number.isFinite(pat) ? clamp(pat, 0, 3) : 0, eS = Number.isFinite(pes) ? clamp(pes, 0, aT) : aT;   // v33: old saves default to base armor
+  return { armorTier: aT, equippedSkin: eS, specials: Number.isFinite(psp) ? clamp(psp, 0, 9) : undefined, extraLives: Number.isFinite(plv) ? clamp(plv, 0, 5) : 0, name, hero, level: Number.isFinite(lv) ? clamp(lv, 1, LEVELS.length) : 1, levelMax: Number.isFinite(lm) ? clamp(lm, 1, LEVELS.length) : 1, bank: Number.isFinite(bk) && bk > 0 ? bk : 0, upgrades: ups, updatedAt: +o.updatedAt || Date.now() };
 }
 function saveProfiles() { try { localStorage.setItem(PROF_KEY, JSON.stringify(profiles)); localStorage.setItem(PROF_ACTIVE_KEY, String(activeProf)); } catch (_) {} }
 function syncActiveProfile() {
   if (profLoading || activeProf < 0 || !profiles[activeProf]) return;
   const P = profiles[activeProf];
   P.hero = HERO().id; P.bank = cookieBank; P.upgrades = { ...upLv };
+  P.armorTier = armorTier; P.equippedSkin = equippedSkin;   // v33
   syncStock(); P.specials = stockSpecials; P.extraLives = extraLives;   // v29 supplies
   P.level = savedLevel(); P.levelMax = Math.max(highestLevel(), P.level); P.updatedAt = Date.now();
   saveProfiles();
@@ -850,6 +921,7 @@ function applyProfile(i, boot) {
   const P = profiles[i]; if (!P) return;
   profLoading = true; activeProf = i;
   cookieBank = P.bank; upLv = { ...P.upgrades };
+  armorTier = clamp(parseInt(P.armorTier, 10) || 0, 0, 3); equippedSkin = clamp(Number.isFinite(parseInt(P.equippedSkin, 10)) ? parseInt(P.equippedSkin, 10) : armorTier, 0, armorTier);   // v33
   stockSpecials = Number.isFinite(+P.specials) ? clamp(+P.specials, 0, SPECIAL_CAP) : START_BOMBS; extraLives = clamp(parseInt(P.extraLives, 10) || 0, 0, EXTRA_LIFE_CAP); saveSupplies();   // v29
   try { localStorage.setItem(LV_KEY, String(P.level)); localStorage.setItem(LV_MAX_KEY, String(Math.max(P.levelMax, P.level))); } catch (_) {}
   const hi = HEROES.findIndex(h => h.id === P.hero); heroIdx = hi >= 0 ? hi : 0;
@@ -986,7 +1058,7 @@ function profConfirmAnswer(yes) {
   if (!yes) { tone(420, .07, 'triangle', .04); return; }
   if (c.kind === 'del') {
     profiles[c.slot] = null;
-    if (activeProf === c.slot) { activeProf = -1; const f = profiles.findIndex(p => p); if (f >= 0) applyProfile(f); else { cookieBank = 0; saveBank(); for (const u of UPGRADES) upLv[u.id] = 0; saveUpgrades(); try { localStorage.setItem(LV_KEY, '1'); localStorage.setItem(LV_MAX_KEY, '1'); } catch (_) {} applyLevel(1); } }
+    if (activeProf === c.slot) { activeProf = -1; const f = profiles.findIndex(p => p); if (f >= 0) applyProfile(f); else { cookieBank = 0; saveBank(); for (const u of UPGRADES) upLv[u.id] = 0; saveUpgrades(); armorTier = 0; equippedSkin = 0; try { localStorage.setItem(LV_KEY, '1'); localStorage.setItem(LV_MAX_KEY, '1'); } catch (_) {} applyLevel(1); } }
     saveProfiles(); tone(300, .12, 'square', .05);
     if (!anyProfile() && prof.view !== 'new') prof = null;
   } else if (c.kind === 'overwrite') {   // v28: confirming DELETE erases that slot's saved game, then starts over (username -> hero)
@@ -1144,7 +1216,7 @@ function continueGame() {
 }
 function resetRpgSave() {   // keep audio / options / how-to-seen settings
   cookieBank = 0; saveBank();
-  for (const u of UPGRADES) upLv[u.id] = 0; saveUpgrades();
+  for (const u of UPGRADES) upLv[u.id] = 0; saveUpgrades(); armorTier = 0; equippedSkin = 0;
   try { localStorage.setItem(LV_KEY, '1'); localStorage.setItem(LV_MAX_KEY, '1'); } catch (_) {}
   applyLevel(1);
 }
@@ -1158,7 +1230,7 @@ function launchNewGameHero(i) {
   const slot = newSlot >= 0 && newSlot < 5 ? newSlot : Math.max(0, firstEmptySlot());
   newSlot = -1;
   profLoading = true;
-  cookieBank = 0; for (const u of UPGRADES) upLv[u.id] = 0;
+  cookieBank = 0; for (const u of UPGRADES) upLv[u.id] = 0; armorTier = 0; equippedSkin = 0;
   try { localStorage.setItem(LV_KEY, '1'); localStorage.setItem(LV_MAX_KEY, '1'); } catch (_) {}
   heroIdx = (i + HEROES.length) % HEROES.length;
   profLoading = false;
@@ -1595,9 +1667,9 @@ let lastInput = 'key', mouseFollow = false, mouseX = W / 2, mouseY = 540, mouseD
 let steer = null, fingers = 0, tapShots = 0, fireHeld = false;
 const JOY = { id: null, dx: 0, dy: 0, mag: 0, kx: 0, ky: 0 };   // v11 touch joystick: analog -1..1
 const ptrs = new Map();
-function heroMaxHp() { return HERO().hp + upLv.body; }   // v25: BODY upgrade +1 max heart per tier
+function heroMaxHp() { return HERO().hp + upLv.body + armorHearts(armorTier); }   // v33: armor skins add hearts   // v25: BODY upgrade +1 max heart per tier
 function beginRun() { if (!secretRun) saveLevelChoice(curLevel);   // v25: remember the level for CONTINUE
-  menu = null; howto = null; newGame(); applyHero(); g.introCard = true; g.introAge = 0; g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
+  menu = null; howto = null; newGame(); applyHero(); if (g) { g.armorShield = armorTier >= 2 ? 1 : 0; g.armorShieldT = 0; } g.introCard = true; g.introAge = 0; g.mode = 'play'; mouseFollow = false; tapShots = 0; steer = null; fingers = 0; startCountdown(false); }
 // v6/v12: READY / SET / FLY! countdown at the start of every level (and after a continue). About .7 s per word.
 // READY and SET: the world is frozen and Kevin can't be hurt. Play resumes right on FLY! (FLY! stays on screen .7 s while play runs).
 const CD_STEP = .7, CD_FLY_SHOW = .7;
@@ -1723,7 +1795,8 @@ addEventListener('keydown', e => {
     return; }
   if (shop) { e.preventDefault(); startAudio(); if (e.repeat) return; const sk = (e.key || '').toLowerCase(), sa = actOf(e);   // v25 shop keys
     if (sk === 'escape') { if (shopWin()) return; closeShop(); return; }
-    if (sa === 'up' || sa === 'left') shopMove(-1); else if (sa === 'down' || sa === 'right') shopMove(1);
+    if (shop.idx === ARMOR_IDX && armorTier >= 1 && (sa === 'left' || sa === 'right')) cycleSkin(sa === 'left' ? -1 : 1);   // v33 skin cycler
+    else if (sa === 'up' || sa === 'left') shopMove(-1); else if (sa === 'down' || sa === 'right') shopMove(1);
     else if (sk === 'enter' || sa === 'fire') buyUpgrade(shop.idx);
     return; }
   if (menu) { e.preventDefault(); startAudio(); if (e.repeat) return; const mk = (e.key || '').toLowerCase(), ma = actOf(e);
@@ -1943,6 +2016,7 @@ KR.padPress = n => {
   if (prof) { profPad(n); return; }
   if (ngConfirm) { if (n === 'back') ngAnswer(false); else if (n === 'left' || n === 'right' || n === 'up' || n === 'down') { ngSel = 1 - ngSel; } else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') ngAnswer(ngSel === 0); return; }
   if (shop) { if (n === 'back' || n === 'options') { if (!shopWin()) closeShop(); return; }   // v29: end-of-level screen stays open (no retry / results)
+    else if (shop.idx === ARMOR_IDX && armorTier >= 1 && (n === 'left' || n === 'right')) cycleSkin(n === 'left' ? -1 : 1);   // v33
     else if (n === 'up' || n === 'left') shopMove(-1); else if (n === 'down' || n === 'right') shopMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') buyUpgrade(shop.idx); return; }   // v25
   if (menu) { if (n === 'back') { heroNewGame = false; newSlot = -1; closeMenu(); } else if (menu === 'options') { if (n === 'up') menuMove(-1); else if (n === 'down') menuMove(1); else if ((n === 'left' || n === 'right') && menuIdx < OPTIONS_ITEMS.length - 1) menuPick(); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); } else if (n === 'up') menuMove(menu === 'levels' ? -2 : -1); else if (n === 'down') menuMove(menu === 'levels' ? 2 : 1); else if (n === 'left') menuMove(-1); else if (n === 'right') menuMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); return; }
   // v25 campaign: SELECT LEVEL removed (triangle no longer opens the level picker)
@@ -3898,6 +3972,11 @@ function hurt(reason) {
   if (godOn) return false;   // v16: INVINCIBLE toggle: nothing hurts Kevin
   if (ramOn()) return false;   // v7 hat power: nothing hurts Kevin
   if (g.invuln > 0 || g.mode !== 'play') return false;
+  if (armorTier >= 2 && g.armorShield > 0) {   // v33: tier 2+ armor shield absorbs one hit, then recharges
+    g.armorShield = 0; g.armorShieldT = armorTier >= 3 ? 9 : 14; g.invuln = 1.2; g.shake = .3; g.flash = .15;
+    burst(g.px, g.py, 16, ['#9fe8ff', '#ffffff', '#ffe27a'], 220, .6); g.rings.push({ x: g.px, y: g.py, t: 0, max: .45, R: 120, c: '150,230,255' });
+    floatText(g.px, g.py - 44, 'ARMOR BLOCK!', '#9fe8ff'); tone(1200, .18, 'triangle', .07, 500); return false;
+  }
   g.hp--;
   if (g.wlvl > 1) { g.wlvl--; floatText(g.px, g.py - 66, 'POWER DOWN', '#ff9a8a'); }
   if (g.hp <= 0) { loseLife(reason); return true; }
@@ -3965,6 +4044,7 @@ function updateBossDrops(dt) {
   g.rings.push({ x, y: sy, t: 0, max: .5, R: 50, c: '255,240,170' });
 }
 function update(dt) {
+  tickArmorShield(dt);
   updateBossDrops(dt);
   if (g.introCard) { g.introAge += dt; if (g.introAge > 3.4) g.introCard = false; }
   if (howto) howto.t += dt;
@@ -6689,15 +6769,214 @@ function drawTobySprite(t, menu) {
   else ctx.drawImage(im, -fr / 2, -fr / 2, fr, fr);
   ctx.restore();
 }
+
+// ---------------------------------------------------------------- v33: ARMOR SKINS - 3 upgradable armor tiers per hero (Josh: 'Make 3 different skins/armour they can upgrade to' / 'per character')
+const ARMOR_COSTS = [300, 650, 1150];
+const ARMOR_SKINS = {
+  kevin: [{ name: 'BASE', perk: 'Standard Kevin armor' },
+          { name: 'RIVERSTEEL MK-I', perk: '+1 MAX HEART' },
+          { name: 'APPALACHIAN VANGUARD', perk: '+1 HEART, ARMOR SHIELD' },
+          { name: 'SOLAR APEX MECH', perk: '+2 HEARTS, FAST SHIELD' }],
+  zippy: [{ name: 'BASE', perk: 'Standard Mikey armor' },
+          { name: 'COBALT INTERCEPTOR', perk: '+1 MAX HEART' },
+          { name: 'STORMFEATHER AEGIS', perk: '+1 HEART, ARMOR SHIELD' },
+          { name: 'STARJAY VALKYRIE', perk: '+2 HEARTS, FAST SHIELD' }],
+  bruno: [{ name: 'BASE', perk: 'Standard Phillip armor' },
+          { name: 'IRONBACK SHELL', perk: '+1 MAX HEART' },
+          { name: 'TITAN FORTRESS', perk: '+1 HEART, ARMOR SHIELD' },
+          { name: 'OBSIDIAN JUGGERNAUT', perk: '+2 HEARTS, FAST SHIELD' }],
+  pip:   [{ name: 'BASE', perk: 'Standard Syd armor' },
+          { name: 'COPPER WASP', perk: '+1 MAX HEART' },
+          { name: 'NEON HORNET', perk: '+1 HEART, ARMOR SHIELD' },
+          { name: 'HYPERNOVA ACE', perk: '+2 HEARTS, FAST SHIELD' }],
+  toby:  [{ name: 'BASE', perk: 'Standard Toby armor' },
+          { name: 'RIVER GUARDIAN', perk: '+1 MAX HEART' },
+          { name: 'TEMPLE SENTINEL', perk: '+1 HEART, ARMOR SHIELD' },
+          { name: 'ASTRAL GRANDMASTER', perk: '+2 HEARTS, FAST SHIELD' }],
+};
+const armorHearts = t => t >= 3 ? 2 : t >= 1 ? 1 : 0;
+// v33: armorTier / equippedSkin are declared up with the upgrade state (profiles load before this point)
+const armorSkinsFor = id => ARMOR_SKINS[id] || ARMOR_SKINS.kevin;
+const armorSkinName = (id, t) => armorSkinsFor(id)[clamp(t | 0, 0, 3)].name;
+function armorOwnerId() { return activeProf >= 0 && profiles[activeProf] ? profiles[activeProf].hero : HERO().id; }
+let armorShowcase = null;   // test/preview override: { id: tier }
+function heroSkinTier(id) {
+  if (armorShowcase) return armorShowcase[id] || 0;
+  if (id !== armorOwnerId()) return 0;
+  return clamp(equippedSkin | 0, 0, armorTier | 0);
+}
+
+// ---- drawing helpers (hero local space: nose points up, tail/thrusters at the bottom)
+function arPlate(pts, c1, c2, lw = 2.2) {
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath();
+  let y0 = 1e9, y1 = -1e9; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const gr = ctx.createLinearGradient(0, y0, 0, y1 + .01); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+  ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1] + 2); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1] + 2); ctx.stroke(); ctx.restore();
+}
+function arRivet(x, y, r = 1.7) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fillStyle = '#e8edf4'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#1a1a22'; ctx.stroke(); }
+function arGlow(col, blur) { ctx.shadowColor = col; ctx.shadowBlur = blur; }
+function arSeam(pts, col, w = 2) { ctx.save(); arGlow(col, 8); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); ctx.restore(); }
+function arMirror(fn) { for (const sd of [-1, 1]) { ctx.save(); ctx.scale(sd, 1); fn(sd); ctx.restore(); } }
+function arFlame(x, y, col, len, w, t, ph = 0) {   // thruster plume streaming back (down the screen)
+  const L = len + Math.sin(t * 26 + ph) * len * .18;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; arGlow(col, 10);
+  ctx.fillStyle = col; ctx.globalAlpha = .8; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x - w * .4, y + L * .7, x, y + L); ctx.quadraticCurveTo(x + w * .4, y + L * .7, x + w, y); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = .95; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(x - w * .45, y); ctx.quadraticCurveTo(x, y + L * .5, x, y + L * .55); ctx.quadraticCurveTo(x, y + L * .5, x + w * .45, y); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function arRing(cx, cy, rx, ry, col, w, rot = 0) { ctx.save(); arGlow(col, 12); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, rot, 0, 6.3); ctx.stroke(); ctx.restore(); }
+function arStar(x, y, r, col) { ctx.save(); arGlow(col, 8); ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .42 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+
+function drawArmorSkinBack(id, tier, t) {   // parts drawn behind the hero sprite
+  if (tier <= 0) return;
+  ctx.save(); ctx.lineJoin = 'round';
+  const P = (a, b, c) => arPlate(a, b, c);
+  if (id === 'kevin') {
+    if (tier === 1) { arMirror(() => { P([[26, -2], [58, 6], [54, 16], [26, 10]], '#6f8fb8', '#2d4468'); }); arFlame(-7, 34, '#39e6ff', 26, 4, t); arFlame(7, 34, '#39e6ff', 26, 4, t, 1); }
+    if (tier === 2) { arMirror(() => { P([[24, -6], [62, 2], [58, 18], [24, 14]], '#d8342a', '#6e120e'); P([[44, 14], [50, 14], [50, 30], [47, 36], [44, 30]], '#ffd24a', '#9a6a10'); }); arFlame(-8, 34, '#ffb02e', 32, 5, t); arFlame(8, 34, '#ffb02e', 32, 5, t, 1); }
+    if (tier === 3) {
+      const pulse = .5 + .5 * Math.sin(t * 3);
+      ctx.save(); ctx.globalAlpha = .35 + .25 * pulse; arRing(0, 0, 58, 50, '#ffe27a', 3); ctx.restore();
+      arMirror(() => { P([[24, -8], [66, -2], [70, 12], [60, 10], [62, 22], [50, 18], [24, 16]], '#3a3444', '#0e0b14'); arSeam([[30, 4], [60, 6]], '#ffd24a', 1.6); });
+      arFlame(-9, 34, '#fff1b0', 38, 5, t); arFlame(9, 34, '#fff1b0', 38, 5, t, 1); arFlame(0, 38, '#ffe27a', 46, 6, t, 2);
+    }
+  } else if (id === 'zippy') {
+    if (tier === 1) { arMirror(() => { P([[24, -8], [64, -14], [60, -2], [26, 6]], '#c9d6ea', '#4f7fc0'); }); arFlame(-6, 32, '#7fd0ff', 26, 4, t); arFlame(6, 32, '#7fd0ff', 26, 4, t, 1); }
+    if (tier === 2) { arMirror(() => { P([[22, -10], [66, -22], [70, -12], [58, 4], [24, 8]], '#2a8f9a', '#1c2458'); arSeam([[30, -4], [62, -14]], '#7ffcff', 1.8); });
+      ctx.save(); ctx.strokeStyle = '#bffcff'; ctx.lineWidth = 1.6; arGlow('#7ffcff', 8); const k = Math.floor(t * 12) % 3; ctx.beginPath(); ctx.moveTo(-50, 10 + k); ctx.lineTo(-42, 16); ctx.lineTo(-48, 18); ctx.lineTo(-40, 26); ctx.moveTo(50, 10 + k); ctx.lineTo(42, 16); ctx.lineTo(48, 18); ctx.lineTo(40, 26); ctx.stroke(); ctx.restore();
+      arFlame(-7, 32, '#5fffe0', 30, 4, t); arFlame(7, 32, '#5fffe0', 30, 4, t, 1); }
+    if (tier === 3) { arMirror(() => { P([[22, -12], [70, -28], [76, -16], [60, 2], [66, 12], [40, 12], [24, 10]], '#8a5cff', '#2a1458'); P([[40, 12], [58, 12], [50, 30]], '#e6e9f2', '#8d95aa'); arSeam([[30, -6], [66, -20]], '#ffd6ff', 1.6); });
+      for (let i = 0; i < 3; i++) { const a = t * 1.5 + i * 2.1; arStar(Math.cos(a) * 56, Math.sin(a) * 30 - 4, 3.5, '#fff4ff'); }
+      arFlame(-7, 32, '#e0b0ff', 40, 5, t); arFlame(7, 32, '#e0b0ff', 40, 5, t, 1); }
+  } else if (id === 'bruno') {
+    if (tier === 1) { arMirror(() => { P([[22, -4], [44, 0], [42, 18], [22, 16]], '#6f7d4a', '#333d22'); }); }
+    if (tier === 2) { arMirror(() => { P([[22, -8], [48, -4], [48, 22], [22, 20]], '#8a6a4a', '#3a2a20'); P([[38, -14], [46, -14], [46, -4], [38, -4]], '#c8804a', '#6a3a1a'); ctx.fillStyle = '#1a1010'; ctx.fillRect(39.5, -13, 5, 3); }); arSeam([[-30, 22], [30, 22]], '#ffb02e', 2); }
+    if (tier === 3) { ctx.save(); ctx.globalAlpha = .55 + .2 * Math.sin(t * 4); arRing(0, 4, 50, 42, '#ff8a2a', 3.5); ctx.restore();
+      arMirror(() => { P([[22, -10], [52, -6], [54, 24], [22, 24]], '#3a3440', '#100c14'); for (let i = 0; i < 3; i++) P([[50, -2 + i * 8], [62, 0 + i * 8], [50, 4 + i * 8]], '#ffb02e', '#a04a10'); });
+      arFlame(-12, 34, '#ff7a1a', 36, 6, t); arFlame(12, 34, '#ff7a1a', 36, 6, t, 1); }
+  } else if (id === 'pip') {
+    if (tier === 1) { arMirror(() => { P([[22, -4], [56, 4], [50, 12], [22, 8]], '#e0a050', '#8a4e18'); }); P([[-4, 30], [4, 30], [0, 48]], '#c8804a', '#6a3a14'); }
+    if (tier === 2) { arMirror(() => { P([[22, -6], [60, 2], [54, 12], [22, 10]], '#1c2a1e', '#070c08'); arSeam([[26, 2], [54, 7]], '#9bff3a', 2); P([[30, 18], [38, 18], [36, 28], [32, 28]], '#3a4a3a', '#101810'); arFlame(34, 28, '#9bff3a', 22, 3.5, t); }); }
+    if (tier === 3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; arMirror((sd) => { const gr = ctx.createLinearGradient(24, 0, 64, 30); gr.addColorStop(0, 'rgba(255,120,230,.0)'); gr.addColorStop(.4, 'rgba(255,110,220,.55)'); gr.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(22, -4); ctx.lineTo(64, 10); ctx.quadraticCurveTo(50, 40 + Math.sin(t * 8) * 4, 30, 58); ctx.lineTo(22, 14); ctx.closePath(); ctx.fill(); }); ctx.restore();
+      arMirror(() => { P([[22, -6], [60, 0], [54, 10], [22, 8]], '#fff7fb', '#e2b8d8'); }); }
+  } else if (id === 'toby') {
+    if (tier === 1) { arMirror(() => { P([[20, -8], [50, -2], [46, 12], [20, 8]], '#2a3f70', '#121c38'); arSeam([[24, -2], [46, 4]], '#39e6ff', 1.6); }); }
+    if (tier === 2) { arMirror(() => { P([[20, -12], [40, -34], [48, -30], [52, 6], [22, 8]], '#fff4d0', '#d8a83a'); arSeam([[40, -28], [46, 0]], '#8ffcff', 2.2); }); }
+    if (tier === 3) { ctx.save(); ctx.translate(0, -34); ctx.rotate(Math.sin(t * 1.2) * .08); arRing(0, 0, 26, 7, '#7ffcff', 3); ctx.restore();
+      arMirror(() => { P([[20, -10], [56, -18], [54, 8], [22, 10]], '#2a2468', '#0c0a28'); arSeam([[26, -2], [50, -8]], '#7ffcff', 1.8); });
+      arFlame(-7, 32, '#7ffcff', 38, 5, t); arFlame(7, 32, '#a0a0ff', 38, 5, t, 1); }
+  }
+  ctx.restore();
+}
+function drawArmorSkinFront(id, tier, t) {   // plating, pauldrons, visors and trim drawn over the hero sprite
+  if (tier <= 0) return;
+  ctx.save(); ctx.lineJoin = 'round';
+  const P = (a, b, c) => arPlate(a, b, c);
+  const pulse = .5 + .5 * Math.sin(t * 4);
+  if (id === 'kevin') {
+    if (tier === 1) {
+      arMirror(() => { P([[10, -6], [26, -10], [30, 8], [14, 12]], '#7d93b5', '#34486a'); arRivet(15, -2); arRivet(25, 4); });
+      P([[-12, 10], [12, 10], [10, 24], [0, 28], [-10, 24]], '#6b7f9f', '#2a3a58'); arSeam([[-8, 18], [8, 18]], '#39e6ff', 1.8);
+      P([[-11, -24], [11, -24], [9, -18], [-9, -18]], '#9fb6d8', '#3d5278');
+    } else if (tier === 2) {
+      arMirror(() => { P([[8, -12], [30, -18], [36, -4], [30, 12], [12, 10]], '#e8433a', '#7a1410'); P([[14, -14], [28, -16], [30, -10], [15, -8]], '#ffd24a', '#a07010'); arRivet(20, 0, 2); P([[40, -12], [45, -22], [50, -12], [48, 0], [42, 0]], '#ffe08a', '#b08020'); });
+      P([[-14, 8], [14, 8], [11, 26], [0, 30], [-11, 26]], '#c8281e', '#5e0e0c'); arSeam([[-9, 18], [9, 18]], '#ffb02e', 2);
+      ctx.save(); arGlow('#ffb02e', 6 + 6 * pulse); P([[-12, -25], [12, -25], [10, -18], [-12, -18]], '#ffd070', '#e0801a'); ctx.restore();
+    } else {
+      arMirror(() => { P([[8, -14], [32, -22], [40, -6], [32, 14], [10, 12]], '#2a2433', '#0c0a10'); P([[12, -14], [30, -20], [34, -12], [14, -8]], '#ffe9a0', '#c8962a'); arSeam([[14, 0], [32, -2]], '#ffd24a', 1.6);
+        P([[30, -20], [44, -40], [46, -26], [38, -14]], '#ffe9a0', '#c8962a'); });
+      P([[-15, 6], [15, 6], [12, 26], [0, 32], [-12, 26]], '#241f2c', '#0a080e'); P([[-8, 12], [8, 12], [6, 24], [0, 27], [-6, 24]], '#ffe9a0', '#b8862a');
+      P([[0, -44], [7, -32], [0, -26], [-7, -32]], '#fff6d0', '#e0b040'); arMirror(() => { P([[4, -34], [20, -42], [16, -30], [6, -28]], '#ffe9a0', '#c8962a'); });
+      ctx.save(); arGlow('#fff1b0', 8 + 8 * pulse); P([[-12, -25], [12, -25], [10, -18], [-12, -18]], '#fffbe0', '#f0c860'); ctx.restore();
+    }
+  } else if (id === 'zippy') {
+    if (tier === 1) {
+      arMirror(() => { P([[10, -4], [28, -8], [30, 6], [12, 10]], '#4f86d8', '#1e3c78'); P([[26, -6], [34, -8], [32, 6], [26, 6]], '#e0e8f4', '#8a9ab4'); });
+      P([[-10, 8], [10, 8], [7, 24], [0, 27], [-7, 24]], '#3f72c0', '#1a3268'); P([[-3, -40], [3, -40], [2, -28], [-2, -28]], '#e0e8f4', '#7a8aa8');
+    } else if (tier === 2) {
+      arMirror(() => { P([[9, -6], [30, -12], [32, 8], [11, 12]], '#23306e', '#10143a'); arSeam([[13, 2], [28, -2]], '#7ffcff', 1.8); });
+      P([[-11, 6], [11, 6], [8, 24], [0, 28], [-8, 24]], '#1f5f78', '#12203e'); arSeam([[0, 8], [0, 25]], '#7ffcff', 1.8);
+      ctx.save(); arGlow('#7ffcff', 8 + 6 * pulse); P([[-4, -46], [4, -46], [6, -34], [0, -28], [-6, -34]], '#bfffff', '#2ad0e0'); ctx.restore();
+    } else {
+      arMirror(() => { P([[8, -8], [32, -14], [34, 8], [10, 12]], '#7a4ce0', '#2e1870'); P([[10, -8], [30, -13], [31, -7], [11, -3]], '#f4f6fc', '#a0a8c0'); arSeam([[13, 4], [30, 0]], '#ffd6ff', 1.6); });
+      P([[-12, 6], [12, 6], [8, 26], [0, 30], [-8, 26]], '#5a34b8', '#22104e'); arStar(0, 17, 5, '#fff4ff');
+      P([[-5, -48], [5, -48], [7, -34], [0, -28], [-7, -34]], '#f4f6fc', '#9a6cff');
+    }
+  } else if (id === 'bruno') {
+    if (tier === 1) {
+      ctx.save(); ctx.strokeStyle = '#3a4526'; ctx.lineWidth = 1.6; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + .3, x = Math.cos(a) * 17, y = 6 + Math.sin(a) * 15; ctx.beginPath(); for (let j = 0; j < 6; j++) { const b = j * Math.PI / 3; ctx.lineTo(x + Math.cos(b) * 7, y + Math.sin(b) * 7); } ctx.closePath(); ctx.stroke(); } ctx.restore();
+      arMirror(() => { P([[16, -10], [32, -14], [34, 2], [20, 4]], '#7c8a52', '#3a4426'); arRivet(25, -6); P([[26, 14], [40, 18], [28, 24]], '#d8a84a', '#7a5a18'); });
+      P([[-14, 16], [14, 16], [10, 28], [-10, 28]], '#6f7d4a', '#333d22'); arRivet(-6, 22); arRivet(6, 22);
+    } else if (tier === 2) {
+      arMirror(() => { P([[14, -14], [36, -18], [40, 4], [20, 8]], '#6a5a52', '#2e2420'); P([[18, -12], [34, -15], [35, -9], [19, -7]], '#d0884a', '#7a4420'); P([[30, 12], [46, 14], [44, 24], [30, 22]], '#b8703a', '#5a3018'); });
+      P([[-18, 12], [18, 12], [14, 30], [-14, 30]], '#5a4a44', '#241c1a'); ctx.save(); arGlow('#ffb02e', 6 + 6 * pulse); ctx.fillStyle = '#ffc04a'; ctx.beginPath(); ctx.arc(0, 21, 5, 0, 6.3); ctx.fill(); ctx.restore();
+      P([[-16, -22], [16, -22], [14, -14], [-14, -14]], '#c8804a', '#6a3a1a');
+    } else {
+      arMirror(() => { P([[12, -16], [38, -22], [44, 4], [20, 10]], '#3a3440', '#100c14'); P([[16, -14], [36, -19], [37, -12], [17, -8]], '#ff9a2a', '#a03a08'); for (let i = 0; i < 3; i++) P([[34, -4 + i * 7], [48, -2 + i * 7], [34, 2 + i * 7]], '#ffd24a', '#b05a10'); });
+      P([[-20, 10], [20, 10], [15, 32], [-15, 32]], '#2a2430', '#0a080c'); arSeam([[-14, 20], [-4, 16], [4, 24], [14, 18]], '#ff8a2a', 2.2);
+      ctx.save(); arGlow('#ff9a2a', 8 + 8 * pulse); P([[-17, -24], [17, -24], [14, -15], [-14, -15]], '#ffb050', '#d04a10'); ctx.restore();
+    }
+  } else if (id === 'pip') {
+    if (tier === 1) {
+      arMirror(() => { P([[9, -6], [24, -10], [26, 6], [11, 10]], '#e8a858', '#8a4e18'); P([[20, 10], [30, 16], [22, 22], [16, 16]], '#f0c078', '#9a5a20'); });
+      P([[-9, 6], [9, 6], [6, 24], [0, 27], [-6, 24]], '#d89040', '#7a4414'); arSeam([[-5, 14], [5, 14]], '#fff0c0', 1.5);
+    } else if (tier === 2) {
+      arMirror(() => { P([[8, -8], [26, -12], [28, 6], [10, 10]], '#1e2c20', '#080c08'); arSeam([[11, 0], [25, -4]], '#9bff3a', 1.8); });
+      P([[-10, 4], [10, 4], [7, 24], [0, 28], [-7, 24]], '#18241a', '#060a06'); arSeam([[-6, 8], [-6, 22]], '#9bff3a', 1.8); arSeam([[6, 8], [6, 22]], '#9bff3a', 1.8);
+      P([[-10, -26], [10, -26], [8, -19], [-8, -19]], '#9bff3a', '#2a7a10');
+    } else {
+      arMirror(() => { P([[8, -8], [26, -12], [28, 6], [10, 10]], '#fff7fb', '#e0b0d4'); P([[10, -6], [24, -10], [25, -5], [11, -2]], '#ffd24a', '#c08a10'); });
+      P([[-11, 4], [11, 4], [7, 26], [0, 30], [-7, 26]], '#fff7fb', '#e6b8da'); arSeam([[0, 6], [0, 26]], '#ff5ad8', 2);
+      ctx.save(); arGlow('#ff7ae0', 8 + 6 * pulse); P([[-12, -27], [12, -27], [9, -17], [-9, -17]], '#ffd0f4', '#e040b8'); ctx.restore();
+    }
+  } else if (id === 'toby') {
+    if (tier === 1) {
+      P([[-16, -6], [16, -6], [14, 18], [0, 24], [-14, 18]], '#b8c2d0', '#5a6678'); P([[-12, -4], [12, -4], [10, 8], [-10, 8]], '#2a3f70', '#121c38'); arSeam([[-12, 14], [12, 14]], '#39e6ff', 1.8);
+      arMirror(() => { P([[14, -8], [28, -10], [28, 4], [16, 4]], '#c8d2e0', '#5a6678'); });
+    } else if (tier === 2) {
+      P([[-17, -8], [17, -8], [14, 20], [0, 26], [-14, 20]], '#fff4d0', '#d8c89a'); P([[-11, -6], [11, -6], [9, 10], [-9, 10]], '#f0c040', '#9a6a10');
+      arMirror(() => { P([[14, -10], [30, -14], [32, 4], [16, 6]], '#f0c040', '#9a6a10'); });
+      P([[-12, -30], [12, -30], [10, -24], [-10, -24]], '#fff4d0', '#d8a83a');
+    } else {
+      P([[-17, -8], [17, -8], [14, 20], [0, 26], [-14, 20]], '#2e2870', '#0e0c2c'); arSeam([[-12, 0], [0, 8], [12, 0]], '#7ffcff', 1.8); arStar(0, 16, 4.5, '#bffcff');
+      arMirror(() => { P([[14, -10], [30, -14], [32, 4], [16, 6]], '#3a3288', '#14103a'); arSeam([[17, -4], [28, -6]], '#7ffcff', 1.6); });
+    }
+  }
+  ctx.restore();
+}
+
+function tickArmorShield(dt) {   // v33: recharge the tier 2+ armor shield
+  if (!g || armorTier < 2) return;
+  if (g.armorShield === undefined) { g.armorShield = 1; g.armorShieldT = 0; }
+  if (g.armorShield <= 0) { g.armorShieldT -= dt; if (g.armorShieldT <= 0) { g.armorShield = 1; if (g.mode === 'play') floatText(g.px, g.py - 44, 'SHIELD READY', '#9fe8ff'); } }
+}
+function drawArmorShieldFx(id, t) {
+  if (!g || armorTier < 2 || id !== armorOwnerId() || armorShowcase) return;
+  if (!(g.armorShield > 0) || g.mode === 'title') return;
+  ctx.save(); const p = .5 + .5 * Math.sin(t * 3.5);
+  ctx.globalAlpha = .35 + .25 * p; arRing(0, 2, 50, 46, '#9fe8ff', 2.2);
+  ctx.globalAlpha = .08 + .05 * p; ctx.fillStyle = '#9fe8ff'; ctx.beginPath(); ctx.ellipse(0, 2, 50, 46, 0, 0, 6.3); ctx.fill();
+  ctx.restore();
+}
+function drawArmorSkinFor(id, t, layer) {
+  const tier = heroSkinTier(id); if (tier <= 0) return;
+  if (layer === 'back') drawArmorSkinBack(id, tier, t); else drawArmorSkinFront(id, tier, t);
+}
 function drawHeroSprite(bank, bob, t, anger, menu) {
   const id = HERO().id;
-  if (id === 'kevin') { drawGlideSprite(bank, bob, t, anger); return; }
-  if (id === 'toby') { drawTobySprite(t, menu); return; }
-  ctx.save(); ctx.lineJoin = 'round';
-  if (id === 'zippy') drawMikeyMech(bank, bob, t, anger);
-  else if (id === 'bruno') drawBrunoMech(bank, bob, t, anger);
-  else drawPipMech(bank, bob, t, anger);
-  ctx.restore();
+  drawArmorSkinFor(id, t, 'back');   // v33 armor skin parts behind the hero
+  if (id === 'kevin') drawGlideSprite(bank, bob, t, anger);
+  else if (id === 'toby') drawTobySprite(t, menu);
+  else {
+    ctx.save(); ctx.lineJoin = 'round';
+    if (id === 'zippy') drawMikeyMech(bank, bob, t, anger);
+    else if (id === 'bruno') drawBrunoMech(bank, bob, t, anger);
+    else drawPipMech(bank, bob, t, anger);
+    ctx.restore();
+  }
+  drawArmorSkinFor(id, t, 'front');  // v33 armor plating over the hero
+  drawArmorShieldFx(id, t);
 }
 function drawGlideSprite(bank, bob, t, anger = 0) {
   const flex = Math.sin(t * 2.6) * .5 + .15;
@@ -7212,6 +7491,7 @@ KR.give = (w, lvl) => { g.weapon = w; g.wlvl = lvl || 1; };
 KR.fireLoopOn = () => !!fireLoop; KR.activateFire = () => activateFire();   // v23 test hooks
 KR.profiles = () => JSON.parse(JSON.stringify(profiles)); KR.activeProfile = () => activeProf; KR.prof = () => prof ? JSON.parse(JSON.stringify(prof)) : null; KR.profSlotRect = i => profSlotRect(i); KR.profDelRect = i => profDelRect(i); KR.nameNext = () => NAME_NEXT; KR.profBack = () => BACK_BTN; KR.pcRects = () => ({ yes: PC_YES, cancel: PC_CANCEL }); KR.nameInputShown = () => nameInput.style.display !== 'none'; KR.newGameName = () => pendingName; KR.osk = () => ({ r: osk.r, c: osk.c, key: OSK_ROWS[osk.r][osk.c], value: nameInput.value }); KR.oskKeyRect = (r, c) => oskKeyRect(r, c); KR.oskRows = () => OSK_ROWS.map(r => r.slice());
 KR.pauseIdx = () => pauseIdx; KR.pauseCell = i => pauseCell(i); KR.savedToast = () => savedToast > 0 ? savedToastText : ''; KR.pauseItems = () => PAUSE_ITEMS.map(x => x.id); KR.difficulty = () => ({ def: ENEMY_DEF_MULT, mult: DIFFICULTY_MULT, foeGap: EASY.foeGap, escortCap: ESCORT_CAP }); KR.foes = () => g.foes.filter(f => f.state !== 'gone').map(f => f.type); KR.banner = () => g.banner; KR.escortCount = () => escortCount();
+KR.armor = () => ({ tier: armorTier, skin: equippedSkin, owner: armorOwnerId(), costs: ARMOR_COSTS, skins: ARMOR_SKINS, shield: g ? g.armorShield : null }); KR.armorRects = () => ({ win: armorRowRect(true), title: armorRowRect(false), winBuy: armorBuyRect(true), titleBuy: armorBuyRect(false), prevW: armorPrevRect(true), nextW: armorNextRect(true), prevT: armorPrevRect(false), nextT: armorNextRect(false) }); KR.drawSkinHero = drawSkinHero; KR.withCtx = (c, fn) => { const old = ctx; ctx = c; try { fn(); } finally { ctx = old; } }; KR.armorShowcase = v => { armorShowcase = v; }; KR.buyArmor = buyArmor; KR.cycleSkin = cycleSkin;
 KR.supplies = () => ({ specials: stockSpecials, extraLives, specialCost: specialCost(), lifeCost: lifeCost() }); KR.supplyRect = (win, k) => supplyRect(win, k); KR.setBank = v => { cookieBank = v; saveBank(); }; KR.extraLives = () => extraLives; KR.loseLifeProbe = () => loseLife('foe'); KR.howto = () => howto; KR.shop = () => shop; KR.hasSave = () => hasSave(); KR.ngConfirm = () => !!ngConfirm; KR.heroNewGame = () => heroNewGame; KR.savedLevel = () => savedLevel(); KR.ngRects = () => ({ yes: NG_YES, cancel: NG_CANCEL }); KR.winShopRects = () => ({ next: WIN_NEXT_BTN, results: WIN_RESULTS_BTN, menu: WIN_MENU_BTN, cards: UPGRADES.map((u, i) => winCard(i)) }); KR.endUpBtn = () => END_UP_BTN; KR.menuUpBtn = () => MENU_UP_BTN; KR.openShop = openShop; KR.closeShop = closeShop; KR.bank = () => cookieBank; KR.upgrades = () => ({ ...upLv }); KR.upConsts = () => ({ costs: UP_COSTS, magnetR: MAGNET_R }); KR.setBank = v => { cookieBank = v; saveBank(); }; KR.maxHp = () => heroMaxHp();   // v25 test hooks KR.HT_BTN = HT_BTN;
 KR.startMini = () => startMini();
 KR.god = () => godOn;
