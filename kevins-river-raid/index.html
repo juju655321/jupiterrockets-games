@@ -803,6 +803,7 @@ const OPTIONS_ITEMS = [
 ];
 const inRect = (p, R) => p.x > R.x && p.x < R.x + R.w && p.y > R.y && p.y < R.y + R.h;
 let menu = null, menuIdx = 0, titleIdx = 0;
+let menuFromPause = false;   // v30: Options opened from the Pause screen returns to Pause
 function mainMenuCell(i) {   // v25: CONTINUE | NEW GAME side by side on the top row, then the stacked list
   if (i === 0) return { x: 46, y: 430, w: 216, h: 46 };
   if (i === 1) return { x: 278, y: 430, w: 216, h: 46 };
@@ -1204,7 +1205,7 @@ function titlePick() {
   else if (item.id === 'options') openMenu('options');
 }
 function openMenu(kind) { menu = kind; menuIdx = kind === 'levels' ? curLevel - 1 : kind === 'heroes' ? heroIdx : 0; }
-function closeMenu() { menu = null; }
+function closeMenu() { menu = null; menuFromPause = false; }
 function menuMove(d) {
   if (menu === 'levels') menuIdx = clamp(menuIdx + d, 0, LEVELS.length - 1);
   else if (menu === 'options') menuIdx = (menuIdx + d + OPTIONS_ITEMS.length) % OPTIONS_ITEMS.length;
@@ -1266,7 +1267,7 @@ function drawMenu() {
       ctx.fill();
       ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#ffe08a' : (o.id === 'invincible' && v ? '#8ff0ff' : INK); ctx.stroke();
       if (o.id === 'back') {
-        outlined('◀  ' + o.label, C.x + C.w / 2, C.y + C.h / 2 + 1, 20, sel ? '#ffe08a' : '#fff', INK, 'center', 5);
+        outlined('◀  ' + (menuFromPause ? 'BACK TO PAUSE' : o.label), C.x + C.w / 2, C.y + C.h / 2 + 1, 20, sel ? '#ffe08a' : '#fff', INK, 'center', 5);
       } else {
         outlined(o.label, C.x + 24, C.y + 30, 22, sel ? '#ffe08a' : '#fff', INK, 'left', 5);
         outlined(o.sub, C.x + 24, C.y + 58, 12, '#d8c8dc', INK, 'left', 3);
@@ -1569,8 +1570,8 @@ function updateCountdown(dt) {
 
 // ---------------------------------------------------------------- v26: Pause menu with SAVE GAME / SAVE & QUIT (Josh: make sure you have save in the game)
 let pauseIdx = 0, savedToast = 0, savedToastText = '';
-const PAUSE_ITEMS = [ { id: 'resume', label: 'RESUME' }, { id: 'save', label: 'SAVE GAME' }, { id: 'quit', label: 'SAVE & QUIT' } ];
-function pauseCell(i) { return { x: 120, y: 330 + i * 70, w: 300, h: 56 }; }
+const PAUSE_ITEMS = [ { id: 'resume', label: 'RESUME' }, { id: 'save', label: 'SAVE GAME' }, { id: 'options', label: 'OPTIONS' }, { id: 'quit', label: 'SAVE & QUIT' } ];   // v30: OPTIONS on pause (Josh)
+function pauseCell(i) { return { x: 120, y: 312 + i * 64, w: 300, h: 54 }; }   // v30: 4 rows
 function togglePause() { if (g.mode === 'play') { g.mode = 'pause'; pauseIdx = 0; savedToast = 0; } else if (g.mode === 'pause') g.mode = 'play'; }
 function ensureProfileForSave() {
   if (activeProf >= 0 && profiles[activeProf]) return;
@@ -1596,6 +1597,7 @@ function pausePick(i) {
   pauseIdx = i;
   if (it.id === 'resume') { g.mode = 'play'; tone(640, .06, 'triangle', .05); }
   else if (it.id === 'save') saveGameNow();
+  else if (it.id === 'options') { openMenu('options'); menuFromPause = true; tone(640, .06, 'triangle', .05); }   // v30
   else if (it.id === 'quit') pauseQuit();
 }
 function pauseMove(d) { pauseIdx = (pauseIdx + d + PAUSE_ITEMS.length) % PAUSE_ITEMS.length; tone(520, .05, 'triangle', .04); }
@@ -1615,6 +1617,7 @@ function drawPauseMenu(tt) {
     const bg = ctx.createLinearGradient(0, C.y, 0, C.y + C.h);
     if (it.id === 'save') { bg.addColorStop(0, '#4a8a3a'); bg.addColorStop(1, '#1f4a1c'); }
     else if (it.id === 'quit') { bg.addColorStop(0, '#3a2a55'); bg.addColorStop(1, '#1c1230'); }
+    else if (it.id === 'options') { bg.addColorStop(0, '#2f5f8a'); bg.addColorStop(1, '#16304a'); }
     else { bg.addColorStop(0, '#5a3a1a'); bg.addColorStop(1, '#2a180c'); }
     ctx.fillStyle = bg; ctx.fill(); ctx.restore();
     ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#ffe08a' : INK; ctx.beginPath(); ctx.roundRect(C.x, C.y, C.w, C.h, 16); ctx.stroke();
@@ -1624,14 +1627,14 @@ function drawPauseMenu(tt) {
   if (savedToast > 0) {
     const a = Math.min(1, savedToast / .4);
     ctx.save(); ctx.globalAlpha = a;
-    const tw = 300, tx = W / 2 - tw / 2, ty = 552;
+    const tw = 300, tx = W / 2 - tw / 2, ty = 572;
     ctx.beginPath(); ctx.roundRect(tx, ty, tw, 54, 16); ctx.fillStyle = '#123a16'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#9bff8a'; ctx.stroke();
     outlined('\u2713 ' + savedToastText, W / 2, ty + 28, 28, '#b8ffb0', INK, 'center', 7);
     ctx.restore();
   }
   const P = activeProf >= 0 ? profiles[activeProf] : null;
-  if (P) outlined(P.name + '  \u2022  LEVEL ' + curLevel + '  \u2022  ' + cookieBank + ' COOKIES', W / 2, 632, 14, '#ecd6ff', INK, 'center', 4);
-  outlined('ARROWS pick   ENTER / TAP select   P resume', W / 2, 660, 12, '#c8b8d8', INK, 'center', 3);
+  if (P) outlined(P.name + '  \u2022  LEVEL ' + curLevel + '  \u2022  ' + cookieBank + ' COOKIES', W / 2, 644, 14, '#ecd6ff', INK, 'center', 4);
+  outlined('ARROWS pick   ENTER / TAP select   P resume', W / 2, 670, 12, '#c8b8d8', INK, 'center', 3);
 }
 function canRestart() { return !g.endAt || performance.now() - g.endAt > 800; }
 function advance() {
@@ -1939,6 +1942,7 @@ function explode(x, y, size = 1) {
   sparkBurst(x, y, Math.round(18 * size), ['#ffd24a', '#ff8a2a', '#ff4a2e', '#fff'], 300 * size, .75, { glow: true, streak: true, grav: 90 });
   sparkBurst(x, y, 7, ['rgba(45,45,52,.85)'], 55, 1.1, { grav: -25, size: 3 * size });
 }
+const RAPID_WING = { kevin: 56, toby: 56, zippy: 54, bruno: 24, pip: 48 };   // v30: wing-gun muzzle offset per hero (sprite units = screen px)
 function addShot(o) { const sh = Object.assign({ kind: 'bolt', vx: 0, vy: -SHOT_SPEED, life: 1.3, ph: Math.random() * 6, dmg: 1, pierce: false, hitSet: null }, o); sh.dmg *= upDmg(); g.shots.push(sh); }   // v25: WEAPONS upgrade +10% damage per tier
 function shoot() {
   const x = g.px, y = g.py - 28, L = g.wlvl, w = g.weapon;
@@ -1948,9 +1952,12 @@ function shoot() {
     for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - .5) * span; addShot({ kind: 'spread', x, y, vx: Math.cos(a) * 820, vy: Math.sin(a) * 820, dmg: L === 3 ? 1.25 : 1, life: 1 }); }
     sfx.spread();
   } else if (w === 'rapid') {
-    g.alt = !g.alt; const off = g.alt ? -6 : 6;
-    addShot({ kind: 'rapid', x: x + off, y, vy: -1150, dmg: .75 });
-    if (L >= 2) addShot({ kind: 'rapid', x: x - off * 2.3, y: y + 5, vx: -off * 7, vy: -1100, dmg: .6 });
+    // v30 (Josh: 'rapid fire needs 3 line of fire one in the middle and on on each wing'): 3 parallel streams, centre + both wing guns
+    const wing = RAPID_WING[HERO().id] || 24;
+    addShot({ kind: 'rapid', x, y, vy: -1150, dmg: .75 });
+    addShot({ kind: 'rapid', x: x - wing, y: y + 4, vy: -1150, dmg: .75 });
+    addShot({ kind: 'rapid', x: x + wing, y: y + 4, vy: -1150, dmg: .75 });
+    g.rapidFlash = .08;
     sfx.rapid();
   } else if (w === 'laser') {
     const mk = dx => addShot({ kind: 'laser', x: x + dx, y: y - 13, vy: -1500, dmg: 1.6 + .5 * L, pierce: true, hitSet: new Set(), life: 1 });
@@ -2094,7 +2101,7 @@ function damageTarget(tg, dmg, x, y, kind) {
   else { hitBossPart(tg.o, dmg); if (tg.o.hp <= 0) tg.dead = true; }
 }
 function fxUpdate(dt) {
-  g.muzzle = Math.max(0, g.muzzle - dt); g.recoil = Math.max(0, g.recoil - dt * 8); g.angerT = Math.max(0, (g.angerT || 0) - dt);
+  g.muzzle = Math.max(0, g.muzzle - dt); g.rapidFlash = Math.max(0, (g.rapidFlash || 0) - dt); g.recoil = Math.max(0, g.recoil - dt * 8); g.angerT = Math.max(0, (g.angerT || 0) - dt);
   g.bombFx = Math.max(0, g.bombFx - dt); g.whiteout = Math.max(0, g.whiteout - dt); updateLightning(dt); updateShellStorm(dt); updateTornadoStorm(dt);
   for (const r of g.robotsList) if (r.hurt > 0) r.hurt -= dt;
   for (const p of g.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.grav * dt; p.life -= dt; }
@@ -4195,6 +4202,15 @@ function drawMuzzle() {
   ctx.fillStyle = 'rgba(255,248,200,' + a + ')'; ctx.beginPath();
   ctx.moveTo(x, y - 40 * a - 8); ctx.lineTo(x + 6, y - 4); ctx.lineTo(x + 24 * a + 6, y); ctx.lineTo(x + 6, y + 5); ctx.lineTo(x, y + 14); ctx.lineTo(x - 6, y + 5); ctx.lineTo(x - 24 * a - 6, y); ctx.lineTo(x - 6, y - 4); ctx.closePath(); ctx.fill();
   ctx.restore();
+  if (g.weapon === 'rapid' && g.rapidFlash > 0 && g.mode === 'play') {   // v30: small flashes at both wing guns
+    const wing = RAPID_WING[HERO().id] || 24, wa = g.rapidFlash / .08;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const sx of [-1, 1]) { const wx = g.px + sx * wing, wy = g.py - 26;
+      const wg = ctx.createRadialGradient(wx, wy, 1, wx, wy, 16); wg.addColorStop(0, 'rgba(255,255,255,' + wa + ')'); wg.addColorStop(.45, 'rgba(110,215,255,' + (.8 * wa) + ')'); wg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(wx, wy, 16, 0, 6.3); ctx.fill();
+      ctx.fillStyle = 'rgba(230,250,255,' + wa + ')'; ctx.beginPath(); ctx.moveTo(wx, wy - 18 * wa - 4); ctx.lineTo(wx + 4, wy); ctx.lineTo(wx, wy + 5); ctx.lineTo(wx - 4, wy); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
 }
 function drawFx() {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -7079,7 +7095,7 @@ function render() {
   // v12: bird kill counter removed from the top of the playfield (stats.kills is still tallied for the end screen)
   if (g.hint > 0 && g.mode === 'play') { ctx.globalAlpha = clamp(g.hint, 0, 1); outlined(hintText(), W / 2, H - HUD - 26, 18, '#ffe08a', INK, 'center', 6); ctx.globalAlpha = 1; }
   drawBanner(t); drawLevelIntro();
-  if (g.mode === 'pause') drawPauseMenu(performance.now() / 1000);
+  if (g.mode === 'pause') { drawPauseMenu(performance.now() / 1000); if (menu === 'options') drawMenu(); }   // v30
   if (g.mode === 'over') drawEnd(false);
   if (g.mode === 'win') drawEnd(true);
   if (howto) drawHowTo(howto);
@@ -7285,7 +7301,7 @@ addEventListener('keydown', e => { if (e.target === nameInput || prof) return; i
   else if (g.mode === 'win' && curLevel === LEVELS.length && !secretRun) { unlockSecret(); drawSecretTeaser(tt); }
   if (shop) drawShop(1 / 60);   // v25 upgrade shop on top of everything
   if (ngConfirm) drawNgConfirm();
-  document.body.classList.toggle('profOpen', !!(prof && prof.name) || (!!g && g.mode === 'title') || !!(shop && shop.from === 'win'));   // v28 hide touch controls on name entry; v29 also on the main menu / LOAD slots / end-of-level screen so they never cover UPGRADES or buttons   // v28 hide touch controls on name entry
+  document.body.classList.toggle('profOpen', !!(prof && prof.name) || (!!g && g.mode === 'title') || !!(shop && shop.from === 'win') || (menu === 'options' && !!g && g.mode === 'pause'));   // v30: hide touch controls on Pause -> Options   // v28 hide touch controls on name entry; v29 also on the main menu / LOAD slots / end-of-level screen so they never cover UPGRADES or buttons   // v28 hide touch controls on name entry
   if (prof) drawProfiles();   // v25 profiles
 }; }
 { const _dt = drawTerrain; drawTerrain = function () {
