@@ -1345,10 +1345,11 @@ function startAudio() {
   if (jukebox.cur < 0) loadTrack(nextTrackIndex());   // first gesture picks the first track and fetches only that one
   music.volume = .6;
   if (typeof cdPreload === 'function') cdPreload();   // v12: tiny countdown callouts (~17 KB) fetched on the first gesture so READY is voiced on level 1
+  if (typeof monPreload === 'function') monPreload();   // v31: monster / mechanical dino clips, fetched after the first gesture
   if (!muted && music.paused) { const p = music.play(); if (p && p.catch) p.catch(() => {}); }
 }
 let sfxMuted = false; try { sfxMuted = localStorage.getItem('kr_sfx_muted_v1') === '1'; } catch (_) {}
-function setSfxMuted(m) { sfxMuted = !!m; try { localStorage.setItem('kr_sfx_muted_v1', sfxMuted ? '1' : '0'); } catch (_) {} }
+function setSfxMuted(m) { sfxMuted = !!m; if (sfxMuted && typeof monStopAll === 'function') monStopAll(); try { localStorage.setItem('kr_sfx_muted_v1', sfxMuted ? '1' : '0'); } catch (_) {} }
 function setMute(m) {
   muted = m; muteBtn.textContent = muted ? 'MUSIC: OFF' : 'MUSIC: ON';
   if (muted) music.pause(); else startAudio();
@@ -1434,6 +1435,62 @@ function bossSfx(ev, b) {
   src.buffer = buf; gn.gain.value = ev === 'hurt' ? .8 : ev === 'attack' ? .75 : .95;
   src.connect(gn); gn.connect(actx.destination); src.start();
 }
+
+// ---- v31: monster & mechanical dino sounds (ElevenLabs, original), layered on top of the synth boss sounds
+const MON_SFX = ['mech_trex_roar', 'mech_raptor_shriek', 'mech_dino_stomp', 'mech_jaw_chomp', 'kaiju_roar_giant', 'kaiju_beam_charge', 'kaiju_mech_defeat'];
+const MON_CD = { mech_trex_roar: 1.8, mech_raptor_shriek: 1.2, mech_dino_stomp: .8, mech_jaw_chomp: .9, kaiju_roar_giant: 2.2, kaiju_beam_charge: 1.6, kaiju_mech_defeat: 2.5 };
+const MON_VOL = { mech_trex_roar: .95, mech_raptor_shriek: .85, mech_dino_stomp: .9, mech_jaw_chomp: .85, kaiju_roar_giant: .95, kaiju_beam_charge: .8, kaiju_mech_defeat: .95 };
+const monBuf = {}, monLoading = {}, monLast = {}, monVoices = [];
+const monSfxLog = []; KR.monSfxLog = monSfxLog;   // test hook: every monster sound requested, with whether it played
+function monLoad(name) {
+  if (monBuf[name] || monLoading[name] || !actx) return;
+  monLoading[name] = true;
+  fetch('assets/sfx/' + name + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(ab => actx.decodeAudioData(ab)).then(buf => { monBuf[name] = buf; }).catch(() => { monLoading[name] = false; });
+}
+function monPreload() { for (const n of MON_SFX) monLoad(n); }
+function monStopAll() { for (const v of monVoices.splice(0)) { try { v.stop(); } catch (_) {} } }
+function monSfxOk() { return !!(actx && actx.state === 'running' && !muted && !sfxMuted); }
+function monEmit(name, late) {
+  const src = actx.createBufferSource(), gn = actx.createGain();
+  src.buffer = monBuf[name]; gn.gain.value = MON_VOL[name] || .9; src.connect(gn); gn.connect(actx.destination); src.start();
+  monVoices.push(src); src.onended = () => { const i = monVoices.indexOf(src); if (i >= 0) monVoices.splice(i, 1); };
+  monSfxLog.push({ name, played: true, late: !!late }); if (monSfxLog.length > 200) monSfxLog.shift();
+}
+// Plays a v31 monster clip. Returns true if it played or will play once decoded. When the clip is not decoded yet, the
+// existing synth boss sound that fires at the same moment (roar / charge / boom) is the fallback, so it is never silent.
+function monSfx(name, b) {
+  if (!Object.prototype.hasOwnProperty.call(MON_CD, name)) return false;
+  if (muted || sfxMuted) { monSfxLog.push({ name, played: false, muted: true }); return false; }
+  const now = performance.now() / 1000;
+  if (now - (monLast[name] === undefined ? -99 : monLast[name]) < MON_CD[name]) { monSfxLog.push({ name, played: false, throttled: true }); return false; }
+  monLast[name] = now;
+  if (monBuf[name] && monSfxOk()) { monEmit(name); return true; }
+  if (monBuf[name]) { monSfxLog.push({ name, played: false, locked: true }); return false; }   // audio not unlocked yet
+  monLoad(name);
+  monSfxLog.push({ name, played: false, loading: true });
+  const big = ['mech_trex_roar', 'kaiju_roar_giant', 'kaiju_mech_defeat'].includes(name), b0 = b || g.boss, t0 = performance.now();
+  if (big && b0) {   // still loading on the first encounter: play it as soon as it decodes if this boss is still here
+    const wait = () => {
+      if (monBuf[name]) { if (g.boss === b0 && performance.now() - t0 < 3000 && monSfxOk()) monEmit(name, true); }
+      else if (monLoading[name] && performance.now() - t0 < 3000) setTimeout(wait, 40);
+    };
+    setTimeout(wait, 40);
+  }
+  return false;
+}
+const MON_DINO_ANIMALS = ['trex', 'trike', 'ptero', 'stego', 'raptor', 'anky', 'gator', 'turtle', 'slorpo'];
+function monIsDino(b) { return !!b && (b.kind === 'mini' || !!b.miniBoss || MON_DINO_ANIMALS.includes(b.animal)); }
+function monDinoVoice(b) { return b && ['raptor', 'ptero'].includes(b.animal) ? 'mech_raptor_shriek' : 'mech_trex_roar'; }
+function monEntrance(b) { b = b || g.boss; if (!b) return; monSfx(monIsDino(b) ? monDinoVoice(b) : 'kaiju_roar_giant', b); }
+function monEnrage(b) { b = b || g.boss; if (!b) return; monSfx(monIsDino(b) ? monDinoVoice(b) : 'kaiju_roar_giant', b); }
+function monDefeat(b) { b = b || g.boss; monSfx('kaiju_mech_defeat', b); }
+function monWindup(b) {   // beam / super-attack telegraph: kaiju charge-up for main bosses, jaw chomp for dino encounters
+  b = b || g.boss; if (!b) return; monSfx(monIsDino(b) ? 'mech_jaw_chomp' : 'kaiju_beam_charge', b);
+}
+function monHeavy(b) {    // heavy slam / charge / lunge telegraph
+  b = b || g.boss; if (!b) return; monSfx(monIsDino(b) ? 'mech_dino_stomp' : 'kaiju_beam_charge', b);
+}
+KR.monSfx = monSfx; KR.monBufs = () => MON_SFX.map(n => [n, !!monBuf[n]]); KR.monVoices = () => monVoices.length; KR.monStopAll = monStopAll;
 const sfx = {
   cookie() { tone(880, .09, 'square', .06, 1320); },
   slurp() { noise(.7, .14); tone(90, .7, 'sawtooth', .07, 420); tone(140, .7, 'square', .03, 700); },
@@ -2204,7 +2261,7 @@ function startMini() {
       body:   { id: 'body', name: 'HAULER HULL', hp: 102, max: 102, ox: 0, oy: 0, rx: 62 * MS, ry: 72 * MS, hurt: 0 },
       nozzle: { id: 'nozzle', name: 'SLURP NOZZLE', hp: 42, max: 42, ox: 0, oy: 0, rx: 30, ry: 18, hurt: 0 },
       hose:   { id: 'hose', name: 'HOSE', hp: 1e9, max: 1e9, ox: 0, oy: 0, rx: 12, ry: 30, hurt: 0, soft: true } } };
-  g.mini.started = true; bossSfxPreload(g.boss);
+  g.mini.started = true; bossSfxPreload(g.boss); monEntrance(g.boss);   // v31
   // v9: mini-boss entrance shows no banner/warning; only the slim name + health meter
   g.ebullets.length = 0; g.foes.length = 0; g.flocks.length = 0;
   for (const d of g.debrisList) if (toSy(d.wy) > -230) d.dead = true;
@@ -2266,7 +2323,7 @@ function partDestroyed(p) {
   if (b.kind === 'mini') {
     explode(p.x, p.y, p.id === 'body' ? 1.8 : 1.3); sfx.boom(); g.shake = Math.max(g.shake, .5); rumble(300, 1, 1);
     if (p.id === 'nozzle') { b.vac.st = 'dead'; b.parts.hose.hp = 0; g.cookies += 10; floatText(p.x, p.y - 30, 'SLURP NOZZLE BUSTED! +10', '#ffe08a'); sparkBurst(p.x, p.y, 24, ['#ffd24a', '#c3ccd6', '#9fe8ff', '#ff8a2a'], 280, 1, { grav: 260, size: 1.3 }); }
-    if (p.id === 'body') { b.dying = 3.0; g.ebullets.length = 0; sfx.roar(); bossSfx('death', b); g.stats.miniTime = b.t; g.invuln = 99; }
+    if (p.id === 'body') { b.dying = 3.0; g.ebullets.length = 0; sfx.roar(); bossSfx('death', b); monDefeat(b); g.stats.miniTime = b.t; g.invuln = 99; }
     return;
   }
   explode(p.x, p.y, 2.1); explode(p.x + 18, p.y + 10, 1.2); sparkBurst(p.x, p.y, 30, ['#aab6f0', '#4a548f', '#c3ccd6', '#7dffea', '#ffb02e'], 320, 1.2, { grav: 300, size: 1.5 });
@@ -2275,11 +2332,11 @@ function partDestroyed(p) {
   sfx.boom(); if (p.id !== 'core') sfx.bigboom(); g.shake = Math.max(g.shake, .75); rumble(380, 1, 1);
   g.cookies += 10; floatText(p.x, p.y - 30, p.name + ' DESTROYED! +10', '#ffe08a');
   const P = b.parts;
-  if (p.id !== 'core' && !outerUp(P)) { b.exposedT = 1.6; g.banner = { t: 0, max: 2.4, text: 'CORE EXPOSED!', sub: 'BLAST THE ALIEN BRAIN!' }; sfx.roar(); g.shake = .8; }
+  if (p.id !== 'core' && !outerUp(P)) { b.exposedT = 1.6; g.banner = { t: 0, max: 2.4, text: 'CORE EXPOSED!', sub: 'BLAST THE ALIEN BRAIN!' }; sfx.roar(); monEnrage(b); g.shake = .8; }
   else if ((p.id === 'turretL' || p.id === 'turretR') && P.turretL.hp <= 0 && P.turretR.hp <= 0) { g.banner = { t: 0, max: 2, text: 'WING TURRETS DOWN!', sub: 'KEEP BREAKING ITS PARTS!' }; sfx.roar(); }
   if (p.id === 'jaw') { b.jawState = 'broken'; b.jawOpen = .35; }
   if (p.id === 'vault') { spillChips(p.x, p.y, 10); floatText(p.x, p.y + 50, 'CHIP VAULT CRACKED OPEN!', '#ffd27a'); }
-  if (p.id === 'core') { b.dying = 3.6; g.ebullets.length = 0; b.lunge = null; sfx.roar(); bossSfx('death', b); g.stats.bossTime = b.t; g.invuln = 99; }
+  if (p.id === 'core') { b.dying = 3.6; g.ebullets.length = 0; b.lunge = null; sfx.roar(); bossSfx('death', b); monDefeat(b); g.stats.bossTime = b.t; g.invuln = 99; }
 }
 function eShot(x, y, a, sp, kind) { sp *= EASY.eShotSpeed;
   { const bb = g.boss; if (bb && !bb.dying && bb.intro <= 0 && Math.hypot(x - bb.x, y - bb.y) < 240) bossSfx('attack', bb); }
@@ -2311,14 +2368,14 @@ function updateMini(dt) {
   for (const k in P) if (P[k].hurt > 0) P[k].hurt -= dt;
   if (b.intro > 0) { b.intro -= dt; b.y += (b.ty - b.y) * Math.min(1, dt * 1.5); if (b.intro <= 0) { sfx.roar(); } return; }
   const bodyF = P.body.hp / P.body.max; b.phase = bodyF > .5 ? 1 : 2;
-  if (b.phase === 2 && !b.rage2) { b.rage2 = 1; floatText(W / 2, 330, 'SLORPO IS FUMING!', '#ffb08a'); sfx.roar(); g.shake = .4; }
+  if (b.phase === 2 && !b.rage2) { b.rage2 = 1; floatText(W / 2, 330, 'SLORPO IS FUMING!', '#ffb08a'); sfx.roar(); monEnrage(b); g.shake = .4; }
   b.smokeT -= dt; if (b.phase === 2 && b.smokeT <= 0) { b.smokeT = .1; spark(b.x + (Math.random() - .5) * 60 * S, b.y - 24 * S, (Math.random() - .5) * 20, -60 - Math.random() * 30, 1, 4 + Math.random() * 3, 'rgba(60,60,66,.7)', { grav: -10 }); }
   b.sway += dt * (v.st === 'suck' ? .25 : .5);
   b.x += (W / 2 + 70 * Math.sin(b.sway) - b.x) * Math.min(1, dt * 2); b.y += (b.ty + 8 * Math.sin(b.t * 1.6) - b.y) * Math.min(1, dt * 3);
   // ---- the vacuum cycle: idle -> hose drops (telegraph) -> SUCK -> hose reels in; shooting it jams it
   v.t += dt;
   if (P.nozzle.hp <= 0) v.st = 'dead';
-  if (v.st === 'idle') { b.ext = Math.max(0, b.ext - dt * 2.5); v.cd -= dt * DIFFICULTY_MULT; if (v.cd <= 0) { v.st = 'out'; v.t = 0; v.jam = 0; sfx.charge(); floatText(b.x, b.y + 100, 'SLURP!', '#9fe8ff'); } }
+  if (v.st === 'idle') { b.ext = Math.max(0, b.ext - dt * 2.5); v.cd -= dt * DIFFICULTY_MULT; if (v.cd <= 0) { v.st = 'out'; v.t = 0; v.jam = 0; sfx.charge(); monSfx('mech_jaw_chomp', b); floatText(b.x, b.y + 100, 'SLURP!', '#9fe8ff'); } }
   else if (v.st === 'out') { b.ext = Math.min(1, v.t / .9); if (v.t >= .9) { v.st = 'suck'; v.t = 0; sfx.slurp(); tipOnce('mini_jam', W / 2, 250, 'SHOOT THE NOZZLE TO JAM IT!', '#9fe8ff'); } }
   else if (v.st === 'suck') {
     b.ext = 1; const N = b.nz, pw = Math.min(1, v.t / .6);
@@ -2394,24 +2451,24 @@ function updateBoss(dt) {
     b.sirenT -= dt; if (b.sirenT <= 0 && b.intro > .6) { b.sirenT = 1.2; sfx.siren(); }
     if (Math.random() < dt * 9) g.shake = Math.max(g.shake, .18);
     if (Math.random() < dt * 6) spark(b.x + (Math.random() - .5) * 420, b.y + 120 * BS, (Math.random() - .5) * 40, 120 + Math.random() * 120, .8, 4 + Math.random() * 4, 'rgba(70,70,80,.6)', { grav: 60 });
-    if (b.intro <= 0) { b.y = b.ty; b.loom = 1; sfx.roar(); g.shake = .9; rumble(500, .9, .9); g.rings.push({ x: b.x, y: b.y + 60, t: 0, max: .7, R: 520, c: '160,240,255' }); }
+    if (b.intro <= 0) { b.y = b.ty; b.loom = 1; sfx.roar(); if (!monIsDino(b)) monSfx('kaiju_roar_giant', b); else monSfx('mech_dino_stomp', b); g.shake = .9; rumble(500, .9, .9); g.rings.push({ x: b.x, y: b.y + 60, t: 0, max: .7, R: 520, c: '160,240,255' }); }
     return;
   }
   const shielded = outerUp(P);
   b.phase = shielded ? 1 : (P.core.hp > P.core.max * .5 ? 2 : 3);
-  if (b.phase === 3 && !b.rage) { b.rage = 1; sfx.roar(); g.shake = .6; g.banner = { t: 0, max: 2, text: 'THE WARLORD IS FURIOUS!', sub: 'WATCH FOR THE DIVE-BOMB!' }; }
+  if (b.phase === 3 && !b.rage) { b.rage = 1; sfx.roar(); monEnrage(b); g.shake = .6; g.banner = { t: 0, max: 2, text: 'THE WARLORD IS FURIOUS!', sub: 'WATCH FOR THE DIVE-BOMB!' }; }
   // movement (sway, bob, phase-3 charge)
   b.sway += dt * [0, .55, .8, 1.05][b.phase];
   if (b.lunge) {
     const L = b.lunge; L.t += dt;
-    if (L.st === 'tele') { b.x += (Math.random() - .5) * 4; if (L.t > 1.05) { L.st = 'go'; L.t = 0; sfx.roar(); } }
+    if (L.st === 'tele') { b.x += (Math.random() - .5) * 4; if (L.t > 1.05) { L.st = 'go'; L.t = 0; sfx.roar(); if (monIsDino(b)) monSfx('mech_dino_stomp', b); } }
     else if (L.st === 'go') { b.y += (b.ty + 120 - b.y) * Math.min(1, dt * 7);   // v7: a short lunge; the claw arms do the reaching
     if (L.t > .55) { L.st = 'back'; L.t = 0; g.shake = .5; } }
     else { b.y += (b.ty - b.y) * Math.min(1, dt * 2.2); if (L.t > 1.2) b.lunge = null; }
   } else {
     const tx = W / 2 + 16 * Math.sin(b.sway);   // v7: the mothership spans the playfield, so it only sways a little
     b.x += (tx - b.x) * Math.min(1, dt * 2); b.y += (b.ty + 10 * Math.sin(b.t * 1.7) - b.y) * Math.min(1, dt * 3);
-    if (b.phase === 3) { b.lungeCd -= dt * DIFFICULTY_MULT; if (b.lungeCd <= 0 && b.jawState === 'shut') { b.lungeCd = 6.5; b.lunge = { st: 'tele', t: 0 }; sfx.charge(); } }
+    if (b.phase === 3) { b.lungeCd -= dt * DIFFICULTY_MULT; if (b.lungeCd <= 0 && b.jawState === 'shut') { b.lungeCd = 6.5; b.lunge = { st: 'tele', t: 0 }; sfx.charge(); monHeavy(b); } }
   }
   const busy = !!b.lunge;
   // shoulder cannons: telegraphed 3-5 shot aimed bursts
@@ -2444,13 +2501,13 @@ function updateBoss(dt) {
   // the fire jaw: opens (telegraph), breathes fans of fireballs, closes
   const jawAlive = P.jaw.hp > 0;
   if (jawAlive && !busy) {
-    if (b.jawState === 'shut') { P.jaw.cd -= dt * DIFFICULTY_MULT; if (P.jaw.cd <= 0) { b.jawState = 'opening'; b.jawT = 0; sfx.charge(); } }
+    if (b.jawState === 'shut') { P.jaw.cd -= dt * DIFFICULTY_MULT; if (P.jaw.cd <= 0) { b.jawState = 'opening'; b.jawT = 0; sfx.charge(); monWindup(b); } }
     else if (b.jawState === 'opening') { b.jawT += dt; b.jawOpen = Math.min(1, b.jawT / .9); if (b.jawT >= .9) { b.jawState = 'fire'; b.jawT = 0; b.waves = b.phase === 3 ? 4 : 3; } }
     else if (b.jawState === 'fire') {
       b.jawT -= dt;
       if (b.jawT <= 0 && b.waves > 0) { b.jawT = .38; b.waves--; const n = b.phase === 3 ? 9 : 7, off = (b.waves % 2) * .09; for (let i = 0; i < n; i++) eShot(P.jaw.x, P.jaw.y + 20 * S, Math.PI / 2 + (i / (n - 1) - .5) * 1.5 + off, 210, 'fire'); sfx.roar(); g.shake = Math.max(g.shake, .15); }
       if (b.waves <= 0 && b.jawT <= 0) { b.jawState = 'closing'; b.jawT = 0; }
-    } else if (b.jawState === 'closing') { b.jawT += dt; b.jawOpen = Math.max(0, 1 - b.jawT / .6); if (b.jawT >= .6) { b.jawState = 'shut'; P.jaw.cd = [0, 6, 4.6, 3.8][b.phase]; } }
+    } else if (b.jawState === 'closing') { b.jawT += dt; b.jawOpen = Math.max(0, 1 - b.jawT / .6); if (b.jawT >= .6) { b.jawState = 'shut'; P.jaw.cd = [0, 6, 4.6, 3.8][b.phase]; if (monIsDino(b)) monSfx('mech_jaw_chomp', b); } }
   } else if (b.jawState !== 'broken' && !jawAlive) { b.jawState = 'broken'; }
   // the reactor core: telegraphed rings (phase 2+) and a spiral (phase 3)
   if (b.phase >= 2 && !busy) {
@@ -4007,7 +4064,7 @@ function update(dt) {
   v29MiniTriggers();   // v29: planned mini-bosses on every level (replaces the random Level 1 SLORPO and Level 1 stage bosses GRITCHJAW / SHELLDON)
   if (curLevel > 1) v8Triggers();
   // v29: Level 1 mid-level stage bosses removed; Level 1 now has exactly 1 mini-boss + the main boss
-  if (!g.boss && !g.bossDone && g.dist >= BOSS_DIST) { if (curLevel > 1 && LV().boss !== 'zargloop') startLevelBoss(LV().boss); else { startBoss(); bossSfxPreload(g.boss); bossSfx('entrance'); } }   // v12 ZARGLOOP entrance roar
+  if (!g.boss && !g.bossDone && g.dist >= BOSS_DIST) { if (curLevel > 1 && LV().boss !== 'zargloop') startLevelBoss(LV().boss); else { startBoss(); bossSfxPreload(g.boss); bossSfx('entrance'); monEntrance(g.boss); } }   // v12 ZARGLOOP entrance roar
   if (g.boss) { updateBoss(dt); if (g.mode !== 'play') return; }
   tickSavedToast(dt);
   updateEBullets(dt); if (g.mode !== 'play') return;
@@ -4946,7 +5003,8 @@ function startStageBoss(i) {
   b.stage = i; b.animal = S_.animal;
   for (const k in b.parts) { const q = b.parts[k]; q.name = STAGE_PARTS[S_.animal][k]; q.hp = Math.max(6, Math.round(q.max * .8)); q.max = q.hp; }
   if (i < 2) g.stages[i].started = true;
-  if (!S_.mini) { bossSfxPreload(b); bossSfx('entrance', b); }   // v12 stage/level boss entrance call (dino-mech mini-bosses use the mini set: hurt + death only)
+  if (!S_.mini) { bossSfxPreload(b); bossSfx('entrance', b); }
+  monEntrance(b);   // v31 monster / mechanical dino entrance roar
   g.banner = null;   // v26: no big WARNING signs for stage / level bosses either; the slim name + HP bar stays
   for (const d of g.debrisList) if (toSy(d.wy) > -230) d.dead = true;
   for (const r of g.robotsList) if (r.state !== 'gone' && toSy(r.wy) > -230) r.state = 'gone';
@@ -7240,7 +7298,7 @@ function secretStartWave(i) {
     Wv.elites.forEach((id, k) => { spawnE20({ type: id, x: Wv.elites.length > 1 ? (k % 2 ? 380 : 160) : 270 }); const f = g.foes[g.foes.length - 1]; f.stay = true; f.tipPend = false; f.hp = f.maxhp = Math.round(f.maxhp * .85); });
     g.banner = { t: 0, max: 2.2, text: 'WAVE ' + (i + 1) + ' / ' + SECRET_WAVES.length, sub: '' };   // v22: no enemy names across the screen
   } else {
-    if (Wv.boss === 'z') { startBoss(); bossSfxPreload(g.boss); bossSfx('entrance', g.boss); secretScaleBoss(SECRET_BOSS_HP); }
+    if (Wv.boss === 'z') { startBoss(); bossSfxPreload(g.boss); bossSfx('entrance', g.boss); monEntrance(g.boss); secretScaleBoss(SECRET_BOSS_HP); }
     else { startLevelBoss(Wv.boss); secretScaleBoss(SECRET_BOSS_HP); }
     s.bossLive = true;
   }
