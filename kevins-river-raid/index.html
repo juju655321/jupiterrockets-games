@@ -76,12 +76,21 @@
 'use strict';
 // ---------------------------------------------------------------- constants
 const W = 540, H = 800, HUD = 112;
-let LEVEL_LEN = 17000;           // world units from start to the New River Gorge Bridge
+let LEVEL_LEN = 31000;   // v29: levels ~1.8x longer (Josh: 'extend the levels')           // world units from start to the New River Gorge Bridge
 let BOSS_DIST = LEVEL_LEN - 1400; // the scroll locks here for the boss fight
 const BASE_SPEED = 165, HAT_BOOST_MULT = 1.65;   // v11: manual boost removed; the golden hat gives this boost automatically
 const FUEL_MAX = 100, FUEL_DRAIN = 3.0, SEED_FUEL = 30;   // v6: drain 4.2 -> 3.0
 const START_LIVES = 3, MAX_HP = 5, MAX_BOMBS = 5;             // v6: 5 hearts (was 3)
 const START_BOMBS = 2;                                         // v6: start with 2 BOOMs (was 1)
+// ---------------------------------------------------------------- v29: shop supplies (Josh: 'add bomb purchases and extra lives')
+const SPECIAL_CAP = 9, EXTRA_LIFE_CAP = 5, SPECIAL_PRICE = 200, LIFE_PRICE = 350;
+const SUP_KEY = 'kr_supplies_v1';
+let stockSpecials = START_BOMBS, extraLives = 0;
+try { const o = JSON.parse(localStorage.getItem(SUP_KEY) || 'null'); if (o) { stockSpecials = clamp(parseInt(o.specials, 10) || START_BOMBS, 0, SPECIAL_CAP); extraLives = clamp(parseInt(o.lives, 10) || 0, 0, EXTRA_LIFE_CAP); } } catch (_) {}
+function saveSupplies() { try { localStorage.setItem(SUP_KEY, JSON.stringify({ specials: stockSpecials, lives: extraLives })); } catch (_) {} if (typeof syncActiveProfile === 'function') syncActiveProfile(); }
+function syncStock() { if (g && (g.mode === 'play' || g.mode === 'pause' || g.mode === 'win')) stockSpecials = clamp(g.bombs, 0, SPECIAL_CAP); }
+const specialCost = () => SPECIAL_PRICE + 50 * Math.max(0, stockSpecials - START_BOMBS);   // gentle escalation
+const lifeCost = () => LIFE_PRICE + 100 * extraLives;
 const EASY = { eShotSpeed: .75, foeShotSpeed: .75, hawkDive: .72, crowDive: .72, debris: 1.35, foeGap: 1.25 / 1.1 };   // v6: slower shots and dives, less debris, fewer new enemies; v26: foeGap / 1.1 = ~10% more enemies   // v6: slower shots and dives, less debris, fewer new enemies
 const PY_MIN = 250, PY_MAX = H - HUD - 50;
 const KEVIN_W = 64, KEVIN_H = 72, KEVIN_HALF = 11, KEVIN_R = 13, HIT_R = 10;
@@ -223,6 +232,42 @@ let g = null;
 const MINI_CHANCE = .18;       // the rare mid-level mini-boss shows up in about 18% of runs, at 45-55% progress
 const KR = { autopilot: /[?&]auto=1/.test(location.search), miniMode: /[?&]mini=1/.test(location.search) ? 1 : /[?&]mini=0/.test(location.search) ? 0 : -1 };
 
+
+// ---------------------------------------------------------------- v29: campaign pacing (Josh: 'level one should have a mini boss and a main boss', gradual mini-boss scaling)
+// Levels 1-3: 1 mini-boss + main boss. 4-6: 2 mini-bosses. 7-8: 3. 9-10: 4. Mini-bosses are evenly spaced through the stretch before the main boss arena.
+const MINI_COUNT = lv => lv <= 3 ? 1 : lv <= 6 ? 2 : lv <= 8 ? 3 : 4;
+const MINI_POOL = {
+  1: ['gator'], 2: ['trex'], 3: ['slorpo'], 4: ['trike', 'turtle'], 5: ['ptero', 'gator'], 6: ['anky', 'slorpo'],
+  7: ['stego', 'turtle', 'trex'], 8: ['raptor', 'gator', 'trike'], 9: ['trex', 'anky', 'turtle', 'ptero'], 10: ['ptero', 'raptor', 'stego', 'gator'],
+};
+function buildMiniPlan(lv) {
+  const n = MINI_COUNT(lv), pool = MINI_POOL[lv], bossFrac = BOSS_DIST / LEVEL_LEN, out = [];
+  for (let i = 0; i < n; i++) out.push({ kind: pool[i % pool.length], at: bossFrac * (i + 1) / (n + 1), started: false, done: false });
+  return out;
+}
+function startPlannedMini(kind) {
+  if (kind === 'slorpo') { startMini(); g.boss.levelMini = true; return; }
+  if (kind === 'gator' || kind === 'turtle') {
+    startStageBoss(kind === 'gator' ? 0 : 1);
+    const b = g.boss; b.miniBoss = true; b.stageMini = true;
+    for (const q of Object.values(b.parts)) { q.hp = Math.max(4, Math.round(q.hp * .7)); q.max = q.hp; }
+    return;
+  }
+  startDinoMini(kind);
+}
+function v29MiniTriggers() {
+  if (g.boss || g.bossDone || !g.miniPlan) return;
+  const wk = kevinWy();
+  for (const m of g.miniPlan) {
+    if (m.started) continue;
+    if (wk >= LEVEL_LEN * m.at && g.dist < BOSS_DIST - 1500) {
+      if (wk < LEVEL_LEN * m.at + 1500) { m.started = true; g.miniCur = m; startPlannedMini(m.kind); }
+      else { m.started = true; m.done = true; }   // jumped far past (debug) : skip
+    }
+    break;   // only the next pending mini-boss is considered
+  }
+}
+function v29MiniDefeated() { if (g.miniCur) { g.miniCur.done = true; g.miniCur = null; } }
 // ================================================================ v8: LEVELS, MINI-BOSSES, NEW ENEMIES, HEROES
 const LV_KEY = 'kr_level_v1', LV_MAX_KEY = 'kr_level_max_v1', HERO_KEY = 'kr_hero_v1';
 const LEVELS = [
@@ -249,7 +294,7 @@ curLevel = levelOverride || savedLevel();
 const LV = () => LEVELS[curLevel - 1];
 function applyLevel(n) {
   curLevel = clamp(n, 1, LEVELS.length);
-  LEVEL_LEN = curLevel === 1 ? 17000 : 15000;
+  LEVEL_LEN = curLevel === 1 ? 31000 : 27500;   // v29: ~1.8x longer
   BOSS_DIST = LEVEL_LEN - 1400;
   if (window.__chunksReady) chunkMap.clear();
 }
@@ -260,7 +305,7 @@ const HEROES = [
   { id: 'kevin',  name: 'KEVIN',           desc: 'Balanced all-rounder',        spd: 1,    hp: 5, shot: 'bolt', special: 'bomb' },
   { id: 'zippy',  name: 'MIKEY BLUEJAY',  desc: 'Fast flier, 4 hearts',        spd: 1.28, hp: 4, shot: 'bolt', special: 'lightning' },
   { id: 'bruno',  name: 'BRUNO BRISTLEBOT',desc: 'Tough turtle, 6 hearts, slower', spd: .84, hp: 6, shot: 'bolt', special: 'shells' },
-  { id: 'pip',    name: 'PIP POPPYSEED',   desc: 'Starts with SPREAD shots',    spd: 1,    hp: 5, shot: 'spread', special: 'bomb' },
+  { id: 'pip',    name: 'SYD',   desc: 'Starts with SPREAD shots',    spd: 1,    hp: 5, shot: 'spread', special: 'bomb' },
   { id: 'toby',   name: 'TOBY-WAN-KENOBI', desc: 'Loyal mech-pup, 5 hearts',  spd: 1.10, hp: 5, shot: 'bolt', special: 'tornado' },   // v13.1: 5th hero
 ];
 let heroIdx = 0; try { const s = localStorage.getItem(HERO_KEY); const i = HEROES.findIndex(h => h.id === s); if (i >= 0) heroIdx = i; } catch (_) {}
@@ -283,7 +328,7 @@ function newGame() {
     foes: [], flocks: [], foeSpawns: lv.foes.map(o => Object.assign({ done: false }, o)), cookiesList: lv.cookies, seedsList: lv.seeds, robotsList: lv.robots, debrisList: lv.debris, pickupsList: lv.pickups, parts: [], wrecks: [], texts: [],
     stats: { collected: 0, stolen: 0, seeds: 0, crashes: 0, bestKevinWy: 0, kills: 0, junk: 0, bombs: 0, bossTime: 0, bossBeat: false },
     shots: [], rings: [], booms: [], ebullets: [], fireCd: 0, muzzle: 0, recoil: 0, hint: 6, endAt: 0,
-    weapon: 'bolt', wlvl: 1, bombs: START_BOMBS, bombFx: 0, whiteout: 0, banner: null, zap: null, shellFx: null, tornFx: null, boss: null, bossDone: false, miniDone: false, stages: [{ started: false, done: false }, { started: false, done: false }], cur: 0, tips: {},
+    weapon: 'bolt', wlvl: 1, bombs: clamp(stockSpecials, 0, SPECIAL_CAP), bombFx: 0, whiteout: 0, banner: null, zap: null, shellFx: null, tornFx: null, boss: null, bossDone: false, miniDone: false, stages: [{ started: false, done: false }, { started: false, done: false }], miniPlan: buildMiniPlan(curLevel), miniCur: null, cur: 0, tips: {},
     mini: { on: KR.miniMode === 1 ? true : KR.miniMode === 0 ? false : Math.random() < MINI_CHANCE, at: LEVEL_LEN * (.45 + .1 * Math.random()), started: false } };
   KR.g = g;
 }
@@ -293,7 +338,20 @@ newGame();
 
 // ---------------------------------------------------------------- v25: Cookie Bank + RPG Upgrades shop (Josh: use the cookies to upgrade your body, weapons, speed etc.)
 const BANK_KEY = 'kr_cookie_bank_v1', UP_KEY = 'kr_upgrades_v1';
-const UP_COSTS = [15, 35, 70, 120, 200], UP_MAX = 5;
+const UP_COSTS = [220, 250, 280, 310, 340], UP_MAX = 5;   // v29 (Josh: 'i can max out by level 2'): ~7,000 for all 25 tiers, paced across the 10-level campaign
+function buySupply(kind) {
+  syncStock();
+  if (kind === 'special') {
+    const c = specialCost();
+    if (stockSpecials >= SPECIAL_CAP || cookieBank < c) { shop.deny.special = .4; sfxDeny(); return; }
+    cookieBank -= c; stockSpecials++; if (g) g.bombs = stockSpecials;
+  } else {
+    const c = lifeCost();
+    if (extraLives >= EXTRA_LIFE_CAP || cookieBank < c) { shop.deny.life = .4; sfxDeny(); return; }
+    cookieBank -= c; extraLives++;
+  }
+  saveBank(); saveSupplies(); shop.fx[kind] = .6; shop.bankPop = .5; sfxUpgrade();
+}
 const UPGRADES = [
   { id: 'body',    name: 'BODY',          sub: '+1 max heart per level',            col: '#ff5a7a', col2: '#ff9ab0' },
   { id: 'weapons', name: 'WEAPONS',       sub: '+10% damage, faster fire per level', col: '#ffb02e', col2: '#ffe08a' },
@@ -316,25 +374,33 @@ function bankSync() {   // every cookie gained in a run is banked right away (st
 addEventListener('pagehide', bankSync); document.addEventListener('visibilitychange', () => { if (document.hidden) bankSync(); });
 let shop = null;   // { from: 'title' | 'end', idx, fx: {id: t}, deny: {id: t}, bankPop }
 const SHOP_BACK = { x: 170, y: 724, w: 200, h: 48 };
-function shopCard(i) { return { x: 26, y: 150 + i * 112, w: 488, h: 102 }; }
-function shopBuyRect(i) { const C = shopCard(i); return { x: C.x + C.w - 132, y: C.y + 14, w: 118, h: C.h - 28 }; }
+function shopCard(i) { return { x: 26, y: 146 + i * 94, w: 488, h: 86 }; }   // v29: tighter cards make room for supplies
+function shopBuyRect(i) { const C = shopCard(i); return { x: C.x + C.w - 132, y: C.y + 10, w: 118, h: C.h - 20 }; }
 function openShop(from) { bankSync(); shop = { from, idx: 0, fx: {}, deny: {}, t: 0 }; if (typeof tone === 'function') tone(660, .08, 'triangle', .05); }
 function closeShop() { shop = null; if (typeof tone === 'function') tone(420, .07, 'triangle', .04); }
 const shopWin = () => !!shop && shop.from === 'win';
-const shopCount = () => shopWin() ? 7 : 6;   // win popup: 5 upgrades + PLAY NEXT LEVEL + LEVEL RESULTS
+const shopCount = () => shopWin() ? 9 : 8;   // v29: + SPECIAL +1, EXTRA LIFE   // win popup: 5 upgrades + PLAY NEXT LEVEL + LEVEL RESULTS
 function shopMove(d) { if (!shop) return; const n = shopCount(); shop.idx = (shop.idx + d + n) % n; if (typeof tone === 'function') tone(520, .05, 'triangle', .04); }
 function sfxUpgrade() { if (typeof tone !== 'function') return; [523, 659, 784, 1046].forEach((f, i) => { tone(f, .12, 'square', .06, null, i * .06); tone(f * 2, .1, 'triangle', .03, null, i * .06); }); }
 function sfxDeny() { if (typeof tone !== 'function') return; tone(160, .16, 'sawtooth', .06, 110); tone(120, .18, 'square', .04, 90, .05); }
 function shopNextLevel() {   // PLAY NEXT LEVEL from the end-of-level upgrade popup
-  shop = null;
+  syncStock(); saveSupplies(); shop = null;
   if (g.mode === 'win' && curLevel < LEVELS.length) { applyLevel(curLevel + 1); saveLevelChoice(curLevel); beginRun(); }
   else if (g.mode === 'over' || g.mode === 'win') beginRun();
+}
+function winSaveQuit() {   // v29: save the campaign (next level already unlocked/saved on level clear) and go to the main menu
+  bankSync(); ensureProfileForSave();
+  if (curLevel < LEVELS.length) { try { localStorage.setItem(LV_KEY, String(curLevel + 1)); } catch (_) {} }
+  syncActiveProfile(); shop = null; newGame(); g.mode = 'title';
 }
 function shopMenu() { shop = null; newGame(); g.mode = 'title'; }
 function buyUpgrade(i) {
   if (!shop) return;
-  if (shopWin() && i === 5) { shopNextLevel(); return; }
-  if (i >= UPGRADES.length) { closeShop(); return; }   // BACK, or LEVEL RESULTS on the win popup
+  if (i === 5) { buySupply('special'); return; }   // v29
+  if (i === 6) { buySupply('life'); return; }      // v29
+  if (shopWin() && i === 7) { shopNextLevel(); return; }
+  if (shopWin() && i === 8) { winSaveQuit(); return; }   // v29: SAVE & QUIT on the end-of-level upgrade screen
+  if (i >= UPGRADES.length) { closeShop(); return; }   // BACK
   const u = UPGRADES[i], lv = upLv[u.id];
   if (lv >= UP_MAX || cookieBank < UP_COSTS[lv]) { shop.deny[u.id] = .4; sfxDeny(); return; }
   cookieBank -= UP_COSTS[lv]; upLv[u.id] = lv + 1; saveBank(); saveUpgrades();
@@ -400,7 +466,7 @@ function drawBankBadge(x, y, tt, scale = 1) {
   drawCookie(-w / 2 + 19, 0, 12, Math.sin(tt * 2) * .3); outlined(txt, -w / 2 + 36, 1, 18, '#ffe6a8', INK, 'left', 4);
   ctx.restore();
 }
-const WIN_CARD_Y = 196, WIN_CARD_H = 70, WIN_CARD_STEP = 76;
+const WIN_CARD_Y = 190, WIN_CARD_H = 56, WIN_CARD_STEP = 60;   // v29: tighter cards make room for the SPECIAL / EXTRA LIFE supply row
 const WIN_NEXT_BTN = { x: 86, y: 588, w: 368, h: 54 };
 const WIN_RESULTS_BTN = { x: 40, y: 656, w: 222, h: 42 };
 const WIN_MENU_BTN = { x: 278, y: 656, w: 222, h: 42 };
@@ -524,8 +590,9 @@ function mechBuyButton(B, sel, maxed, afford, cost, compact) {   // beveled arca
   ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(fx0, fy0, fw, 3); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(fx0, fy0 + fh - 4, fw, 4); ctx.restore();
   const mx = B.x + B.w / 2;
   if (maxed) { outlined('MAX', mx, B.y + B.h / 2 + 1, compact ? 20 : 22, '#ffe27a', MECH_INK, 'center', 6); return; }
-  const cs = compact ? 20 : 24, fs = compact ? 19 : 22;
-  ctx.font = '900 ' + fs + 'px "Arial Black",Impact,"Trebuchet MS",sans-serif'; const tw = ctx.measureText('' + cost).width;
+  let cs = compact ? 20 : 24, fs = compact ? 19 : 22;
+  ctx.font = '900 ' + fs + 'px "Arial Black",Impact,"Trebuchet MS",sans-serif'; let tw = ctx.measureText('' + cost).width;
+  while (cs + 6 + tw > B.w - 16 && fs > 10) { fs--; cs = Math.max(12, cs - 1); ctx.font = '900 ' + fs + 'px "Arial Black",Impact,"Trebuchet MS",sans-serif'; tw = ctx.measureText('' + cost).width; }   // v29: bigger prices fit
   const total = cs + 6 + tw, x0 = mx - total / 2, cy = B.y + (compact ? 17 : 23);
   mechCookie(x0 + cs / 2, cy, cs);
   outlined('' + cost, x0 + cs + 6, cy + 1, fs, afford ? '#fff8d0' : '#c8b8b0', MECH_INK, 'left', 5);
@@ -550,6 +617,50 @@ function mechBankBadge(x, y, tt, scale) {   // cookie bank readout in a steel-ri
   mechPath(-w / 2 + 3, -14, w - 6, 28, 8); ctx.fillStyle = 'rgba(14,18,24,.95)'; ctx.fill();
   mechCookie(-w / 2 + 19, 0, 24); outlined(txt, -w / 2 + 36, 1, 18, '#fff8d0', MECH_INK, 'left', 4);
   ctx.restore();
+}
+
+// v29 supply row: SPECIAL +1 (hero's special icon) and EXTRA LIFE
+function supplyRect(win, k) {
+  if (win) return { x: 26 + k * 248, y: 492, w: 240, h: 46 };
+  return { x: 26 + k * 248, y: 618, w: 240, h: 62 };
+}
+function drawSupplyRow(win, tt) {
+  syncStock();
+  for (let k = 0; k < 2; k++) {
+    const R = supplyRect(win, k), kind = k ? 'life' : 'special', idx = 5 + k, sel = shop.idx === idx;
+    const have = k ? extraLives : stockSpecials, cap = k ? EXTRA_LIFE_CAP : SPECIAL_CAP, cost = k ? lifeCost() : specialCost();
+    const full = have >= cap, afford = !full && cookieBank >= cost;
+    const fx = shop.fx[kind] || 0, deny = shop.deny[kind] || 0, shake = deny > 0 ? Math.sin(deny * 60) * 5 * deny / .4 : 0;
+    ctx.save(); ctx.translate(shake, 0);
+    shopArmorPlate(R, sel, k ? '#ff5a7a' : '#ffb02e', k ? '#ff9ab0' : '#ffe08a', fx);
+    const icy = R.y + R.h / 2;
+    if (k) {   // heart with plus
+      ctx.save(); ctx.translate(R.x + 26, icy); const sc = win ? .8 : 1; ctx.scale(sc, sc);
+      ctx.fillStyle = '#ff3f6a'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 12); ctx.bezierCurveTo(-20, -2, -12, -18, 0, -8); ctx.bezierCurveTo(12, -18, 20, -2, 0, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.fillRect(-2, -7, 4, 12); ctx.fillRect(-6, -3, 12, 4); ctx.restore();
+    } else {
+      ctx.save(); ctx.translate(R.x + 26, icy); const sc = (win ? .95 : 1.15); ctx.scale(sc, sc);
+      const id = SPECIAL().id;
+      if (id === 'lightning') drawZapIcon(0, 0, 13, tt); else if (id === 'shells') drawShellIcon(0, 0, 13, tt); else if (id === 'tornado') drawTornadoIcon(0, 0, 13, tt);
+      else { ctx.fillStyle = '#2a2a33'; ctx.beginPath(); ctx.arc(0, 2, 11, 0, 6.3); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.strokeStyle = '#ffb02e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(4, -8); ctx.quadraticCurveTo(10, -14, 8, -18); ctx.stroke(); ctx.fillStyle = '#fff2a8'; ctx.beginPath(); ctx.arc(8, -18, 2.5, 0, 6.3); ctx.fill(); }
+      ctx.restore();
+    }
+    outlined(k ? 'EXTRA LIFE' : 'SPECIAL +1', R.x + 44, R.y + (win ? 17 : 23), win ? 12 : 15, k ? '#ff9ab0' : '#ffe08a', INK, 'left', 4);
+    outlined((k ? 'HAVE x' : 'HAVE x') + have + '/' + cap, R.x + 44, R.y + (win ? 34 : 45), win ? 10 : 12, '#fff', INK, 'left', 3);
+    const B = { x: R.x + R.w - 80, y: R.y + 6, w: 74, h: R.h - 12 };
+    {   // compact supply buy button: cookie + price on one line
+      ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 9); ctx.fillStyle = MECH_INK; ctx.fill();
+      ctx.beginPath(); ctx.roundRect(B.x + 3, B.y + 3, B.w - 6, B.h - 6, 7);
+      const bg2 = ctx.createLinearGradient(0, B.y, 0, B.y + B.h);
+      if (full) { bg2.addColorStop(0, '#7a8696'); bg2.addColorStop(1, '#343c48'); } else if (afford) { bg2.addColorStop(0, '#6ee06a'); bg2.addColorStop(1, '#1f8a2c'); } else { bg2.addColorStop(0, '#6a5e64'); bg2.addColorStop(1, '#2c242a'); }
+      ctx.fillStyle = bg2; ctx.fill(); ctx.lineWidth = sel ? 3 : 2; ctx.strokeStyle = sel ? '#fff3b0' : '#1a3a1a'; ctx.stroke();
+      if (full) outlined('MAX', B.x + B.w / 2, B.y + B.h / 2 + 1, 15, '#ffe27a', MECH_INK, 'center', 4);
+      else { const txt = '' + cost; ctx.font = '900 15px "Arial Black",Impact,sans-serif'; const tw = ctx.measureText(txt).width, tot = 16 + 4 + tw, x0 = B.x + B.w / 2 - tot / 2;
+        mechCookie(x0 + 8, B.y + B.h / 2, 16); outlined(txt, x0 + 20, B.y + B.h / 2 + 1, 15, afford ? '#fff8d0' : '#e0c8c0', MECH_INK, 'left', 4); }
+    }
+    if (fx > 0) { const q = 1 - fx / .6; outlined('+1!', R.x + R.w - 46, R.y - 4 - q * 12, 14, '#fff6b0', INK, 'center', 4); }
+    ctx.restore();
+  }
 }
 function drawWinShop() {   // v25: end-of-level upgrade popup, keeps the level-clear title, Mech hero, Rank and PLAY NEXT LEVEL
   const tt = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tt * 5);
@@ -577,17 +688,18 @@ function drawWinShop() {   // v25: end-of-level upgrade popup, keeps the level-c
     ctx.save(); ctx.translate(shake, 0);
     shopArmorPlate(C, sel, u.col, u.col2, fx);   // v26 mech armor plate
     const ix = C.x + 40, iy = C.y + C.h / 2;
-    mechSocket(u.id, C.x + 12, iy - 27, 54, u.col, fx > 0 ? 1 + .25 * Math.sin(fx / .6 * Math.PI) : 1);   // v26 mech icon socket
-    outlined(u.name, C.x + 78, C.y + 24, 19, u.col2, INK, 'left', 5);
-    outlined(u.sub, C.x + 78, C.y + 42, 11, '#e6dcf0', INK, 'left', 3);
-    mechMeter(C.x + 78, C.y + 58, lv, u.col, 18, 10);   // v26 segmented energy meter
+    mechSocket(u.id, C.x + 12, iy - 23, 46, u.col, fx > 0 ? 1 + .25 * Math.sin(fx / .6 * Math.PI) : 1);   // v26 mech icon socket
+    outlined(u.name, C.x + 78, C.y + 19, 18, u.col2, INK, 'left', 5);
+    outlined(u.sub, C.x + 78, C.y + 34, 11, '#e6dcf0', INK, 'left', 3);
+    mechMeter(C.x + 78, C.y + 47, lv, u.col, 18, 8);   // v26 segmented energy meter
     ctx.font = 'bold 19px "Arial Black", Impact, "DejaVu Sans", sans-serif'; const nw = ctx.measureText(u.name).width;
-    outlined('LV ' + lv + '/' + UP_MAX, C.x + 78 + nw + 12, C.y + 25, 12, '#fff', INK, 'left', 3);   // LV beside the name, clear of the meter and buy button
-    const B = { x: C.x + C.w - 112, y: C.y + 10, w: 100, h: C.h - 20 };
+    outlined('LV ' + lv + '/' + UP_MAX, C.x + 78 + nw + 12, C.y + 20, 12, '#fff', INK, 'left', 3);   // LV beside the name, clear of the meter and buy button
+    const B = { x: C.x + C.w - 112, y: C.y + 6, w: 100, h: C.h - 12 };
     mechBuyButton(B, sel, maxed, afford, cost, true);   // v26 beveled push-button
     if (fx > 0) { const k = 1 - fx / .6; outlined('UPGRADED!', C.x + 300, C.y + 50 - k * 10, 14, '#fff6b0', INK, 'center', 4); }
     ctx.restore();
   }
+  drawSupplyRow(true, tt);
   // PLAY NEXT LEVEL (same look as the win screen)
   const B = WIN_NEXT_BTN, hasNext = curLevel < LEVELS.length, selN = shop.idx === 5;
   ctx.save(); ctx.shadowColor = hasNext ? 'rgba(90,255,130,' + (.45 + .35 * pulse) + ')' : 'rgba(255,200,80,' + (.4 + .3 * pulse) + ')'; ctx.shadowBlur = selN ? 24 : 16;
@@ -595,13 +707,13 @@ function drawWinShop() {   // v25: end-of-level upgrade popup, keeps the level-c
   if (hasNext) { ng.addColorStop(0, '#5ae064'); ng.addColorStop(1, '#1d8a32'); } else { ng.addColorStop(0, '#ffd86a'); ng.addColorStop(1, '#e07a1a'); }
   ctx.fillStyle = ng; ctx.fill(); ctx.restore();
   ctx.lineWidth = selN ? 6 : 4; ctx.strokeStyle = selN ? '#fff3b0' : '#ffe88a'; ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16); ctx.stroke();
-  outlined(hasNext ? 'PLAY NEXT LEVEL  ▶' : 'FLY AGAIN  ▶', B.x + B.w / 2, B.y + B.h / 2 + 1, 22, '#fff', INK, 'center', 6);
-  for (const [R, label, idx] of [[WIN_RESULTS_BTN, 'LEVEL RESULTS', 6], [WIN_MENU_BTN, 'MAIN MENU', -1]]) {
+  outlined(hasNext ? 'NEXT LEVEL  ▶' : 'FLY AGAIN  ▶', B.x + B.w / 2, B.y + B.h / 2 + 1, 22, '#fff', INK, 'center', 6);   // v29
+  for (const [R, label, idx] of [[WIN_RESULTS_BTN, 'SAVE & QUIT', 6], [WIN_MENU_BTN, 'MAIN MENU', -1]]) {
     const sel = shop.idx === idx; ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 12); ctx.fillStyle = '#2a1828'; ctx.fill();
     ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff3b0' : '#d498e8'; ctx.stroke();
     outlined(label, R.x + R.w / 2, R.y + R.h / 2 + 1, 16, '#f4e6ff', INK, 'center', 4);
   }
-  if (!isTouchLayout()) outlined('ARROWS move    ENTER select    ESC level results', W / 2, 730, 11, '#b8a8cc', '#09040e', 'center', 3);
+  if (!isTouchLayout()) outlined('ARROWS move    ENTER select    ESC stays here', W / 2, 730, 11, '#b8a8cc', '#09040e', 'center', 3);
   ctx.restore();
 }
 function drawShop(dt) {
@@ -627,11 +739,11 @@ function drawShop(dt) {
     // icon medallion
     const ix = C.x + 52, iy = C.y + C.h / 2;
     const bump = fx > 0 ? 1 + .25 * Math.sin(fx / .6 * Math.PI) : 1;
-    mechSocket(u.id, C.x + 14, C.y + 13, 76, u.col, bump);   // v26 octagonal socket + mech icon
-    outlined(u.name, C.x + 102, C.y + 28, 22, u.col2, INK, 'left', 6);
-    const me_ = mechMeter(C.x + 102, C.y + 75, lv, u.col);   // v26 segmented energy meter
-    outlined('LV ' + lv + '/' + UP_MAX, me_ + 8, C.y + 75, 13, '#fff', INK, 'left', 4);   // LV beside the meter, clear of the buy button
-    outlined(u.sub, C.x + 102, C.y + 51, 12, '#e6dcf0', INK, 'left', 3);
+    mechSocket(u.id, C.x + 16, C.y + 9, 68, u.col, bump);   // v26 octagonal socket + mech icon
+    outlined(u.name, C.x + 102, C.y + 24, 21, u.col2, INK, 'left', 6);
+    const me_ = mechMeter(C.x + 102, C.y + 64, lv, u.col);   // v26 segmented energy meter
+    outlined('LV ' + lv + '/' + UP_MAX, me_ + 8, C.y + 64, 13, '#fff', INK, 'left', 4);   // LV beside the meter, clear of the buy button
+    outlined(u.sub, C.x + 102, C.y + 44, 12, '#e6dcf0', INK, 'left', 3);
     // buy button (beveled mech push-button)
     const B = shopBuyRect(i);
     mechBuyButton(B, sel, maxed, afford, cost, false);
@@ -639,8 +751,9 @@ function drawShop(dt) {
       outlined('UPGRADED!', C.x + 240, C.y + 28 - k * 14, 16, '#fff6b0', INK, 'center', 4); }
     ctx.restore();
   }
-  mechHazard(708);
-  mechBackButton(SHOP_BACK, shop.idx === 5);
+  drawSupplyRow(false, tt);
+  mechHazard(690);
+  mechBackButton(SHOP_BACK, shop.idx === 7);
   if (!isTouchLayout()) outlined('ARROWS move    ENTER buy    ESC back', W / 2, 788, 11, '#b8a8cc', '#09040e', 'center', 3);
   ctx.restore();
 }
@@ -648,13 +761,15 @@ function shopTap(p) {
   if (!shop) return;
   if (shop.from === 'win') {
     if (inRect(p, WIN_NEXT_BTN)) { shopNextLevel(); return; }
-    if (inRect(p, WIN_RESULTS_BTN)) { closeShop(); return; }
+    if (inRect(p, WIN_RESULTS_BTN)) { winSaveQuit(); return; }
     if (inRect(p, WIN_MENU_BTN)) { shopMenu(); return; }
     for (let i = 0; i < UPGRADES.length; i++) if (inRect(p, winCard(i))) { shop.idx = i; buyUpgrade(i); return; }
+    for (let k = 0; k < 2; k++) if (inRect(p, supplyRect(true, k))) { shop.idx = 5 + k; buySupply(k ? 'life' : 'special'); return; }
     return;
   }
   if (inRect(p, SHOP_BACK)) { closeShop(); return; }
   for (let i = 0; i < UPGRADES.length; i++) if (inRect(p, shopCard(i))) { shop.idx = i; buyUpgrade(i); return; }
+  for (let k = 0; k < 2; k++) if (inRect(p, supplyRect(false, k))) { shop.idx = 5 + k; buySupply(k ? 'life' : 'special'); return; }
 }
 function drawArmorTrim(x, y, t) {   // v25 BODY upgrade: armor plates + glow trim on the hero at higher tiers
   const lv = upLv.body; if (lv < 2) return;
@@ -675,6 +790,7 @@ const BACK_BTN = { x: 20, y: 20, w: 96, h: 36 };
 const MAIN_MENU_ITEMS = [
   { id: 'continue', label: 'CONTINUE' },   // v25: CONTINUE / NEW GAME replace START GAME
   { id: 'newgame',  label: 'NEW GAME' },
+  { id: 'load',     label: 'LOAD' },   // v29 (Josh: 'There should be a load screen there too')
   { id: 'howto',   label: 'HOW TO PLAY' },
   { id: 'options', label: 'OPTIONS' },
 ];
@@ -690,7 +806,7 @@ let menu = null, menuIdx = 0, titleIdx = 0;
 function mainMenuCell(i) {   // v25: CONTINUE | NEW GAME side by side on the top row, then the stacked list
   if (i === 0) return { x: 46, y: 430, w: 216, h: 46 };
   if (i === 1) return { x: 278, y: 430, w: 216, h: 46 };
-  return { x: 70, y: 506 + (i - 2) * 72, w: 400, h: 48 };   // v26 campaign: SELECT HERO removed too, balanced spacing
+  return { x: 70, y: 492 + (i - 2) * 62, w: 400, h: 46 };   // v29: LOAD + HOW TO PLAY + OPTIONS stacked   // v26 campaign: SELECT HERO removed too, balanced spacing
 }   // v19: nudged down to make room for the hero squad showcase
 function optionCell(i) { return { x: 54, y: 140 + i * 102, w: 432, h: 82 }; }
 // ---------------------------------------------------------------- v25: 5 save profile slots with custom usernames (Josh)
@@ -704,13 +820,15 @@ function cleanProfile(o) {
   const hero = HEROES.some(h => h.id === o.hero) ? o.hero : 'kevin';
   let name = typeof o.name === 'string' ? o.name.replace(/[<>]/g, '').trim().slice(0, 16) : '';
   if (!name) name = 'PILOT';
-  return { name, hero, level: Number.isFinite(lv) ? clamp(lv, 1, LEVELS.length) : 1, levelMax: Number.isFinite(lm) ? clamp(lm, 1, LEVELS.length) : 1, bank: Number.isFinite(bk) && bk > 0 ? bk : 0, upgrades: ups, updatedAt: +o.updatedAt || Date.now() };
+  const psp = parseInt(o.specials, 10), plv = parseInt(o.extraLives, 10);
+  return { specials: Number.isFinite(psp) ? clamp(psp, 0, 9) : undefined, extraLives: Number.isFinite(plv) ? clamp(plv, 0, 5) : 0, name, hero, level: Number.isFinite(lv) ? clamp(lv, 1, LEVELS.length) : 1, levelMax: Number.isFinite(lm) ? clamp(lm, 1, LEVELS.length) : 1, bank: Number.isFinite(bk) && bk > 0 ? bk : 0, upgrades: ups, updatedAt: +o.updatedAt || Date.now() };
 }
 function saveProfiles() { try { localStorage.setItem(PROF_KEY, JSON.stringify(profiles)); localStorage.setItem(PROF_ACTIVE_KEY, String(activeProf)); } catch (_) {} }
 function syncActiveProfile() {
   if (profLoading || activeProf < 0 || !profiles[activeProf]) return;
   const P = profiles[activeProf];
   P.hero = HERO().id; P.bank = cookieBank; P.upgrades = { ...upLv };
+  syncStock(); P.specials = stockSpecials; P.extraLives = extraLives;   // v29 supplies
   P.level = savedLevel(); P.levelMax = Math.max(highestLevel(), P.level); P.updatedAt = Date.now();
   saveProfiles();
 }
@@ -731,6 +849,7 @@ function applyProfile(i, boot) {
   const P = profiles[i]; if (!P) return;
   profLoading = true; activeProf = i;
   cookieBank = P.bank; upLv = { ...P.upgrades };
+  stockSpecials = Number.isFinite(+P.specials) ? clamp(+P.specials, 0, SPECIAL_CAP) : START_BOMBS; extraLives = clamp(parseInt(P.extraLives, 10) || 0, 0, EXTRA_LIFE_CAP); saveSupplies();   // v29
   try { localStorage.setItem(LV_KEY, String(P.level)); localStorage.setItem(LV_MAX_KEY, String(Math.max(P.levelMax, P.level))); } catch (_) {}
   const hi = HEROES.findIndex(h => h.id === P.hero); heroIdx = hi >= 0 ? hi : 0;
   try { localStorage.setItem(HERO_KEY, HERO().id); } catch (_) {}
@@ -739,12 +858,18 @@ function applyProfile(i, boot) {
   profLoading = false; saveProfiles();
   if (!boot && g && g.mode === 'title') { newGame(); g.mode = 'title'; }
 }
+function fmtSaved(ts) {   // v29: 'Dec 18, 6:30 PM'; legacy / missing timestamps degrade gracefully
+  ts = +ts; if (!Number.isFinite(ts) || ts < 946684800000) return 'EARLIER';
+  const d = new Date(ts), M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return M[d.getMonth()] + ' ' + d.getDate() + ', ' + h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap;
+}
 function anyProfile() { return profiles.some(p => p); }
 function firstEmptySlot() { return profiles.findIndex(p => !p); }
 function profileUpCount(P) { let n = 0; for (const u of UPGRADES) n += P.upgrades[u.id] || 0; return n; }
 // profile screens: prof = null | { view: 'continue' | 'new', idx, confirm: null | { kind: 'del' | 'overwrite', slot, sel }, name: null | { slot } }
 let prof = null, newSlot = -1, pendingName = '';
-function openProfiles(view) { prof = { view, idx: 0, confirm: null, name: null }; if (view === 'continue') { const a = profiles.findIndex(p => p); prof.idx = activeProf >= 0 ? activeProf : Math.max(0, a); } else { const e = firstEmptySlot(); prof.idx = e >= 0 ? e : 0; } tone(660, .08, 'triangle', .05); }
+function openProfiles(view) { prof = { view, idx: 0, confirm: null, name: null }; if (view !== 'new') { const a = profiles.findIndex(p => p); prof.idx = activeProf >= 0 ? activeProf : Math.max(0, a); } else { const e = firstEmptySlot(); prof.idx = e >= 0 ? e : 0; } tone(660, .08, 'triangle', .05); }
 function closeProfiles() { hideNameInput(); prof = null; tone(420, .07, 'triangle', .04); }
 function profSlotRect(i) { return { x: 30, y: 118 + i * 118, w: 480, h: 108 }; }
 function profDelRect(i) { const C = profSlotRect(i); return { x: C.x + C.w - 70, y: C.y + C.h - 42, w: 58, h: 32 }; }
@@ -862,7 +987,7 @@ function profConfirmAnswer(yes) {
     profiles[c.slot] = null;
     if (activeProf === c.slot) { activeProf = -1; const f = profiles.findIndex(p => p); if (f >= 0) applyProfile(f); else { cookieBank = 0; saveBank(); for (const u of UPGRADES) upLv[u.id] = 0; saveUpgrades(); try { localStorage.setItem(LV_KEY, '1'); localStorage.setItem(LV_MAX_KEY, '1'); } catch (_) {} applyLevel(1); } }
     saveProfiles(); tone(300, .12, 'square', .05);
-    if (!anyProfile() && prof.view === 'continue') prof = null;
+    if (!anyProfile() && prof.view !== 'new') prof = null;
   } else if (c.kind === 'overwrite') {   // v28: confirming DELETE erases that slot's saved game, then starts over (username -> hero)
     profiles[c.slot] = null;
     if (activeProf === c.slot) activeProf = -1;
@@ -871,7 +996,7 @@ function profConfirmAnswer(yes) {
   }
 }
 function profMove(d) { if (!prof) return; prof.idx = (prof.idx + d + 5) % 5; tone(520, .05, 'triangle', .04); }
-function profPick(i) { if (prof.view === 'continue') pickContinueSlot(i); else chooseSlotForNew(i); }
+function profPick(i) { if (prof.view !== 'new') pickContinueSlot(i); else chooseSlotForNew(i); }
 function drawProfHero(heroId, x, y, s, tt) {
   const save = heroIdx, hi = HEROES.findIndex(h => h.id === heroId); heroIdx = hi >= 0 ? hi : 0;
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); drawHeroSprite(0, 0, tt, 0, false); ctx.restore(); heroIdx = save;
@@ -896,8 +1021,8 @@ function drawProfiles() {
     drawOSK();
     ctx.restore(); return;
   }
-  outlined(prof.view === 'continue' ? 'SAVE PROFILES' : 'NEW GAME: PICK A SLOT', W / 2, 76, prof.view === 'continue' ? 34 : 28, '#ffe08a', INK, 'center', 8);
-  outlined(prof.view === 'continue' ? 'Pick a profile to continue its campaign' : 'Each slot is its own pilot, hero and campaign', W / 2, 103, 14, '#fff', INK, 'center', 4);
+  outlined(prof.view === 'load' ? 'LOAD CAMPAIGN' : prof.view === 'continue' ? 'SAVE PROFILES' : 'NEW GAME: PICK A SLOT', W / 2, 76, prof.view === 'new' ? 28 : 34, '#ffe08a', INK, 'center', 8);
+  outlined(prof.view === 'load' ? 'Pick the campaign you want to load' : prof.view === 'continue' ? 'Pick a profile to continue its campaign' : 'Each slot is its own pilot, hero and campaign', W / 2, 103, 14, '#fff', INK, 'center', 4);
   for (let i = 0; i < 5; i++) {
     const C = profSlotRect(i), P = profiles[i], sel = i === prof.idx, act = i === activeProf && P;
     ctx.save(); if (sel) { ctx.shadowColor = 'rgba(255,220,110,.6)'; ctx.shadowBlur = 16; }
@@ -914,16 +1039,17 @@ function drawProfiles() {
       { let fs = 24; ctx.save(); for (; fs > 12; fs--) { ctx.font = 'bold ' + fs + 'px "Arial Black", Impact, "DejaVu Sans", sans-serif'; if (ctx.measureText(P.name).width <= C.w - 124 - 186) break; } ctx.restore(); outlined(P.name, C.x + 124, C.y + 36, fs, '#ffe066', INK, 'left', Math.max(3, fs / 4)); }
       const hn = (HEROES.find(h => h.id === P.hero) || HEROES[0]).name;
       outlined(hn, C.x + 124, C.y + 64, 14, '#fff', INK, 'left', 4);
-      outlined('LV ' + P.level + '   UPGRADES ' + profileUpCount(P) + '/25', C.x + 124, C.y + 88, 13, '#bff6ff', INK, 'left', 3);
+      outlined('LV ' + P.level + '   UPGRADES ' + profileUpCount(P) + '/25', C.x + 124, C.y + 82, 13, '#bff6ff', INK, 'left', 3);
+      outlined('SAVED ' + fmtSaved(P.updatedAt), C.x + 124, C.y + 99, 11, '#ffe0a0', INK, 'left', 3);   // v29: last-saved date & time
       drawCookie(C.x + C.w - 128, C.y + 32, 12, 0); outlined('' + P.bank, C.x + C.w - 110, C.y + 33, 18, '#ffe6a8', INK, 'left', 4);
       if (act) outlined('ACTIVE', C.x + C.w - 46, C.y + 14, 10, '#9bff8a', INK, 'center', 3);
-      if (prof.view === 'continue') { const D = profDelRect(i); ctx.beginPath(); ctx.roundRect(D.x, D.y, D.w, D.h, 9); ctx.fillStyle = '#5a1a1a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ff9a8a'; ctx.stroke(); outlined('DEL', D.x + D.w / 2, D.y + D.h / 2 + 1, 13, '#ffd0c8', INK, 'center', 3); }
-      else outlined('DELETE', C.x + C.w - 60, C.y + C.h - 22, 11, '#ffb08a', INK, 'center', 3);   // v28 (Josh: 'change overwrite to delete')
+      if (prof.view !== 'new') { const D = profDelRect(i); ctx.beginPath(); ctx.roundRect(D.x, D.y, D.w, D.h, 9); ctx.fillStyle = '#5a1a1a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ff9a8a'; ctx.stroke(); outlined('DEL', D.x + D.w / 2, D.y + D.h / 2 + 1, 13, '#ffd0c8', INK, 'center', 3); }
+      else outlined('DELETE', C.x + C.w - 60, C.y + C.h - 16, 11, '#ffb08a', INK, 'center', 3);   // v28 (Josh: 'change overwrite to delete')
     } else {
       ctx.save(); ctx.setLineDash([8, 6]); ctx.lineWidth = 3; ctx.strokeStyle = '#8a7a98'; ctx.beginPath(); ctx.arc(C.x + 70, C.y + C.h / 2 + 4, 30, 0, 6.3); ctx.stroke(); ctx.restore();
       outlined('+', C.x + 70, C.y + C.h / 2 + 4, 34, '#b8a8cc', INK, 'center', 5);
       outlined('EMPTY SLOT', C.x + 124, C.y + C.h / 2 - 6, 22, '#b8a8cc', INK, 'left', 5);
-      outlined(prof.view === 'continue' ? 'Tap to create a new profile here' : 'Tap to start a new campaign here', C.x + 124, C.y + C.h / 2 + 22, 12, '#9a8aa8', INK, 'left', 3);
+      outlined(prof.view !== 'new' ? 'Tap to create a new profile here' : 'Tap to start a new campaign here', C.x + 124, C.y + C.h / 2 + 22, 12, '#9a8aa8', INK, 'left', 3);
     }
   }
   outlined('ARROWS / STICK pick    ENTER / TAP choose    ESC back', W / 2, 740, 13, '#ffe08a', INK, 'center', 4);
@@ -955,7 +1081,7 @@ function profTap(p) {
   if (prof.name) { if (inRect(p, NAME_NEXT)) { submitName(); return; } if (inRect(p, PROF_BACK)) { hideNameInput(); prof.name = null; } oskTap(p); return; }
   if (inRect(p, PROF_BACK)) { closeProfiles(); return; }
   for (let i = 0; i < 5; i++) {
-    if (prof.view === 'continue' && profiles[i] && inRect(p, profDelRect(i))) { prof.idx = i; prof.confirm = { kind: 'del', slot: i, sel: 1 }; return; }
+    if (prof.view !== 'new' && profiles[i] && inRect(p, profDelRect(i))) { prof.idx = i; prof.confirm = { kind: 'del', slot: i, sel: 1 }; return; }
     if (inRect(p, profSlotRect(i))) { prof.idx = i; profPick(i); return; }
   }
 }
@@ -973,7 +1099,7 @@ function profKey(k, a) {   // returns true if handled
   }
   if (k === 'escape') { closeProfiles(); return true; }
   if (a === 'up') profMove(-1); else if (a === 'down') profMove(1);
-  else if (k === 'delete' || k === 'backspace' || k === 'x') { if (prof.view === 'continue' && profiles[prof.idx]) prof.confirm = { kind: 'del', slot: prof.idx, sel: 1 }; }
+  else if (k === 'delete' || k === 'backspace' || k === 'x') { if (prof.view !== 'new' && profiles[prof.idx]) prof.confirm = { kind: 'del', slot: prof.idx, sel: 1 }; }
   else if (k === 'enter' || a === 'fire') profPick(prof.idx);
   return true;
 }
@@ -990,7 +1116,7 @@ function profPad(n) {
   }
   if (n === 'back') { closeProfiles(); return; }
   if (n === 'up') profMove(-1); else if (n === 'down') profMove(1);
-  else if (n === 'square' || n === 'triangle') { if (prof.view === 'continue' && profiles[prof.idx]) prof.confirm = { kind: 'del', slot: prof.idx, sel: 1 }; }
+  else if (n === 'square' || n === 'triangle') { if (prof.view !== 'new' && profiles[prof.idx]) prof.confirm = { kind: 'del', slot: prof.idx, sel: 1 }; }
   else if (n === 'confirm') profPick(prof.idx);
 }
 function drawProfileBadge(cx, y, tt, withBank, right) {
@@ -1035,7 +1161,7 @@ function launchNewGameHero(i) {
   try { localStorage.setItem(LV_KEY, '1'); localStorage.setItem(LV_MAX_KEY, '1'); } catch (_) {}
   heroIdx = (i + HEROES.length) % HEROES.length;
   profLoading = false;
-  profiles[slot] = { name: pendingName || ('PILOT ' + (slot + 1)), hero: HERO().id, level: 1, levelMax: 1, bank: 0, upgrades: { ...upLv }, updatedAt: Date.now() };
+  profiles[slot] = { specials: START_BOMBS, extraLives: 0, name: pendingName || ('PILOT ' + (slot + 1)), hero: HERO().id, level: 1, levelMax: 1, bank: 0, upgrades: { ...upLv }, updatedAt: Date.now() };
   activeProf = slot; pendingName = '';
   try { localStorage.setItem(HERO_KEY, HERO().id); } catch (_) {}
   saveBank(); saveUpgrades(); saveProfiles();
@@ -1071,6 +1197,7 @@ function titlePick() {
   if (typeof tone === 'function') tone(740, .07, 'triangle', .05);
   if (item.id === 'continue') { continueGame(); }
   else if (item.id === 'newgame') { requestNewGame(); }
+  else if (item.id === 'load') { if (!hasSave()) { tone(200, .15, 'square', .06); return; } openProfiles('load'); }
   else if (item.id === 'heroes') openMenu('heroes');
   else if (item.id === 'levels') openMenu('levels');
   else if (item.id === 'howto') openHowTo('title', false);
@@ -1448,7 +1575,7 @@ function togglePause() { if (g.mode === 'play') { g.mode = 'pause'; pauseIdx = 0
 function ensureProfileForSave() {
   if (activeProf >= 0 && profiles[activeProf]) return;
   const slot = Math.max(0, firstEmptySlot());
-  profiles[slot] = { name: 'PILOT ' + (slot + 1), hero: HERO().id, level: curLevel, levelMax: curLevel, bank: cookieBank, upgrades: { ...upLv }, updatedAt: Date.now() };
+  profiles[slot] = { specials: START_BOMBS, extraLives: 0, name: 'PILOT ' + (slot + 1), hero: HERO().id, level: curLevel, levelMax: curLevel, bank: cookieBank, upgrades: { ...upLv }, updatedAt: Date.now() };
   activeProf = slot; saveProfiles();
 }
 function saveGameNow() {   // bank cookies earned so far (bankSync never double counts), then write the active profile
@@ -1535,7 +1662,7 @@ addEventListener('keydown', e => {
     else if (nk === 'enter' || na === 'fire') ngAnswer(ngSel === 0);
     return; }
   if (shop) { e.preventDefault(); startAudio(); if (e.repeat) return; const sk = (e.key || '').toLowerCase(), sa = actOf(e);   // v25 shop keys
-    if (sk === 'escape') { closeShop(); return; }
+    if (sk === 'escape') { if (shopWin()) return; closeShop(); return; }
     if (sa === 'up' || sa === 'left') shopMove(-1); else if (sa === 'down' || sa === 'right') shopMove(1);
     else if (sk === 'enter' || sa === 'fire') buyUpgrade(shop.idx);
     return; }
@@ -1755,7 +1882,8 @@ KR.padPress = n => {
   if (howto) { closeHowTo(); return; }
   if (prof) { profPad(n); return; }
   if (ngConfirm) { if (n === 'back') ngAnswer(false); else if (n === 'left' || n === 'right' || n === 'up' || n === 'down') { ngSel = 1 - ngSel; } else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') ngAnswer(ngSel === 0); return; }
-  if (shop) { if (n === 'back' || n === 'options') closeShop(); else if (n === 'up' || n === 'left') shopMove(-1); else if (n === 'down' || n === 'right') shopMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') buyUpgrade(shop.idx); return; }   // v25
+  if (shop) { if (n === 'back' || n === 'options') { if (!shopWin()) closeShop(); return; }   // v29: end-of-level screen stays open (no retry / results)
+    else if (n === 'up' || n === 'left') shopMove(-1); else if (n === 'down' || n === 'right') shopMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') buyUpgrade(shop.idx); return; }   // v25
   if (menu) { if (n === 'back') { heroNewGame = false; newSlot = -1; closeMenu(); } else if (menu === 'options') { if (n === 'up') menuMove(-1); else if (n === 'down') menuMove(1); else if ((n === 'left' || n === 'right') && menuIdx < OPTIONS_ITEMS.length - 1) menuPick(); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); } else if (n === 'up') menuMove(menu === 'levels' ? -2 : -1); else if (n === 'down') menuMove(menu === 'levels' ? 2 : 1); else if (n === 'left') menuMove(-1); else if (n === 'right') menuMove(1); else if (n === 'confirm' || n === 'square' || n === 'r2' || n === 'r1') menuPick(); return; }
   // v25 campaign: SELECT LEVEL removed (triangle no longer opens the level picker)
   // v26: controller hero shortcut removed (heroes are picked only through NEW GAME)
@@ -1826,7 +1954,8 @@ function shoot() {
     sfx.rapid();
   } else if (w === 'laser') {
     const mk = dx => addShot({ kind: 'laser', x: x + dx, y: y - 13, vy: -1500, dmg: 1.6 + .5 * L, pierce: true, hitSet: new Set(), life: 1 });
-    if (L < 3) mk(0); else { mk(-5); mk(5); }
+    // v29 (Josh: 'pierce laser needs to have 5 laser at once not 1'): 5 parallel piercing beams
+    for (const dx of [-28, -14, 0, 14, 28]) mk(dx);
     sfx.laser();
   } else if (w === 'triple') {   // v23: 3 piercing laser beams at once - straight centre + two slightly fanned side beams
     const fan = 0;   // parallel beams: a fan would clip the river banks when flying near an edge
@@ -2168,7 +2297,7 @@ function updateMini(dt) {
       g.pickupsList.push({ kind, wy: g.dist + H - 400, x: clamp(W / 2 - 70, 60, W - 60), got: false, ph: 0 }, { kind: 'bomb', wy: g.dist + H - 400, x: clamp(W / 2 + 70, 60, W - 60), got: false, ph: 1 });
       b.loot = kind;
     }
-    if (b.dying <= 0) { g.boss = null; g.miniDone = true; g.stats.miniBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.8, text: 'HAULER DOWN!', sub: 'GRAB THE LOOT: COOKIES + NEW WEAPON + BOOM!' }; sfx.win(); }
+    if (b.dying <= 0) { g.boss = null; g.miniDone = true; v29MiniDefeated(); g.stats.miniBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.8, text: 'HAULER DOWN!', sub: 'GRAB THE LOOT: COOKIES + NEW WEAPON + BOOM!' }; sfx.win(); }
     return;
   }
   b.t += dt;
@@ -2246,7 +2375,7 @@ function updateBoss(dt) {
       spillChips(W / 2, 180, 36);   // v7: chocolate chips rain down when the mech bird is beaten
     }
     if (b.dying <= 0 && b.stage !== undefined && b.levelBoss) { const S_ = STAGES[b.stage]; g.boss = null; g.wrecks.length = 0; g.bossDone = true; g.stats.bossBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: S_.down, sub: 'LEVEL CLEAR! FLY ON!' }; sfx.win(); unlockLevel(curLevel + 1); return; }
-    if (b.dying <= 0 && b.stage !== undefined && b.miniBoss) { const S_ = STAGES[b.stage]; g.boss = null; g.wrecks.length = 0; g.miniDone = true; g.stats.miniBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = null; sfx.win(); startCountdown(true); return; }   // v22: no post-defeat dino banner ('T-REX DOWN!' etc.) across the screen (Josh)
+    if (b.dying <= 0 && b.stage !== undefined && b.miniBoss) { const S_ = STAGES[b.stage]; g.boss = null; g.wrecks.length = 0; g.miniDone = true; v29MiniDefeated(); g.stats.miniBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = null; sfx.win(); startCountdown(true); return; }   // v22: no post-defeat dino banner ('T-REX DOWN!' etc.) across the screen (Josh)
     if (b.dying <= 0 && b.stage !== undefined) { const S_ = STAGES[b.stage]; g.stages[b.stage].done = true; g.boss = null; g.wrecks.length = 0; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: S_.down, sub: 'STAGE CLEAR! FLY ON DOWN THE GORGE!' }; sfx.win(); startCountdown(true); return; }
     if (b.dying <= 0) { g.boss = null; g.bossDone = true; g.stats.bossBeat = true; g.invuln = 1.5; music.volume = .6; g.banner = { t: 0, max: 2.6, text: 'BOSS DOWN!', sub: 'FLY ON TO THE BRIDGE!' }; sfx.win(); }
     return;
@@ -3265,34 +3394,56 @@ function drawHowTo(h) {
     htArrow(mx + 44, 120, mx + 14, 138, '#ffd24a', tt); htLabel('R-CLICK', 516, 104, 12, '#ffd24a', 'right'); htLabel('= SPECIAL', 516, 118, 11, '#ffd24a', 'right');
     const sw = Math.sin(tt * 2) * 14; ctx.save(); ctx.strokeStyle = '#9bff8a'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]); ctx.lineDashOffset = -tt * 30; ctx.beginPath(); ctx.ellipse(mx + sw * .2, my + 64, 40, 9, 0, 0, 6.3); ctx.stroke(); ctx.restore();
     htLabel('MOVE = steer', mx, my + 82, 13, '#9bff8a', 'center');
-    // ---- PS5 PAD
-    htPanel(14, 302, W - 28, 214, 'GAME PAD', '#ff9ad0');
-    const cx = 270, cy = 420; ctx.save(); ctx.translate(cx, cy); ctx.lineJoin = 'round';
-    const body = (fill) => { ctx.beginPath(); ctx.roundRect(-112, -42, 224, 80, 36); ctx.fill(); for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx * 82, 38, 30, 46, sx * -.28, 0, 6.3); ctx.fill(); } };
-    // shoulder buttons + triggers
-    for (const sx of [-1, 1]) { ctx.beginPath(); ctx.roundRect(sx * 80 - 28, -64, 56, 14, 7); ctx.fillStyle = (sx < 0 && A === 3) ? '#ffe08a' : '#cfd6e0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(sx * 96 - 20, -66); ctx.lineTo(sx * 96 + 20, -66); ctx.lineTo(sx * 96 + 14, -84); ctx.lineTo(sx * 96 - 14, -84); ctx.closePath(); ctx.fillStyle = '#aeb7c4'; ctx.fill(); ctx.stroke(); }
-    ctx.fillStyle = INK; body(); ctx.save(); ctx.translate(0, 0); ctx.scale(.985, .97); const bgd = ctx.createLinearGradient(0, -42, 0, 80); bgd.addColorStop(0, '#f4f6fa'); bgd.addColorStop(1, '#b4bdca'); ctx.fillStyle = bgd; body(); ctx.restore();
-    ctx.beginPath(); ctx.roundRect(-34, -36, 68, 34, 8); ctx.fillStyle = '#2d3340'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();   // touchpad
-    for (const [bx, lab, on] of [[-48, 'create', A === 5], [48, 'options', A === 4]]) { ctx.beginPath(); ctx.roundRect(bx - 7, -28, 14, 7, 3.5); ctx.fillStyle = on ? '#ffe08a' : '#6b7280'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); }
-    // d-pad
-    ctx.fillStyle = A === 0 ? '#ffe08a' : '#4a5160'; ctx.beginPath(); ctx.roundRect(-80, -12, 15, 40, 4); ctx.roundRect(-92, 0, 39, 15, 4); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
-    // sticks
-    for (const [sx, on] of [[-34, A === 0], [34, false]]) { ctx.beginPath(); ctx.arc(sx, 24, 16, 0, 6.3); ctx.fillStyle = '#343a47'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); ctx.beginPath(); ctx.arc(sx, 24, 10, 0, 6.3); ctx.fillStyle = on ? '#ffe08a' : '#5a6272'; ctx.fill(); }
-    // face buttons: triangle / square / circle / cross
-    for (const [kind, bx, by, col, on] of [['t', 70, -14, '#4fd88a', false], ['s', 52, 4, '#ff8ac8', false], ['o', 88, 4, '#ff5a5a', A === 3], ['x', 70, 22, '#6fa8ff', A === 1]]) { ctx.beginPath(); ctx.arc(bx, by, 11, 0, 6.3); ctx.fillStyle = on ? '#ffe08a' : '#2d3340'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke(); htGlyph(kind, bx, by, 9, on ? INK : col); }
+    // ---- GAME PAD (v29: drawn + labelled for the 8BitDo Pro 2 layout Josh uses)
+    // Gamepad API standard mapping -> Pro 2 print: [0] bottom B = FIRE, [1] right A = SPECIAL, [2] left Y = FIRE,
+    // [3] top X = unused, [4] L1 = SPECIAL, [5] R1 / [7] R2 = menu select, [6] L2 = unused, [8] SELECT = this help,
+    // [9] START = pause, [11] R3 = auto-fire, [12-15] D-pad + left stick = move.
+    htPanel(14, 302, W - 28, 214, 'GAME PAD  (8BITDO PRO 2 LAYOUT)', '#ff9ad0');
+    const cx = 270, cy = 414; ctx.save(); ctx.translate(cx, cy); ctx.lineJoin = 'round';
+    const txt = (t, x, y, fs, col) => { ctx.fillStyle = col; ctx.font = 'bold ' + fs + 'px "Arial Black", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); };
+    // triggers L2 / R2 (behind) and shoulders L1 / R1
+    for (const sx of [-1, 1]) {
+      ctx.beginPath(); ctx.roundRect(sx * 74 - 22, -80, 44, 13, 5); ctx.fillStyle = '#98a1af'; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.stroke();
+      txt(sx < 0 ? 'L2' : 'R2', sx * 74, -73.5, 8, INK);
+      ctx.beginPath(); ctx.roundRect(sx * 70 - 27, -64, 54, 14, 6); ctx.fillStyle = (sx < 0 && A === 3) ? '#ffe08a' : '#d9dee6'; ctx.fill(); ctx.lineWidth = 2.8; ctx.stroke();
+      txt(sx < 0 ? 'L1' : 'R1', sx * 70, -57, 9, INK);
+    }
+    // symmetrical body with two grips
+    const body = () => { ctx.beginPath(); ctx.moveTo(-104, -50); ctx.lineTo(104, -50); ctx.quadraticCurveTo(122, -50, 124, -30);
+      ctx.quadraticCurveTo(130, 10, 118, 52); ctx.quadraticCurveTo(110, 80, 90, 78); ctx.quadraticCurveTo(72, 76, 62, 46);
+      ctx.quadraticCurveTo(56, 34, 40, 34); ctx.lineTo(-40, 34); ctx.quadraticCurveTo(-56, 34, -62, 46);
+      ctx.quadraticCurveTo(-72, 76, -90, 78); ctx.quadraticCurveTo(-110, 80, -118, 52); ctx.quadraticCurveTo(-130, 10, -124, -30);
+      ctx.quadraticCurveTo(-122, -50, -104, -50); ctx.closePath(); };
+    ctx.fillStyle = INK; ctx.lineWidth = 3.5; ctx.strokeStyle = INK; body(); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.scale(.975, .965); const bgd = ctx.createLinearGradient(0, -50, 0, 78); bgd.addColorStop(0, '#5a616e'); bgd.addColorStop(1, '#2f343e'); ctx.fillStyle = bgd; body(); ctx.fill(); ctx.restore();
+    // SELECT / START in the centre
+    for (const [bx, lab, on] of [[-17, 'SELECT', A === 5], [17, 'START', A === 4]]) {
+      ctx.save(); ctx.translate(bx, -8); ctx.rotate(-.5); ctx.beginPath(); ctx.roundRect(-9, -3.5, 18, 7, 3.5); ctx.fillStyle = on ? '#ffe08a' : '#aab2bf'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+      txt(lab, bx, 4, 6.5, '#e6ebf2');
+    }
+    // D-pad upper-left
+    ctx.fillStyle = A === 0 ? '#ffe08a' : '#1d2129'; ctx.beginPath(); ctx.roundRect(-80, -38, 14, 38, 3); ctx.roundRect(-92, -26, 38, 14, 3); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+    // Left stick lower-left, right stick lower-right
+    for (const [sx, on] of [[-46, A === 0], [46, false]]) { ctx.beginPath(); ctx.arc(sx, 22, 16, 0, 6.3); ctx.fillStyle = '#1b1e25'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); ctx.beginPath(); ctx.arc(sx, 22, 10.5, 0, 6.3); ctx.fillStyle = on ? '#ffe08a' : '#4b5260'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.stroke(); }
+    ctx.strokeStyle = INK;
+    // face buttons upper-right diamond: X top, Y left, A right, B bottom (Pro 2 print)
+    for (const [lab, bx, by, on] of [['X', 76, -36, false], ['Y', 58, -18, A === 1], ['A', 94, -18, A === 3], ['B', 76, 0, A === 1]]) {
+      ctx.beginPath(); ctx.arc(bx, by, 10.5, 0, 6.3); ctx.fillStyle = on ? '#ffe08a' : '#e9d27a'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+      txt(lab, bx, by + .5, 11, INK);
+    }
     ctx.restore();
     // callouts (labels point INTO the controller)
-    const L = (txt, sub, x, y, px, py, col, on) => { htLabel(txt, x, y - 8, 15, on ? '#ffe08a' : col, 'right'); htLabel(sub, x, y + 8, 11, '#fff', 'right'); htArrow(x + 6, y, px, py, col, tt); };
-    const R = (txt, sub, x, y, px, py, col, on) => { htLabel(txt, x, y - 8, 15, on ? '#ffe08a' : col, 'left'); htLabel(sub, x, y + 8, 11, '#fff', 'left'); htArrow(x - 6, y, px, py, col, tt); };
-    L('L1 / L2', 'SPECIAL (L1)', 132, 346, cx - 84, cy - 60, '#ffd24a', A === 3);
-    L('CREATE', 'opens this help', 132, 390, cx - 52, cy - 26, '#d6b8ff', A === 5);
-    L('D-PAD', 'MOVE', 132, 428, cx - 78, cy + 8, '#9bff8a', A === 0);
-    L('LEFT STICK', 'MOVE (analog)', 132, 476, cx - 48, cy + 30, '#9bff8a', A === 0);
-    R('OPTIONS', 'PAUSE', 408, 390, cx + 54, cy - 26, '#d6b8ff', A === 4);
-    R('\u25CB CIRCLE', 'SPECIAL', 408, 428, cx + 100, cy + 5, '#ff7a7a', A === 3);
-    R('\u2715 CROSS', 'FIRE (hold)', 408, 476, cx + 82, cy + 28, '#8ab8ff', A === 1);
-    htLabel('R3 (stick click) = AUTO-FIRE on/off', W - 26, 508, 11, '#7dff9e', 'right');
+    const L = (txt2, sub, x, y, px, py, col, on) => { htLabel(txt2, x, y - 8, 15, on ? '#ffe08a' : col, 'right'); htLabel(sub, x, y + 8, 11, '#fff', 'right'); htArrow(x + 6, y, px, py, col, tt); };
+    const R = (txt2, sub, x, y, px, py, col, on) => { htLabel(txt2, x, y - 8, 15, on ? '#ffe08a' : col, 'left'); htLabel(sub, x, y + 8, 11, '#fff', 'left'); htArrow(x - 6, y, px, py, col, tt); };
+    L('L1', 'SPECIAL', 132, 340, cx - 80, cy - 58, '#ffd24a', A === 3);
+    L('SELECT', 'opens this help', 132, 380, cx - 26, cy - 12, '#d6b8ff', A === 5);
+    L('D-PAD', 'MOVE', 132, 420, cx - 84, cy - 20, '#9bff8a', A === 0);
+    L('LEFT STICK', 'MOVE (analog)', 132, 470, cx - 60, cy + 26, '#9bff8a', A === 0);
+    R('START', 'PAUSE', 408, 340, cx + 26, cy - 12, '#d6b8ff', A === 4);
+    R('A  (right)', 'SPECIAL', 408, 384, cx + 104, cy - 18, '#ffd24a', A === 3);
+    R('B  (bottom)', 'FIRE (hold)', 408, 426, cx + 86, cy, '#ff9a4a', A === 1);
+    R('Y  (left)', 'FIRE (hold)', 408, 468, cx + 66, cy - 14, '#ff9a4a', A === 1);
+    htLabel('R3 (right stick click) = AUTO-FIRE on/off', W - 26, 508, 11, '#7dff9e', 'right');
     htLegend(522, 252, tt, 12);
   } else {
     // ---- TOUCH (phone first)
@@ -3327,7 +3478,7 @@ function drawHowTo(h) {
     ctx.save(); ctx.beginPath(); ctx.arc(px + pw - 40, py + ph - 40, 13, 0, 6.3); ctx.fillStyle = '#e8731f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = A % 3 === 2 ? '#fff' : INK; ctx.stroke(); htLabel('FIRE', px + pw - 40, py + ph - 40, 6, '#fff', 'center'); ctx.restore();
     // controller line
     ctx.beginPath(); ctx.roundRect(14, 462, W - 28, 50, 12); ctx.fillStyle = 'rgba(22,15,9,.86)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    htLabel('Got a controller? \u2715 fire  R3 auto-fire  \u25CB / L1 SPECIAL', W / 2, 479, 14, '#ff9ad0', 'center'); htLabel('Left stick moves  Options pauses  Create = this help', W / 2, 499, 13, '#fff', 'center');
+    htLabel('Got a controller? B / Y fire   A / L1 SPECIAL   R3 auto-fire', W / 2, 479, 14, '#ff9ad0', 'center'); htLabel('D-pad / left stick moves   START pauses   SELECT = this help', W / 2, 499, 13, '#fff', 'center');
     htLegend(520, 252, tt, 13);
   }
   if (Math.floor(tt * 2) % 2 === 0 || t < 1) htLabel(touch ? 'TAP ANYWHERE TO CLOSE' : (h.thenStart ? 'ANY KEY / CLICK / PAD = CLOSE + FLY!' : 'PRESS ANY KEY / CLICK / PAD TO CLOSE'), W / 2, 788, touch ? 17 : 15, '#ffe08a', 'center');
@@ -3594,45 +3745,62 @@ function flameJet(x0, y0, len, w0, sway, t, ph) {   // tapered flamethrower stre
   for (let k = N; k >= 0; k--) ctx.lineTo(R[k][0], R[k][1]);
   ctx.closePath();
 }
-function drawFireFront(x, y, t) {   // over the hero: flame tongues wreathing him + forward flamethrower jets
+function drawFireFront(x, y, t) {   // v29 (Josh: 'make the blow torch just be the weapon make the flame look more realistic'): billowing fire plume streaming straight out of the hero's nose/muzzle
   if (!fireOn()) return;
   const blink = g.fireT < 2 && Math.floor(g.fireT * 6) % 2 === 0;
+  const mx = x, my = y - 30, LEN = 300, N = 26, flow = (t * 1.35) % 1;
   ctx.save(); ctx.globalAlpha = blink ? .55 : 1;
-  // forward flamethrower: outer red, mid orange, inner gold, white-hot core
-  ctx.save(); ctx.translate(x, y - 30);
-  const layers = [[1, 'rgba(230,50,10,.55)'], [.72, 'rgba(255,120,20,.75)'], [.46, 'rgba(255,190,40,.85)'], [.22, 'rgba(255,245,190,.95)']];
-  for (const [k, col] of layers) {
-    ctx.save(); ctx.scale(k, 1 - (1 - k) * .25);
-    flameJet(0, 0, 270 + Math.sin(t * 17) * 22, 15, Math.sin(t * 9) * 6, t, 0); ctx.fillStyle = col; ctx.fill();
-    ctx.restore();
-  }
-  // side licks peeling off the stream
-  ctx.globalCompositeOperation = 'lighter';
+  // soft heat halo along the plume
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const hg = ctx.createLinearGradient(0, my, 0, my - LEN);
+  hg.addColorStop(0, 'rgba(255,170,60,.42)'); hg.addColorStop(.6, 'rgba(255,110,30,.26)'); hg.addColorStop(1, 'rgba(255,60,10,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(mx - 16, my); ctx.quadraticCurveTo(mx - 80, my - LEN * .6, mx - 70, my - LEN - 20); ctx.lineTo(mx + 70, my - LEN - 20); ctx.quadraticCurveTo(mx + 80, my - LEN * .6, mx + 16, my); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // faint smoke / heat wisps curling off the far end
   for (let i = 0; i < 5; i++) {
-    const u = .25 + i * .15, yy = -u * 250, sd = i % 2 ? 1 : -1;
-    ctx.save(); ctx.translate(sd * (16 + u * 26), yy); ctx.rotate(sd * (.5 + .2 * Math.sin(t * 13 + i)));
-    flameShape(0, 0, 7, 26 + Math.sin(t * 15 + i) * 6, sd * 4, i % 2 ? 'rgba(255,140,30,.7)' : 'rgba(255,80,20,.65)');
-    ctx.restore();
+    const u = ((t * .55 + i / 5) % 1), yy = my - LEN * (.78 + u * .3), sd = i % 2 ? 1 : -1;
+    ctx.globalAlpha = (blink ? .55 : 1) * .22 * (1 - u);
+    ctx.fillStyle = '#6a5a62'; ctx.beginPath(); ctx.arc(mx + sd * (18 + u * 34) + Math.sin(t * 3 + i) * 6, yy, 12 + u * 22, 0, 6.3); ctx.fill();
+  }
+  ctx.globalAlpha = blink ? .55 : 1;
+  // overlapping turbulent puffs, far ones first; each puff travels forward and expands as it goes
+  const puff = (px, py, r, col, a) => { ctx.globalAlpha = (blink ? .55 : 1) * a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.3); ctx.fill(); };
+  for (let i = N - 1; i >= 0; i--) {
+    const u = (i + flow) / N; if (u > 1) continue;
+    const d = u * LEN, py = my - d;
+    const grow = Math.pow(u, .62);
+    const base = 7 + grow * 40;
+    const turb = Math.sin(t * 11 + i * 1.9) * (2 + u * 9) + Math.sin(t * 6.3 + i * .8) * u * 6;
+    const fade = u > .82 ? (1 - u) / .18 : 1;
+    for (let k = 0; k < 3; k++) {
+      const sd = k - 1, off = sd * base * (.42 + .12 * Math.sin(t * 9 + i + k * 2.1));
+      const rr = base * (k === 1 ? 1 : .74) * (1 + .1 * Math.sin(t * 14 + i * 2.3 + k));
+      const yy = py + (k === 1 ? 0 : rr * .25) + Math.sin(t * 8 + i + k) * 2;
+      puff(mx + turb + off, yy, rr * 1.08, '#8e1c06', .55 * fade);
+      puff(mx + turb + off, yy - rr * .05, rr * .96, '#dc340a', .85 * fade);
+      puff(mx + turb + off * .9, yy - rr * .12, rr * .74, '#ff6a14', .9 * fade);
+    }
+    const yc = u < .55 ? 1 : Math.max(0, 1 - (u - .55) / .35);
+    if (yc > 0) { puff(mx + turb * .7, py, base * .62, '#ffb62a', .92 * yc * fade); puff(mx + turb * .6, py + base * .08, base * .42, '#ffd95a', .9 * yc * fade); }
+    if (u < .3) { const wc = 1 - u / .3; puff(mx + turb * .4, py + 2, base * .42, '#fffbe0', .95 * wc); }
+    if (i % 3 === 0 && u > .15 && u < .9) {
+      const sd = (i / 3) % 2 ? 1 : -1;
+      ctx.save(); ctx.globalAlpha = (blink ? .55 : 1) * .8 * fade; ctx.translate(mx + turb + sd * base * .8, py + base * .3); ctx.rotate(sd * (.7 + .25 * Math.sin(t * 13 + i)));
+      flameShape(0, 0, base * .28, base * 1.1 + Math.sin(t * 16 + i) * 4, sd * 4, '#ff7a1a');
+      flameShape(0, -1, base * .16, base * .7, sd * 3, '#ffc23a');
+      ctx.restore();
+    }
+  }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const jg = ctx.createRadialGradient(mx, my + 4, 2, mx, my + 4, 26); jg.addColorStop(0, 'rgba(255,255,235,.95)'); jg.addColorStop(.4, 'rgba(255,220,120,.6)'); jg.addColorStop(1, 'rgba(255,120,20,0)');
+  ctx.globalAlpha = blink ? .55 : 1; ctx.fillStyle = jg; ctx.beginPath(); ctx.arc(mx, my + 4, 26, 0, 6.3); ctx.fill();
+  for (let i = 0; i < 14; i++) {
+    const u = ((t * .9 + i * .0713) % 1), d = u * LEN * 1.05, sd = Math.sin(i * 7.3);
+    const ex = mx + sd * (10 + u * 55) + Math.sin(t * 7 + i) * 5, ey = my - d + Math.sin(t * 5 + i * 2) * 4;
+    ctx.globalAlpha = (blink ? .55 : 1) * (1 - u) * .9;
+    ctx.fillStyle = i % 3 ? '#ffd24a' : '#fff2b0'; ctx.beginPath(); ctx.arc(ex, ey, 1.6 + (1 - u) * 1.8, 0, 6.3); ctx.fill();
   }
   ctx.restore();
-  // flame tongues wreathing the hero (drawn normally so they read as fire, hero stays visible in the middle)
-  const ring = [[-34, 14, -.35], [34, 14, .35], [-30, -6, -.2], [30, -6, .2], [-20, 26, -.1], [20, 26, .1], [-40, 4, -.5], [40, 4, .5]];
-  ring.forEach(([dx, dy, rot], i) => {
-    const h = 40 + Math.sin(t * 14 + i * 1.7) * 9;
-    ctx.save(); ctx.translate(x + dx, y + dy); ctx.rotate(rot);
-    flameShape(0, 0, 13, h + 8, Math.sin(t * 11 + i) * 5, '#d83a0c');
-    flameShape(0, -1, 9, h, Math.sin(t * 13 + i) * 4, '#ff7a1a');
-    flameShape(0, -2, 5, h * .62, Math.sin(t * 15 + i) * 3, '#ffd24a');
-    ctx.restore();
-  });
-  // crown of flames above the hero
-  for (let i = -1; i <= 1; i++) {
-    const h = 30 + Math.sin(t * 16 + i * 2) * 7;
-    ctx.save(); ctx.translate(x + i * 13, y - 30);
-    flameShape(0, 0, 10, h + 6, Math.sin(t * 12 + i) * 4, '#e8430e');
-    flameShape(0, -1, 6.5, h, Math.sin(t * 14 + i) * 3, '#ffb02e');
-    ctx.restore();
-  }
   ctx.restore();
 }
 function drawFlameIcon(cx, cy, k, t) {
@@ -3674,7 +3842,19 @@ function hurt(reason) {
   floatText(g.px, g.py - 44, 'OUCH!', '#ff5a4a');
   return true;
 }
+function useExtraLife(reason) {   // v29: a purchased EXTRA LIFE rescues the hero instead of Game Over
+  extraLives--; saveSupplies();
+  g.hp = heroMaxHp(); g.fuel = Math.max(g.fuel, FUEL_MAX * .6); g.lives = Math.max(g.lives, 1);
+  g.invuln = 3; g.shake = .5; g.flash = .3;
+  for (const e of g.ebullets) if (Math.hypot(e.x - g.px, e.y - g.py) < 260) e.life = 0;
+  for (const f of g.foes) if (f.state !== 'gone' && Math.hypot(f.x - g.px, f.y - g.py) < 200) f.state = 'gone';
+  burst(g.px, g.py, 30, ['#ff5a7a', '#fff', '#ffd24a', '#9bff8a'], 260, 1);
+  g.rings.push({ x: g.px, y: g.py, t: 0, max: .6, R: 200, c: '255,120,160' });
+  floatText(g.px, g.py - 60, 'EXTRA LIFE!', '#ff9ab0');
+  sfxUpgrade(); rumble(300, .8, .8);
+}
 function loseLife(reason) {
+  if (extraLives > 0 && !secretRun) { useExtraLife(reason); return; }
   g.lives--; g.stats.crashes++; g.shake = .5; g.flash = .4; sfx.crash(); rumble(260, .9, .9);
   burst(g.px, g.py, 22, ['#d62a1c', '#9c1b10', '#f6c9a0', '#fff'], 220, 1);
   g.weapon = 'bolt'; g.wlvl = 1;
@@ -3817,9 +3997,9 @@ function update(dt) {
       if (g.invuln <= 0) { tipOnce('junk', g.px, g.py - 80, 'RIVER JUNK HURTS!', '#ffb0a0'); hurt('debris'); if (!solid) breakDebris(d, sy, true); if (g.mode !== 'play') return; }
     }
   }
-  if (curLevel === 1 && !g.boss && !g.bossDone && !g.miniDone && !g.mini.started && g.mini.on && wk >= g.mini.at && g.dist < BOSS_DIST - 1500) startMini();
+  v29MiniTriggers();   // v29: planned mini-bosses on every level (replaces the random Level 1 SLORPO and Level 1 stage bosses GRITCHJAW / SHELLDON)
   if (curLevel > 1) v8Triggers();
-  for (let i = 0; i < 2 && curLevel === 1; i++) if (!g.boss && !g.bossDone && !g.stages[i].started && wk >= LEVEL_LEN * STAGES[i].at && g.dist < BOSS_DIST - 1500) { if (wk < LEVEL_LEN * STAGES[i].at + 1200) startStageBoss(i); else g.stages[i].started = true; }   // a jump far past a stage point skips that stage boss
+  // v29: Level 1 mid-level stage bosses removed; Level 1 now has exactly 1 mini-boss + the main boss
   if (!g.boss && !g.bossDone && g.dist >= BOSS_DIST) { if (curLevel > 1 && LV().boss !== 'zargloop') startLevelBoss(LV().boss); else { startBoss(); bossSfxPreload(g.boss); bossSfx('entrance'); } }   // v12 ZARGLOOP entrance roar
   if (g.boss) { updateBoss(dt); if (g.mode !== 'play') return; }
   tickSavedToast(dt);
@@ -4773,9 +4953,7 @@ function startDinoMini(kind) {
 }
 function v8Triggers() {
   const wk = kevinWy(), L_ = LV();
-  if (!g.boss && !g.bossDone && !g.miniDone && !g.v8mini && wk >= LEVEL_LEN * .46 && g.dist < BOSS_DIST - 1500) {
-    g.v8mini = true; startDinoMini(L_.mini);
-  }
+  // v29: replaced by v29MiniTriggers()
 }
 const DINOS = {
   trex:  { body: '#8a5a3a', belly: '#d8b080', accent: '#ffcf4a' },
@@ -6589,6 +6767,11 @@ function drawHUD() {
   ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.strokeRect(gx - 3, gy + 3, gw + 6, gh + 6); ctx.lineWidth = 1.5; ctx.strokeStyle = '#ff9a2a'; ctx.strokeRect(gx - 1, gy + 5, gw + 2, gh + 2);
   outlined('E', gx - 13, gy + 15, 13, '#fff', INK, 'center', 4); outlined('F', gx + gw + 13, gy + 15, 13, '#fff', INK, 'center', 4);
   for (let i = 0; i < g.lives; i++) ctx.drawImage(kevinImg, W - 44 - i * 34, y0 + 10, 28, 32);
+  if (extraLives > 0) {   // v29 extra life badge
+    const bx = W - 44 - Math.max(0, g.lives - 1) * 34 - 34, by = y0 + 26;
+    ctx.save(); ctx.fillStyle = '#ff3f6a'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(bx, by + 9); ctx.bezierCurveTo(bx - 15, by - 1, bx - 9, by - 13, bx, by - 6); ctx.bezierCurveTo(bx + 9, by - 13, bx + 15, by - 1, bx, by + 9); ctx.fill(); ctx.stroke(); ctx.restore();
+    outlined('+' + extraLives, bx, by + 1, 11, '#fff', INK, 'center', 3);
+  }
   // row 2: weapon, booms, health
   const W8 = WEAPONS[g.weapon], wf = g.weaponFlash > 0 && Math.floor(g.t * 10) % 2 === 0;
   ctx.fillStyle = wf ? 'rgba(255,255,255,.25)' : 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.roundRect(10, y0 + 48, 196, 28, 9); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = W8.color; ctx.stroke();
@@ -6729,7 +6912,7 @@ function drawTitle() {
   const pulse = .5 + .5 * Math.sin(tt * 6);
   for (let i = 0; i < MAIN_MENU_ITEMS.length; i++) {
     const C = mainMenuCell(i), item = MAIN_MENU_ITEMS[i], sel = i === titleIdx;
-    const cy = C.y + C.h / 2, cx = C.x + C.w / 2, top = i < 2, dis = item.id === 'continue' && !hasSave();
+    const cy = C.y + C.h / 2, cx = C.x + C.w / 2, top = i < 2, dis = (item.id === 'continue' || item.id === 'load') && !hasSave();
     const badge = item.id === 'continue' && !dis ? 'LV ' + clamp(savedLevel(), 1, LEVELS.length) : '';
     ctx.save();
     if (dis) {
@@ -6827,7 +7010,7 @@ function drawEnd(win) {
   ctx.fillStyle = bgr; ctx.fill();
   ctx.restore();
   ctx.lineWidth = 4; ctx.strokeStyle = '#ffe88a'; ctx.beginPath(); ctx.roundRect(B.x, B.y, B.w, B.h, 16); ctx.stroke();
-  const btnTxt = hasNext ? 'PLAY NEXT LEVEL  ▶' : (win ? 'FLY AGAIN  ▶' : 'TRY AGAIN  ▶');
+  const btnTxt = hasNext ? 'NEXT LEVEL  ▶' : (win ? 'FLY AGAIN  ▶' : 'TRY AGAIN  ▶');
   outlined(btnTxt, B.x + B.w / 2, B.y + B.h / 2 + 1, 22, '#fff', INK, 'center', 6);
 
   // Clean MAIN MENU secondary button
@@ -6947,7 +7130,7 @@ KR.toSy = toSy; KR.kevinWy = kevinWy; KR.music = music;
 KR.isMuted = () => muted;
 KR.jukebox = jukebox; KR.tracks = TRACKS; KR.nextTrack = () => { advanceTrack(); };
 KR.audio = () => ({ ctx: actx ? actx.state : 'none', musicPaused: music.paused, musicTime: music.currentTime });
-KR.level = () => curLevel; KR.levels = LEVELS; KR.highest = highestLevel; KR.menu = () => menu; KR.menuIdx = () => menuIdx; KR.hero = () => HERO().id; KR.heroes = HEROES; KR.setLevel = n => { applyLevel(n); newGame(); };
+KR.lvlLen = () => LEVEL_LEN; KR.level = () => curLevel; KR.levels = LEVELS; KR.highest = highestLevel; KR.menu = () => menu; KR.menuIdx = () => menuIdx; KR.hero = () => HERO().id; KR.heroes = HEROES; KR.setLevel = n => { applyLevel(n); newGame(); };
 KR.autoFire = () => autoFire; KR.autoFireActive = autoFireActive; KR.setAuto = setAuto;
 KR.input = () => ({ lastInput, mouseFollow, steer: !!steer, fingers, fireHeld, mouseDown, joy: { active: JOY.id !== null, dx: JOY.dx, dy: JOY.dy, mag: JOY.mag, kx: JOY.kx, ky: JOY.ky } });
 KR.useBomb = useBomb; KR.weapons = WEAPONS;
@@ -6955,7 +7138,7 @@ KR.give = (w, lvl) => { g.weapon = w; g.wlvl = lvl || 1; };
 KR.fireLoopOn = () => !!fireLoop; KR.activateFire = () => activateFire();   // v23 test hooks
 KR.profiles = () => JSON.parse(JSON.stringify(profiles)); KR.activeProfile = () => activeProf; KR.prof = () => prof ? JSON.parse(JSON.stringify(prof)) : null; KR.profSlotRect = i => profSlotRect(i); KR.profDelRect = i => profDelRect(i); KR.nameNext = () => NAME_NEXT; KR.profBack = () => BACK_BTN; KR.pcRects = () => ({ yes: PC_YES, cancel: PC_CANCEL }); KR.nameInputShown = () => nameInput.style.display !== 'none'; KR.newGameName = () => pendingName; KR.osk = () => ({ r: osk.r, c: osk.c, key: OSK_ROWS[osk.r][osk.c], value: nameInput.value }); KR.oskKeyRect = (r, c) => oskKeyRect(r, c); KR.oskRows = () => OSK_ROWS.map(r => r.slice());
 KR.pauseIdx = () => pauseIdx; KR.pauseCell = i => pauseCell(i); KR.savedToast = () => savedToast > 0 ? savedToastText : ''; KR.pauseItems = () => PAUSE_ITEMS.map(x => x.id); KR.difficulty = () => ({ def: ENEMY_DEF_MULT, mult: DIFFICULTY_MULT, foeGap: EASY.foeGap, escortCap: ESCORT_CAP }); KR.foes = () => g.foes.filter(f => f.state !== 'gone').map(f => f.type); KR.banner = () => g.banner; KR.escortCount = () => escortCount();
-KR.howto = () => howto; KR.shop = () => shop; KR.hasSave = () => hasSave(); KR.ngConfirm = () => !!ngConfirm; KR.heroNewGame = () => heroNewGame; KR.savedLevel = () => savedLevel(); KR.ngRects = () => ({ yes: NG_YES, cancel: NG_CANCEL }); KR.winShopRects = () => ({ next: WIN_NEXT_BTN, results: WIN_RESULTS_BTN, menu: WIN_MENU_BTN, cards: UPGRADES.map((u, i) => winCard(i)) }); KR.endUpBtn = () => END_UP_BTN; KR.menuUpBtn = () => MENU_UP_BTN; KR.openShop = openShop; KR.closeShop = closeShop; KR.bank = () => cookieBank; KR.upgrades = () => ({ ...upLv }); KR.upConsts = () => ({ costs: UP_COSTS, magnetR: MAGNET_R }); KR.setBank = v => { cookieBank = v; saveBank(); }; KR.maxHp = () => heroMaxHp();   // v25 test hooks KR.HT_BTN = HT_BTN;
+KR.supplies = () => ({ specials: stockSpecials, extraLives, specialCost: specialCost(), lifeCost: lifeCost() }); KR.supplyRect = (win, k) => supplyRect(win, k); KR.setBank = v => { cookieBank = v; saveBank(); }; KR.extraLives = () => extraLives; KR.loseLifeProbe = () => loseLife('foe'); KR.howto = () => howto; KR.shop = () => shop; KR.hasSave = () => hasSave(); KR.ngConfirm = () => !!ngConfirm; KR.heroNewGame = () => heroNewGame; KR.savedLevel = () => savedLevel(); KR.ngRects = () => ({ yes: NG_YES, cancel: NG_CANCEL }); KR.winShopRects = () => ({ next: WIN_NEXT_BTN, results: WIN_RESULTS_BTN, menu: WIN_MENU_BTN, cards: UPGRADES.map((u, i) => winCard(i)) }); KR.endUpBtn = () => END_UP_BTN; KR.menuUpBtn = () => MENU_UP_BTN; KR.openShop = openShop; KR.closeShop = closeShop; KR.bank = () => cookieBank; KR.upgrades = () => ({ ...upLv }); KR.upConsts = () => ({ costs: UP_COSTS, magnetR: MAGNET_R }); KR.setBank = v => { cookieBank = v; saveBank(); }; KR.maxHp = () => heroMaxHp();   // v25 test hooks KR.HT_BTN = HT_BTN;
 KR.startMini = () => startMini();
 KR.god = () => godOn;
 KR.sfxMuted = () => sfxMuted;
@@ -7102,7 +7285,7 @@ addEventListener('keydown', e => { if (e.target === nameInput || prof) return; i
   else if (g.mode === 'win' && curLevel === LEVELS.length && !secretRun) { unlockSecret(); drawSecretTeaser(tt); }
   if (shop) drawShop(1 / 60);   // v25 upgrade shop on top of everything
   if (ngConfirm) drawNgConfirm();
-  document.body.classList.toggle('profOpen', !!(prof && prof.name));   // v28 hide touch controls on name entry
+  document.body.classList.toggle('profOpen', !!(prof && prof.name) || (!!g && g.mode === 'title') || !!(shop && shop.from === 'win'));   // v28 hide touch controls on name entry; v29 also on the main menu / LOAD slots / end-of-level screen so they never cover UPGRADES or buttons   // v28 hide touch controls on name entry
   if (prof) drawProfiles();   // v25 profiles
 }; }
 { const _dt = drawTerrain; drawTerrain = function () {
