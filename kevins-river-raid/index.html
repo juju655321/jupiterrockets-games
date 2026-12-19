@@ -6765,8 +6765,35 @@ function drawTobySprite(t, menu) {
   else if (tobyReady(TOBY_IMG.toby)) im = TOBY_IMG.toby;
   if (!im) return;
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  if (strip) { const f = Math.floor(t * 8) % 8; ctx.drawImage(im, f * 288, 0, 288, 288, -fr / 2, -fr / 2, fr, fr); }
+  let fr8 = -1;
+  if (strip) { fr8 = Math.floor(t * 8) % 8; ctx.drawImage(im, fr8 * 288, 0, 288, 288, -fr / 2, -fr / 2, fr, fr); }
   else ctx.drawImage(im, -fr / 2, -fr / 2, fr, fr);
+  ctx.restore();
+  drawTobyBottomTeeth(fr8 >= 0 ? TOBY_BOB_DY[fr8] : 0, im === TOBY_IMG.toby_red && live);   // v34: smiling-dog bottom teeth
+}
+// ---- v34: Toby-Wan-Kenobi smiling-dog bottom teeth (Josh: 'make toby have bottom too teeth like a smiling dog')
+// Two little white lower teeth with dark ink outline rising from the lower lip of his grin, drawn over the sprite art
+// (sprite px -> hero units via TOBY_K). The idle strip bobs the head, so each idle frame gets its measured vertical offset.
+const TOBY_BOB_DY = [0, 3, -1, -4, 0, 3, -1, -4];
+function tobyTooth(cx, base, w, h) {   // rounded little lower fang pointing UP from the smile line (sprite px)
+  ctx.beginPath();
+  ctx.moveTo(cx - w / 2, base);
+  ctx.quadraticCurveTo(cx - w / 2, base - h * .62, cx - w * .16, base - h * .96);
+  ctx.quadraticCurveTo(cx, base - h * 1.1, cx + w * .16, base - h * .96);
+  ctx.quadraticCurveTo(cx + w / 2, base - h * .62, cx + w / 2, base);
+  ctx.quadraticCurveTo(cx, base + 1.1, cx - w / 2, base);
+  ctx.closePath();
+}
+function drawTobyBottomTeeth(dy, red) {
+  ctx.save(); ctx.translate(0, (-144 + dy) * TOBY_K); ctx.scale(TOBY_K, TOBY_K); ctx.translate(-144, 0);
+  ctx.lineJoin = 'round';
+  for (const cx of [137.6, 150.4]) {
+    tobyTooth(cx, 116.6, 6.0, 6.8);
+    ctx.fillStyle = red ? '#ffd9d9' : '#fffdf4'; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#1a0a10'; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = .8;   // tiny shine
+    ctx.beginPath(); ctx.moveTo(cx - 1.3, 114.9); ctx.lineTo(cx - 1.3, 113.0); ctx.stroke();
+  }
   ctx.restore();
 }
 
