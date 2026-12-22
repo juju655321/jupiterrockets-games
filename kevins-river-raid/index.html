@@ -110,6 +110,8 @@ const kevinImg = new Image(); kevinImg.src = 'assets/07e22192.png';
 const gorgeImg = new Image(); gorgeImg.src = 'assets/d62ce362.jpg';
 const menuBgImg = new Image(); menuBgImg.src = 'assets/menu_bg.webp';
 const usernameBgImg = new Image(); usernameBgImg.src = 'assets/username_bg_v2.jpg';   // v27: Seneca Rocks sunset background for the username / profile screens
+// v36: Lauren the Roller Derby Ladybug, the on-screen READY / SET / FLY! announcer (voice clips unchanged). Preloaded with the other art so the first countdown never pops in.
+const LAUREN_BOMBER = new Image(); LAUREN_BOMBER.decoding = 'async'; LAUREN_BOMBER.src = 'assets/lauren-bomber.png';   // v36: Lauren piloting her chunky olive-drab WWII bomber (Josh: 'put her in a ww2 bomber ... same art')
 
 // ---------------------------------------------------------------- helpers
 function hash(a, b) { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
@@ -1695,6 +1697,54 @@ const PAD = { dx: 0, dy: 0, fire: false }; KR.pad = PAD;
 let lastInput = 'key', mouseFollow = false, mouseX = W / 2, mouseY = 540, mouseDown = false;
 let steer = null, fingers = 0, tapShots = 0, fireHeld = false;
 const JOY = { id: null, dx: 0, dy: 0, mag: 0, kx: 0, ky: 0 };   // v11 touch joystick: analog -1..1
+// v37 (Josh t917u): gentle propeller-plane flyby whenever Lauren's bomber flies in. Subtle, so her READY / SET / FLY! voice stays clear.
+// Warm low engine (sawtooth + triangle ~70-86 Hz) with blade chop (AM ~18 Hz) + soft filtered air whoosh; swells in as she enters,
+// slight Doppler dip as she passes the middle, fades out as she leaves. Respects the SFX mute; silent (no errors) until audio is unlocked.
+let propFlyNodes = null;
+const propFlyLog = []; KR.propFlyLog = propFlyLog;   // test hook
+function propFlyStop(fade = .06) {
+  if (!propFlyNodes || !actx) { propFlyNodes = null; return; }
+  const n = propFlyNodes; propFlyNodes = null;
+  try { const t = actx.currentTime; n.master.gain.cancelScheduledValues(t); n.master.gain.setTargetAtTime(0, t, fade); for (const s of n.srcs) { try { s.stop(t + fade * 6); } catch (_) {} } } catch (_) {}
+}
+function propFlyby(dur) {
+  const ok = !sfxMuted && !!actx && actx.state === 'running';
+  propFlyLog.push({ dur, played: ok, sfxMuted, t: +(g && g.cd ? g.cd.t : -1).toFixed(2) }); if (propFlyLog.length > 50) propFlyLog.shift();
+  if (!ok) return;
+  try {
+    propFlyStop(.03);
+    const t0 = actx.currentTime, tEnd = t0 + dur;
+    const master = actx.createGain(); master.connect(actx.destination);
+    master.gain.setValueAtTime(.0001, t0);
+    master.gain.exponentialRampToValueAtTime(.05, t0 + dur * .30);    // swell in as she enters
+    master.gain.exponentialRampToValueAtTime(.058, t0 + dur * .52);   // loudest near the middle (still quiet)
+    master.gain.exponentialRampToValueAtTime(.034, t0 + dur * .78);
+    master.gain.exponentialRampToValueAtTime(.0001, tEnd);            // fade out as she exits
+    const am = actx.createGain(); am.gain.value = .74; am.connect(master);   // propeller blade chop
+    const lfo = actx.createOscillator(); lfo.type = 'sine'; lfo.frequency.setValueAtTime(17, t0); lfo.frequency.linearRampToValueAtTime(19, t0 + dur * .5); lfo.frequency.linearRampToValueAtTime(17.5, tEnd);
+    const lfoG = actx.createGain(); lfoG.gain.value = .24; lfo.connect(lfoG); lfoG.connect(am.gain);
+    const dop = (o, mul) => {   // slight rise approaching, dip after passing the middle
+      o.frequency.setValueAtTime(72 * mul, t0);
+      o.frequency.linearRampToValueAtTime(86 * mul, t0 + dur * .42);
+      o.frequency.linearRampToValueAtTime(69 * mul, t0 + dur * .68);
+      o.frequency.linearRampToValueAtTime(66 * mul, tEnd);
+    };
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = .8; lp.connect(am);
+    const o1 = actx.createOscillator(); o1.type = 'sawtooth'; dop(o1, 1); const g1 = actx.createGain(); g1.gain.value = .42; o1.connect(g1); g1.connect(lp);
+    const o2 = actx.createOscillator(); o2.type = 'triangle'; dop(o2, .5); const g2 = actx.createGain(); g2.gain.value = .55; o2.connect(g2); g2.connect(lp);
+    const o3 = actx.createOscillator(); o3.type = 'triangle'; dop(o3, 2); const g3 = actx.createGain(); g3.gain.value = .07; o3.connect(g3); g3.connect(lp);
+    // soft air whoosh
+    const n = Math.floor(actx.sampleRate * (dur + .1)), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; last = last * .86 + w * .14; d[i] = last * 3; }   // brown-ish soft noise
+    const ns = actx.createBufferSource(); ns.buffer = buf;
+    const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .7;
+    bp.frequency.setValueAtTime(520, t0); bp.frequency.linearRampToValueAtTime(1100, t0 + dur * .45); bp.frequency.linearRampToValueAtTime(480, tEnd);
+    const ng = actx.createGain(); ng.gain.value = .22; ns.connect(bp); bp.connect(ng); ng.connect(am);
+    const srcs = [o1, o2, o3, lfo, ns];
+    for (const s of srcs) { s.start(t0); s.stop(tEnd + .05); }
+    propFlyNodes = { master, srcs };
+  } catch (_) { propFlyNodes = null; }
+}
 const ptrs = new Map();
 function heroMaxHp() { return HERO().hp + upLv.body + armorHearts(armorTier); }   // v33: armor skins add hearts   // v25: BODY upgrade +1 max heart per tier
 function beginRun() { if (!secretRun) saveLevelChoice(curLevel);   // v25: remember the level for CONTINUE
@@ -1703,6 +1753,9 @@ function beginRun() { if (!secretRun) saveLevelChoice(curLevel);   // v25: remem
 // v6/v12: READY / SET / FLY! countdown at the start of every level (and after a continue). About .7 s per word.
 // READY and SET: the world is frozen and Kevin can't be hurt. Play resumes right on FLY! (FLY! stays on screen .7 s while play runs).
 const CD_STEP = .7, CD_FLY_SHOW = .7;
+// v36 (Josh t914u): Lauren's 3 skywriting passes. Each pass lasts CD_PASS s (READY -> SET -> FLY!); the level stays completely frozen
+// until she has written FLY! and cleared the screen, then the level begins. Post-boss quick countdown = one short FLY! pass, no freeze.
+const CD_PASS = 1.5, CD_QUICK = 1.15;
 function startCountdown(quick) {
   g.cd = { t: 0, quick: !!quick, said: -1, fly: false };
   g.invuln = 99; g.vx = 0; g.vy = 0;
@@ -1713,18 +1766,19 @@ function startFullCountdown() { startCountdown(false); }
 function updateCountdown(dt) {
   const c = g.cd; if (!c) return;
   c.t += dt;
-  const idx = c.quick ? 2 : Math.min(2, Math.floor(c.t / CD_STEP));
+  const idx = c.quick ? 2 : Math.min(2, Math.floor(c.t / CD_PASS));   // v36: voice + passes share CD_PASS
   if (idx !== c.said) {
     c.said = idx;
+    propFlyby(c.quick ? CD_QUICK : CD_PASS);   // v37: gentle prop flyby on each of Lauren's passes
     if (idx < 2) { tone(idx === 0 ? 440 : 554, .16, 'square', .09); tone(idx === 0 ? 880 : 1108, .1, 'triangle', .04); cdClipPlay(idx === 0 ? 'ready' : 'set', 1); }
     else {
       tone(880, .12, 'square', .1, 1320); tone(1320, .34, 'square', .09, 1760, .09); noise(.12, .06); rumble(160, .5, .5);
       cdClipPlay('fly', 1); cdClipPlay('fly_hit', .8);
-      if (!c.quick) { c.fly = true; c.flyT = 0; g.invuln = 1.0; g.cdFlyBurst = 1; }   // play resumes right on FLY!
+      if (!c.quick) { c.fly = true; c.flyT = 0; }   // v36: FLY! voice plays as her 3rd pass starts; the level stays frozen until she leaves the screen
     }
   }
-  if (c.fly) { c.flyT += dt; if (c.flyT >= CD_FLY_SHOW) g.cd = null; return; }
-  if (c.quick && c.t >= .95) { g.cd = null; g.invuln = 1.0; }
+  if (c.fly) { c.flyT += dt; if (c.flyT >= CD_PASS) { g.cd = null; g.invuln = 1.0; g.cdFlyBurst = 1; } return; }   // v36: release right as she clears the screen after FLY!
+  if (c.quick && c.t >= CD_QUICK) { g.cd = null; g.invuln = 1.0; }
 }
 
 // ---------------------------------------------------------------- v26: Pause menu with SAVE GAME / SAVE & QUIT (Josh: make sure you have save in the game)
@@ -4081,6 +4135,9 @@ function update(dt) {
   fxUpdate(dt);
   if (g.mode !== 'play') return;
   if (g.cd) { updateCountdown(dt); }   // v27 (Josh: 'make the level seamless and only pauses when the mini boss shows up'): no READY / SET freeze; the river scrolls from the first frame
+  if (g.cd && !g.cd.quick) {   // v36 (Josh t914u): beginning of every level pauses completely until Lauren finishes READY / SET / FLY! - hero idles in place, no scroll, spawns, bullets or fuel drain
+    g.t += dt; g.vx = 0; g.vy = 0; return;
+  }
   g.t += dt; g.hint -= dt; if (g.weaponFlash > 0) g.weaponFlash -= dt;
   const inp = KR.autopilot ? autoInput() : readInput();
   const midStageBoss = !!g.boss && curLevel === 1 && g.boss.stage !== undefined && g.boss.stage < 2 && !g.boss.levelBoss && !g.boss.miniBoss;
@@ -5948,30 +6005,122 @@ function drawBanner(t) {
   ctx.restore();
 }
 function drawCountdown() {
-  const c = g.cd, idx = c.quick ? 2 : Math.min(2, Math.floor(c.t / CD_STEP));
-  const u = c.quick ? c.t / .95 : (idx === 2 && !c.quick ? c.flyT / CD_FLY_SHOW : (c.t - idx * CD_STEP) / CD_STEP);
-  const words = ['READY', 'SET', 'FLY!'], cols = ['#ffd24a', '#ff9a3a', '#7dff5a'];
-  // juicy pop: overshoot scale, squash then stretch, small wobble
-  const e = clamp(u / .28, 0, 1), back = 1 + 2.2 * Math.pow(e - 1, 3) + 1.2 * Math.pow(e - 1, 2);
-  const pop = e < 1 ? back : 1 + .06 * Math.sin(u * 22) * Math.max(0, 1 - u);
-  const sq = e < 1 ? .35 * (1 - e) : .08 * Math.sin(u * 26) * Math.max(0, 1 - u);
-  const fadeOut = idx === 2 ? clamp((1 - u) / .3, 0, 1) : 1;
-  const y = 330, rot = (idx === 2 ? -.05 : .03) * Math.sin(u * 9) * (1 - e * .5) + (idx === 2 ? -.04 : 0);
-  ctx.save(); ctx.globalAlpha = Math.min(1, fadeOut + .0);
-  ctx.fillStyle = 'rgba(10,6,4,' + (.32 * fadeOut) + ')'; ctx.beginPath(); ctx.ellipse(W / 2, y, 220, 78, 0, 0, 6.3); ctx.fill();
-  // burst ring on each word
-  if (idx === 2) {   // FLY! extra burst: speed lines + second ring
-    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - u / .7) * .85;
-    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .2, r0 = 70 + u * 380, r1 = r0 + 60 + 40 * u;
-      ctx.strokeStyle = i % 2 ? '#fff6c0' : '#ffd24a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(a) * r0, y + Math.sin(a) * r0 * .55); ctx.lineTo(W / 2 + Math.cos(a) * r1, y + Math.sin(a) * r1 * .55); ctx.stroke(); }
-    ctx.restore();
+  const c = g.cd;
+  let idx, u;
+  if (c.quick) { idx = 2; u = clamp(c.t / CD_QUICK, 0, 1); }
+  else { idx = Math.min(2, Math.floor(c.t / CD_PASS)); u = clamp((c.t - idx * CD_PASS) / CD_PASS, 0, 1); }
+  drawLaurenSkywriting(c, idx, u);
+}
+// ---- v36: Lauren the Roller Derby Ladybug skywrites READY / SET / FLY! from her chunky WWII bomber (Josh: 'have her airplane smoke
+// spell out ready set fly then the game begins'). The girl announcer voice clips are unchanged and play as each pass begins.
+// t914u choreography: 3 off-screen-to-off-screen passes, each higher than the last. READY left -> right, SET right -> left (bomber
+// flipped like a stunt plane), FLY! left -> right; the level stays frozen until she clears the screen after FLY!, then smoke dissipates.
+// Post-boss quick countdown (startCountdown(true)) is one short FLY! pass with no freeze.
+const SKY_GLYPHS = {   // stroke polylines in a 0..1 (x) by 0..1 (y, down) box; w = width relative to cap height
+  R: { w: .72, s: [[[0, 1], [0, 0], [.5, 0], [.7, .1], [.72, .25], [.64, .4], [.46, .46], [0, .46]], [[.36, .46], [.72, 1]]] },
+  E: { w: .64, s: [[[.64, 0], [0, 0], [0, 1], [.64, 1]], [[0, .5], [.52, .5]]] },
+  A: { w: .78, s: [[[0, 1], [.39, 0], [.78, 1]], [[.15, .64], [.63, .64]]] },
+  D: { w: .74, s: [[[0, 0], [0, 1], [.34, 1], [.64, .84], [.74, .5], [.64, .16], [.34, 0], [0, 0]]] },
+  Y: { w: .76, s: [[[0, 0], [.38, .48], [.76, 0]], [[.38, .48], [.38, 1]]] },
+  S: { w: .66, s: [[[.64, .14], [.5, .02], [.26, 0], [.06, .1], [.02, .26], [.14, .4], [.4, .48], [.58, .58], [.66, .74], [.58, .92], [.36, 1], [.14, .97], [0, .84]]] },
+  T: { w: .74, s: [[[0, 0], [.74, 0]], [[.37, 0], [.37, 1]]] },
+  F: { w: .62, s: [[[0, 1], [0, 0], [.62, 0]], [[0, .48], [.5, .48]]] },
+  L: { w: .62, s: [[[0, 0], [0, 1], [.62, 1]]] },
+  '!': { w: .26, s: [[[.13, 0], [.13, .66]]], dot: [.13, .95] },
+};
+const SKY_WORDS = ['READY', 'SET', 'FLY!'];
+const SKY_Y = [470, 372, 274];        // word centre per pass: each pass steps higher (kept clear of the hero waiting at y ~540)
+const SKY_H = [92, 92, 100];
+const skyWordCache = {};
+function skyWord(word, Hc) {   // puff points laid out left->right, sorted by x so the smoke reveals in writing order
+  const key = word + Hc; if (skyWordCache[key]) return skyWordCache[key];
+  const gap = Hc * .24, pts = []; let total = 0;
+  for (const ch of word) total += SKY_GLYPHS[ch].w * Hc + gap; total -= gap;
+  let x0 = -total / 2;
+  for (const ch of word) {
+    const G = SKY_GLYPHS[ch], gw = G.w * Hc;
+    for (const st of G.s) {
+      const segLen = i => Math.hypot((st[i][0] - st[i - 1][0]) * gw, (st[i][1] - st[i - 1][1]) * Hc);
+      let len = 0; for (let i = 1; i < st.length; i++) len += segLen(i);
+      const n = Math.max(1, Math.round(len / (Hc * .15)));
+      for (let k = 0; k <= n; k++) {
+        let d = len * k / n, i = 1;
+        while (i < st.length - 1 && d > segLen(i)) { d -= segLen(i); i++; }
+        const ax = st[i - 1][0] * gw, ay = st[i - 1][1] * Hc, bx = st[i][0] * gw, by = st[i][1] * Hc, seg = Math.hypot(bx - ax, by - ay) || 1, f = clamp(d / seg, 0, 1);
+        pts.push({ x: x0 + ax + (bx - ax) * f, y: -Hc / 2 + ay + (by - ay) * f });
+      }
+    }
+    if (G.dot) pts.push({ x: x0 + G.dot[0] * gw, y: -Hc / 2 + G.dot[1] * Hc, dot: true });
+    x0 += gw + gap;
   }
-  if (u < .45) { ctx.save(); ctx.globalAlpha = (1 - u / .45) * .8; ctx.strokeStyle = cols[idx]; ctx.lineWidth = 6 * (1 - u / .45) + 1; ctx.beginPath(); ctx.arc(W / 2, y, 50 + u * (idx === 2 ? 600 : 420), 0, 6.3); ctx.stroke(); ctx.restore(); }
-  ctx.translate(W / 2, y); ctx.rotate(rot); ctx.scale(pop * (1 + sq), pop * (1 - sq));
-  outlined(words[idx], 0, 0, idx === 2 ? 118 : 92, cols[idx], INK, 'center', 16);
+  pts.sort((a, b) => a.x - b.x);
+  pts.forEach((p, i) => { p.seed = i * 2.399 + word.length; });
+  return (skyWordCache[key] = { pts, half: total / 2 });
+}
+function skyPuff(x, y, r, a, seed) {   // layered soft smoke puff
+  if (a <= .01 || r <= .2) return;
+  ctx.globalAlpha = a * .30; ctx.fillStyle = '#c9d2dc'; ctx.beginPath(); ctx.arc(x + 1.5, y + 2.5, r * 1.25, 0, 6.3); ctx.fill();
+  ctx.globalAlpha = a * .95; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill();
+  ctx.globalAlpha = a * .55; ctx.fillStyle = '#f4f7fb';
+  ctx.beginPath(); ctx.arc(x + Math.cos(seed) * r * .55, y + Math.sin(seed) * r * .45, r * .62, 0, 6.3); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - Math.cos(seed * 1.7) * r * .5, y - Math.sin(seed * 1.3) * r * .5, r * .55, 0, 6.3); ctx.fill();
+}
+const BOMBER_W = 214;   // drawn width in game px (v37 chubby sprite 440x399, Josh t915u: 'make it fatter like the cuphead images the plane')
+function drawLaurenPlane(x, y, dir, tilt, tt, scale, alpha) {
+  const im = LAUREN_BOMBER; if (!im.complete || !im.naturalWidth) return;
+  const w = BOMBER_W, h = w * im.naturalHeight / im.naturalWidth;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt * dir); ctx.scale(dir * scale, scale); ctx.globalAlpha = alpha;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  // little cartoon exhaust smoke puffs drifting back from the tail
+  for (let i = 0; i < 4; i++) { const ph = (tt * 1.6 + i / 4) % 1; const ex = -w * .47 - ph * 40, ey = h * .21 + Math.sin(ph * 6 + i) * 4 - ph * 8;
+    ctx.globalAlpha = alpha * (1 - ph) * .65; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex, ey, 3 + ph * 7, 0, 6.3); ctx.fill(); }
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(im, -w / 2, -h / 2, w, h);
+  // spinning propeller shimmer over the nose prop disc
+  const pcx = w * .47, pcy = h * .03, pr = h * .17;   // spinner hub of the chubby bomber
+  ctx.save(); ctx.translate(pcx, pcy); ctx.globalAlpha = alpha * .32; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
+  for (let b = 0; b < 3; b++) { const an = tt * 40 + b * 2.094; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(an) * 2.5, Math.sin(an) * pr); ctx.stroke(); }
   ctx.restore();
-  // progress pips: three lights
-  if (!c.quick) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(W / 2 + (i - 1) * 34, y + 86, 9, 0, 6.3); ctx.fillStyle = i <= idx ? cols[i] : '#3a3028'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); }
+  ctx.restore();
+}
+// draw one pass's smoke word; reveal = tail x, done = fully written
+function drawSkyWord(pass, revealX, tt, fade, drift, dim) {
+  const Hc = SKY_H[pass], WY = SKY_Y[pass], dir = pass === 1 ? -1 : 1;
+  const Wd = skyWord(SKY_WORDS[pass], Hc), puffR = Hc * .112;
+  for (const p of Wd.pts) {
+    const wx = W / 2 + p.x;
+    let age = 1;
+    if (revealX !== null) { const passed = dir > 0 ? revealX - wx : wx - revealX; if (passed < 0) continue; age = clamp(passed / 36, 0, 1); }
+    const bloom = .35 + .65 * (1 - Math.pow(1 - age, 3)) + .12 * Math.sin(age * Math.PI);
+    const wob = Math.sin(tt * 3 + p.seed) * 1.2;
+    const dx = Math.sin(p.seed * 1.3) * drift * 26, dy = -drift * 34 + Math.cos(p.seed) * drift * 10;
+    const a = fade * dim * (.55 + .45 * age);
+    skyPuff(wx + dx + wob, WY + p.y + dy, puffR * bloom * (p.dot ? 1.25 : 1) * (1 + drift * .6), a, p.seed);
+  }
+}
+function drawLaurenSkywriting(c, idx, u) {
+  const dir = idx === 1 ? -1 : 1;
+  const Hc = SKY_H[idx], WY = SKY_Y[idx];
+  // plane travel: fully off-screen at u=0, fully off-screen at u=1; slight ease so she swoops in briskly
+  const k = u;
+  const startX = dir > 0 ? -170 : W + 170, endX = dir > 0 ? W + 180 : -180;
+  const px = startX + (endX - startX) * k;
+  const planeY = WY + Hc / 2 + 80 + Math.sin(c.t * 7) * 5 - Math.sin(k * Math.PI) * 12;   // flies just below the word she is writing
+  const tilt = Math.cos(k * Math.PI) * -.08 + Math.sin(c.t * 7) * .03;
+  // FLY! pass: smoke holds until she is off-screen, then dissipates in the last stretch
+  const fade = idx === 2 ? clamp((1 - u) / .10, 0, 1) : 1;
+  const drift = 1 - fade;
+  ctx.save();
+  if (!c.quick && idx > 0) { const pf = clamp(1 - u / .22, 0, 1); if (pf > 0) drawSkyWord(idx - 1, null, c.t, fade * pf, drift + (1 - pf), .82); }   // previous word's smoke drifts off as the next pass begins
+  const emitX = px + dir * BOMBER_W * .42;  // the smoke forms into letters just ahead of / under the nose, so the word is complete while she is still well on screen
+  drawSkyWord(idx, emitX, c.t, fade, drift, 1);
+  // trail of fresh smoke curling from the tail up to the writing line
+  if (k > .02 && k < .98 && fade > .2) {
+    for (let i = 0; i < 7; i++) { const f = i / 6; const bx = emitX - dir * f * 30; const by = (planeY - 4) + (WY + Hc * .45 - (planeY - 4)) * f; skyPuff(bx, by + Math.sin(c.t * 9 + i) * 2, 4.5 + f * 5, fade * (.6 - f * .12), i); }
+  }
+  ctx.globalAlpha = 1;
+  drawLaurenPlane(px, planeY, dir, tilt, c.t, 1, 1);
+  ctx.restore();
 }
 // ---------------------------------------------------------------- terrain: one long whitewater rapid
 const TREE_COLS = ['#a8884e', '#96763e', '#bd9a58', '#7f8a44', '#d9703a', '#b84a30', '#e8b040'];   // v7 comic: dry scrub and rusty scrap on dusty banks
@@ -7569,7 +7718,7 @@ KR.render = render;
 KR.consts = { SHOT_SCALE, W, H, LEVEL_LEN, BOSS_DIST, FUEL_MAX, SEED_FUEL, STEAL_COOKIES };
 KR.geom = { leftEdge, rightEdge, centerAt, widthAt };
 KR.spawnFoe = (type, x, n) => spawnFoe({ type, wy: 0, x: x === undefined ? g.px : x, n: n || 5 }); KR.killFoe = killFoe; KR.hitBoss = hitBossPart; KR.S = S;
-KR.beginRun = beginRun; KR.start = () => { beginRun(); g.cd = null; g.invuln = 0; }; KR.countdown = startCountdown;   // test hook KR.start skips the countdown; real starts go through beginRun
+KR.beginRun = beginRun; KR.start = () => { beginRun(); g.cd = null; g.invuln = 0; }; KR.countdown = startCountdown; KR.laurenImg = () => [['lauren-bomber.png', LAUREN_BOMBER.complete, LAUREN_BOMBER.naturalWidth, LAUREN_BOMBER.naturalHeight]];   // v36 test hook   // test hook KR.start skips the countdown; real starts go through beginRun
 KR.toSy = toSy; KR.kevinWy = kevinWy; KR.music = music;
 KR.isMuted = () => muted;
 KR.jukebox = jukebox; KR.tracks = TRACKS; KR.nextTrack = () => { advanceTrack(); };
