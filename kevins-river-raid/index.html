@@ -925,7 +925,7 @@ function cleanProfile(o) {
   const aT = Number.isFinite(pat) ? clamp(pat, 0, 3) : 0, eS = Number.isFinite(pes) ? clamp(pes, 0, aT) : aT;   // v33: old saves default to base armor
   return { armorTier: aT, equippedSkin: eS, specials: Number.isFinite(psp) ? clamp(psp, 0, 9) : undefined, extraLives: Number.isFinite(plv) ? clamp(plv, 0, 5) : 0, name, hero, level: Number.isFinite(lv) ? clamp(lv, 1, LEVELS.length) : 1, levelMax: Number.isFinite(lm) ? clamp(lm, 1, LEVELS.length) : 1, bank: Number.isFinite(bk) && bk > 0 ? bk : 0, upgrades: ups, updatedAt: +o.updatedAt || Date.now() };
 }
-function saveProfiles() { try { localStorage.setItem(PROF_KEY, JSON.stringify(profiles)); localStorage.setItem(PROF_ACTIVE_KEY, String(activeProf)); } catch (_) {} }
+function saveProfiles() { if (window.__krMasterResetting) return; try { localStorage.setItem(PROF_KEY, JSON.stringify(profiles)); localStorage.setItem(PROF_ACTIVE_KEY, String(activeProf)); } catch (_) {} }
 function syncActiveProfile() {
   if (profLoading || activeProf < 0 || !profiles[activeProf]) return;
   const P = profiles[activeProf];
@@ -1291,6 +1291,32 @@ function drawNgConfirm() {
     ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff6c0' : INK; ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 14); ctx.stroke();
     outlined(label, R.x + R.w / 2, R.y + R.h / 2 + 1, 22, '#fff', INK, 'center', 6);
   }
+  ctx.restore();
+}
+
+// ---- v37 (Josh t922u/t925u: 'give me a master reset ... for testing'): MASTER RESET button on the main menu.
+// Tap once to arm ("TAP AGAIN TO RESET?" for 3 s), tap again to wipe every kr_* localStorage key and reload to a brand-new-player title screen.
+const MR_BTN = { x: 160, y: 742, w: 220, h: 38 };
+let mrArmedAt = -1e9;
+const mrArmed = () => performance.now() - mrArmedAt < 3000;
+function masterResetTap() {
+  if (!mrArmed()) { mrArmedAt = performance.now(); tone(520, .08, 'triangle', .05); return; }
+  window.__krMasterResetting = true;
+  try { const _set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (window.__krMasterResetting && this === window.localStorage && String(k).indexOf('kr_') === 0) return; return _set.call(this, k, v); }; } catch (_) {}   // block any late kr_ save (pagehide / bankSync) before the reload
+  try { const kill = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('kr_') === 0) kill.push(k); } for (const k of kill) localStorage.removeItem(k); } catch (_) {}
+  location.reload();
+}
+function drawMasterReset() {
+  const armed = mrArmed(), tt = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tt * 8);
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(MR_BTN.x, MR_BTN.y, MR_BTN.w, MR_BTN.h, 12);
+  const bg = ctx.createLinearGradient(0, MR_BTN.y, 0, MR_BTN.y + MR_BTN.h);
+  if (armed) { bg.addColorStop(0, '#ff8a5a'); bg.addColorStop(1, '#b8261a'); } else { bg.addColorStop(0, '#5a2230'); bg.addColorStop(1, '#2a0f18'); }
+  ctx.fillStyle = bg; ctx.fill();
+  ctx.lineWidth = armed ? 4 : 2.5; ctx.strokeStyle = armed ? '#fff0b0' : '#ff9a8a';
+  if (armed) { ctx.shadowColor = 'rgba(255,120,80,' + (.5 + .4 * pulse) + ')'; ctx.shadowBlur = 14; }
+  ctx.stroke();
+  outlined(armed ? 'TAP AGAIN TO RESET?' : 'MASTER RESET', MR_BTN.x + MR_BTN.w / 2, MR_BTN.y + MR_BTN.h / 2 + 1, armed ? 15 : 16, armed ? '#fff' : '#ffd0c8', INK, 'center', 4);
   ctx.restore();
 }
 function titleMove(d) { const N_ = MAIN_MENU_ITEMS.length; titleIdx = (titleIdx + d + N_) % N_;   if (typeof tone === 'function') tone(520, .05, 'triangle', .04); }   // v35: UPGRADES entry removed from the main menu
@@ -1953,6 +1979,8 @@ cv.addEventListener('pointerdown', e => {
   if (pauseActive()) { pauseTap(canvasPos(e)); return; }   // v26
   if (g.mode === 'title') {
     const tp = canvasPos(e);
+    if (inRect(tp, MR_BTN)) { masterResetTap(); return; }   // v37 MASTER RESET (tap twice)
+    mrArmedAt = -1e9;
     for (let i = 0; i < MAIN_MENU_ITEMS.length; i++) if (inRect(tp, mainMenuCell(i))) { titleIdx = i; titlePick(); return; }
     return;
   }
@@ -6065,21 +6093,21 @@ function skyPuff(x, y, r, a, seed) {   // layered soft smoke puff
   ctx.beginPath(); ctx.arc(x + Math.cos(seed) * r * .55, y + Math.sin(seed) * r * .45, r * .62, 0, 6.3); ctx.fill();
   ctx.beginPath(); ctx.arc(x - Math.cos(seed * 1.7) * r * .5, y - Math.sin(seed * 1.3) * r * .5, r * .55, 0, 6.3); ctx.fill();
 }
-const BOMBER_W = 214;   // drawn width in game px (v37 chubby sprite 440x399, Josh t915u: 'make it fatter like the cuphead images the plane')
+const BOMBER_W = 147;   // drawn width in game px (~31% smaller than v36's 214; Josh t920u/t924u: 'make her smaller') (v37 chubby sprite 440x399)
 function drawLaurenPlane(x, y, dir, tilt, tt, scale, alpha) {
   const im = LAUREN_BOMBER; if (!im.complete || !im.naturalWidth) return;
   const w = BOMBER_W, h = w * im.naturalHeight / im.naturalWidth;
   ctx.save(); ctx.translate(x, y); ctx.rotate(tilt * dir); ctx.scale(dir * scale, scale); ctx.globalAlpha = alpha;
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   // little cartoon exhaust smoke puffs drifting back from the tail
-  for (let i = 0; i < 4; i++) { const ph = (tt * 1.6 + i / 4) % 1; const ex = -w * .47 - ph * 40, ey = h * .21 + Math.sin(ph * 6 + i) * 4 - ph * 8;
-    ctx.globalAlpha = alpha * (1 - ph) * .65; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex, ey, 3 + ph * 7, 0, 6.3); ctx.fill(); }
+  for (let i = 0; i < 4; i++) { const ph = (tt * 1.6 + i / 4) % 1; const ex = -w * .47 - ph * 28, ey = h * .21 + Math.sin(ph * 6 + i) * 3 - ph * 6;   // v37: exhaust drift scaled with the smaller bomber
+    ctx.globalAlpha = alpha * (1 - ph) * .65; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex, ey, 2.2 + ph * 5, 0, 6.3); ctx.fill(); }
   ctx.globalAlpha = alpha;
   ctx.drawImage(im, -w / 2, -h / 2, w, h);
   // spinning propeller shimmer over the nose prop disc
   const pcx = w * .47, pcy = h * .03, pr = h * .17;   // spinner hub of the chubby bomber
-  ctx.save(); ctx.translate(pcx, pcy); ctx.globalAlpha = alpha * .32; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
-  for (let b = 0; b < 3; b++) { const an = tt * 40 + b * 2.094; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(an) * 2.5, Math.sin(an) * pr); ctx.stroke(); }
+  ctx.save(); ctx.translate(pcx, pcy); ctx.globalAlpha = alpha * .32; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+  for (let b = 0; b < 3; b++) { const an = tt * 40 + b * 2.094; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(an) * 1.8, Math.sin(an) * pr); ctx.stroke(); }
   ctx.restore();
   ctx.restore();
 }
@@ -7527,6 +7555,7 @@ function drawTitle() {
   outlined('HERO: ' + HERO().name + '   •   LEVEL ' + curLevel + (godOn ? '   •   INV ON' : ''), W / 2, 700, 12, '#e8dcf5', '#09040e', 'center', 4);
   if (!isTouchLayout()) outlined('↑↓ / STICK move    ENTER / TAP select', W / 2, 722, 11, '#b8a8cc', '#09040e', 'center', 3);
   // v35 (Josh: 'remove the upgrades from the main screen put them in after you load a game'): main-menu UPGRADES button + cookie pill removed; the Upgrade Shop now opens after CONTINUE / LOAD
+  if (!menu) drawMasterReset();   // v37 testing: MASTER RESET
   ctx.restore();
 
   // Crisp magenta-violet arcade border framing the artwork (like the reference)
