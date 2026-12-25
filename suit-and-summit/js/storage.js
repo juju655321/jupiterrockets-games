@@ -23,7 +23,7 @@
   function createDefaultProfile(index) {
     return {
       id: 'player-' + (index + 1),
-      name: 'Player ' + (index + 1),
+      name: index === 0 ? 'Uncle Gary' : 'Player ' + (index + 1),
       emblem: DEFAULT_EMBLEMS[index] || '★',
       wins: 0,
       roundsPlayed: 0,
