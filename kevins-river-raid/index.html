@@ -2419,6 +2419,45 @@ function drawSirenLights(t, intro) {   // red warning glow pulsing at the edges 
   ctx.fillStyle = rg; ctx.fillRect(W - 90, 0, 90, H - HUD); ctx.restore();
 }
 
+// ---------------------------------------------------------------- v38 (Josh: 'bosses need to be harder'): tougher HP that keeps pace with weapon upgrades + level,
+// tighter fire, faster boss shots, wider / aimed patterns, faster strafing, and a fiercer ENRAGED phase once a boss drops below ~48% total HP.
+const BOSS_RAGE_AT = .48;
+const BOSS_HP_BASE = 1.35, BOSS_HP_PER_LEVEL = .05, BOSS_HP_PER_WEAPON = .12;   // x1.35 on level 1 ... x1.80 on level 10, plus +12% per WEAPONS tier
+function bossHpMul(b) {
+  const lv = clamp(curLevel || 1, 1, 10), wl = clamp((upLv && upLv.weapons) || 0, 0, UP_MAX);
+  let k = BOSS_HP_BASE + BOSS_HP_PER_LEVEL * (lv - 1);
+  k *= 1 + BOSS_HP_PER_WEAPON * wl;
+  if (b.kind === 'mini' || b.miniBoss) k *= .9;   // mini-bosses stay a step lighter than the main boss
+  return k;
+}
+function bossHpFrac(b) { let hp = 0, mx = 0; for (const q of Object.values(b.parts)) { if (!(q.max < 1e8)) continue; hp += Math.max(0, q.hp); mx += q.max; } return mx > 0 ? hp / mx : 1; }
+function v38BossTick(b, dt) {   // runs once per boss frame, after every spawn-time HP multiplier (stage / level / mini / secret) has been applied
+  if (!b.v38hp) {
+    b.v38hp = 1; const k = bossHpMul(b); b.v38k = k;
+    for (const q of Object.values(b.parts)) if (q.max < 1e8) { q.hp = Math.max(4, Math.round(q.hp * k)); q.max = q.hp; }
+    b.rageCd = 3.0; b.rageN = 0;
+  }
+  const mini = b.kind === 'mini';
+  if (!b.v38rage && !b.dying && b.intro <= 0 && bossHpFrac(b) <= BOSS_RAGE_AT) {
+    b.v38rage = 1; sfx.roar(); monEnrage(b); g.shake = Math.max(g.shake, .6); rumble(400, .8, .9);
+    floatText(W / 2, 300, 'ENRAGED!', '#ff6a5a');
+    g.rings.push({ x: b.x, y: b.y, t: 0, max: .6, R: 320, c: '255,90,70' });
+  }
+  if (b.v38rage && !b.dying && b.intro <= 0 && !b.lunge) {   // enraged: aimed 3-shot fan (5-shot when the core is exposed), telegraphed by a red ring
+    b.rageCd -= dt;
+    if (b.rageCd <= .45 && !b.rageTele) { b.rageTele = 1; g.rings.push({ x: b.x, y: b.y + 30, t: 0, max: .45, R: 70, c: '255,80,60' }); }
+    if (b.rageCd <= 0) {
+      b.rageCd = mini ? 3.4 : 3.0; b.rageTele = 0; b.rageN++;
+      const ox = b.x, oy = b.y + (mini ? 20 : 40), a0 = Math.atan2(g.py - oy, g.px - ox);
+      const n = 3, span = .34;
+      for (let i = 0; i < n; i++) eShot(ox, oy, a0 + (i / (n - 1) - .5) * span, v38Spd(b, 250), 'orb');
+      sfx.eshot();
+    }
+  }
+}
+const v38Rage = b => !!(b && b.v38rage);
+const v38Cd = b => v38Rage(b) ? .74 : .82;     // boss fire cooldowns: 20% shorter, 32% shorter when enraged
+const v38Spd = (b, sp) => sp * (v38Rage(b) ? 1.24 : 1.15);   // boss shots 15% faster, 24% faster when enraged
 // ---------------------------------------------------------------- BOSSES (all original): WARLORD ZARGLOOP's alien mothership (the final boss) and SLORPO the cookie hauler (rare mid-level mini-boss)
 function startBoss() {
   g.boss = { kind: 'saucer', x: W / 2, y: -420, ty: 222, t: 0, phase: 1, intro: 4.2, dying: 0, sway: 0, rage: 0, jawOpen: 0, jawState: 'shut', jawT: 0, waves: 0,
@@ -2528,6 +2567,7 @@ function eShot(x, y, a, sp, kind) { sp *= EASY.eShotSpeed;
   g.ebullets.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (kind === 'fire' ? 10 : 7) * S, kind: kind || 'orb', life: 7, ph: Math.random() * 6 }); }
 function updateMini(dt) {
   const b = g.boss, P = b.parts, v = b.vac;
+  v38BossTick(b, dt);   // v38
   if (b.gulp > 0) b.gulp -= dt;
   bossParts();
   if (b.dying > 0) {
@@ -2552,11 +2592,11 @@ function updateMini(dt) {
   b.t += dt;
   for (const k in P) if (P[k].hurt > 0) P[k].hurt -= dt;
   if (b.intro > 0) { b.intro -= dt; b.y += (b.ty - b.y) * Math.min(1, dt * 1.5); if (b.intro <= 0) { sfx.roar(); } return; }
-  const bodyF = P.body.hp / P.body.max; b.phase = bodyF > .5 ? 1 : 2;
+  const bodyF = P.body.hp / P.body.max; b.phase = bodyF > BOSS_RAGE_AT ? 1 : 2;   // v38: fumes earlier (~48%)
   if (b.phase === 2 && !b.rage2) { b.rage2 = 1; floatText(W / 2, 330, 'SLORPO IS FUMING!', '#ffb08a'); sfx.roar(); monEnrage(b); g.shake = .4; }
   b.smokeT -= dt; if (b.phase === 2 && b.smokeT <= 0) { b.smokeT = .1; spark(b.x + (Math.random() - .5) * 60 * S, b.y - 24 * S, (Math.random() - .5) * 20, -60 - Math.random() * 30, 1, 4 + Math.random() * 3, 'rgba(60,60,66,.7)', { grav: -10 }); }
   b.sway += dt * (v.st === 'suck' ? .25 : .5);
-  b.x += (W / 2 + 70 * Math.sin(b.sway) - b.x) * Math.min(1, dt * 2); b.y += (b.ty + 8 * Math.sin(b.t * 1.6) - b.y) * Math.min(1, dt * 3);
+  b.x += (W / 2 + (v38Rage(b) ? 105 : 85) * Math.sin(b.sway * (v38Rage(b) ? 1.35 : 1.15)) - b.x) * Math.min(1, dt * 2.4); b.y += (b.ty + 8 * Math.sin(b.t * 1.6) - b.y) * Math.min(1, dt * 3);
   // ---- the vacuum cycle: idle -> hose drops (telegraph) -> SUCK -> hose reels in; shooting it jams it
   v.t += dt;
   if (P.nozzle.hp <= 0) v.st = 'dead';
@@ -2598,9 +2638,9 @@ function updateMini(dt) {
   }
   // belly guns: aimed 3-shot bursts (and rings once the nozzle is gone)
   if (v.st !== 'out') {
-    if (b.burst > 0) { b.bt -= dt; if (b.bt <= 0) { b.bt = .15; b.burst--; const gx = b.x + (g.px > b.x ? 1 : -1) * 84 * S, gy = b.y + 20 * S, a = Math.atan2(g.py - gy, g.px - gx) + (Math.random() - .5) * .1; eShot(gx, gy, a, 235, 'orb'); sfx.eshot(); } }
-    else { b.shootCd -= dt * DIFFICULTY_MULT; if (b.shootCd <= 0) { b.shootCd = (b.phase === 2 ? 2.6 : 3.6) + Math.random() * .5; b.burst = 3; b.bt = 0; } }
-    if (v.st === 'dead') { b.ringCd -= dt * DIFFICULTY_MULT; if (b.ringCd <= 0) { b.ringCd = 3.2; const off = Math.random() * 6; for (let i = 0; i < 10; i++) eShot(b.x, b.y + 10, off + i / 10 * 6.283, 150, 'orb'); sfx.eshot(); g.rings.push({ x: b.x, y: b.y, t: 0, max: .3, R: 50, c: '255,150,60' }); } }
+    if (b.burst > 0) { b.bt -= dt; if (b.bt <= 0) { b.bt = .15; b.burst--; const gx = b.x + (g.px > b.x ? 1 : -1) * 84 * S, gy = b.y + 20 * S, a = Math.atan2(g.py - gy, g.px - gx) + (Math.random() - .5) * .1; eShot(gx, gy, a, v38Spd(b, 235), 'orb'); sfx.eshot(); } }   // v38: enraged belly guns fire 3-way aimed spreads
+    else { b.shootCd -= dt * DIFFICULTY_MULT; if (b.shootCd <= 0) { b.shootCd = ((b.phase === 2 ? 2.6 : 3.6) + Math.random() * .5) * v38Cd(b); b.burst = v38Rage(b) ? 5 : 4; b.bt = 0; } }
+    if (v.st === 'dead') { b.ringCd -= dt * DIFFICULTY_MULT; if (b.ringCd <= 0) { b.ringCd = 3.2 * v38Cd(b); const off = Math.random() * 6, rn = v38Rage(b) ? 13 : 12; for (let i = 0; i < rn; i++) eShot(b.x, b.y + 10, off + i / rn * 6.283, v38Spd(b, 150), 'orb'); sfx.eshot(); g.rings.push({ x: b.x, y: b.y, t: 0, max: .3, R: 50, c: '255,150,60' }); } }
   }
   const inHull = ((g.px - b.x) / (70 * MS)) ** 2 + ((g.py - (b.y + 4 * MS)) / (80 * MS)) ** 2 < 1;
   if (inHull && canTouch()) { if (ramOn()) hatRamBoss(g.px, g.py - 40); else { hurt('boss'); g.py = Math.min(PY_MAX, g.py + 50); } }
@@ -2608,6 +2648,7 @@ function updateMini(dt) {
 function updateBoss(dt) {
   if (g.boss.kind === 'mini') { updateMini(dt); return; }
   const b = g.boss, P = b.parts; b.t += dt;
+  v38BossTick(b, dt);   // v38
   for (const k in P) if (P[k].hurt > 0) P[k].hurt -= dt;
   bossParts();
   b.smokeT -= dt;
@@ -2643,7 +2684,7 @@ function updateBoss(dt) {
   b.phase = shielded ? 1 : (P.core.hp > P.core.max * .5 ? 2 : 3);
   if (b.phase === 3 && !b.rage) { b.rage = 1; sfx.roar(); monEnrage(b); g.shake = .6; g.banner = { t: 0, max: 2, text: 'THE WARLORD IS FURIOUS!', sub: 'WATCH FOR THE DIVE-BOMB!' }; }
   // movement (sway, bob, phase-3 charge)
-  b.sway += dt * [0, .55, .8, 1.05][b.phase];
+  b.sway += dt * [0, .55, .8, 1.05][b.phase] * (v38Rage(b) ? 1.4 : 1.2);   // v38: faster strafing
   if (b.lunge) {
     const L = b.lunge; L.t += dt;
     if (L.st === 'tele') { b.x += (Math.random() - .5) * 4; if (L.t > 1.05) { L.st = 'go'; L.t = 0; sfx.roar(); if (monIsDino(b)) monSfx('mech_dino_stomp', b); } }
@@ -2651,35 +2692,35 @@ function updateBoss(dt) {
     if (L.t > .55) { L.st = 'back'; L.t = 0; g.shake = .5; } }
     else { b.y += (b.ty - b.y) * Math.min(1, dt * 2.2); if (L.t > 1.2) b.lunge = null; }
   } else {
-    const tx = W / 2 + 16 * Math.sin(b.sway);   // v7: the mothership spans the playfield, so it only sways a little
+    const tx = W / 2 + (v38Rage(b) ? 34 : 26) * Math.sin(b.sway);   // v38: wider strafe (boss art is fitted to stay on screen)   // v7: the mothership spans the playfield, so it only sways a little
     b.x += (tx - b.x) * Math.min(1, dt * 2); b.y += (b.ty + 10 * Math.sin(b.t * 1.7) - b.y) * Math.min(1, dt * 3);
-    if (b.phase === 3) { b.lungeCd -= dt * DIFFICULTY_MULT; if (b.lungeCd <= 0 && b.jawState === 'shut') { b.lungeCd = 6.5; b.lunge = { st: 'tele', t: 0 }; sfx.charge(); monHeavy(b); } }
+    if (b.phase === 3 || v38Rage(b)) { b.lungeCd -= dt * DIFFICULTY_MULT; if (b.lungeCd <= 0 && b.jawState === 'shut') { b.lungeCd = 6.5 * (v38Rage(b) ? .8 : 1); b.lunge = { st: 'tele', t: 0 }; sfx.charge(); monHeavy(b); } }
   }
   const busy = !!b.lunge;
   // shoulder cannons: telegraphed 3-5 shot aimed bursts
   for (const p of [P.turretL, P.turretR]) {
     if (p.hp <= 0) continue;
     const want = Math.atan2(g.py - p.y, g.px - p.x); let da = want - p.aim; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283; p.aim += da * Math.min(1, dt * 3);
-    if (p.burst > 0) { p.bt -= dt; if (p.bt <= 0) { p.bt = .12; p.burst--; eShot(p.x + Math.cos(p.aim) * 44 * S, p.y + Math.sin(p.aim) * 44 * S, p.aim + (Math.random() - .5) * .12, 250, 'orb'); sfx.eshot(); } }
-    else if (!busy) { p.cd -= dt * DIFFICULTY_MULT; if (p.cd <= 0) { p.cd = 3.5 + Math.random() * .9; p.burst = 3; p.bt = 0; } }
+    if (p.burst > 0) { p.bt -= dt; if (p.bt <= 0) { p.bt = .12; p.burst--; eShot(p.x + Math.cos(p.aim) * 44 * S, p.y + Math.sin(p.aim) * 44 * S, p.aim + (Math.random() - .5) * .12, v38Spd(b, 250), 'orb'); sfx.eshot(); } }   // v38
+    else if (!busy) { p.cd -= dt * DIFFICULTY_MULT; if (p.cd <= 0) { p.cd = (3.5 + Math.random() * .9) * v38Cd(b); p.burst = v38Rage(b) ? 5 : 4; p.bt = 0; } }   // v38
   }
   // v7 cannon pods: alternating 3-shot fans straight down their side (they stop once the pod is blown off)
   for (const p of [P.podL, P.podR]) {
     if (p.hp <= 0 || busy) continue;
     p.cd -= dt * DIFFICULTY_MULT;
-    if (p.cd <= 0) { p.cd = (b.phase === 1 ? 4.6 : 3.8) + Math.random() * .6; if (g.ebullets.filter(e => e.kind === 'missile').length < 3) launchMissile(p.x, p.y + 22 * BS); }
+    if (p.cd <= 0) { p.cd = ((b.phase === 1 ? 4.6 : 3.8) + Math.random() * .6) * v38Cd(b); if (g.ebullets.filter(e => e.kind === 'missile').length < 3) launchMissile(p.x, p.y + 22 * BS); }   // v38
   }
   // v7 claw arms: telegraphed swipe inward toward the middle, leaving the lanes on the far side safe
   for (const p of [P.armL, P.armR]) {
     p.sw = Math.max(0, p.sw - dt * 1.6);
     if (p.hp <= 0 || busy) continue;
     p.cd -= dt * DIFFICULTY_MULT;
-    if (p.cd <= 0) { p.cd = 4.2 + Math.random() * 1.2; p.sw = 1; sfx.charge(); }
+    if (p.cd <= 0) { p.cd = (4.2 + Math.random() * 1.2) * v38Cd(b); p.sw = 1; sfx.charge(); }   // v38
   }
   // barrel mines launched from the flanks
   b.mineCd -= dt * DIFFICULTY_MULT;
   if (b.mineCd <= 0 && !busy) {
-    b.mineCd = b.phase === 1 ? 4.2 : 5.5;
+    b.mineCd = (b.phase === 1 ? 4.2 : 5.5) * v38Cd(b);   // v38
     for (const sx of [-110, 110]) { const y = b.y + 24; g.debrisList.push({ type: 'barrel', wy: g.dist + (H - y), x: clamp(b.x + sx, 50, W - 50), rot: Math.random() * 6, spin: 1.4, active: true, dead: false, hurt: 0, ph: Math.random() * 6, drift: sx > 0 ? 18 : -18, hp: 3, max: 3, r: 16 * S, len: 0, seed: 7 }); }
     sparkBurst(b.x - 110, b.y + 24, 8, ['#fff', '#cfefff'], 120, .4); sparkBurst(b.x + 110, b.y + 24, 8, ['#fff', '#cfefff'], 120, .4); sfx.splash && sfx.splash();
   }
@@ -2687,18 +2728,18 @@ function updateBoss(dt) {
   const jawAlive = P.jaw.hp > 0;
   if (jawAlive && !busy) {
     if (b.jawState === 'shut') { P.jaw.cd -= dt * DIFFICULTY_MULT; if (P.jaw.cd <= 0) { b.jawState = 'opening'; b.jawT = 0; sfx.charge(); monWindup(b); } }
-    else if (b.jawState === 'opening') { b.jawT += dt; b.jawOpen = Math.min(1, b.jawT / .9); if (b.jawT >= .9) { b.jawState = 'fire'; b.jawT = 0; b.waves = b.phase === 3 ? 4 : 3; } }
+    else if (b.jawState === 'opening') { b.jawT += dt; b.jawOpen = Math.min(1, b.jawT / .9); if (b.jawT >= .9) { b.jawState = 'fire'; b.jawT = 0; b.waves = (b.phase === 3 ? 4 : 3) + (v38Rage(b) ? 1 : 0); } }   // v38
     else if (b.jawState === 'fire') {
       b.jawT -= dt;
-      if (b.jawT <= 0 && b.waves > 0) { b.jawT = .38; b.waves--; const n = b.phase === 3 ? 9 : 7, off = (b.waves % 2) * .09; for (let i = 0; i < n; i++) eShot(P.jaw.x, P.jaw.y + 20 * S, Math.PI / 2 + (i / (n - 1) - .5) * 1.5 + off, 210, 'fire'); sfx.roar(); g.shake = Math.max(g.shake, .15); }
+      if (b.jawT <= 0 && b.waves > 0) { b.jawT = .38; b.waves--; const n = (b.phase === 3 ? 9 : 7) + (v38Rage(b) ? 2 : 0), off = (b.waves % 2) * .09; for (let i = 0; i < n; i++) eShot(P.jaw.x, P.jaw.y + 20 * S, Math.PI / 2 + (i / (n - 1) - .5) * (v38Rage(b) ? 1.8 : 1.65) + off, v38Spd(b, 210), 'fire'); sfx.roar(); g.shake = Math.max(g.shake, .15); }
       if (b.waves <= 0 && b.jawT <= 0) { b.jawState = 'closing'; b.jawT = 0; }
-    } else if (b.jawState === 'closing') { b.jawT += dt; b.jawOpen = Math.max(0, 1 - b.jawT / .6); if (b.jawT >= .6) { b.jawState = 'shut'; P.jaw.cd = [0, 6, 4.6, 3.8][b.phase]; if (monIsDino(b)) monSfx('mech_jaw_chomp', b); } }
+    } else if (b.jawState === 'closing') { b.jawT += dt; b.jawOpen = Math.max(0, 1 - b.jawT / .6); if (b.jawT >= .6) { b.jawState = 'shut'; P.jaw.cd = [0, 6, 4.6, 3.8][b.phase] * v38Cd(b); if (monIsDino(b)) monSfx('mech_jaw_chomp', b); } }
   } else if (b.jawState !== 'broken' && !jawAlive) { b.jawState = 'broken'; }
   // the reactor core: telegraphed rings (phase 2+) and a spiral (phase 3)
   if (b.phase >= 2 && !busy) {
     P.core.cd -= dt * DIFFICULTY_MULT;
-    if (P.core.cd <= 0) { P.core.cd = b.phase === 3 ? 2.1 : 2.8; const n = b.phase === 3 ? 14 : 10, off = Math.random() * 6; for (let i = 0; i < n; i++) eShot(P.core.x, P.core.y, off + i / n * 6.283, 165, 'orb'); sfx.eshot(); g.rings.push({ x: P.core.x, y: P.core.y, t: 0, max: .3, R: 50, c: '120,255,255' }); }
-    if (b.phase === 3) { b.spiralT -= dt; if (b.spiralT <= 0) { b.spiralT = .17; for (const k of [0, Math.PI]) eShot(P.core.x, P.core.y, b.t * 2.4 + k, 190, 'orb'); } }
+    if (P.core.cd <= 0) { P.core.cd = (b.phase === 3 ? 2.1 : 2.8) * v38Cd(b); const n = (b.phase === 3 ? 14 : 10) + 1, off = Math.random() * 6; for (let i = 0; i < n; i++) eShot(P.core.x, P.core.y, off + i / n * 6.283, v38Spd(b, 165), 'orb'); sfx.eshot(); g.rings.push({ x: P.core.x, y: P.core.y, t: 0, max: .3, R: 50, c: '120,255,255' }); }
+    if (b.phase === 3) { b.spiralT -= dt; if (b.spiralT <= 0) { b.spiralT = v38Rage(b) ? .14 : .17; for (const k of [0, Math.PI]) eShot(P.core.x, P.core.y, b.t * (v38Rage(b) ? 3.0 : 2.4) + k, v38Spd(b, 190), 'orb'); } }   // v38
   }
   // ramming / body contact
   // ramming / body contact: one heart + invulnerability frames, never an instakill
@@ -2715,7 +2756,7 @@ function updateEBullets(dt) {
     if (e.kind === 'missile') {   // slow homing: turns gently, so it can be dodged or shot down
       e.age += dt;
       if (e.age < 4.5) { const want = Math.atan2(g.py - e.y, g.px - e.x); let cur = Math.atan2(e.vy, e.vx); let da = want - cur; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283;
-        cur += clamp(da, -1.3 * dt, 1.3 * dt); const sp = Math.min(150, Math.hypot(e.vx, e.vy) + 40 * dt); e.vx = Math.cos(cur) * sp; e.vy = Math.sin(cur) * sp; }
+        cur += clamp(da, -1.3 * dt, 1.3 * dt); const sp = Math.min(170, Math.hypot(e.vx, e.vy) + 46 * dt); e.vx = Math.cos(cur) * sp; e.vy = Math.sin(cur) * sp; }
       e.ang = Math.atan2(e.vy, e.vx);
       if (Math.random() < dt * 30) spark(e.x - Math.cos(e.ang) * 12, e.y - Math.sin(e.ang) * 12, (Math.random() - .5) * 20, (Math.random() - .5) * 20, .45, 3 + Math.random() * 2, Math.random() < .5 ? 'rgba(90,90,96,.6)' : '#ff9a3a', { grav: -5 });
       for (const sh of g.shots) { if (sh.dead) continue; if (Math.abs(sh.x - e.x) < 14 && Math.abs(sh.y - e.y) < 18) { sh.dead = !sh.pierce; e.hp -= sh.dmg; if (e.hp <= 0) { e.life = 0; explode(e.x, e.y, .7); g.cookies += 1; floatText(e.x, e.y - 16, 'MISSILE DOWN!', '#ffe08a'); } else sparkBurst(e.x, e.y, 4, ['#fff', '#ffd24a'], 140, .3, { glow: true }); } }
@@ -4919,7 +4960,7 @@ function drawWingTurret(p, t, L1, L3, GLC) {
   const f = p.hp / p.max; ctx.fillStyle = '#111'; ctx.fillRect(px - 24, py - 42, 48, 7); ctx.fillStyle = f > .5 ? '#7dff5a' : f > .25 ? '#ffd24a' : '#ff4a3a'; ctx.fillRect(px - 23, py - 41, 46 * f, 5);
 }
 function drawSaucer(t) {   // v7: ZARGLOOP, the giant alien MECH BIRD that invaded Earth to steal every chocolate chip
-  const b = g.boss, P = b.parts, rage = b.phase === 3 && !b.dying, x = b.x, y = b.y + b.sinkY;
+  const b = g.boss, P = b.parts, rage = (b.phase === 3 || !!b.v38rage) && !b.dying, x = b.x, y = b.y + b.sinkY;
   const FE1 = rage ? '#e0663a' : '#8fae3c', FE2 = rage ? '#7a2e1c' : '#4c6a22', FE3 = '#23241c', ARM1 = rage ? '#e8c8a8' : '#c4c8d0', ARM2 = '#4a4c58';   // v7 comic: saturated cel colors   // v7: worn olive, gunmetal and rust
   const GL = rage ? '255,70,120' : '120,255,160', GLC = 'rgb(' + GL + ')';
   const flap = Math.sin(t * 2.2) * 7;
@@ -5380,7 +5421,7 @@ function drawStageBoss(t) {
   if (b.animal === 'turtle') drawMechTurtle(t); else if (DINOS[b.animal]) drawDinoMech(t); else if (b.animal === 'bear' || b.animal === 'possum' || b.animal === 'slorpo') drawCritterMech(t); else drawMechGator(t);
 }
 function drawMechGator(t) {   // GRITCHJAW: a giant mech gator / croc with jaw cannons, seen from above, snout pointing down at Kevin
-  const b = g.boss, P = b.parts, rage = b.phase === 3 && !b.dying, x = b.x, y = b.y + b.sinkY;
+  const b = g.boss, P = b.parts, rage = (b.phase === 3 || !!b.v38rage) && !b.dying, x = b.x, y = b.y + b.sinkY;
   const G1 = rage ? '#d8c23a' : '#6cc23a', G2 = rage ? '#6a5a1a' : '#2f7a2a', ARM1 = '#cfd6dc', ARM2 = '#56605a';   // v7 comic
   const GL = rage ? '255,70,60' : '255,210,60';
   ctx.save(); ctx.translate(x, y); ctx.scale(BS, BS);
@@ -5468,7 +5509,7 @@ function drawMechGator(t) {   // GRITCHJAW: a giant mech gator / croc with jaw c
   ctx.restore();
 }
 function drawMechTurtle(t) {   // SHELLDON: a giant mech snapping turtle, shell fortress on its back
-  const b = g.boss, P = b.parts, rage = b.phase === 3 && !b.dying, x = b.x, y = b.y + b.sinkY;
+  const b = g.boss, P = b.parts, rage = (b.phase === 3 || !!b.v38rage) && !b.dying, x = b.x, y = b.y + b.sinkY;
   const SH1 = rage ? '#e09a3a' : '#d09a3a', SH2 = rage ? '#6a3a1a' : '#6a4a1c', SK1 = '#8fd060', ARM1 = '#d4d8e0', ARM2 = '#5a6058';   // v7 comic
   const GL = rage ? '255,70,60' : '255,120,60';
   ctx.save(); ctx.translate(x, y); ctx.scale(BS, BS);
@@ -5585,7 +5626,7 @@ function bolts(x0, y0, x1, y1, n, r) { for (let i = 0; i < n; i++) { const u = n
 function glowRing(x, y, r, col) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(x, y, r * .5, x, y, r * 1.6); g2.addColorStop(0, col); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, 6.3); ctx.fill(); ctx.restore(); }
 function vent(x, y, w, h, n) { ctx.fillStyle = '#15151c'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = 'rgba(200,210,225,.55)'; ctx.lineWidth = 1.2; for (let i = 1; i < n; i++) { ctx.beginPath(); ctx.moveTo(x + 1, y + h * i / n); ctx.lineTo(x + w - 1, y + h * i / n); ctx.stroke(); } ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.strokeRect(x, y, w, h); }
 function drawBossDetail(t, b, P) {
-  const a = b.stage !== undefined ? b.animal : 'zargloop', rage = b.phase === 3 && !b.dying;
+  const a = b.stage !== undefined ? b.animal : 'zargloop', rage = (b.phase === 3 || !!b.v38rage) && !b.dying;
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const dmgPart = (key, x, y, r) => { const d = dmgOf(P[key]); if (d === 1) cracks(x, y, 1, 3); if (d === 2) scorch(x, y, r); };
   if (a === 'zargloop') {
@@ -5852,7 +5893,7 @@ function lbCrack(x, y, s, sd) { ctx.strokeStyle = 'rgba(8,4,10,.85)'; ctx.lineWi
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 1, y); ctx.lineTo(x + 7 * s * sd, y + 7 * s); ctx.stroke(); }
 function drawLevelBossHD(t) {
   const b = g.boss; if (!b || b.kind === 'mini' || b.miniBoss || isDinoMini(b)) return;
-  const P = b.parts, a = b.stage !== undefined ? b.animal : 'zargloop', rage = b.phase === 3 && !b.dying;
+  const P = b.parts, a = b.stage !== undefined ? b.animal : 'zargloop', rage = (b.phase === 3 || !!b.v38rage) && !b.dying;
   const x = b.x, y = b.y + b.sinkY;
   let sc = bossFit(b); if (b.dying && b.stage === undefined) sc *= .9 + .1 * Math.max(0, b.dying / 3.6); if (b.intro > 0) sc *= .72 + .28 * (b.loom || 0);
   const k = BS * sc, hf = lbHpFrac(P), stage = hf < .35 ? 2 : hf < .68 ? 1 : 0;
@@ -5975,7 +6016,7 @@ function drawBossBar(t) {
   let nm;
   if (isMini) nm = (mini ? 'SLORPO' : (MINI_NAMES[b.animal] || (b.stage !== undefined ? STAGES[b.stage].name : 'MINI-BOSS')));   // v21: name only (Josh: "leave the name of the mini boss only")
   else nm = b.stage !== undefined ? STAGES[b.stage].title : 'ZARGLOOP - ALIEN MECH BIRD';
-  const rage = mini ? b.phase === 2 : b.phase === 3;
+  const rage = mini ? b.phase === 2 : (b.phase === 3 || !!b.v38rage);   // v38
   const sz = fitFont(nm, 12, w - 16); outlined(nm, W / 2, y0 + h / 2 + 1, sz, rage ? '#ff9a9a' : '#fff6d0', INK, 'center', 3.5);
   ctx.restore();
   if (mini && b.ext > .5) { const N = b.nz, f2 = P.nozzle.hp / P.nozzle.max; ctx.fillStyle = '#111'; ctx.fillRect(N.x - 20, N.y - 36, 40, 6); ctx.fillStyle = f2 > .5 ? '#7dff5a' : f2 > .25 ? '#ffd24a' : '#ff4a3a'; ctx.fillRect(N.x - 19, N.y - 35, 38 * f2, 4); }
