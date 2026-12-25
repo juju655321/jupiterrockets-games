@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2d5a3c">
+<title>Fableleaf Solitaire</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="scene-whispering_meadow back-classic_royal_linen">
+<div id="backdrop" aria-hidden="true"></div>
+<div id="fireflies" aria-hidden="true"></div>
+
+<div id="app">
+  <header id="hud">
+    <div class="hud-left">
+      <button id="btn-levels" class="wood-btn icon-btn" aria-label="Choose level" title="Levels">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v3H4zM4 10.5h16v3H4zM4 16h16v3H4z" fill="currentColor"/></svg>
+      </button>
+      <div class="level-chip">
+        <span id="level-chapter">Chapter I</span>
+        <strong id="level-name">Level 1 · Whispering Meadow</strong>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat" title="Score"><span class="stat-label">Score</span><span id="score" class="stat-value">0</span></div>
+      <div class="stat" title="Moves"><span class="stat-label">Moves</span><span id="moves" class="stat-value">0</span></div>
+      <div class="stat coin-stat" title="Coins"><span class="coin-icon" aria-hidden="true"></span><span id="coins" class="stat-value">0</span></div>
+    </div>
+    <div class="hud-right">
+      <button id="btn-shop" class="wood-btn" aria-label="Upgrade Shop"><span class="btn-ico">🛍️</span><span class="btn-txt">Shop</span></button>
+      <button id="btn-help" class="wood-btn icon-btn" aria-label="How to Play" title="How to Play">?</button>
+      <button id="btn-mute" class="wood-btn icon-btn" aria-label="Mute sound" title="Sound">
+        <svg id="ico-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section id="streak-wrap" aria-label="Streak multiplier">
+    <div class="streak-label"><span id="streak-mult">×1</span><small>STREAK</small></div>
+    <div class="streak-track">
+      <div id="streak-fill"></div>
+      <div class="streak-ticks"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="streak-charge" title="Wild charge"><span id="charge-star">★</span><div class="charge-track"><div id="charge-fill"></div></div><span id="charge-count">0</span></div>
+  </section>
+
+  <main id="board" aria-label="Solitaire board">
+    <div id="top-row" class="row">
+      <div class="slot stock-slot" data-zone="stock" id="slot-stock" aria-label="Stock"></div>
+      <div class="slot waste-slot" data-zone="waste" id="slot-waste" aria-label="Waste"></div>
+      <div class="slot spacer" aria-hidden="true"></div>
+      <div class="slot foundation" data-zone="foundation" data-index="0" aria-label="Foundation 1"><span class="found-mark">♠</span></div>
+      <div class="slot foundation" data-zone="foundation" data-index="1" aria-label="Foundation 2"><span class="found-mark">♥</span></div>
+      <div class="slot foundation" data-zone="foundation" data-index="2" aria-label="Foundation 3"><span class="found-mark">♦</span></div>
+      <div class="slot foundation" data-zone="foundation" data-index="3" aria-label="Foundation 4"><span class="found-mark">♣</span></div>
+    </div>
+    <div id="tableau" class="row">
+      <div class="column" data-zone="tableau" data-index="0"></div>
+      <div class="column" data-zone="tableau" data-index="1"></div>
+      <div class="column" data-zone="tableau" data-index="2"></div>
+      <div class="column" data-zone="tableau" data-index="3"></div>
+      <div class="column" data-zone="tableau" data-index="4"></div>
+      <div class="column" data-zone="tableau" data-index="5"></div>
+      <div class="column" data-zone="tableau" data-index="6"></div>
+    </div>
+    <div id="recycle-note" hidden></div>
+  </main>
+
+  <footer id="boosters" aria-label="Boosters">
+    <button id="btn-undo" class="booster" aria-label="Undo"><span class="b-ico">↶</span><span class="b-txt">Undo</span><span class="b-count" id="undo-count">3</span></button>
+    <button id="btn-hint" class="booster" aria-label="Hint"><span class="b-ico">💡</span><span class="b-txt">Hint</span></button>
+    <button id="btn-wild" class="booster wild" aria-label="Wild card"><span class="b-ico">🌈</span><span class="b-txt">Wild</span><span class="b-count" id="wild-count">1</span></button>
+    <button id="btn-restart" class="booster" aria-label="Restart level"><span class="b-ico">⟳</span><span class="b-txt">Restart</span></button>
+  </footer>
+  <div id="tip-bar" role="status"></div>
+</div>
+
+<div id="drag-layer" aria-hidden="true"></div>
+<div id="fx-layer" aria-hidden="true"></div>
+<div id="gp-cursor" hidden aria-hidden="true"></div>
+
+<!-- How to Play -->
+<div class="modal-backdrop" id="help-modal" hidden>
+  <div class="modal parchment" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <button class="modal-close" data-close="help-modal" aria-label="Close">✕</button>
+    <h2 id="help-title">How to Play</h2>
+    <div class="help-hero" aria-hidden="true">
+      <div class="mini-card red"><span>7</span><b>♥</b></div>
+      <div class="mini-arrow">➜</div>
+      <div class="mini-card black"><span>8</span><b>♠</b></div>
+      <div class="mini-arrow">➜</div>
+      <div class="mini-card red"><span>9</span><b>♦</b></div>
+      <div class="mini-found"><span>A</span><b>♣</b></div>
+    </div>
+    <ol class="help-list">
+      <li><b>Drag cards</b> onto a tableau card that is <b>one rank higher</b> and the <b>opposite color</b> (red on black, black on red). You can drag a whole alternating run together.</li>
+      <li><b>Foundations</b> build up by suit from <b>Ace to King</b>. Double-tap or double-click a card to send it up quickly.</li>
+      <li>Only a <b>King</b> (or a run starting with a King) may move to an empty column.</li>
+      <li>Tap the <b>Stock</b> to draw a card. When it runs out, tap it again to recycle the Waste.</li>
+      <li><b>Streaks:</b> send cards to the foundations back-to-back to raise your multiplier and charge a bonus <b>Wild</b>.</li>
+      <li><b>Boosters:</b> Undo rewinds a move, Hint glows the best move, and Wild lets one card land anywhere for a single move.</li>
+      <li><b>Obstacles</b> appear from Level 3: <span class="tag vine">Bramble Vines</span> loosen when you move a neighboring column or play to a foundation, <span class="tag ice">Frostglass</span> needs two foundation plays or one big streak, and <span class="tag lock">Gilded Clasps</span> open when an Ace or King reaches a foundation.</li>
+      <li><b>Controller:</b> D-pad or left stick moves the golden cursor, ✕ / A picks up and drops, ○ / B undoes, □ / X draws, △ / Y shows a hint.</li>
+    </ol>
+    <p class="help-goal">Clear every card onto the four foundations to finish the tale and earn stars and coins!</p>
+    <button class="gold-btn" data-close="help-modal">Let's Play!</button>
+  </div>
+</div>
+
+<!-- Shop -->
+<div class="modal-backdrop" id="shop-modal" hidden>
+  <div class="modal parchment shop" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <button class="modal-close" data-close="shop-modal" aria-label="Close">✕</button>
+    <h2 id="shop-title">Upgrade Shop</h2>
+    <div class="shop-coins"><span class="coin-icon" aria-hidden="true"></span><span id="shop-coins">0</span> coins</div>
+    <div class="shop-tabs" role="tablist">
+      <button class="shop-tab active" data-tab="backs" role="tab">Card Backs</button>
+      <button class="shop-tab" data-tab="scenes" role="tab">Scenes</button>
+      <button class="shop-tab" data-tab="upgrades" role="tab">Upgrades</button>
+    </div>
+    <div id="shop-grid" class="shop-grid"></div>
+    <p id="shop-msg" class="shop-msg" role="status"></p>
+  </div>
+</div>
+
+<!-- Levels -->
+<div class="modal-backdrop" id="levels-modal" hidden>
+  <div class="modal parchment" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <button class="modal-close" data-close="levels-modal" aria-label="Close">✕</button>
+    <h2 id="levels-title">Storybook Map</h2>
+    <div id="levels-grid" class="levels-grid"></div>
+  </div>
+</div>
+
+<!-- Victory -->
+<div class="modal-backdrop" id="victory-modal" hidden>
+  <div class="modal parchment victory" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="victory-ribbon">Tale Complete!</div>
+    <h2 id="victory-title">Whispering Meadow</h2>
+    <div class="stars" id="victory-stars" aria-label="Stars">
+      <span class="star" data-s="1">★</span><span class="star big" data-s="2">★</span><span class="star" data-s="3">★</span>
+    </div>
+    <div class="victory-stats">
+      <div><span>Score</span><strong id="v-score">0</strong></div>
+      <div><span>Moves</span><strong id="v-moves">0</strong></div>
+      <div><span>Best Streak</span><strong id="v-streak">×1</strong></div>
+      <div><span>Coins Earned</span><strong id="v-coins">+0</strong></div>
+    </div>
+    <div class="victory-actions">
+      <button class="gold-btn" id="btn-next">Next Level</button>
+      <button class="wood-btn wide" id="btn-victory-shop">Upgrade Shop</button>
+      <button class="wood-btn wide" id="btn-replay">Replay</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stuck -->
+<div class="modal-backdrop" id="stuck-modal" hidden>
+  <div class="modal parchment" role="dialog" aria-modal="true" aria-labelledby="stuck-title">
+    <h2 id="stuck-title">The Path Is Tangled</h2>
+    <p>No more moves are left in this deal. Undo a move, use a Wild, or reshuffle the tale.</p>
+    <div class="victory-actions">
+      <button class="gold-btn" id="btn-stuck-undo">Undo</button>
+      <button class="wood-btn wide" id="btn-stuck-restart">Restart Level</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

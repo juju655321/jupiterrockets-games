@@ -1,0 +1,515 @@
+{
+  "schemaVersion": "1.0.0",
+  "gameTitle": "Fableleaf Solitaire",
+  "deckSize": 52,
+  "drawDefault": 1,
+  "obstacleRules": {
+    "vine": {
+      "label": "Bramble Vine",
+      "hitsRequired": 1,
+      "clearTrigger": "Move any adjacent column's top card or place a card onto any foundation pile."
+    },
+    "ice": {
+      "label": "Frostglass Seal",
+      "hitsRequired": 2,
+      "clearTrigger": "Requires 2 foundation plays or 1 active Streak (3x+) play to shatter."
+    },
+    "lock": {
+      "label": "Gilded Clasp",
+      "hitsRequired": 1,
+      "clearTrigger": "Unlocks when a matching-color Ace or King reaches a foundation, or when a Key Charm upgrade is triggered."
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "id": "level-01-whispering-meadow",
+      "name": "Whispering Meadow",
+      "chapter": "Chapter I: The Sunlit Clearing",
+      "difficulty": "Gentle Onboarding",
+      "difficultyTier": 1,
+      "tableauColumns": 7,
+      "tableauLayout": [1, 1, 2, 2, 3, 3, 4],
+      "tableauTotalCards": 16,
+      "faceDownCounts": [0, 0, 1, 1, 2, 2, 3],
+      "faceDownTotal": 9,
+      "faceUpTotal": 7,
+      "stockSize": 36,
+      "drawCount": 1,
+      "stockRecycleLimit": null,
+      "obstacles": {
+        "vine": 0,
+        "ice": 0,
+        "lock": 0,
+        "total": 0,
+        "placements": []
+      },
+      "parMoves": 68,
+      "parScore": 1400,
+      "starThresholds": {
+        "oneStar": 900,
+        "twoStar": 1400,
+        "threeStar": 1950
+      },
+      "coinRewards": {
+        "base": 100,
+        "perStarBonus": 25,
+        "streakBonusCap": 60,
+        "firstClearBonus": 50
+      },
+      "scene": {
+        "themeId": "meadow_dawn",
+        "backdrop": "Golden wildflowers and a timber footbridge over a calm brook",
+        "palette": ["#2d5a3c", "#e8c468", "#f7eed6", "#588b6b"]
+      },
+      "tip": "Drag alternating-color cards in descending order, or send Aces straight up to the four foundations."
+    },
+    {
+      "level": 2,
+      "id": "level-02-lantern-brook",
+      "name": "Lantern Brook",
+      "chapter": "Chapter I: The Sunlit Clearing",
+      "difficulty": "Easy",
+      "difficultyTier": 2,
+      "tableauColumns": 7,
+      "tableauLayout": [1, 2, 2, 3, 3, 4, 4],
+      "tableauTotalCards": 19,
+      "faceDownCounts": [0, 1, 1, 2, 2, 3, 3],
+      "faceDownTotal": 12,
+      "faceUpTotal": 7,
+      "stockSize": 33,
+      "drawCount": 1,
+      "stockRecycleLimit": null,
+      "obstacles": {
+        "vine": 0,
+        "ice": 0,
+        "lock": 0,
+        "total": 0,
+        "placements": []
+      },
+      "parMoves": 74,
+      "parScore": 1650,
+      "starThresholds": {
+        "oneStar": 1100,
+        "twoStar": 1650,
+        "threeStar": 2250
+      },
+      "coinRewards": {
+        "base": 120,
+        "perStarBonus": 30,
+        "streakBonusCap": 75,
+        "firstClearBonus": 60
+      },
+      "scene": {
+        "themeId": "lantern_brook",
+        "backdrop": "Paper lanterns drifting along willow-lined stepping stones at dusk",
+        "palette": ["#1f4b57", "#f2b857", "#f5ebd8", "#3d7a82"]
+      },
+      "tip": "Chain foundation plays back-to-back to build your Streak multiplier for extra coins."
+    },
+    {
+      "level": 3,
+      "id": "level-03-bramble-gate",
+      "name": "Bramble Gate",
+      "chapter": "Chapter II: The Overgrown Path",
+      "difficulty": "Mild",
+      "difficultyTier": 3,
+      "tableauColumns": 7,
+      "tableauLayout": [1, 2, 3, 3, 4, 4, 5],
+      "tableauTotalCards": 22,
+      "faceDownCounts": [0, 1, 2, 2, 3, 3, 4],
+      "faceDownTotal": 15,
+      "faceUpTotal": 7,
+      "stockSize": 30,
+      "drawCount": 1,
+      "stockRecycleLimit": null,
+      "obstacles": {
+        "vine": 2,
+        "ice": 0,
+        "lock": 0,
+        "total": 2,
+        "placements": [
+          { "type": "vine", "column": 3, "cardIndexFromTop": 2, "hitsRequired": 1 },
+          { "type": "vine", "column": 5, "cardIndexFromTop": 3, "hitsRequired": 1 }
+        ]
+      },
+      "parMoves": 80,
+      "parScore": 1950,
+      "starThresholds": {
+        "oneStar": 1350,
+        "twoStar": 1950,
+        "threeStar": 2600
+      },
+      "coinRewards": {
+        "base": 150,
+        "perStarBonus": 35,
+        "streakBonusCap": 90,
+        "firstClearBonus": 75
+      },
+      "scene": {
+        "themeId": "bramble_gate",
+        "backdrop": "Mossy stone archway woven with flowering ivy and copper windchimes",
+        "palette": ["#274736", "#d99b43", "#efe6d0", "#4c785c"]
+      },
+      "tip": "Bramble Vines hold a card in place until you move an adjacent card or score to a foundation."
+    },
+    {
+      "level": 4,
+      "id": "level-04-sunlit-orchard",
+      "name": "Sunlit Orchard",
+      "chapter": "Chapter II: The Overgrown Path",
+      "difficulty": "Balanced",
+      "difficultyTier": 4,
+      "tableauColumns": 7,
+      "tableauLayout": [1, 2, 3, 4, 4, 5, 5],
+      "tableauTotalCards": 24,
+      "faceDownCounts": [0, 1, 2, 3, 3, 4, 4],
+      "faceDownTotal": 17,
+      "faceUpTotal": 7,
+      "stockSize": 28,
+      "drawCount": 1,
+      "stockRecycleLimit": null,
+      "obstacles": {
+        "vine": 3,
+        "ice": 0,
+        "lock": 0,
+        "total": 3,
+        "placements": [
+          { "type": "vine", "column": 2, "cardIndexFromTop": 2, "hitsRequired": 1 },
+          { "type": "vine", "column": 4, "cardIndexFromTop": 3, "hitsRequired": 1 },
+          { "type": "vine", "column": 6, "cardIndexFromTop": 4, "hitsRequired": 1 }
+        ]
+      },
+      "parMoves": 86,
+      "parScore": 2250,
+      "starThresholds": {
+        "oneStar": 1550,
+        "twoStar": 2250,
+        "threeStar": 2950
+      },
+      "coinRewards": {
+        "base": 180,
+        "perStarBonus": 40,
+        "streakBonusCap": 100,
+        "firstClearBonus": 90
+      },
+      "scene": {
+        "themeId": "sunlit_orchard",
+        "backdrop": "Terraced apple boughs, cider windmills, and warm amber afternoon hills",
+        "palette": ["#5a3d2b", "#e3a84b", "#faf0dc", "#6f8c4f"]
+      },
+      "tip": "Uncover deeper columns early so Kings have an open lane when you clear short stacks."
+    },
+    {
+      "level": 5,
+      "id": "level-05-frostglass-spire",
+      "name": "Frostglass Spire",
+      "chapter": "Chapter III: The Winter Belltower",
+      "difficulty": "Classic+",
+      "difficultyTier": 5,
+      "tableauColumns": 7,
+      "tableauLayout": [1, 2, 3, 4, 5, 6, 7],
+      "tableauTotalCards": 28,
+      "faceDownCounts": [0, 1, 2, 3, 4, 5, 6],
+      "faceDownTotal": 21,
+      "faceUpTotal": 7,
+      "stockSize": 24,
+      "drawCount": 1,
+      "stockRecycleLimit": null,
+      "obstacles": {
+        "vine": 2,
+        "ice": 2,
+        "lock": 0,
+        "total": 4,
+        "placements": [
+          { "type": "vine", "column": 2, "cardIndexFromTop": 2, "hitsRequired": 1 },
+          { "type": "ice", "column": 4, "cardIndexFromTop": 4, "hitsRequired": 2 },
+          { "type": "vine", "column": 5, "cardIndexFromTop": 5, "hitsRequired": 1 },
+          { "type": "ice", "column": 6, "cardIndexFromTop": 6, "hitsRequired": 2 }
+        ]
+      },
+      "parMoves": 94,
+      "parScore": 2650,
+      "starThresholds": {
+        "oneStar": 1850,
+        "twoStar": 2650,
+        "threeStar": 3450
+      },
+      "coinRewards": {
+        "base": 220,
+        "perStarBonus": 45,
+        "streakBonusCap": 120,
+        "firstClearBonus": 110
+      },
+      "scene": {
+        "themeId": "frostglass_spire",
+        "backdrop": "Crystalline pine ridges and a stained-glass observatory under pale aurora",
+        "palette": ["#1c354d", "#8fd3e8", "#eef7fb", "#4a6fa5"]
+      },
+      "tip": "Frostglass Seals take two foundation plays to melt—or shatter in one hit during a 3x Streak."
+    },
+    {
+      "level": 6,
+      "id": "level-06-starlight-conservatory",
+      "name": "Starlight Conservatory",
+      "chapter": "Chapter III: The Winter Belltower",
+      "difficulty": "Moderate",
+      "difficultyTier": 6,
+      "tableauColumns": 7,
+      "tableauLayout": [1, 2, 3, 4, 5, 6, 7],
+      "tableauTotalCards": 28,
+      "faceDownCounts": [0, 1, 2, 3, 4, 5, 6],
+      "faceDownTotal": 21,
+      "faceUpTotal": 7,
+      "stockSize": 24,
+      "drawCount": 1,
+      "stockRecycleLimit": 6,
+      "obstacles": {
+        "vine": 2,
+        "ice": 1,
+        "lock": 2,
+        "total": 5,
+        "placements": [
+          { "type": "vine", "column": 1, "cardIndexFromTop": 1, "hitsRequired": 1 },
+          { "type": "lock", "column": 3, "cardIndexFromTop": 3, "hitsRequired": 1 },
+          { "type": "ice", "column": 4, "cardIndexFromTop": 4, "hitsRequired": 2 },
+          { "type": "vine", "column": 5, "cardIndexFromTop": 5, "hitsRequired": 1 },
+          { "type": "lock", "column": 6, "cardIndexFromTop": 6, "hitsRequired": 1 }
+        ]
+      },
+      "parMoves": 98,
+      "parScore": 3000,
+      "starThresholds": {
+        "oneStar": 2100,
+        "twoStar": 3000,
+        "threeStar": 3900
+      },
+      "coinRewards": {
+        "base": 260,
+        "perStarBonus": 50,
+        "streakBonusCap": 140,
+        "firstClearBonus": 130
+      },
+      "scene": {
+        "themeId": "starlight_conservatory",
+        "backdrop": "Brass-domed botanical greenhouse glowing with fireflies and crescent moons",
+        "palette": ["#1d2445", "#e8c068", "#f3edd8", "#3f4c85"]
+      },
+      "tip": "Gilded Clasps unlock once a matching-color Ace or King reaches a foundation pile."
+    },
+    {
+      "level": 7,
+      "id": "level-07-moonveil-library",
+      "name": "Moonveil Library",
+      "chapter": "Chapter IV: The Clockwork Archives",
+      "difficulty": "Challenging",
+      "difficultyTier": 7,
+      "tableauColumns": 7,
+      "tableauLayout": [2, 3, 4, 4, 5, 6, 7],
+      "tableauTotalCards": 31,
+      "faceDownCounts": [1, 2, 3, 3, 4, 5, 6],
+      "faceDownTotal": 24,
+      "faceUpTotal": 7,
+      "stockSize": 21,
+      "drawCount": 1,
+      "stockRecycleLimit": 6,
+      "obstacles": {
+        "vine": 2,
+        "ice": 2,
+        "lock": 2,
+        "total": 6,
+        "placements": [
+          { "type": "vine", "column": 0, "cardIndexFromTop": 1, "hitsRequired": 1 },
+          { "type": "ice", "column": 2, "cardIndexFromTop": 3, "hitsRequired": 2 },
+          { "type": "lock", "column": 3, "cardIndexFromTop": 3, "hitsRequired": 1 },
+          { "type": "vine", "column": 4, "cardIndexFromTop": 4, "hitsRequired": 1 },
+          { "type": "ice", "column": 5, "cardIndexFromTop": 5, "hitsRequired": 2 },
+          { "type": "lock", "column": 6, "cardIndexFromTop": 6, "hitsRequired": 1 }
+        ]
+      },
+      "parMoves": 106,
+      "parScore": 3450,
+      "starThresholds": {
+        "oneStar": 2450,
+        "twoStar": 3450,
+        "threeStar": 4450
+      },
+      "coinRewards": {
+        "base": 310,
+        "perStarBonus": 60,
+        "streakBonusCap": 160,
+        "firstClearBonus": 160
+      },
+      "scene": {
+        "themeId": "moonveil_library",
+        "backdrop": "Spiral mahogany bookshelves, floating candle sconces, and celestial globes",
+        "palette": ["#2e1f3d", "#d8a85b", "#f4ead5", "#5a3c73"]
+      },
+      "tip": "Every column now hides face-down cards—prioritize freeing short columns to create breathing room."
+    },
+    {
+      "level": 8,
+      "id": "level-08-cinderhearth-keep",
+      "name": "Cinderhearth Keep",
+      "chapter": "Chapter IV: The Clockwork Archives",
+      "difficulty": "Hard",
+      "difficultyTier": 8,
+      "tableauColumns": 7,
+      "tableauLayout": [2, 3, 4, 5, 6, 6, 7],
+      "tableauTotalCards": 33,
+      "faceDownCounts": [1, 2, 3, 4, 5, 5, 6],
+      "faceDownTotal": 26,
+      "faceUpTotal": 7,
+      "stockSize": 19,
+      "drawCount": 1,
+      "stockRecycleLimit": 5,
+      "obstacles": {
+        "vine": 2,
+        "ice": 2,
+        "lock": 3,
+        "total": 7,
+        "placements": [
+          { "type": "vine", "column": 1, "cardIndexFromTop": 2, "hitsRequired": 1 },
+          { "type": "lock", "column": 2, "cardIndexFromTop": 3, "hitsRequired": 1 },
+          { "type": "ice", "column": 3, "cardIndexFromTop": 4, "hitsRequired": 2 },
+          { "type": "lock", "column": 4, "cardIndexFromTop": 5, "hitsRequired": 1 },
+          { "type": "vine", "column": 5, "cardIndexFromTop": 4, "hitsRequired": 1 },
+          { "type": "ice", "column": 5, "cardIndexFromTop": 5, "hitsRequired": 2 },
+          { "type": "lock", "column": 6, "cardIndexFromTop": 6, "hitsRequired": 1 }
+        ]
+      },
+      "parMoves": 114,
+      "parScore": 3950,
+      "starThresholds": {
+        "oneStar": 2800,
+        "twoStar": 3950,
+        "threeStar": 5100
+      },
+      "coinRewards": {
+        "base": 370,
+        "perStarBonus": 70,
+        "streakBonusCap": 190,
+        "firstClearBonus": 200
+      },
+      "scene": {
+        "themeId": "cinderhearth_keep",
+        "backdrop": "Warm basalt forge arches, amber embers, and gilded bronze hearth banners",
+        "palette": ["#3b1d1a", "#e88a3c", "#f9ead7", "#7a3426"]
+      },
+      "tip": "With 5 stock recycles, use Upgrade Shop Undo or Peek charms smartly before cycling the deck."
+    },
+    {
+      "level": 9,
+      "id": "level-09-cloudspire-observatory",
+      "name": "Cloudspire Observatory",
+      "chapter": "Chapter V: The Crown of Fables",
+      "difficulty": "Expert",
+      "difficultyTier": 9,
+      "tableauColumns": 7,
+      "tableauLayout": [2, 3, 4, 5, 6, 7, 8],
+      "tableauTotalCards": 35,
+      "faceDownCounts": [1, 2, 3, 4, 5, 6, 7],
+      "faceDownTotal": 28,
+      "faceUpTotal": 7,
+      "stockSize": 17,
+      "drawCount": 1,
+      "stockRecycleLimit": 4,
+      "obstacles": {
+        "vine": 3,
+        "ice": 3,
+        "lock": 3,
+        "total": 9,
+        "placements": [
+          { "type": "vine", "column": 0, "cardIndexFromTop": 1, "hitsRequired": 1 },
+          { "type": "ice", "column": 1, "cardIndexFromTop": 2, "hitsRequired": 2 },
+          { "type": "lock", "column": 2, "cardIndexFromTop": 3, "hitsRequired": 1 },
+          { "type": "vine", "column": 3, "cardIndexFromTop": 4, "hitsRequired": 1 },
+          { "type": "ice", "column": 4, "cardIndexFromTop": 5, "hitsRequired": 2 },
+          { "type": "lock", "column": 5, "cardIndexFromTop": 5, "hitsRequired": 1 },
+          { "type": "vine", "column": 5, "cardIndexFromTop": 6, "hitsRequired": 1 },
+          { "type": "ice", "column": 6, "cardIndexFromTop": 6, "hitsRequired": 2 },
+          { "type": "lock", "column": 6, "cardIndexFromTop": 7, "hitsRequired": 1 }
+        ]
+      },
+      "parMoves": 122,
+      "parScore": 4500,
+      "starThresholds": {
+        "oneStar": 3250,
+        "twoStar": 4500,
+        "threeStar": 5800
+      },
+      "coinRewards": {
+        "base": 440,
+        "perStarBonus": 85,
+        "streakBonusCap": 220,
+        "firstClearBonus": 250
+      },
+      "scene": {
+        "themeId": "cloudspire_observatory",
+        "backdrop": "Floating marble terraces above twilight clouds with brass astrolabes",
+        "palette": ["#1b2b4a", "#f0c975", "#f5f1e6", "#4b6b9e"]
+      },
+      "tip": "Deep 7- and 8-card columns hide layered seals—build streaks on early Aces to crack Frostglass fast."
+    },
+    {
+      "level": 10,
+      "id": "level-10-crown-of-the-storybook",
+      "name": "Crown of the Storybook",
+      "chapter": "Chapter V: The Crown of Fables",
+      "difficulty": "Master Finale",
+      "difficultyTier": 10,
+      "tableauColumns": 7,
+      "tableauLayout": [3, 4, 5, 5, 6, 7, 8],
+      "tableauTotalCards": 38,
+      "faceDownCounts": [2, 3, 4, 4, 5, 6, 7],
+      "faceDownTotal": 31,
+      "faceUpTotal": 7,
+      "stockSize": 14,
+      "drawCount": 1,
+      "stockRecycleLimit": 3,
+      "obstacles": {
+        "vine": 3,
+        "ice": 4,
+        "lock": 4,
+        "total": 11,
+        "placements": [
+          { "type": "vine", "column": 0, "cardIndexFromTop": 2, "hitsRequired": 1 },
+          { "type": "ice", "column": 1, "cardIndexFromTop": 3, "hitsRequired": 2 },
+          { "type": "lock", "column": 2, "cardIndexFromTop": 3, "hitsRequired": 1 },
+          { "type": "vine", "column": 2, "cardIndexFromTop": 4, "hitsRequired": 1 },
+          { "type": "ice", "column": 3, "cardIndexFromTop": 4, "hitsRequired": 2 },
+          { "type": "lock", "column": 4, "cardIndexFromTop": 4, "hitsRequired": 1 },
+          { "type": "ice", "column": 4, "cardIndexFromTop": 5, "hitsRequired": 2 },
+          { "type": "lock", "column": 5, "cardIndexFromTop": 5, "hitsRequired": 1 },
+          { "type": "vine", "column": 5, "cardIndexFromTop": 6, "hitsRequired": 1 },
+          { "type": "ice", "column": 6, "cardIndexFromTop": 6, "hitsRequired": 2 },
+          { "type": "lock", "column": 6, "cardIndexFromTop": 7, "hitsRequired": 1 }
+        ]
+      },
+      "parMoves": 132,
+      "parScore": 5200,
+      "starThresholds": {
+        "oneStar": 3800,
+        "twoStar": 5200,
+        "threeStar": 6700
+      },
+      "coinRewards": {
+        "base": 600,
+        "perStarBonus": 100,
+        "streakBonusCap": 300,
+        "firstClearBonus": 400
+      },
+      "unlockReward": {
+        "type": "card_back",
+        "id": "storybook_crown_gilded",
+        "label": "Gilded Storybook Crown Card Back"
+      },
+      "scene": {
+        "themeId": "storybook_crown",
+        "backdrop": "Grand illuminated cathedral of living golden pages overlooking all five realms",
+        "palette": ["#241838", "#f4ca64", "#fbf5e6", "#6b478f"]
+      },
+      "tip": "The ultimate multi-lock deep-tableau trial: combine your Upgrade Shop charms, Streaks, and clean column clears."
+    }
+  ]
+}
