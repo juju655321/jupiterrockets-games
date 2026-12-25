@@ -38,6 +38,8 @@
       bestStreak: 0,
       prefs: {
         soundEnabled: true,
+        musicEnabled: true,
+        musicVolume: 0.35,
         reducedMotion: false,
         highContrast: false
       }

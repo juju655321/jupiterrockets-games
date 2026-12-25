@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <audio id="bg-music" src="assets/audio/suit-and-summit-theme.mp3" loop preload="auto" aria-hidden="true"></audio>
   <!-- Dynamic 4K Wonder Backdrop -->
   <div id="wonder-backdrop" class="wonder-backdrop" aria-hidden="true">
     <div id="wonder-bg-image" class="wonder-bg-image"></div>
@@ -94,6 +95,7 @@
       </div>
 
       <div class="top-right">
+        <button id="btn-music-toggle" class="btn btn-sm btn-ghost music-pill" type="button" aria-pressed="true" title="Toggle background music">♪ Music On</button>
         <button id="btn-game-training" class="btn btn-sm btn-ghost" type="button">Training</button>
         <button id="btn-game-collection" class="btn btn-sm btn-ghost" type="button">Collection</button>
         <button id="btn-game-rules" class="btn btn-sm btn-ghost" type="button">Rules</button>
@@ -261,6 +263,14 @@
         <label class="toggle-row">
           <span>Sound Effects</span>
           <input id="pref-sound" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Background Music</span>
+          <input id="pref-music" type="checkbox" checked />
+        </label>
+        <label class="toggle-row slider-row">
+          <span>Music Volume <strong id="pref-music-volume-label">35%</strong></span>
+          <input id="pref-music-volume" type="range" min="0" max="100" step="1" value="35" aria-label="Music volume" />
         </label>
         <label class="toggle-row">
           <span>Reduced Motion</span>

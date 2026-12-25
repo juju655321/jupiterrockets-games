@@ -97,6 +97,82 @@
     tone(330, 0.28, 'sine', 0.06, 0.18, 262);
   }
 
+
+  /* Background soundtrack (HTML5 <audio>, seamless loop, starts on first user gesture) */
+  var musicEl = null;
+  var musicEnabled = true;
+  var musicVolume = 0.35;
+  var musicStarted = false;
+  var gestureBound = false;
+
+  function getMusicEl() {
+    if (!musicEl && typeof document !== 'undefined') {
+      musicEl = document.getElementById('bg-music');
+      if (musicEl) {
+        musicEl.loop = true;
+        musicEl.volume = musicVolume;
+      }
+    }
+    return musicEl;
+  }
+
+  function tryPlayMusic() {
+    var el = getMusicEl();
+    if (!el || !musicEnabled) return;
+    try {
+      el.loop = true;
+      el.volume = musicVolume;
+      var p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () { musicStarted = true; }).catch(function () { /* autoplay blocked; wait for gesture */ });
+      } else {
+        musicStarted = true;
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function onFirstGesture() {
+    if (!musicEnabled) return;
+    tryPlayMusic();
+  }
+
+  function bindMusicGesture() {
+    if (gestureBound || typeof document === 'undefined') return;
+    gestureBound = true;
+    ['pointerdown', 'click', 'touchstart', 'keydown'].forEach(function (evt) {
+      document.addEventListener(evt, onFirstGesture, { capture: true, passive: true });
+    });
+  }
+
+  function setMusicEnabled(val) {
+    musicEnabled = !!val;
+    var el = getMusicEl();
+    if (!el) return;
+    if (musicEnabled) {
+      tryPlayMusic();
+    } else {
+      try { el.pause(); } catch (e) {}
+    }
+  }
+
+  function setMusicVolume(v) {
+    var n = Number(v);
+    if (!isFinite(n)) n = 0.35;
+    musicVolume = Math.max(0, Math.min(1, n));
+    var el = getMusicEl();
+    if (el) el.volume = musicVolume;
+  }
+
+  function initMusic() {
+    getMusicEl();
+    bindMusicGesture();
+  }
+
+  function isMusicPlaying() {
+    var el = getMusicEl();
+    return !!(el && !el.paused);
+  }
+
   var api = {
     setEnabled: setEnabled,
     playDeal: playDeal,
@@ -107,7 +183,12 @@
     playCompass: playCompass,
     playUndo: playUndo,
     playWin: playWin,
-    playLoss: playLoss
+    playLoss: playLoss,
+    initMusic: initMusic,
+    setMusicEnabled: setMusicEnabled,
+    setMusicVolume: setMusicVolume,
+    isMusicPlaying: isMusicPlaying,
+    tryPlayMusic: tryPlayMusic
   };
 
   if (typeof module !== 'undefined' && module.exports) {

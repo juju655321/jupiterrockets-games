@@ -1365,3 +1365,16 @@ body.reduced-motion *::after {
     gap: 10px;
   }
 }
+
+/* Background music controls */
+#bg-music { display: none; }
+.music-pill.music-off { opacity: 0.7; }
+.music-pill[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+.slider-row input[type="range"] {
+  width: 150px;
+  accent-color: var(--gold);
+  min-height: 32px;
+}

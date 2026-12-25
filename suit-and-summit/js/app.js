@@ -43,6 +43,19 @@
     $('pref-sound').checked = prefs.soundEnabled !== false;
     $('pref-reduced-motion').checked = !!prefs.reducedMotion;
     $('pref-high-contrast').checked = !!prefs.highContrast;
+    var musicOn = prefs.musicEnabled !== false;
+    var vol = typeof prefs.musicVolume === 'number' ? prefs.musicVolume : 0.35;
+    AudioFX.setMusicVolume(vol);
+    AudioFX.setMusicEnabled(musicOn);
+    if ($('pref-music')) $('pref-music').checked = musicOn;
+    if ($('pref-music-volume')) $('pref-music-volume').value = String(Math.round(vol * 100));
+    if ($('pref-music-volume-label')) $('pref-music-volume-label').textContent = Math.round(vol * 100) + '%';
+    var pill = $('btn-music-toggle');
+    if (pill) {
+      pill.textContent = musicOn ? '♪ Music On' : '♪ Music Off';
+      pill.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+      pill.classList.toggle('music-off', !musicOn);
+    }
   }
 
   function applyWonderBackdrop(wonderId, showImage) {
@@ -1034,6 +1047,33 @@
     });
 
     // Settings toggles
+    if ($('btn-music-toggle')) {
+      $('btn-music-toggle').addEventListener('click', function () {
+        var prefs = getCurrentProfile().prefs;
+        prefs.musicEnabled = prefs.musicEnabled === false;
+        applyPreferences();
+        if (prefs.musicEnabled) AudioFX.tryPlayMusic();
+        persistStore();
+      });
+    }
+    if ($('pref-music')) {
+      $('pref-music').addEventListener('change', function (e) {
+        getCurrentProfile().prefs.musicEnabled = e.target.checked;
+        applyPreferences();
+        if (e.target.checked) AudioFX.tryPlayMusic();
+        persistStore();
+      });
+    }
+    if ($('pref-music-volume')) {
+      $('pref-music-volume').addEventListener('input', function (e) {
+        var v = Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0)) / 100;
+        getCurrentProfile().prefs.musicVolume = v;
+        AudioFX.setMusicVolume(v);
+        $('pref-music-volume-label').textContent = Math.round(v * 100) + '%';
+        persistStore();
+      });
+    }
+
     $('pref-sound').addEventListener('change', function (e) {
       getCurrentProfile().prefs.soundEnabled = e.target.checked;
       applyPreferences();
@@ -1131,6 +1171,7 @@
     isDevMode: function () { return devModeActive; }
   };
 
+  AudioFX.initMusic();
   applyPreferences();
   bindEvents();
   initKeyboard();
