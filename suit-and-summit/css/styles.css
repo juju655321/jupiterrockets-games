@@ -573,7 +573,7 @@ body.reduced-motion *::after {
 .tableau-col {
   position: relative;
   width: var(--card-w);
-  height: calc(var(--card-h) + (var(--fan-offset) * 3) + 8px);
+  height: calc(var(--card-h) + (var(--fan-offset) * 5) + 8px);
   border-radius: 12px;
 }
 
@@ -1377,4 +1377,40 @@ body.reduced-motion *::after {
   width: 150px;
   accent-color: var(--gold);
   min-height: 32px;
+}
+
+/* Four compass trails + 6x6 fanned tableau */
+:root {
+  --card-w: clamp(58px, min(8.4vw, 9.6vh), 104px);
+  --fan-offset: clamp(13px, 2.5vh, 26px);
+}
+.trails-pair { gap: clamp(6px, 1.4vw, 22px); }
+.trails-dock { gap: clamp(8px, 1.6vw, 16px); padding: 10px 14px 14px; }
+.table-area { gap: 10px; }
+.slot-label { white-space: nowrap; }
+
+@media (max-width: 960px) {
+  :root {
+    --card-w: clamp(56px, min(9.5vw, 8.6vh), 92px);
+    --fan-offset: clamp(12px, 2.3vh, 22px);
+  }
+  .trails-dock { flex-wrap: wrap; justify-content: center; }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --card-w: clamp(46px, 13.2vw, 64px);
+    --fan-offset: clamp(11px, 2.1vh, 18px);
+  }
+  .slot-label { font-size: 0.6rem; letter-spacing: 0.08em; }
+  .trail-active-tag { font-size: 0.55rem; padding: 1px 6px; }
+  .action-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .btn-action { padding: 6px 4px; font-size: 0.74rem; }
+}
+
+@media (max-height: 700px) {
+  :root {
+    --fan-offset: clamp(10px, 2.1vh, 18px);
+  }
+  .game-screen { padding-top: 6px; gap: 6px; }
 }

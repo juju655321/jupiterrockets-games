@@ -28,7 +28,7 @@
         </div>
         <p class="brand-eyebrow">SUIT &amp; SUMMIT</p>
         <h1 class="home-title">Find your own summit.</h1>
-        <p class="home-subtitle">Two trails. Seven Wonders. Play at your own pace · No real-money purchases</p>
+        <p class="home-subtitle">Four compass trails. Seven Wonders. Play at your own pace · No real-money purchases</p>
       </header>
 
       <section class="profiles-section" aria-labelledby="profiles-heading">
@@ -82,7 +82,7 @@
         </div>
         <div class="stat-pill">
           <span class="stat-label">Cards</span>
-          <span id="hud-cards-left" class="stat-val">24</span>
+          <span id="hud-cards-left" class="stat-val">36</span>
         </div>
         <div class="stat-pill stat-pill-wide">
           <span class="stat-label">Points</span>
@@ -106,7 +106,7 @@
 
     <!-- Status / Hint / Compass Banner -->
     <div id="status-banner" class="status-banner" role="status" aria-live="polite">
-      <span id="status-text">Select West or East trail, then tap or drag any exposed card ±1 in rank.</span>
+      <span id="status-text">Select a trail — North, East, South, or West — then tap or drag any exposed card ±1 in rank.</span>
     </div>
 
     <!-- Interactive Training Banner -->
@@ -128,31 +128,44 @@
       <!-- 6x4 Fanned Tableau -->
       <div id="tableau" class="tableau" role="region" aria-label="Six Card Columns"></div>
 
-      <!-- Lower Row: Stock + West/East Trails + Controls -->
+      <!-- Lower Row: Stock + North/East/South/West Trails + Controls -->
       <div class="trails-dock">
         <!-- Stock Pile -->
         <div class="dock-slot stock-slot">
           <span class="slot-label">STOCK</span>
           <button id="stock-pile" class="pile-btn stock-pile" type="button" aria-label="Draw from Stock Pile">
             <div id="stock-card-visual" class="pile-card-wrap"></div>
-            <span id="stock-count-badge" class="pile-badge">14</span>
+            <span id="stock-count-badge" class="pile-badge">12</span>
           </button>
         </div>
 
-        <!-- West & East Trails -->
-        <div class="trails-pair">
+        <!-- Four Compass Trails -->
+        <div class="trails-pair" role="group" aria-label="Four compass trails">
           <div class="dock-slot trail-slot">
-            <span class="slot-label">WEST TRAIL</span>
-            <button id="trail-west" class="pile-btn trail-pile selected" data-trail="west" type="button" aria-label="West Trail">
-              <div id="trail-west-card" class="pile-card-wrap"></div>
+            <span class="slot-label">NORTH TRAIL</span>
+            <button id="trail-north" class="pile-btn trail-pile" data-trail="north" type="button" aria-label="NORTH Trail">
+              <div id="trail-north-card" class="pile-card-wrap"></div>
               <span class="trail-active-tag">ACTIVE</span>
             </button>
           </div>
-
           <div class="dock-slot trail-slot">
             <span class="slot-label">EAST TRAIL</span>
-            <button id="trail-east" class="pile-btn trail-pile" data-trail="east" type="button" aria-label="East Trail">
+            <button id="trail-east" class="pile-btn trail-pile" data-trail="east" type="button" aria-label="EAST Trail">
               <div id="trail-east-card" class="pile-card-wrap"></div>
+              <span class="trail-active-tag">ACTIVE</span>
+            </button>
+          </div>
+          <div class="dock-slot trail-slot">
+            <span class="slot-label">SOUTH TRAIL</span>
+            <button id="trail-south" class="pile-btn trail-pile" data-trail="south" type="button" aria-label="SOUTH Trail">
+              <div id="trail-south-card" class="pile-card-wrap"></div>
+              <span class="trail-active-tag">ACTIVE</span>
+            </button>
+          </div>
+          <div class="dock-slot trail-slot">
+            <span class="slot-label">WEST TRAIL</span>
+            <button id="trail-west" class="pile-btn trail-pile selected" data-trail="west" type="button" aria-label="WEST Trail">
+              <div id="trail-west-card" class="pile-card-wrap"></div>
               <span class="trail-active-tag">ACTIVE</span>
             </button>
           </div>
@@ -238,15 +251,15 @@
         <button class="btn btn-ghost btn-close-modal" data-close="modal-rules" type="button" aria-label="Close">✕</button>
       </div>
       <div class="rules-body">
-        <div class="rule-item"><strong>1. Goal:</strong> Clear all 24 tableau cards across the 6 fanned columns onto the <strong>West</strong> and <strong>East</strong> trails. Every deal is guaranteed solvable!</div>
+        <div class="rule-item"><strong>1. Goal:</strong> Clear all 36 tableau cards across the 6 fanned columns (6 cards each) onto the four compass trails: <strong>North</strong>, <strong>East</strong>, <strong>South</strong>, and <strong>West</strong>. Every deal is guaranteed solvable!</div>
         <div class="rule-item"><strong>2. Matching (±1 &amp; A–K Wrap):</strong> Play any exposed bottom card whose rank is <strong>1 higher or 1 lower</strong> than a trail's top card. Aces and Kings wrap around (A ↔ K).</div>
         <div class="rule-item"><strong>3. Suit Bonus &amp; Streaks:</strong> Suit never blocks a move, but matching the trail's suit awards a <strong>+5 Suit Bonus</strong>. Chaining board cards builds your streak: <code>10 + min(streak−1, 8)×2 + suit bonus</code>.</div>
-        <div class="rule-item"><strong>4. Stock &amp; Compass:</strong> Draw from the 14-card Stock pile onto your active trail anytime (resets streak). Stuck? Use a <strong>Compass</strong> wild card to match any exposed card. Earn +1 Compass every 30 cards cleared or acquire one for 120 pts.</div>
+        <div class="rule-item"><strong>4. Stock &amp; Compass:</strong> Draw from the 12-card Stock pile onto your active trail anytime (resets streak). Stuck? Use a <strong>Compass</strong> wild card to match any exposed card. Earn +1 Compass every 30 cards cleared or acquire one for 120 pts.</div>
         <div class="rule-item"><strong>5. Winning &amp; Progression:</strong> Clearing the board pays <code>100 + Round Score + (Stock Left × 5)</code> points and unlocks the next Wonder in sequence. Earn points to unlock all 8 card decks!</div>
-        <div class="rule-item"><strong>6. Controls:</strong> Tap or drag-and-drop cards with mouse or iPad touch. Keyboard: <code>1–6</code> play column, <code>W/E</code> switch trail, <code>Space</code> draw Stock, <code>C</code> Compass, <code>H</code> Hint, <code>U</code> Undo. PS5 / 8BitDo controllers also supported.</div>
+        <div class="rule-item"><strong>6. Controls:</strong> Tap or drag-and-drop cards with mouse or iPad touch. Keyboard: <code>1–6</code> play column, <code>N/E/S/W</code> select a trail, <code>Space</code> draw Stock, <code>C</code> Compass, <code>H</code> Hint, <code>U</code> Undo. PS5 / 8BitDo controllers also supported.</div>
       </div>
       <div class="modal-footer">
-        <button id="btn-rules-start-training" class="btn btn-primary" type="button">Launch Interactive Training</button>
+        <button id="btn-rules-start-training" class="btn btn-primary" type="button">Start Interactive Training</button>
         <button class="btn btn-secondary btn-close-modal" data-close="modal-rules" type="button">Got It</button>
       </div>
     </div>
@@ -312,7 +325,7 @@
         <h2 id="confirm-end-title" class="modal-title">End Round Early?</h2>
         <button class="btn btn-ghost btn-close-modal" data-close="modal-confirm-end" type="button" aria-label="Close">✕</button>
       </div>
-      <p class="modal-copy">Ending a round before clearing all 24 cards awards <strong>0 points</strong>. Are you sure you want to finish this round?</p>
+      <p class="modal-copy">Ending a round before clearing all 36 cards awards <strong>0 points</strong>. Are you sure you want to finish this round?</p>
       <div class="modal-footer">
         <button id="btn-confirm-end-yes" class="btn btn-danger" type="button">End Round</button>
         <button class="btn btn-secondary btn-close-modal" data-close="modal-confirm-end" type="button">Keep Playing</button>

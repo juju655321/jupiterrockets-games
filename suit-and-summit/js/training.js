@@ -9,21 +9,28 @@
 
   function createTrainingDeal() {
     return {
-      westAnchor: c(5, 'C', true),
+      anchors: {
+        north: c(4, 'C', true),
+        east: c(1, 'H', true),
+        south: c(8, 'C', true),
+        west: c(5, 'C', true)
+      },
+      northAnchor: c(4, 'C', true),
       eastAnchor: c(1, 'H', true),
+      southAnchor: c(8, 'C', true),
+      westAnchor: c(5, 'C', true),
       columns: [
-        [c(3, 'S', false), c(4, 'D', false), c(7, 'C', false), c(6, 'C', true)],
-        [c(8, 'S', false), c(9, 'D', false), c(11, 'S', false), c(13, 'D', true)],
-        [c(10, 'C', false), c(4, 'H', false), c(5, 'D', false), c(12, 'D', true)],
-        [c(6, 'H', false), c(2, 'C', false), c(3, 'D', false), c(9, 'S', true)],
-        [c(7, 'D', false), c(12, 'S', false), c(11, 'H', false), c(2, 'S', true)],
-        [c(13, 'S', false), c(10, 'H', false), c(1, 'C', false), c(8, 'H', true)]
+        [c(1, 'S', false), c(5, 'S', false), c(3, 'S', false), c(4, 'D', false), c(7, 'C', false), c(6, 'C', true)],
+        [c(7, 'S', false), c(3, 'H', false), c(8, 'S', false), c(9, 'D', false), c(11, 'S', false), c(13, 'D', true)],
+        [c(13, 'H', false), c(11, 'C', false), c(10, 'C', false), c(4, 'H', false), c(5, 'D', false), c(12, 'D', true)],
+        [c(12, 'C', false), c(1, 'D', false), c(6, 'H', false), c(2, 'C', false), c(3, 'D', false), c(9, 'S', true)],
+        [c(6, 'D', false), c(10, 'D', false), c(7, 'D', false), c(12, 'S', false), c(11, 'H', false), c(2, 'S', true)],
+        [c(9, 'H', false), c(7, 'H', false), c(13, 'S', false), c(10, 'H', false), c(1, 'C', false), c(8, 'H', true)]
       ],
       stock: [
         c(2, 'D', false), c(3, 'C', false), c(4, 'S', false), c(5, 'H', false),
         c(6, 'S', false), c(8, 'D', false), c(9, 'C', false), c(10, 'S', false),
-        c(11, 'D', false), c(12, 'H', false), c(13, 'C', false), c(2, 'H', false),
-        c(9, 'H', false), c(7, 'H', false)
+        c(11, 'D', false), c(12, 'H', false), c(13, 'C', false), c(2, 'H', false)
       ],
       solutionMoves: []
     };
@@ -60,7 +67,7 @@
       id: 'drag-east',
       stepNum: 3,
       title: 'Drag-and-Drop & Gold Glow',
-      instruction: 'Drag Q♦ from Column 3 directly onto the East Trail (K♦). Valid trails glow gold and invalid trails glow red as you drag. (You can also tap if you prefer!)',
+      instruction: 'Drag Q♦ from Column 3 directly onto the East Trail (K♦). All four trails — North, East, South, and West — glow gold when valid and red when invalid as you drag. (You can also tap if you prefer!)',
       highlightCol: 2,
       highlightTrail: 'east',
       pointerFrom: { type: 'col', colIdx: 2 },
@@ -73,7 +80,7 @@
       id: 'draw-stock',
       stepNum: 4,
       title: 'Draw from the Stock Pile',
-      instruction: 'Tap the Stock pile to deal a fresh card onto your active trail. Drawing resets your streak, so clear board chains first whenever possible.',
+      instruction: 'Tap the Stock pile to deal a fresh card onto whichever of the four trails (North, East, South, West) is active. Drawing resets your streak, so clear board chains first whenever possible.',
       highlightElement: '#stock-pile',
       pointerFrom: { type: 'selector', selector: '#stock-pile' },
       pointerTo: { type: 'selector', selector: '#stock-pile' },

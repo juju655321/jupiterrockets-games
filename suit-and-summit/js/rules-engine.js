@@ -59,59 +59,66 @@
     return a;
   }
 
+  var TRAIL_KEYS = ['north', 'east', 'south', 'west'];
+  var TRAIL_NAMES = { north: 'North', east: 'East', south: 'South', west: 'West' };
+  var TABLEAU_COLUMNS = 6;
+  var TABLEAU_ROWS = 6;
+  var TABLEAU_TOTAL = TABLEAU_COLUMNS * TABLEAU_ROWS; // 36
+  var STOCK_SIZE = 12;
+
+  function trailLabel(key) {
+    return TRAIL_NAMES[key] || key;
+  }
+
   /**
-   * Guaranteed-solvable 52-card deal generator:
-   * - 2 trail anchors (west, east)
-   * - 24 tableau cards in 6 columns x 4 cards arranged in valid peel order
-   * - 14 stock cards from remaining 26 cards (12 reserve)
+   * Guaranteed-solvable 52-card deal generator (all 52 cards in play):
+   * - 4 trail anchors (north, east, south, west)
+   * - 36 tableau cards in 6 columns x 6 cards arranged in valid peel order
+   * - 12 stock cards (the entire remainder)
    */
   function createGuaranteedDeal(rng) {
     var rand = rng || Math.random;
 
-    for (var attempt = 0; attempt < 200; attempt++) {
+    for (var attempt = 0; attempt < 400; attempt++) {
       var pool = shuffle(createStandardDeck(), rand);
-      var westAnchor = pool.pop();
-      var eastAnchor = pool.pop();
-      westAnchor.faceUp = true;
-      eastAnchor.faceUp = true;
+      var anchors = {};
+      var heads = {};
+      for (var a = 0; a < TRAIL_KEYS.length; a++) {
+        var anchor = pool.pop();
+        anchor.faceUp = true;
+        anchors[TRAIL_KEYS[a]] = anchor;
+        heads[TRAIL_KEYS[a]] = anchor.rank;
+      }
 
-      var westHead = westAnchor.rank;
-      var eastHead = eastAnchor.rank;
       var solutionSeq = [];
       var solutionTrails = [];
-
       var ok = true;
-      for (var step = 0; step < 24; step++) {
+      for (var step = 0; step < TABLEAU_TOTAL; step++) {
         var candidates = [];
         for (var i = 0; i < pool.length; i++) {
-          var c = pool[i];
-          var wOk = isLegalRankMatch(c.rank, westHead);
-          var eOk = isLegalRankMatch(c.rank, eastHead);
-          if (wOk) candidates.push({ idx: i, trail: 'west' });
-          if (eOk) candidates.push({ idx: i, trail: 'east' });
+          for (var t = 0; t < TRAIL_KEYS.length; t++) {
+            if (isLegalRankMatch(pool[i].rank, heads[TRAIL_KEYS[t]])) {
+              candidates.push({ idx: i, trail: TRAIL_KEYS[t] });
+            }
+          }
         }
-        if (candidates.length === 0) {
-          ok = false;
-          break;
-        }
+        if (candidates.length === 0) { ok = false; break; }
         var pick = candidates[Math.floor(rand() * candidates.length)];
         var chosen = pool.splice(pick.idx, 1)[0];
         solutionSeq.push(chosen);
         solutionTrails.push(pick.trail);
-        if (pick.trail === 'west') westHead = chosen.rank;
-        else eastHead = chosen.rank;
+        heads[pick.trail] = chosen.rank;
       }
+      if (!ok || pool.length !== STOCK_SIZE) continue;
 
-      if (!ok) continue;
-
-      // Distribute solutionSeq[0..23] into 6 columns of 4 from bottom (row 3) up to top (row 0)
-      // so solutionSeq[i] is ALWAYS exposed when step i is reached.
+      // Distribute solutionSeq into 6 columns of 6 from the bottom (row 5) upward,
+      // so solutionSeq[i] is always exposed when step i is reached.
       var colSlots = [[], [], [], [], [], []];
       var solutionCols = [];
-      for (var k = 0; k < 24; k++) {
+      for (var k = 0; k < TABLEAU_TOTAL; k++) {
         var availCols = [];
-        for (var col = 0; col < 6; col++) {
-          if (colSlots[col].length < 4) availCols.push(col);
+        for (var col = 0; col < TABLEAU_COLUMNS; col++) {
+          if (colSlots[col].length < TABLEAU_ROWS) availCols.push(col);
         }
         var chosenCol = availCols[Math.floor(rand() * availCols.length)];
         colSlots[chosenCol].unshift(solutionSeq[k]);
@@ -121,25 +128,33 @@
       var columns = colSlots.map(function (colCards) {
         return colCards.map(function (card, rowIdx) {
           var copy = cloneCard(card);
-          copy.faceUp = (rowIdx === 3);
+          copy.faceUp = (rowIdx === colCards.length - 1);
           return copy;
         });
       });
 
-      var stock = pool.slice(0, 14).map(function (c) {
+      var stock = pool.map(function (c) {
         var copy = cloneCard(c);
         copy.faceUp = false;
         return copy;
       });
 
       var solutionMoves = [];
-      for (var m = 0; m < 24; m++) {
+      for (var m = 0; m < TABLEAU_TOTAL; m++) {
         solutionMoves.push({ colIdx: solutionCols[m], trailKey: solutionTrails[m], cardId: solutionSeq[m].id });
       }
 
       return {
-        westAnchor: cloneCard(westAnchor),
-        eastAnchor: cloneCard(eastAnchor),
+        anchors: {
+          north: cloneCard(anchors.north),
+          east: cloneCard(anchors.east),
+          south: cloneCard(anchors.south),
+          west: cloneCard(anchors.west)
+        },
+        northAnchor: cloneCard(anchors.north),
+        eastAnchor: cloneCard(anchors.east),
+        southAnchor: cloneCard(anchors.south),
+        westAnchor: cloneCard(anchors.west),
         columns: columns,
         stock: stock,
         solutionMoves: solutionMoves
@@ -152,12 +167,18 @@
   function createGameState(opts) {
     var options = opts || {};
     var deal = options.deal || createGuaranteedDeal(options.rng);
+    function anchorFor(key) {
+      if (deal.anchors && deal.anchors[key]) return deal.anchors[key];
+      return deal[key + 'Anchor'];
+    }
     return {
       wonderId: options.wonderId || 'great-wall',
       isTraining: !!options.isTraining,
       trails: {
-        west: [cloneCard(deal.westAnchor)],
-        east: [cloneCard(deal.eastAnchor)]
+        north: [cloneCard(anchorFor('north'))],
+        east: [cloneCard(anchorFor('east'))],
+        south: [cloneCard(anchorFor('south'))],
+        west: [cloneCard(anchorFor('west'))]
       },
       selectedTrail: 'west',
       columns: deal.columns.map(function (col) {
@@ -183,8 +204,10 @@
   function takeSnapshot(state) {
     return {
       trails: {
-        west: state.trails.west.map(cloneCard),
-        east: state.trails.east.map(cloneCard)
+        north: state.trails.north.map(cloneCard),
+        east: state.trails.east.map(cloneCard),
+        south: state.trails.south.map(cloneCard),
+        west: state.trails.west.map(cloneCard)
       },
       selectedTrail: state.selectedTrail,
       columns: state.columns.map(function (col) { return col.map(cloneCard); }),
@@ -233,7 +256,7 @@
   function getLegalMoves(state) {
     var moves = [];
     if (state.status !== 'playing') return moves;
-    var trailKeys = ['west', 'east'];
+    var trailKeys = TRAIL_KEYS;
     for (var col = 0; col < state.columns.length; col++) {
       var card = getExposedCard(state, col);
       if (!card) continue;
@@ -274,7 +297,6 @@
       return { ok: false, reason: 'Round is already over.' };
     }
     var targetTrail = trailKey || state.selectedTrail;
-    var otherTrail = targetTrail === 'west' ? 'east' : 'west';
     var card = getExposedCard(state, colIdx);
     var top = getTrailTop(state, targetTrail);
     if (!card || !top) {
@@ -285,13 +307,26 @@
     if (state.compassArmed && state.compasses > 0) {
       usedCompass = true;
     } else if (!isLegalRankMatch(card.rank, top.rank)) {
-      var otherValid = canPlayCardOnTrail(state, colIdx, otherTrail, true);
+      var otherValidTrails = [];
+      for (var ot = 0; ot < TRAIL_KEYS.length; ot++) {
+        if (TRAIL_KEYS[ot] !== targetTrail && canPlayCardOnTrail(state, colIdx, TRAIL_KEYS[ot], true)) {
+          otherValidTrails.push(TRAIL_KEYS[ot]);
+        }
+      }
+      var otherValid = otherValidTrails.length > 0;
+      var reason;
+      if (!otherValid) {
+        reason = "That card doesn't match any trail.";
+      } else if (otherValidTrails.length === 1) {
+        reason = "That card doesn't match that trail. Try the " + trailLabel(otherValidTrails[0]) + " trail.";
+      } else {
+        reason = "That card doesn't match that trail. Try the " + otherValidTrails.map(trailLabel).join(" or ") + " trail.";
+      }
       return {
         ok: false,
         otherTrailValid: otherValid,
-        reason: otherValid
-          ? "That card doesn't match that trail. Try the other trail."
-          : "That card doesn't match either trail."
+        otherValidTrails: otherValidTrails,
+        reason: reason
       };
     }
 
@@ -444,30 +479,22 @@
 
     var MAX_DEPTH = 4;
 
-    function search(cols, wTop, eTop, streak, depth) {
+    function search(cols, tops, streak, depth) {
       if (depth >= MAX_DEPTH) return { chain: 0, pts: 0, depthBonus: 0 };
       var best = { chain: 0, pts: 0, depthBonus: 0 };
       for (var c = 0; c < cols.length; c++) {
         var len = cols[c].length;
         if (len === 0) continue;
         var card = cols[c][len - 1];
-        var targets = [
-          { key: 'west', top: wTop },
-          { key: 'east', top: eTop }
-        ];
-        for (var t = 0; t < 2; t++) {
-          if (!isLegalRankMatch(card.rank, targets[t].top.rank)) continue;
-          var sameSuit = card.suit === targets[t].top.suit;
-          var nextStreak = streak + 1;
-          var pts = calculateMoveScore(nextStreak, sameSuit);
+        for (var t = 0; t < TRAIL_KEYS.length; t++) {
+          var tk = TRAIL_KEYS[t];
+          if (!isLegalRankMatch(card.rank, tops[tk].rank)) continue;
+          var sameSuit = card.suit === tops[tk].suit;
+          var pts = calculateMoveScore(streak + 1, sameSuit);
           var popped = cols[c].pop();
-          var sub = search(
-            cols,
-            targets[t].key === 'west' ? card : wTop,
-            targets[t].key === 'east' ? card : eTop,
-            nextStreak,
-            depth + 1
-          );
+          var nextTops = {};
+          for (var q = 0; q < TRAIL_KEYS.length; q++) nextTops[TRAIL_KEYS[q]] = TRAIL_KEYS[q] === tk ? card : tops[TRAIL_KEYS[q]];
+          var sub = search(cols, nextTops, streak + 1, depth + 1);
           cols[c].push(popped);
 
           var totalChain = 1 + sub.chain;
@@ -475,9 +502,7 @@
           var totalDepthBonus = len + sub.depthBonus;
           var scoreA = totalChain * 1000 + totalPts * 10 + totalDepthBonus;
           var scoreB = best.chain * 1000 + best.pts * 10 + best.depthBonus;
-          if (scoreA > scoreB) {
-            best = { chain: totalChain, pts: totalPts, depthBonus: totalDepthBonus };
-          }
+          if (scoreA > scoreB) best = { chain: totalChain, pts: totalPts, depthBonus: totalDepthBonus };
         }
       }
       return best;
@@ -486,23 +511,18 @@
     var bestMove = null;
     var bestMetric = -1;
     var bestChain = 1;
-
     var colsCopy = state.columns.map(function (col) { return col.slice(); });
-    var wTop = getTrailTop(state, 'west');
-    var eTop = getTrailTop(state, 'east');
+    var topsNow = {};
+    for (var tt = 0; tt < TRAIL_KEYS.length; tt++) topsNow[TRAIL_KEYS[tt]] = getTrailTop(state, TRAIL_KEYS[tt]);
 
     for (var m = 0; m < directMoves.length; m++) {
       var mv = directMoves[m];
       var colDepth = colsCopy[mv.colIdx].length;
       var movePts = calculateMoveScore(state.streak + 1, mv.sameSuit);
       var popped = colsCopy[mv.colIdx].pop();
-      var sub = search(
-        colsCopy,
-        mv.trailKey === 'west' ? mv.card : wTop,
-        mv.trailKey === 'east' ? mv.card : eTop,
-        state.streak + 1,
-        1
-      );
+      var nt = {};
+      for (var qq = 0; qq < TRAIL_KEYS.length; qq++) nt[TRAIL_KEYS[qq]] = TRAIL_KEYS[qq] === mv.trailKey ? mv.card : topsNow[TRAIL_KEYS[qq]];
+      var sub = search(colsCopy, nt, state.streak + 1, 1);
       colsCopy[mv.colIdx].push(popped);
 
       var chainLen = 1 + sub.chain;
@@ -515,7 +535,7 @@
       }
     }
 
-    var trailLabel = bestMove.trailKey === 'west' ? 'West' : 'East';
+    var moveTrailLabel = trailLabel(bestMove.trailKey);
     var extras = [];
     if (bestChain > 1) extras.push('opens a ' + bestChain + '-card chain');
     if (bestMove.sameSuit) extras.push('+5 suit bonus');
@@ -532,12 +552,17 @@
       targetCard: bestMove.targetCard,
       sameSuit: bestMove.sameSuit,
       chainLength: bestChain,
-      reason: 'Play ' + formatCard(bestMove.card) + ' onto ' + trailLabel + ' ' + formatCard(bestMove.targetCard) + detail + '.'
+      reason: 'Play ' + formatCard(bestMove.card) + ' onto ' + moveTrailLabel + ' ' + formatCard(bestMove.targetCard) + detail + '.'
     };
   }
 
   var api = {
     SUITS: SUITS,
+    TRAIL_KEYS: TRAIL_KEYS,
+    TRAIL_NAMES: TRAIL_NAMES,
+    trailLabel: trailLabel,
+    TABLEAU_TOTAL: TABLEAU_TOTAL,
+    STOCK_SIZE: STOCK_SIZE,
     SUIT_SYMBOL: SUIT_SYMBOL,
     RANK_LABEL: RANK_LABEL,
     createStandardDeck: createStandardDeck,

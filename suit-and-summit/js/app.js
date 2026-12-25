@@ -19,6 +19,12 @@
   var renameTargetId = null;
   var gamepadFocusCol = 0;
   var dragState = null;
+  var TRAIL_KEYS = ['north', 'east', 'south', 'west'];
+  function trailName(k) { return Rules.trailLabel ? Rules.trailLabel(k) : k; }
+  function cycleTrail(dir) {
+    var i = TRAIL_KEYS.indexOf(gameState.selectedTrail);
+    gameState.selectedTrail = TRAIL_KEYS[(i + (dir || 1) + TRAIL_KEYS.length) % TRAIL_KEYS.length];
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -197,7 +203,7 @@
     if (trainingCtrl) {
       setStatus('Interactive Training active — follow the glowing guides and animated finger pointer.');
     } else {
-      setStatus('Select West or East trail, then tap or drag any exposed card ±1 in rank.');
+      setStatus('Select a trail — North, East, South, or West — then tap or drag any exposed card ±1 in rank.');
     }
   }
 
@@ -246,7 +252,7 @@
 
         if (dealAnimPending) {
           cardBtn.classList.add('deal-anim');
-          cardBtn.style.animationDelay = ((colIdx * 4 + rowIdx) * 24) + 'ms';
+          cardBtn.style.animationDelay = ((colIdx * 6 + rowIdx) * 18) + 'ms';
         }
 
         if (card.faceUp) {
@@ -291,20 +297,15 @@
     stockBtn.classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'stock'));
     stockBtn.classList.toggle('training-highlight', !!(step && step.highlightElement === '#stock-pile'));
 
-    // West & East Trails
-    var westTop = Rules.getTrailTop(gameState, 'west');
-    var eastTop = Rules.getTrailTop(gameState, 'east');
-    $('trail-west-card').innerHTML = westTop ? Decks.renderCardFaceSVG(westTop, deckId) : '';
-    $('trail-east-card').innerHTML = eastTop ? Decks.renderCardFaceSVG(eastTop, deckId) : '';
-    $('trail-west').setAttribute('aria-label', 'West Trail: ' + Rules.formatCard(westTop));
-    $('trail-east').setAttribute('aria-label', 'East Trail: ' + Rules.formatCard(eastTop));
-
-    $('trail-west').classList.toggle('selected', gameState.selectedTrail === 'west');
-    $('trail-east').classList.toggle('selected', gameState.selectedTrail === 'east');
-    $('trail-west').classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'play' && activeHint.trailKey === 'west'));
-    $('trail-east').classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'play' && activeHint.trailKey === 'east'));
-    $('trail-west').classList.toggle('training-highlight', !!(step && step.highlightTrail === 'west'));
-    $('trail-east').classList.toggle('training-highlight', !!(step && step.highlightTrail === 'east'));
+    // Four Compass Trails
+    TRAIL_KEYS.forEach(function (tk) {
+      var top = Rules.getTrailTop(gameState, tk);
+      $('trail-' + tk + '-card').innerHTML = top ? Decks.renderCardFaceSVG(top, deckId) : '';
+      $('trail-' + tk).setAttribute('aria-label', trailName(tk) + ' Trail: ' + Rules.formatCard(top));
+      $('trail-' + tk).classList.toggle('selected', gameState.selectedTrail === tk);
+      $('trail-' + tk).classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'play' && activeHint.trailKey === tk));
+      $('trail-' + tk).classList.toggle('training-highlight', !!(step && step.highlightTrail === tk));
+    });
 
     // Action Buttons
     $('compass-count').textContent = String(gameState.compasses);
@@ -391,7 +392,7 @@
 
   function hitTestTrail(x, y) {
     var pad = 18;
-    var trails = ['west', 'east'];
+    var trails = TRAIL_KEYS;
     for (var i = 0; i < trails.length; i++) {
       var el = $('trail-' + trails[i]);
       var rect = el.getBoundingClientRect();
@@ -404,7 +405,7 @@
 
   function updateTrailDropHighlights(colIdx, x, y) {
     var hovered = hitTestTrail(x, y);
-    ['west', 'east'].forEach(function (tk) {
+    TRAIL_KEYS.forEach(function (tk) {
       var el = $('trail-' + tk);
       var valid = Rules.canPlayCardOnTrail(gameState, colIdx, tk);
       el.classList.remove('drop-valid', 'drop-invalid');
@@ -417,7 +418,7 @@
   }
 
   function clearTrailDropHighlights() {
-    ['west', 'east'].forEach(function (tk) {
+    TRAIL_KEYS.forEach(function (tk) {
       $('trail-' + tk).classList.remove('drop-valid', 'drop-invalid');
     });
   }
@@ -446,7 +447,7 @@
 
     spawnScorePopup(trailKey, '+' + res.pointsEarned + (res.sameSuit ? ' Suit!' : '') + (res.streak >= 3 ? ' ×' + res.streak : ''));
 
-    var trailLabel = trailKey === 'west' ? 'West' : 'East';
+    var trailLabel = trailName(trailKey);
     var msg = 'Played ' + Rules.formatCard(res.card) + ' onto ' + trailLabel + ' (+' + res.pointsEarned + ' pts' + (res.sameSuit ? ', +5 suit match' : '') + ').';
     setStatus(msg);
 
@@ -471,7 +472,7 @@
     }
     activeHint = null;
     AudioFX.playStock();
-    var trailLabel = res.trailKey === 'west' ? 'West' : 'East';
+    var trailLabel = trailName(res.trailKey);
     setStatus('Drew ' + Rules.formatCard(res.card) + ' onto ' + trailLabel + ' Trail (streak reset).');
 
     if (trainingCtrl && trainingCtrl.isActive()) {
@@ -568,7 +569,7 @@
     var stockBonus = gameState.stock.length * 5;
     $('result-breakdown').innerHTML =
       '<div class="result-row">Round Score<strong>' + gameState.score + '</strong></div>' +
-      '<div class="result-row">Cards Cleared<strong>' + gameState.cardsCleared + ' / 24</strong></div>' +
+      '<div class="result-row">Cards Cleared<strong>' + gameState.cardsCleared + ' / 36</strong></div>' +
       '<div class="result-row">Stock Bonus (' + gameState.stock.length + '×5)<strong>+' + (isWin ? stockBonus : 0) + '</strong></div>' +
       '<div class="result-row">Total Payout<strong>+' + (isWin && !gameState.isTraining ? gameState.winPayout : 0) + ' pts</strong></div>';
 
@@ -848,6 +849,23 @@
   }
 
   /* ===================== MODALS ===================== */
+
+  var HOW_TO_PLAY_SEEN_KEY = 'suitSummit_seenHowToPlay_v1';
+
+  function markHowToPlaySeen() {
+    try { localStorage.setItem(HOW_TO_PLAY_SEEN_KEY, '1'); } catch (e) {}
+  }
+
+  function maybeShowFirstVisitHowToPlay() {
+    var seen = false;
+    try { seen = localStorage.getItem(HOW_TO_PLAY_SEEN_KEY) === '1'; } catch (e) { seen = false; }
+    if (seen) return;
+    openModal('modal-rules');
+    markHowToPlaySeen();
+    var gotIt = document.querySelector('#modal-rules .btn-close-modal[data-close="modal-rules"].btn-secondary');
+    if (gotIt) setTimeout(function () { try { gotIt.focus(); } catch (e) {} }, 30);
+  }
+
   function openModal(id) {
     $(id).classList.remove('hidden');
   }
@@ -885,12 +903,13 @@
         gamepadFocusCol = col;
         var btn = document.querySelector('.tableau-col[data-col="' + col + '"] .card-el.exposed');
         attemptPlayCard(col, gameState.selectedTrail, btn);
-      } else if (k === 'w') {
-        gameState.selectedTrail = 'west';
+      } else if (k === 'n' || k === 'e' || k === 's' || k === 'w') {
+        gameState.selectedTrail = ({ n: 'north', e: 'east', s: 'south', w: 'west' })[k];
         AudioFX.playSnap();
         renderGame();
-      } else if (k === 'e') {
-        gameState.selectedTrail = 'east';
+      } else if (k === 'tab') {
+        e.preventDefault();
+        cycleTrail(e.shiftKey ? -1 : 1);
         AudioFX.playSnap();
         renderGame();
       } else if (k === ' ') {
@@ -942,7 +961,7 @@
         }
         if (justPressed(1)) handleToggleCompass();
         if (justPressed(2)) {
-          gameState.selectedTrail = gameState.selectedTrail === 'west' ? 'east' : 'west';
+          cycleTrail(1);
           AudioFX.playSnap();
           renderGame();
         }
@@ -974,17 +993,13 @@
     $('btn-game-settings').addEventListener('click', function () { openModal('modal-settings'); });
     $('btn-game-dev').addEventListener('click', toggleDevMode);
 
-    $('trail-west').addEventListener('click', function () {
-      if (!gameState) return;
-      gameState.selectedTrail = 'west';
-      AudioFX.playSnap();
-      renderGame();
-    });
-    $('trail-east').addEventListener('click', function () {
-      if (!gameState) return;
-      gameState.selectedTrail = 'east';
-      AudioFX.playSnap();
-      renderGame();
+    TRAIL_KEYS.forEach(function (tk) {
+      $('trail-' + tk).addEventListener('click', function () {
+        if (!gameState) return;
+        gameState.selectedTrail = tk;
+        AudioFX.playSnap();
+        renderGame();
+      });
     });
 
     $('stock-pile').addEventListener('click', handleStockDraw);
@@ -1026,6 +1041,7 @@
     });
     $('btn-rules-start-training').addEventListener('click', function () {
       closeModal('modal-rules');
+      markHowToPlaySeen();
       startRound({ training: true });
     });
 
@@ -1111,6 +1127,7 @@
     document.querySelectorAll('.btn-close-modal').forEach(function (btn) {
       btn.addEventListener('click', function () {
         closeModal(btn.dataset.close);
+        if (btn.dataset.close === 'modal-rules') markHowToPlaySeen();
       });
     });
 
@@ -1141,7 +1158,7 @@
     $('btn-dev-win').addEventListener('click', function () {
       if (!gameState) startRound({});
       gameState.columns = [[], [], [], [], [], []];
-      gameState.cardsCleared = 24;
+      gameState.cardsCleared = 36;
       gameState.score = Math.max(gameState.score, 260);
       gameState.status = 'won';
       gameState.winPayout = Rules.calculateWinPayout(gameState.score, gameState.stock.length);
@@ -1177,4 +1194,5 @@
   initKeyboard();
   initGamepad();
   showScreen('home');
+  maybeShowFirstVisitHowToPlay();
 })();
