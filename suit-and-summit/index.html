@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Suit &amp; Summit — Seven Wonders Card Game</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230d261c'/%3E%3Cpolygon points='24,6 28,20 42,24 28,28 24,42 20,28 6,24 20,20' fill='%23e5ba70'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Dynamic 4K Wonder Backdrop -->
+  <div id="wonder-backdrop" class="wonder-backdrop" aria-hidden="true">
+    <div id="wonder-bg-image" class="wonder-bg-image"></div>
+    <div id="wonder-bg-vignette" class="wonder-bg-vignette"></div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <main id="home-screen" class="screen home-screen active" aria-label="Suit and Summit Home">
+    <div class="home-shell">
+      <header class="home-hero">
+        <div class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="#e5ba70" stroke-width="1.5" opacity="0.8"/>
+            <polygon points="24,5 28,20 43,24 28,28 24,43 20,28 5,24 20,20" fill="#e5ba70"/>
+            <circle cx="24" cy="24" r="4" fill="#0d261c"/>
+          </svg>
+        </div>
+        <p class="brand-eyebrow">SUIT &amp; SUMMIT</p>
+        <h1 class="home-title">Find your own summit.</h1>
+        <p class="home-subtitle">Two trails. Seven Wonders. Play at your own pace · No real-money purchases</p>
+      </header>
+
+      <section class="profiles-section" aria-labelledby="profiles-heading">
+        <div class="section-row">
+          <h2 id="profiles-heading" class="section-label">Choose Your Explorer Profile</h2>
+          <span id="dev-home-badge" class="dev-pill hidden">DEV SANDBOX</span>
+        </div>
+        <div id="profile-grid" class="profile-grid" role="list"></div>
+      </section>
+
+      <section class="home-actions" aria-label="Main Menu">
+        <button id="btn-play-summit" class="btn btn-primary btn-lg" type="button">
+          <span class="btn-icon">⛰</span>
+          <span id="btn-play-label">Climb Great Wall of China</span>
+        </button>
+        <div class="home-secondary-row">
+          <button id="btn-home-training" class="btn btn-secondary" type="button">Interactive Training</button>
+          <button id="btn-home-collection" class="btn btn-secondary" type="button">Collection &amp; Wonders</button>
+          <button id="btn-home-rules" class="btn btn-ghost" type="button">How to Play</button>
+          <button id="btn-home-settings" class="btn btn-ghost" type="button">Settings</button>
+          <button id="btn-home-dev" class="btn btn-ghost btn-dev" type="button" title="Developer / Testing Mode (Ctrl+Shift+D)">Dev</button>
+        </div>
+      </section>
+
+      <footer class="home-footer">
+        <span>100% Free &amp; Offline · Desktop, iPad Touch &amp; Gamepad Ready</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- GAMEPLAY SCREEN -->
+  <section id="game-screen" class="screen game-screen" aria-label="Suit and Summit Game Board">
+    <header class="top-bar">
+      <div class="top-left">
+        <button id="btn-back-home" class="btn btn-icon-text" type="button" aria-label="Return to Home">← Home</button>
+        <button id="btn-wonder-picker" class="wonder-chip" type="button" title="Switch unlocked Wonder">
+          <span id="hud-wonder-name" class="wonder-chip-name">Great Wall of China</span>
+          <span id="hud-wonder-country" class="wonder-chip-country">China</span>
+        </button>
+        <span id="hud-player-badge" class="player-chip">♠ Player 1</span>
+      </div>
+
+      <div class="top-stats" aria-live="polite">
+        <div class="stat-pill">
+          <span class="stat-label">Score</span>
+          <span id="hud-score" class="stat-val">0</span>
+        </div>
+        <div class="stat-pill" id="hud-streak-pill">
+          <span class="stat-label">Streak</span>
+          <span id="hud-streak" class="stat-val">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Cards</span>
+          <span id="hud-cards-left" class="stat-val">24</span>
+        </div>
+        <div class="stat-pill stat-pill-wide">
+          <span class="stat-label">Points</span>
+          <span id="hud-points" class="stat-val">0</span>
+        </div>
+        <div class="stat-pill stat-pill-wide" title="Clear 30 cards across completed rounds to earn a free Compass">
+          <span class="stat-label">Compass</span>
+          <span id="hud-compass-progress" class="stat-val">0/30</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button id="btn-game-training" class="btn btn-sm btn-ghost" type="button">Training</button>
+        <button id="btn-game-collection" class="btn btn-sm btn-ghost" type="button">Collection</button>
+        <button id="btn-game-rules" class="btn btn-sm btn-ghost" type="button">Rules</button>
+        <button id="btn-game-settings" class="btn btn-sm btn-ghost" type="button" aria-label="Settings">⚙</button>
+        <button id="btn-game-dev" class="btn btn-sm btn-ghost btn-dev" type="button">Dev</button>
+      </div>
+    </header>
+
+    <!-- Status / Hint / Compass Banner -->
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+      <span id="status-text">Select West or East trail, then tap or drag any exposed card ±1 in rank.</span>
+    </div>
+
+    <!-- Interactive Training Banner -->
+    <div id="training-banner" class="training-banner hidden" role="region" aria-label="Interactive Training">
+      <div class="training-header">
+        <span id="training-step-badge" class="training-step-badge">Step 1 of 6</span>
+        <strong id="training-title" class="training-title">Match ±1 &amp; Suit Bonus</strong>
+        <button id="btn-training-exit" class="btn btn-sm btn-ghost" type="button">Exit Training</button>
+      </div>
+      <p id="training-instruction" class="training-instruction"></p>
+      <div id="training-complete-actions" class="training-complete-actions hidden">
+        <button id="btn-training-keep-playing" class="btn btn-secondary btn-sm" type="button">Keep Playing Board</button>
+        <button id="btn-training-real-game" class="btn btn-primary btn-sm" type="button">Start Real Expedition</button>
+      </div>
+    </div>
+
+    <!-- Main Table Area -->
+    <div class="table-area">
+      <!-- 6x4 Fanned Tableau -->
+      <div id="tableau" class="tableau" role="region" aria-label="Six Card Columns"></div>
+
+      <!-- Lower Row: Stock + West/East Trails + Controls -->
+      <div class="trails-dock">
+        <!-- Stock Pile -->
+        <div class="dock-slot stock-slot">
+          <span class="slot-label">STOCK</span>
+          <button id="stock-pile" class="pile-btn stock-pile" type="button" aria-label="Draw from Stock Pile">
+            <div id="stock-card-visual" class="pile-card-wrap"></div>
+            <span id="stock-count-badge" class="pile-badge">14</span>
+          </button>
+        </div>
+
+        <!-- West & East Trails -->
+        <div class="trails-pair">
+          <div class="dock-slot trail-slot">
+            <span class="slot-label">WEST TRAIL</span>
+            <button id="trail-west" class="pile-btn trail-pile selected" data-trail="west" type="button" aria-label="West Trail">
+              <div id="trail-west-card" class="pile-card-wrap"></div>
+              <span class="trail-active-tag">ACTIVE</span>
+            </button>
+          </div>
+
+          <div class="dock-slot trail-slot">
+            <span class="slot-label">EAST TRAIL</span>
+            <button id="trail-east" class="pile-btn trail-pile" data-trail="east" type="button" aria-label="East Trail">
+              <div id="trail-east-card" class="pile-card-wrap"></div>
+              <span class="trail-active-tag">ACTIVE</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="action-controls" role="toolbar" aria-label="Game Controls">
+          <button id="btn-compass" class="btn btn-action btn-compass" type="button">
+            <span class="action-icon">🧭</span>
+            <span>Compass (<span id="compass-count">1</span>)</span>
+          </button>
+          <button id="btn-hint" class="btn btn-action btn-hint" type="button">
+            <span class="action-icon">💡</span>
+            <span>Hint</span>
+          </button>
+          <button id="btn-undo" class="btn btn-action btn-undo" type="button">
+            <span class="action-icon">↩</span>
+            <span>Undo (<span id="undo-count">3</span>)</span>
+          </button>
+          <button id="btn-end-round" class="btn btn-action btn-danger-soft" type="button">
+            <span>End Round</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Score Popups Layer -->
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+  </section>
+
+  <!-- Animated Finger Pointer for Interactive Training -->
+  <div id="training-pointer" class="training-pointer hidden" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="52" height="52">
+      <circle cx="24" cy="18" r="12" fill="rgba(229,186,112,0.3)" class="pointer-ripple"/>
+      <path d="M24 12 C24 8.5 29.5 8.5 29.5 12 L29.5 27 C31.5 25.5 35 26 35.5 29 C37.5 27.8 41 28.5 41.5 31.5 C43.5 30.8 46.5 32 46.5 35 L46.5 43 C46.5 51 40.5 56 32.5 56 L27 56 C21.5 56 17.5 52 15.5 46.5 L11.5 37 C10 33.8 14.2 31 16.8 33.5 L21 37.5 L21 12 Z" fill="#fff7e6" stroke="#182b21" stroke-width="2.4" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Drag Ghost Layer -->
+  <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <!-- COLLECTION MODAL (Wonders / Decks / Compasses) -->
+  <div id="modal-collection" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="collection-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="collection-title" class="modal-title">Collection &amp; Wonders</h2>
+          <p class="modal-subtitle">Points available: <strong id="collection-points">0</strong> · Compasses: <strong id="collection-compasses">1</strong></p>
+        </div>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-collection" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="tab-wonders" role="tab" aria-selected="true" type="button">Seven Wonders (7)</button>
+        <button class="tab-btn" data-tab="tab-decks" role="tab" aria-selected="false" type="button">Card Decks (8)</button>
+        <button class="tab-btn" data-tab="tab-compass" role="tab" aria-selected="false" type="button">Compasses</button>
+      </div>
+      <div id="tab-wonders" class="tab-panel active">
+        <div id="wonders-grid" class="wonders-grid"></div>
+      </div>
+      <div id="tab-decks" class="tab-panel hidden">
+        <div id="decks-grid" class="decks-grid"></div>
+      </div>
+      <div id="tab-compass" class="tab-panel hidden">
+        <div class="compass-shop-card">
+          <div class="compass-emblem">🧭</div>
+          <h3>Explorer's Compass (Wild Card)</h3>
+          <p>Use a Compass anytime during a round to play <strong>any exposed card</strong> onto your selected trail, regardless of rank.</p>
+          <div class="progress-track-wrap">
+            <div class="progress-label">Free Compass Progress: <strong id="shop-compass-progress">0 / 30</strong> cards cleared</div>
+            <div class="progress-track"><div id="shop-compass-bar" class="progress-fill" style="width:0%"></div></div>
+          </div>
+          <button id="btn-buy-compass" class="btn btn-primary" type="button">Acquire Compass — 120 pts</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="rules-title" class="modal-title">How to Play Suit &amp; Summit</h2>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-rules" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="rules-body">
+        <div class="rule-item"><strong>1. Goal:</strong> Clear all 24 tableau cards across the 6 fanned columns onto the <strong>West</strong> and <strong>East</strong> trails. Every deal is guaranteed solvable!</div>
+        <div class="rule-item"><strong>2. Matching (±1 &amp; A–K Wrap):</strong> Play any exposed bottom card whose rank is <strong>1 higher or 1 lower</strong> than a trail's top card. Aces and Kings wrap around (A ↔ K).</div>
+        <div class="rule-item"><strong>3. Suit Bonus &amp; Streaks:</strong> Suit never blocks a move, but matching the trail's suit awards a <strong>+5 Suit Bonus</strong>. Chaining board cards builds your streak: <code>10 + min(streak−1, 8)×2 + suit bonus</code>.</div>
+        <div class="rule-item"><strong>4. Stock &amp; Compass:</strong> Draw from the 14-card Stock pile onto your active trail anytime (resets streak). Stuck? Use a <strong>Compass</strong> wild card to match any exposed card. Earn +1 Compass every 30 cards cleared or acquire one for 120 pts.</div>
+        <div class="rule-item"><strong>5. Winning &amp; Progression:</strong> Clearing the board pays <code>100 + Round Score + (Stock Left × 5)</code> points and unlocks the next Wonder in sequence. Earn points to unlock all 8 card decks!</div>
+        <div class="rule-item"><strong>6. Controls:</strong> Tap or drag-and-drop cards with mouse or iPad touch. Keyboard: <code>1–6</code> play column, <code>W/E</code> switch trail, <code>Space</code> draw Stock, <code>C</code> Compass, <code>H</code> Hint, <code>U</code> Undo. PS5 / 8BitDo controllers also supported.</div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-rules-start-training" class="btn btn-primary" type="button">Launch Interactive Training</button>
+        <button class="btn btn-secondary btn-close-modal" data-close="modal-rules" type="button">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h2 id="settings-title" class="modal-title">Preferences</h2>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-settings" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="settings-list">
+        <label class="toggle-row">
+          <span>Sound Effects</span>
+          <input id="pref-sound" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Reduced Motion</span>
+          <input id="pref-reduced-motion" type="checkbox" />
+        </label>
+        <label class="toggle-row">
+          <span>High Contrast Cards &amp; Text</span>
+          <input id="pref-high-contrast" type="checkbox" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-close-modal" data-close="modal-settings" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENAME PROFILE MODAL -->
+  <div id="modal-rename" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rename-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h2 id="rename-title" class="modal-title">Rename Explorer</h2>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-rename" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="rename-body">
+        <label for="rename-input" class="field-label">Profile Name</label>
+        <input id="rename-input" class="text-input" type="text" maxlength="20" placeholder="Enter name" />
+      </div>
+      <div class="modal-footer">
+        <button id="btn-rename-save" class="btn btn-primary" type="button">Save Name</button>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-rename" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM END ROUND MODAL -->
+  <div id="modal-confirm-end" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-end-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h2 id="confirm-end-title" class="modal-title">End Round Early?</h2>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-confirm-end" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-copy">Ending a round before clearing all 24 cards awards <strong>0 points</strong>. Are you sure you want to finish this round?</p>
+      <div class="modal-footer">
+        <button id="btn-confirm-end-yes" class="btn btn-danger" type="button">End Round</button>
+        <button class="btn btn-secondary btn-close-modal" data-close="modal-confirm-end" type="button">Keep Playing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROUND RESULT MODAL (WIN / LOSS) -->
+  <div id="modal-result" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card modal-narrow result-card">
+      <div id="result-emblem" class="result-emblem">⛰</div>
+      <h2 id="result-title" class="modal-title">Summit Reached!</h2>
+      <p id="result-subtitle" class="modal-copy"></p>
+      <div id="result-breakdown" class="result-breakdown"></div>
+      <div id="result-unlock-banner" class="result-unlock hidden"></div>
+      <div class="modal-footer">
+        <button id="btn-result-next" class="btn btn-primary" type="button">Next Summit</button>
+        <button id="btn-result-home" class="btn btn-secondary" type="button">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVELOPER / TESTING MODE DRAWER -->
+  <aside id="dev-panel" class="dev-panel hidden" role="dialog" aria-label="Developer Mode">
+    <div class="dev-header">
+      <div>
+        <strong>Developer Mode</strong>
+        <span class="dev-sub">Non-destructive sandbox · Real player save untouched</span>
+      </div>
+      <button id="btn-dev-close" class="btn btn-sm btn-ghost" type="button">Hide</button>
+    </div>
+    <div class="dev-body">
+      <div class="dev-group">
+        <label class="dev-label">Jump to Any Wonder (All 7 Unlocked)</label>
+        <div id="dev-wonders-list" class="dev-chip-grid"></div>
+      </div>
+      <div class="dev-group">
+        <label class="dev-label">Equip Any Card Deck (All 8 Unlocked)</label>
+        <div id="dev-decks-list" class="dev-chip-grid"></div>
+      </div>
+      <div class="dev-group">
+        <label class="dev-label">Sandbox Actions &amp; QA Triggers</label>
+        <div class="dev-btn-row">
+          <button id="btn-dev-points" class="btn btn-sm btn-secondary" type="button">+500 Pts</button>
+          <button id="btn-dev-compass" class="btn btn-sm btn-secondary" type="button">+3 Compasses</button>
+          <button id="btn-dev-training" class="btn btn-sm btn-secondary" type="button">Run Training</button>
+          <button id="btn-dev-hint" class="btn btn-sm btn-secondary" type="button">Test Hint</button>
+          <button id="btn-dev-win" class="btn btn-sm btn-secondary" type="button">Test Win</button>
+          <button id="btn-dev-loss" class="btn btn-sm btn-secondary" type="button">Test Loss</button>
+        </div>
+      </div>
+      <div class="dev-footer">
+        <button id="btn-dev-exit" class="btn btn-sm btn-danger" type="button">Exit Dev Mode &amp; Restore Real Save</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Classic script tags (no type="module") so file:// works 100% offline with zero CORS issues -->
+  <script src="js/wonders.js"></script>
+  <script src="js/decks.js"></script>
+  <script src="js/rules-engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/training.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

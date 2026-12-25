@@ -1,0 +1,119 @@
+/* Suit & Summit — Synthesized Web Audio SFX (100% Offline, Zero External Files) */
+(function (root) {
+  'use strict';
+
+  var ctx = null;
+  var enabled = true;
+
+  function ensureContext() {
+    if (!enabled) return null;
+    if (!ctx && typeof window !== 'undefined') {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        try { ctx = new AC(); } catch (e) { return null; }
+      }
+    }
+    if (ctx && ctx.state === 'suspended') {
+      try { ctx.resume(); } catch (e) {}
+    }
+    return ctx;
+  }
+
+  function tone(freq, duration, type, volume, delay, endFreq) {
+    var c = ensureContext();
+    if (!c) return;
+    var now = c.currentTime + (delay || 0);
+    var osc = c.createOscillator();
+    var gain = c.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume || 0.08, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function setEnabled(val) {
+    enabled = !!val;
+  }
+
+  function playDeal() {
+    for (var i = 0; i < 6; i++) {
+      tone(220 + i * 28, 0.06, 'triangle', 0.035, i * 0.045, 160);
+    }
+  }
+
+  function playSnap() {
+    tone(320, 0.055, 'triangle', 0.06, 0, 140);
+  }
+
+  function playMatch(streak, sameSuit) {
+    var scale = [330, 370, 415, 494, 554, 659, 740, 831, 988];
+    var idx = Math.min(Math.max((streak || 1) - 1, 0), scale.length - 1);
+    var base = scale[idx];
+    tone(base, 0.16, 'sine', 0.08, 0);
+    tone(base * 1.5, 0.14, 'triangle', 0.04, 0.035);
+    if (sameSuit) {
+      tone(base * 2, 0.22, 'sine', 0.06, 0.07);
+      tone(base * 2.5, 0.2, 'sine', 0.045, 0.12);
+    }
+  }
+
+  function playInvalid() {
+    tone(155, 0.11, 'sawtooth', 0.05, 0, 105);
+    tone(125, 0.12, 'triangle', 0.05, 0.07, 92);
+  }
+
+  function playStock() {
+    tone(280, 0.08, 'triangle', 0.06, 0, 420);
+  }
+
+  function playCompass() {
+    tone(523, 0.22, 'sine', 0.07, 0);
+    tone(659, 0.22, 'sine', 0.06, 0.05);
+    tone(784, 0.26, 'sine', 0.06, 0.1);
+    tone(1046, 0.3, 'triangle', 0.05, 0.15);
+  }
+
+  function playUndo() {
+    tone(420, 0.1, 'sine', 0.05, 0, 260);
+  }
+
+  function playWin() {
+    var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    for (var i = 0; i < notes.length; i++) {
+      tone(notes[i], 0.34, 'triangle', 0.08, i * 0.09);
+    }
+  }
+
+  function playLoss() {
+    tone(392, 0.22, 'sine', 0.06, 0, 349);
+    tone(330, 0.28, 'sine', 0.06, 0.18, 262);
+  }
+
+  var api = {
+    setEnabled: setEnabled,
+    playDeal: playDeal,
+    playSnap: playSnap,
+    playMatch: playMatch,
+    playInvalid: playInvalid,
+    playStock: playStock,
+    playCompass: playCompass,
+    playUndo: playUndo,
+    playWin: playWin,
+    playLoss: playLoss
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.SuitSummit = root.SuitSummit || {};
+    root.SuitSummit.Audio = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);

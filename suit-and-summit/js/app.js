@@ -1,0 +1,1139 @@
+/* Suit & Summit — Application Controller, Pointer Drag-and-Drop, Training & Gamepad */
+(function () {
+  'use strict';
+
+  var Wonders = window.SuitSummit.Wonders;
+  var Decks = window.SuitSummit.Decks;
+  var Rules = window.SuitSummit.Rules;
+  var Storage = window.SuitSummit.Storage;
+  var AudioFX = window.SuitSummit.Audio;
+  var Training = window.SuitSummit.Training;
+
+  var store = Storage.loadStore();
+  var devModeActive = false;
+  var devSandboxProfile = null;
+  var gameState = null;
+  var trainingCtrl = null;
+  var activeHint = null;
+  var dealAnimPending = false;
+  var renameTargetId = null;
+  var gamepadFocusCol = 0;
+  var dragState = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function getRealProfile() {
+    return Storage.getActiveProfile(store);
+  }
+
+  function getCurrentProfile() {
+    return devModeActive && devSandboxProfile ? devSandboxProfile : getRealProfile();
+  }
+
+  function persistStore() {
+    if (devModeActive) return; // Non-destructive sandbox: never overwrite real save!
+    Storage.saveStore(store);
+  }
+
+  function applyPreferences() {
+    var prefs = getCurrentProfile().prefs || {};
+    AudioFX.setEnabled(prefs.soundEnabled !== false);
+    document.body.classList.toggle('reduced-motion', !!prefs.reducedMotion);
+    document.body.classList.toggle('high-contrast', !!prefs.highContrast);
+    $('pref-sound').checked = prefs.soundEnabled !== false;
+    $('pref-reduced-motion').checked = !!prefs.reducedMotion;
+    $('pref-high-contrast').checked = !!prefs.highContrast;
+  }
+
+  function applyWonderBackdrop(wonderId, showImage) {
+    var w = Wonders.getWonderById(wonderId);
+    var bgEl = $('wonder-bg-image');
+    var vigEl = $('wonder-bg-vignette');
+    bgEl.style.backgroundImage = "url('" + w.image + "')";
+    bgEl.classList.toggle('visible', !!showImage);
+    vigEl.style.background = showImage
+      ? 'linear-gradient(180deg, ' + w.tint + ' 0%, ' + w.tintBottom + ' 100%)'
+      : 'radial-gradient(ellipse at 50% 25%, rgba(12,32,23,0.45) 0%, rgba(7,20,15,0.82) 100%)';
+  }
+
+  function setStatus(msg, variant) {
+    var banner = $('status-banner');
+    var text = $('status-text');
+    banner.className = 'status-banner' + (variant ? ' ' + variant : '');
+    text.textContent = msg;
+  }
+
+  function showScreen(screenId) {
+    $('home-screen').classList.toggle('active', screenId === 'home');
+    $('game-screen').classList.toggle('active', screenId === 'game');
+    if (screenId === 'home') {
+      applyWonderBackdrop(getCurrentProfile().selectedWonder, false);
+      hideTrainingPointer();
+      renderHome();
+    } else if (gameState) {
+      applyWonderBackdrop(gameState.wonderId, true);
+    }
+  }
+
+  /* ===================== HOME SCREEN ===================== */
+  function renderHome() {
+    var activeProf = getCurrentProfile();
+    var wonder = Wonders.getWonderById(activeProf.selectedWonder);
+    $('btn-play-label').textContent = 'Climb ' + wonder.name;
+    $('dev-home-badge').classList.toggle('hidden', !devModeActive);
+    $('btn-home-dev').classList.toggle('dev-on', devModeActive);
+    $('btn-game-dev').classList.toggle('dev-on', devModeActive);
+
+    var grid = $('profile-grid');
+    grid.innerHTML = '';
+
+    store.profiles.forEach(function (realP) {
+      var isActive = realP.id === store.activeProfileId;
+      var displayP = (isActive && devModeActive && devSandboxProfile) ? devSandboxProfile : realP;
+      var card = document.createElement('div');
+      card.className = 'profile-card' + (isActive ? ' active' : '');
+      card.setAttribute('role', 'listitem');
+      card.setAttribute('tabindex', '0');
+      card.dataset.profileId = realP.id;
+
+      card.innerHTML =
+        '<div class="profile-top">' +
+          '<span class="profile-emblem">' + displayP.emblem + '</span>' +
+          '<button class="profile-rename-btn" type="button" title="Rename profile" aria-label="Rename ' + escapeHtml(displayP.name) + '">✎</button>' +
+        '</div>' +
+        '<div class="profile-name">' + escapeHtml(displayP.name) + '</div>' +
+        '<div class="profile-meta">' +
+          '<div>Wins: <strong>' + displayP.wins + '</strong> · Pts: <strong>' + displayP.points + '</strong></div>' +
+          '<div>Wonders: ' + displayP.unlockedWonders.length + '/7 · 🧭 ' + displayP.compasses + '</div>' +
+        '</div>';
+
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('.profile-rename-btn')) return;
+        selectProfile(realP.id);
+      });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectProfile(realP.id);
+        }
+      });
+
+      card.querySelector('.profile-rename-btn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        openRenameModal(realP.id);
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  function selectProfile(profileId) {
+    store.activeProfileId = profileId;
+    if (devModeActive) {
+      devSandboxProfile = Storage.createDevSandboxProfile(getRealProfile());
+    } else {
+      persistStore();
+    }
+    applyPreferences();
+    renderHome();
+    renderDevPanel();
+  }
+
+  function openRenameModal(profileId) {
+    renameTargetId = profileId;
+    var target = store.profiles.find(function (p) { return p.id === profileId; });
+    if (!target) return;
+    $('rename-input').value = target.name;
+    openModal('modal-rename');
+    setTimeout(function () { $('rename-input').focus(); $('rename-input').select(); }, 30);
+  }
+
+  /* ===================== START ROUND & TRAINING ===================== */
+  function startRound(opts) {
+    var options = opts || {};
+    var prof = getCurrentProfile();
+    var wonderId = options.wonderId || prof.selectedWonder || 'great-wall';
+    prof.selectedWonder = wonderId;
+    persistStore();
+
+    activeHint = null;
+    if (options.training) {
+      trainingCtrl = Training.createTrainingController();
+      gameState = Rules.createGameState({
+        deal: Training.createTrainingDeal(),
+        initialCompasses: Math.max(prof.compasses, 2),
+        wonderId: wonderId,
+        isTraining: true
+      });
+    } else {
+      trainingCtrl = null;
+      gameState = Rules.createGameState({
+        initialCompasses: prof.compasses,
+        wonderId: wonderId,
+        isTraining: false
+      });
+    }
+
+    dealAnimPending = true;
+    gamepadFocusCol = 0;
+    showScreen('game');
+    AudioFX.playDeal();
+    renderGame();
+    dealAnimPending = false;
+
+    if (trainingCtrl) {
+      setStatus('Interactive Training active — follow the glowing guides and animated finger pointer.');
+    } else {
+      setStatus('Select West or East trail, then tap or drag any exposed card ±1 in rank.');
+    }
+  }
+
+  /* ===================== GAME RENDERING ===================== */
+  function renderGame() {
+    if (!gameState) return;
+    var prof = getCurrentProfile();
+    var deckId = prof.equippedDeck || 'classic';
+    var wonder = Wonders.getWonderById(gameState.wonderId);
+
+    applyWonderBackdrop(gameState.wonderId, true);
+
+    $('hud-wonder-name').textContent = wonder.name;
+    $('hud-wonder-country').textContent = wonder.country;
+    $('hud-player-badge').textContent = prof.emblem + ' ' + prof.name + (devModeActive ? ' [DEV]' : '');
+    $('hud-score').textContent = String(gameState.score);
+    $('hud-streak').textContent = String(gameState.streak);
+    $('hud-streak-pill').classList.toggle('hot', gameState.streak >= 2);
+    $('hud-cards-left').textContent = String(Rules.getCardsLeft(gameState));
+    $('hud-points').textContent = String(prof.points);
+    $('hud-compass-progress').textContent = prof.compassProgress + '/30';
+    $('btn-game-dev').classList.toggle('dev-on', devModeActive);
+
+    // Tableau 6x4
+    var tableau = $('tableau');
+    tableau.innerHTML = '';
+    var step = trainingCtrl && trainingCtrl.isActive() ? trainingCtrl.getCurrentStep() : null;
+
+    for (var colIdx = 0; colIdx < 6; colIdx++) {
+      var colCards = gameState.columns[colIdx];
+      var colEl = document.createElement('div');
+      colEl.className = 'tableau-col' + (colCards.length === 0 ? ' empty-col' : '') + (colIdx === gamepadFocusCol ? ' gamepad-focus' : '');
+      colEl.dataset.col = String(colIdx);
+
+      for (var rowIdx = 0; rowIdx < colCards.length; rowIdx++) {
+        var card = colCards[rowIdx];
+        var isExposed = (rowIdx === colCards.length - 1);
+        var cardBtn = document.createElement('button');
+        cardBtn.type = 'button';
+        cardBtn.className = 'card-el' + (isExposed ? ' exposed' : '');
+        cardBtn.style.top = 'calc(' + rowIdx + ' * var(--fan-offset))';
+        cardBtn.style.zIndex = String(rowIdx + 1);
+        cardBtn.dataset.col = String(colIdx);
+        cardBtn.dataset.row = String(rowIdx);
+        cardBtn.dataset.cardId = card.id;
+
+        if (dealAnimPending) {
+          cardBtn.classList.add('deal-anim');
+          cardBtn.style.animationDelay = ((colIdx * 4 + rowIdx) * 24) + 'ms';
+        }
+
+        if (card.faceUp) {
+          cardBtn.innerHTML = Decks.renderCardFaceSVG(card, deckId);
+          cardBtn.setAttribute('aria-label', Rules.formatCard(card) + ' in column ' + (colIdx + 1));
+        } else {
+          cardBtn.innerHTML = Decks.renderCardBackSVG(deckId);
+          cardBtn.setAttribute('aria-label', 'Face-down card in column ' + (colIdx + 1));
+          cardBtn.disabled = true;
+        }
+
+        if (isExposed) {
+          if (Rules.canPlayCardOnTrail(gameState, colIdx, gameState.selectedTrail)) {
+            cardBtn.classList.add('playable-hint');
+          }
+          if (activeHint && activeHint.type === 'play' && activeHint.colIdx === colIdx) {
+            cardBtn.classList.add('hint-glow');
+          }
+          if (step && step.highlightCol === colIdx) {
+            cardBtn.classList.add('training-highlight');
+          }
+          bindCardPointerEvents(cardBtn, colIdx, card);
+        }
+
+        colEl.appendChild(cardBtn);
+      }
+
+      tableau.appendChild(colEl);
+    }
+
+    // Stock Pile
+    var stockVisual = $('stock-card-visual');
+    var stockBtn = $('stock-pile');
+    if (gameState.stock.length > 0) {
+      stockVisual.innerHTML = Decks.renderCardBackSVG(deckId);
+      stockBtn.disabled = gameState.status !== 'playing';
+    } else {
+      stockVisual.innerHTML = '<div class="stock-empty-label">Empty</div>';
+      stockBtn.disabled = true;
+    }
+    $('stock-count-badge').textContent = String(gameState.stock.length);
+    stockBtn.classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'stock'));
+    stockBtn.classList.toggle('training-highlight', !!(step && step.highlightElement === '#stock-pile'));
+
+    // West & East Trails
+    var westTop = Rules.getTrailTop(gameState, 'west');
+    var eastTop = Rules.getTrailTop(gameState, 'east');
+    $('trail-west-card').innerHTML = westTop ? Decks.renderCardFaceSVG(westTop, deckId) : '';
+    $('trail-east-card').innerHTML = eastTop ? Decks.renderCardFaceSVG(eastTop, deckId) : '';
+    $('trail-west').setAttribute('aria-label', 'West Trail: ' + Rules.formatCard(westTop));
+    $('trail-east').setAttribute('aria-label', 'East Trail: ' + Rules.formatCard(eastTop));
+
+    $('trail-west').classList.toggle('selected', gameState.selectedTrail === 'west');
+    $('trail-east').classList.toggle('selected', gameState.selectedTrail === 'east');
+    $('trail-west').classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'play' && activeHint.trailKey === 'west'));
+    $('trail-east').classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'play' && activeHint.trailKey === 'east'));
+    $('trail-west').classList.toggle('training-highlight', !!(step && step.highlightTrail === 'west'));
+    $('trail-east').classList.toggle('training-highlight', !!(step && step.highlightTrail === 'east'));
+
+    // Action Buttons
+    $('compass-count').textContent = String(gameState.compasses);
+    var compassBtn = $('btn-compass');
+    compassBtn.disabled = gameState.compasses <= 0 || gameState.status !== 'playing';
+    compassBtn.classList.toggle('armed', gameState.compassArmed);
+    compassBtn.classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'compass'));
+    compassBtn.classList.toggle('training-highlight', !!(step && step.highlightElement === '#btn-compass' && !gameState.compassArmed));
+
+    $('btn-hint').classList.toggle('training-highlight', !!(step && step.highlightElement === '#btn-hint'));
+
+    $('undo-count').textContent = String(gameState.undosLeft);
+    $('btn-undo').disabled = gameState.undosLeft <= 0 || gameState.undoStack.length === 0 || gameState.status !== 'playing';
+
+    renderTrainingUI();
+  }
+
+  /* ===================== POINTER DRAG-AND-DROP & TAP ===================== */
+  function bindCardPointerEvents(cardBtn, colIdx, card) {
+    cardBtn.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      if (!gameState || gameState.status !== 'playing') return;
+      e.preventDefault();
+      cardBtn.setPointerCapture(e.pointerId);
+
+      dragState = {
+        pointerId: e.pointerId,
+        colIdx: colIdx,
+        card: card,
+        cardBtn: cardBtn,
+        startX: e.clientX,
+        startY: e.clientY,
+        isDragging: false
+      };
+    });
+
+    cardBtn.addEventListener('pointermove', function (e) {
+      if (!dragState || dragState.pointerId !== e.pointerId) return;
+      var dx = e.clientX - dragState.startX;
+      var dy = e.clientY - dragState.startY;
+
+      if (!dragState.isDragging && Math.hypot(dx, dy) >= 8) {
+        dragState.isDragging = true;
+        var ghost = $('drag-ghost');
+        ghost.innerHTML = Decks.renderCardFaceSVG(dragState.card, getCurrentProfile().equippedDeck);
+        ghost.classList.remove('hidden');
+        dragState.cardBtn.classList.add('dragging-source');
+        AudioFX.playSnap();
+      }
+
+      if (dragState.isDragging) {
+        var ghostEl = $('drag-ghost');
+        ghostEl.style.left = e.clientX + 'px';
+        ghostEl.style.top = e.clientY + 'px';
+        updateTrailDropHighlights(dragState.colIdx, e.clientX, e.clientY);
+      }
+    });
+
+    function finishPointer(e, canceled) {
+      if (!dragState || dragState.pointerId !== e.pointerId) return;
+      var ds = dragState;
+      dragState = null;
+
+      $('drag-ghost').classList.add('hidden');
+      ds.cardBtn.classList.remove('dragging-source');
+      clearTrailDropHighlights();
+
+      if (canceled) return;
+
+      if (ds.isDragging) {
+        var hitTrail = hitTestTrail(e.clientX, e.clientY);
+        if (hitTrail) {
+          attemptPlayCard(ds.colIdx, hitTrail, ds.cardBtn);
+        }
+      } else {
+        // Clean tap/click
+        attemptPlayCard(ds.colIdx, gameState.selectedTrail, ds.cardBtn);
+      }
+    }
+
+    cardBtn.addEventListener('pointerup', function (e) { finishPointer(e, false); });
+    cardBtn.addEventListener('pointercancel', function (e) { finishPointer(e, true); });
+  }
+
+  function hitTestTrail(x, y) {
+    var pad = 18;
+    var trails = ['west', 'east'];
+    for (var i = 0; i < trails.length; i++) {
+      var el = $('trail-' + trails[i]);
+      var rect = el.getBoundingClientRect();
+      if (x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad) {
+        return trails[i];
+      }
+    }
+    return null;
+  }
+
+  function updateTrailDropHighlights(colIdx, x, y) {
+    var hovered = hitTestTrail(x, y);
+    ['west', 'east'].forEach(function (tk) {
+      var el = $('trail-' + tk);
+      var valid = Rules.canPlayCardOnTrail(gameState, colIdx, tk);
+      el.classList.remove('drop-valid', 'drop-invalid');
+      if (valid) {
+        el.classList.add('drop-valid');
+      } else if (hovered === tk) {
+        el.classList.add('drop-invalid');
+      }
+    });
+  }
+
+  function clearTrailDropHighlights() {
+    ['west', 'east'].forEach(function (tk) {
+      $('trail-' + tk).classList.remove('drop-valid', 'drop-invalid');
+    });
+  }
+
+  /* ===================== GAMEPLAY ACTIONS ===================== */
+  function attemptPlayCard(colIdx, trailKey, sourceEl) {
+    if (!gameState || gameState.status !== 'playing') return;
+    var res = Rules.playCard(gameState, colIdx, trailKey);
+    if (!res.ok) {
+      AudioFX.playInvalid();
+      setStatus(res.reason, 'alert');
+      if (sourceEl) {
+        sourceEl.classList.remove('shake');
+        void sourceEl.offsetWidth;
+        sourceEl.classList.add('shake');
+      }
+      return;
+    }
+
+    activeHint = null;
+    if (res.usedCompass) {
+      AudioFX.playCompass();
+    } else {
+      AudioFX.playMatch(res.streak, res.sameSuit);
+    }
+
+    spawnScorePopup(trailKey, '+' + res.pointsEarned + (res.sameSuit ? ' Suit!' : '') + (res.streak >= 3 ? ' ×' + res.streak : ''));
+
+    var trailLabel = trailKey === 'west' ? 'West' : 'East';
+    var msg = 'Played ' + Rules.formatCard(res.card) + ' onto ' + trailLabel + ' (+' + res.pointsEarned + ' pts' + (res.sameSuit ? ', +5 suit match' : '') + ').';
+    setStatus(msg);
+
+    if (trainingCtrl && trainingCtrl.isActive()) {
+      trainingCtrl.handleAction('play', { colIdx: colIdx, trailKey: trailKey, usedCompass: res.usedCompass });
+    }
+
+    renderGame();
+
+    if (res.status === 'won' || res.status === 'lost') {
+      handleRoundComplete(res.status);
+    }
+  }
+
+  function handleStockDraw() {
+    if (!gameState || gameState.status !== 'playing') return;
+    var res = Rules.drawFromStock(gameState, gameState.selectedTrail);
+    if (!res.ok) {
+      AudioFX.playInvalid();
+      setStatus(res.reason, 'alert');
+      return;
+    }
+    activeHint = null;
+    AudioFX.playStock();
+    var trailLabel = res.trailKey === 'west' ? 'West' : 'East';
+    setStatus('Drew ' + Rules.formatCard(res.card) + ' onto ' + trailLabel + ' Trail (streak reset).');
+
+    if (trainingCtrl && trainingCtrl.isActive()) {
+      trainingCtrl.handleAction('stock', {});
+    }
+
+    renderGame();
+    if (res.status === 'lost') {
+      handleRoundComplete('lost');
+    }
+  }
+
+  function handleToggleCompass() {
+    if (!gameState || gameState.status !== 'playing') return;
+    var res = Rules.toggleCompass(gameState);
+    if (!res.ok) {
+      AudioFX.playInvalid();
+      setStatus(res.reason, 'alert');
+      return;
+    }
+    activeHint = null;
+    if (res.armed) {
+      AudioFX.playCompass();
+      setStatus('Compass ready: tap any exposed card to play it as a wild match (tap Compass again to cancel).', 'compass-ready');
+    } else {
+      setStatus('Compass canceled.');
+    }
+    renderGame();
+  }
+
+  function handleHint() {
+    if (!gameState || gameState.status !== 'playing') return;
+    var hint = Rules.getBestHint(gameState);
+    activeHint = hint;
+    if (hint.type === 'play' && hint.trailKey) {
+      gameState.selectedTrail = hint.trailKey;
+    }
+    AudioFX.playSnap();
+    setStatus('Hint: ' + hint.reason, 'hint-active');
+
+    if (trainingCtrl && trainingCtrl.isActive()) {
+      trainingCtrl.handleAction('hint', {});
+    }
+    renderGame();
+  }
+
+  function handleUndo() {
+    if (!gameState || gameState.status !== 'playing') return;
+    var res = Rules.undoMove(gameState);
+    if (!res.ok) {
+      AudioFX.playInvalid();
+      setStatus(res.reason, 'alert');
+      return;
+    }
+    activeHint = null;
+    AudioFX.playUndo();
+    setStatus('Move undone. ' + res.undosLeft + ' undo' + (res.undosLeft === 1 ? '' : 's') + ' remaining this round.');
+    renderGame();
+  }
+
+  function handleRoundComplete(outcome) {
+    if (!gameState) return;
+    var prof = getCurrentProfile();
+    var isWin = outcome === 'won';
+
+    var summary = null;
+    if (!gameState.isTraining) {
+      if (isWin) {
+        summary = Storage.applyRoundWin(prof, {
+          winPayout: gameState.winPayout,
+          roundScore: gameState.score,
+          maxStreak: gameState.maxStreak,
+          cardsCleared: gameState.cardsCleared,
+          compassesRemaining: gameState.compasses
+        });
+      } else {
+        summary = Storage.applyRoundLoss(prof, {
+          cardsCleared: gameState.cardsCleared,
+          compassesRemaining: gameState.compasses
+        });
+      }
+      persistStore();
+    }
+
+    if (isWin) AudioFX.playWin();
+    else AudioFX.playLoss();
+
+    $('result-emblem').textContent = isWin ? '⛰' : '🌙';
+    $('result-title').textContent = isWin ? 'Summit Reached!' : 'Trail Ended';
+    $('result-subtitle').textContent = isWin
+      ? (gameState.isTraining ? 'Training board cleared!' : 'You conquered ' + Wonders.getWonderById(gameState.wonderId).name + '!')
+      : 'No legal moves, Stock cards, or Compasses remain. Abandoned or lost rounds award 0 points.';
+
+    var stockBonus = gameState.stock.length * 5;
+    $('result-breakdown').innerHTML =
+      '<div class="result-row">Round Score<strong>' + gameState.score + '</strong></div>' +
+      '<div class="result-row">Cards Cleared<strong>' + gameState.cardsCleared + ' / 24</strong></div>' +
+      '<div class="result-row">Stock Bonus (' + gameState.stock.length + '×5)<strong>+' + (isWin ? stockBonus : 0) + '</strong></div>' +
+      '<div class="result-row">Total Payout<strong>+' + (isWin && !gameState.isTraining ? gameState.winPayout : 0) + ' pts</strong></div>';
+
+    var unlockBanner = $('result-unlock-banner');
+    if (isWin && summary && summary.newlyUnlockedWonder) {
+      unlockBanner.textContent = '✨ New Wonder Unlocked: ' + summary.newlyUnlockedWonder.name + ' (' + summary.newlyUnlockedWonder.country + ')!';
+      unlockBanner.classList.remove('hidden');
+      prof.selectedWonder = summary.newlyUnlockedWonder.id;
+      persistStore();
+    } else if (summary && summary.earnedCompasses > 0) {
+      unlockBanner.textContent = '🧭 Earned +' + summary.earnedCompasses + ' Compass from clearing 30 cards!';
+      unlockBanner.classList.remove('hidden');
+    } else {
+      unlockBanner.classList.add('hidden');
+    }
+
+    $('btn-result-next').textContent = isWin
+      ? ('Climb ' + Wonders.getWonderById(prof.selectedWonder).name)
+      : 'Try Again';
+
+    openModal('modal-result');
+  }
+
+  function spawnScorePopup(trailKey, text) {
+    var trailEl = $('trail-' + trailKey);
+    if (!trailEl) return;
+    var rect = trailEl.getBoundingClientRect();
+    var pop = document.createElement('div');
+    pop.className = 'score-pop';
+    pop.textContent = text;
+    pop.style.left = (rect.left + rect.width / 2) + 'px';
+    pop.style.top = (rect.top + 12) + 'px';
+    $('fx-layer').appendChild(pop);
+    setTimeout(function () { pop.remove(); }, 1000);
+  }
+
+  /* ===================== TRAINING UI & ANIMATED FINGER POINTER ===================== */
+  function renderTrainingUI() {
+    var banner = $('training-banner');
+    if (!trainingCtrl || !trainingCtrl.isActive()) {
+      banner.classList.add('hidden');
+      hideTrainingPointer();
+      return;
+    }
+
+    banner.classList.remove('hidden');
+    if (trainingCtrl.isCompleted()) {
+      $('training-step-badge').textContent = 'Complete';
+      $('training-title').textContent = 'Training Complete — Ready for the Summit!';
+      $('training-instruction').textContent = 'You mastered ±1 matching, Ace–King wrapping, drag-and-drop trails, Stock draws, Compass wilds, and Smart Hints.';
+      $('training-complete-actions').classList.remove('hidden');
+      hideTrainingPointer();
+      return;
+    }
+
+    var step = trainingCtrl.getCurrentStep();
+    $('training-step-badge').textContent = 'Step ' + step.stepNum + ' of ' + trainingCtrl.getTotalSteps();
+    $('training-title').textContent = step.title;
+    $('training-instruction').textContent = step.instruction;
+    $('training-complete-actions').classList.add('hidden');
+
+    requestAnimationFrame(function () { positionTrainingPointer(step); });
+  }
+
+  function resolvePointerTarget(spec) {
+    if (!spec) return null;
+    if (spec.type === 'col') {
+      var colEl = document.querySelector('.tableau-col[data-col="' + spec.colIdx + '"] .card-el.exposed');
+      return colEl;
+    }
+    if (spec.type === 'trail') {
+      var tk = spec.trailKey === 'selected' ? gameState.selectedTrail : spec.trailKey;
+      return $('trail-' + tk);
+    }
+    if (spec.type === 'selector') {
+      return document.querySelector(spec.selector);
+    }
+    return null;
+  }
+
+  function positionTrainingPointer(step) {
+    var ptr = $('training-pointer');
+    if (!step) { hideTrainingPointer(); return; }
+
+    var fromSpec = (step.pointerArmedFrom && gameState.compassArmed) ? step.pointerArmedFrom : step.pointerFrom;
+    var toSpec = (step.pointerArmedTo && gameState.compassArmed) ? step.pointerArmedTo : step.pointerTo;
+
+    var fromEl = resolvePointerTarget(fromSpec);
+    var toEl = resolvePointerTarget(toSpec);
+    if (!fromEl || !toEl) {
+      hideTrainingPointer();
+      return;
+    }
+
+    var r1 = fromEl.getBoundingClientRect();
+    var r2 = toEl.getBoundingClientRect();
+    var x1 = Math.round(r1.left + r1.width * 0.5 - 18);
+    var y1 = Math.round(r1.top + r1.height * 0.55 - 10);
+    var x2 = Math.round(r2.left + r2.width * 0.5 - 18);
+    var y2 = Math.round(r2.top + r2.height * 0.55 - 10);
+
+    ptr.style.setProperty('--ptr-x1', x1 + 'px');
+    ptr.style.setProperty('--ptr-y1', y1 + 'px');
+    ptr.style.setProperty('--ptr-x2', x2 + 'px');
+    ptr.style.setProperty('--ptr-y2', y2 + 'px');
+    ptr.classList.remove('hidden');
+  }
+
+  function hideTrainingPointer() {
+    $('training-pointer').classList.add('hidden');
+  }
+
+  /* ===================== COLLECTION MODAL ===================== */
+  function openCollectionModal(initialTab) {
+    renderCollection();
+    if (initialTab) switchCollectionTab(initialTab);
+    openModal('modal-collection');
+  }
+
+  function switchCollectionTab(tabId) {
+    document.querySelectorAll('#modal-collection .tab-btn').forEach(function (btn) {
+      var active = btn.dataset.tab === tabId;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('#modal-collection .tab-panel').forEach(function (panel) {
+      panel.classList.toggle('hidden', panel.id !== tabId);
+      panel.classList.toggle('active', panel.id === tabId);
+    });
+  }
+
+  function renderCollection() {
+    var prof = getCurrentProfile();
+    $('collection-points').textContent = String(prof.points);
+    $('collection-compasses').textContent = String(prof.compasses);
+    $('shop-compass-progress').textContent = prof.compassProgress + ' / 30';
+    $('shop-compass-bar').style.width = Math.round((prof.compassProgress / 30) * 100) + '%';
+    $('btn-buy-compass').disabled = prof.points < Storage.COMPASS_PRICE;
+
+    // 7 Wonders
+    var wGrid = $('wonders-grid');
+    wGrid.innerHTML = '';
+    Wonders.WONDERS.forEach(function (w, idx) {
+      var unlocked = prof.unlockedWonders.indexOf(w.id) !== -1;
+      var selected = prof.selectedWonder === w.id;
+      var card = document.createElement('div');
+      card.className = 'wonder-card' + (unlocked ? '' : ' locked') + (selected ? ' selected' : '');
+      card.innerHTML =
+        '<div class="wonder-thumb" style="background-image:url(' + w.image + ')">' +
+          '<span class="wonder-order-tag">#' + (idx + 1) + ' · ' + w.country + '</span>' +
+        '</div>' +
+        '<div class="wonder-info">' +
+          '<h3>' + w.name + '</h3>' +
+          '<p>' + w.subtitle + '</p>' +
+          '<button class="btn btn-sm ' + (selected ? 'btn-primary' : 'btn-secondary') + '" type="button" ' + (unlocked ? '' : 'disabled') + '>' +
+            (selected ? 'Active Board' : (unlocked ? 'Travel Here' : 'Beat Wonder #' + idx + ' to Unlock')) +
+          '</button>' +
+        '</div>';
+
+      if (unlocked) {
+        card.querySelector('button').addEventListener('click', function () {
+          prof.selectedWonder = w.id;
+          persistStore();
+          if (gameState) {
+            gameState.wonderId = w.id;
+            renderGame();
+          } else {
+            renderHome();
+          }
+          renderCollection();
+        });
+      }
+      wGrid.appendChild(card);
+    });
+
+    // 8 Card Decks
+    var dGrid = $('decks-grid');
+    dGrid.innerHTML = '';
+    var sampleCard = { id: 'KS', rank: 13, suit: 'S', faceUp: true };
+    Decks.DECKS.forEach(function (d) {
+      var unlocked = prof.unlockedDecks.indexOf(d.id) !== -1;
+      var equipped = prof.equippedDeck === d.id;
+      var canAfford = prof.points >= d.price;
+      var card = document.createElement('div');
+      card.className = 'deck-card' + (equipped ? ' equipped' : '');
+      card.innerHTML =
+        '<div class="deck-preview-pair">' +
+          '<div class="deck-mini-card">' + Decks.renderCardFaceSVG(sampleCard, d) + '</div>' +
+          '<div class="deck-mini-card">' + Decks.renderCardBackSVG(d) + '</div>' +
+        '</div>' +
+        '<h3 class="deck-name">' + d.name + '</h3>' +
+        '<p class="deck-tagline">' + d.tagline + '</p>' +
+        '<button class="btn btn-sm ' + (equipped ? 'btn-primary' : 'btn-secondary') + '" type="button" ' + ((!unlocked && !canAfford) ? 'disabled' : '') + '>' +
+          (equipped ? 'Equipped' : (unlocked ? 'Equip Deck' : 'Unlock — ' + d.price + ' pts')) +
+        '</button>';
+
+      card.querySelector('button').addEventListener('click', function () {
+        var res = Storage.unlockDeck(prof, d.id);
+        if (res.ok) {
+          AudioFX.playCompass();
+          persistStore();
+          renderCollection();
+          if (gameState) renderGame();
+          renderHome();
+        }
+      });
+      dGrid.appendChild(card);
+    });
+  }
+
+  /* ===================== DEVELOPER MODE (NON-DESTRUCTIVE SANDBOX) ===================== */
+  function toggleDevMode() {
+    if (!devModeActive) {
+      devModeActive = true;
+      devSandboxProfile = Storage.createDevSandboxProfile(getRealProfile());
+      $('dev-panel').classList.remove('hidden');
+      renderDevPanel();
+      renderHome();
+      if (gameState) renderGame();
+    } else {
+      $('dev-panel').classList.toggle('hidden');
+      renderDevPanel();
+    }
+  }
+
+  function exitDevMode() {
+    devModeActive = false;
+    devSandboxProfile = null;
+    $('dev-panel').classList.add('hidden');
+    applyPreferences();
+    if (gameState) {
+      var realP = getRealProfile();
+      if (realP.unlockedWonders.indexOf(gameState.wonderId) === -1) {
+        gameState.wonderId = realP.selectedWonder;
+      }
+      renderGame();
+    }
+    renderHome();
+  }
+
+  function renderDevPanel() {
+    if (!devModeActive || !devSandboxProfile) return;
+    var wList = $('dev-wonders-list');
+    wList.innerHTML = '';
+    Wonders.WONDERS.forEach(function (w) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dev-chip' + (devSandboxProfile.selectedWonder === w.id ? ' active' : '');
+      btn.textContent = (w.index + 1) + '. ' + w.name;
+      btn.addEventListener('click', function () {
+        devSandboxProfile.selectedWonder = w.id;
+        if (gameState) {
+          gameState.wonderId = w.id;
+          renderGame();
+        } else {
+          startRound({ wonderId: w.id });
+        }
+        renderDevPanel();
+      });
+      wList.appendChild(btn);
+    });
+
+    var dList = $('dev-decks-list');
+    dList.innerHTML = '';
+    Decks.DECKS.forEach(function (d) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dev-chip' + (devSandboxProfile.equippedDeck === d.id ? ' active' : '');
+      btn.textContent = d.name;
+      btn.addEventListener('click', function () {
+        devSandboxProfile.equippedDeck = d.id;
+        if (gameState) renderGame();
+        renderDevPanel();
+      });
+      dList.appendChild(btn);
+    });
+  }
+
+  /* ===================== MODALS ===================== */
+  function openModal(id) {
+    $(id).classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    $(id).classList.add('hidden');
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+
+  /* ===================== KEYBOARD & GAMEPAD CONTROLS ===================== */
+  function initKeyboard() {
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        toggleDevMode();
+        return;
+      }
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach(function (m) {
+          m.classList.add('hidden');
+        });
+        return;
+      }
+      if (!$('game-screen').classList.contains('active') || !gameState || gameState.status !== 'playing') return;
+      if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
+
+      var k = e.key.toLowerCase();
+      if (k >= '1' && k <= '6') {
+        var col = parseInt(k, 10) - 1;
+        gamepadFocusCol = col;
+        var btn = document.querySelector('.tableau-col[data-col="' + col + '"] .card-el.exposed');
+        attemptPlayCard(col, gameState.selectedTrail, btn);
+      } else if (k === 'w') {
+        gameState.selectedTrail = 'west';
+        AudioFX.playSnap();
+        renderGame();
+      } else if (k === 'e') {
+        gameState.selectedTrail = 'east';
+        AudioFX.playSnap();
+        renderGame();
+      } else if (k === ' ') {
+        e.preventDefault();
+        handleStockDraw();
+      } else if (k === 'c') {
+        handleToggleCompass();
+      } else if (k === 'h') {
+        handleHint();
+      } else if (k === 'u') {
+        handleUndo();
+      } else if (k === 'arrowleft') {
+        gamepadFocusCol = (gamepadFocusCol + 5) % 6;
+        renderGame();
+      } else if (k === 'arrowright') {
+        gamepadFocusCol = (gamepadFocusCol + 1) % 6;
+        renderGame();
+      } else if (k === 'enter') {
+        var curBtn = document.querySelector('.tableau-col[data-col="' + gamepadFocusCol + '"] .card-el.exposed');
+        attemptPlayCard(gamepadFocusCol, gameState.selectedTrail, curBtn);
+      }
+    });
+  }
+
+  function initGamepad() {
+    if (!navigator.getGamepads) return;
+    var prevButtons = [];
+    var lastMoveTime = 0;
+
+    function poll() {
+      var pads = navigator.getGamepads();
+      var pad = pads && pads[0];
+      if (pad && $('game-screen').classList.contains('active') && gameState && gameState.status === 'playing') {
+        var now = performance.now();
+        var axisX = pad.axes[0] || 0;
+        var leftPressed = axisX < -0.5 || (pad.buttons[14] && pad.buttons[14].pressed);
+        var rightPressed = axisX > 0.5 || (pad.buttons[15] && pad.buttons[15].pressed);
+        if ((leftPressed || rightPressed) && now - lastMoveTime > 190) {
+          gamepadFocusCol = leftPressed ? (gamepadFocusCol + 5) % 6 : (gamepadFocusCol + 1) % 6;
+          lastMoveTime = now;
+          renderGame();
+        }
+        function justPressed(idx) {
+          return pad.buttons[idx] && pad.buttons[idx].pressed && !prevButtons[idx];
+        }
+        if (justPressed(0)) {
+          var btn = document.querySelector('.tableau-col[data-col="' + gamepadFocusCol + '"] .card-el.exposed');
+          attemptPlayCard(gamepadFocusCol, gameState.selectedTrail, btn);
+        }
+        if (justPressed(1)) handleToggleCompass();
+        if (justPressed(2)) {
+          gameState.selectedTrail = gameState.selectedTrail === 'west' ? 'east' : 'west';
+          AudioFX.playSnap();
+          renderGame();
+        }
+        if (justPressed(3)) handleStockDraw();
+        if (justPressed(4)) handleUndo();
+        if (justPressed(5)) handleHint();
+
+        prevButtons = pad.buttons.map(function (b) { return !!b.pressed; });
+      }
+      requestAnimationFrame(poll);
+    }
+    requestAnimationFrame(poll);
+  }
+
+  /* ===================== WIRE EVENTS ===================== */
+  function bindEvents() {
+    $('btn-play-summit').addEventListener('click', function () { startRound({}); });
+    $('btn-home-training').addEventListener('click', function () { startRound({ training: true }); });
+    $('btn-home-collection').addEventListener('click', function () { openCollectionModal('tab-wonders'); });
+    $('btn-home-rules').addEventListener('click', function () { openModal('modal-rules'); });
+    $('btn-home-settings').addEventListener('click', function () { openModal('modal-settings'); });
+    $('btn-home-dev').addEventListener('click', toggleDevMode);
+
+    $('btn-back-home').addEventListener('click', function () { showScreen('home'); });
+    $('btn-wonder-picker').addEventListener('click', function () { openCollectionModal('tab-wonders'); });
+    $('btn-game-training').addEventListener('click', function () { startRound({ training: true }); });
+    $('btn-game-collection').addEventListener('click', function () { openCollectionModal('tab-decks'); });
+    $('btn-game-rules').addEventListener('click', function () { openModal('modal-rules'); });
+    $('btn-game-settings').addEventListener('click', function () { openModal('modal-settings'); });
+    $('btn-game-dev').addEventListener('click', toggleDevMode);
+
+    $('trail-west').addEventListener('click', function () {
+      if (!gameState) return;
+      gameState.selectedTrail = 'west';
+      AudioFX.playSnap();
+      renderGame();
+    });
+    $('trail-east').addEventListener('click', function () {
+      if (!gameState) return;
+      gameState.selectedTrail = 'east';
+      AudioFX.playSnap();
+      renderGame();
+    });
+
+    $('stock-pile').addEventListener('click', handleStockDraw);
+    $('btn-compass').addEventListener('click', handleToggleCompass);
+    $('btn-hint').addEventListener('click', handleHint);
+    $('btn-undo').addEventListener('click', handleUndo);
+    $('btn-end-round').addEventListener('click', function () {
+      if (gameState && gameState.status === 'playing') openModal('modal-confirm-end');
+    });
+
+    $('btn-confirm-end-yes').addEventListener('click', function () {
+      closeModal('modal-confirm-end');
+      if (gameState && gameState.status === 'playing') {
+        gameState.status = 'abandoned';
+        handleRoundComplete('lost');
+      }
+    });
+
+    $('btn-result-next').addEventListener('click', function () {
+      closeModal('modal-result');
+      startRound({ wonderId: getCurrentProfile().selectedWonder });
+    });
+    $('btn-result-home').addEventListener('click', function () {
+      closeModal('modal-result');
+      showScreen('home');
+    });
+
+    // Training buttons
+    $('btn-training-exit').addEventListener('click', function () {
+      if (trainingCtrl) trainingCtrl.stop();
+      renderGame();
+    });
+    $('btn-training-keep-playing').addEventListener('click', function () {
+      if (trainingCtrl) trainingCtrl.stop();
+      renderGame();
+    });
+    $('btn-training-real-game').addEventListener('click', function () {
+      startRound({});
+    });
+    $('btn-rules-start-training').addEventListener('click', function () {
+      closeModal('modal-rules');
+      startRound({ training: true });
+    });
+
+    // Collection tabs & compass purchase
+    document.querySelectorAll('#modal-collection .tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { switchCollectionTab(btn.dataset.tab); });
+    });
+    $('btn-buy-compass').addEventListener('click', function () {
+      var prof = getCurrentProfile();
+      var res = Storage.buyCompass(prof);
+      if (res.ok) {
+        AudioFX.playCompass();
+        if (gameState) gameState.compasses += 1;
+        persistStore();
+        renderCollection();
+        if (gameState) renderGame();
+        renderHome();
+      }
+    });
+
+    // Settings toggles
+    $('pref-sound').addEventListener('change', function (e) {
+      getCurrentProfile().prefs.soundEnabled = e.target.checked;
+      applyPreferences();
+      persistStore();
+    });
+    $('pref-reduced-motion').addEventListener('change', function (e) {
+      getCurrentProfile().prefs.reducedMotion = e.target.checked;
+      applyPreferences();
+      persistStore();
+    });
+    $('pref-high-contrast').addEventListener('change', function (e) {
+      getCurrentProfile().prefs.highContrast = e.target.checked;
+      applyPreferences();
+      persistStore();
+    });
+
+    // Rename Profile
+    $('btn-rename-save').addEventListener('click', function () {
+      var val = $('rename-input').value.trim();
+      if (!val || !renameTargetId) return;
+      var target = store.profiles.find(function (p) { return p.id === renameTargetId; });
+      if (target) {
+        target.name = val;
+        if (devModeActive && devSandboxProfile && devSandboxProfile.id === target.id) {
+          devSandboxProfile.name = val;
+        }
+        persistStore();
+        renderHome();
+        if (gameState) renderGame();
+      }
+      closeModal('modal-rename');
+    });
+
+    // Modal close buttons
+    document.querySelectorAll('.btn-close-modal').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        closeModal(btn.dataset.close);
+      });
+    });
+
+    // Dev Mode panel buttons
+    $('btn-dev-close').addEventListener('click', function () { $('dev-panel').classList.add('hidden'); });
+    $('btn-dev-exit').addEventListener('click', exitDevMode);
+    $('btn-dev-points').addEventListener('click', function () {
+      if (!devSandboxProfile) return;
+      devSandboxProfile.points += 500;
+      renderHome();
+      if (gameState) renderGame();
+      if (!$('modal-collection').classList.contains('hidden')) renderCollection();
+    });
+    $('btn-dev-compass').addEventListener('click', function () {
+      if (!devSandboxProfile) return;
+      devSandboxProfile.compasses += 3;
+      if (gameState) gameState.compasses += 3;
+      renderHome();
+      if (gameState) renderGame();
+    });
+    $('btn-dev-training').addEventListener('click', function () {
+      startRound({ training: true });
+    });
+    $('btn-dev-hint').addEventListener('click', function () {
+      if (!gameState) startRound({});
+      handleHint();
+    });
+    $('btn-dev-win').addEventListener('click', function () {
+      if (!gameState) startRound({});
+      gameState.columns = [[], [], [], [], [], []];
+      gameState.cardsCleared = 24;
+      gameState.score = Math.max(gameState.score, 260);
+      gameState.status = 'won';
+      gameState.winPayout = Rules.calculateWinPayout(gameState.score, gameState.stock.length);
+      renderGame();
+      handleRoundComplete('won');
+    });
+    $('btn-dev-loss').addEventListener('click', function () {
+      if (!gameState) startRound({});
+      gameState.stock = [];
+      gameState.compasses = 0;
+      gameState.status = 'lost';
+      renderGame();
+      handleRoundComplete('lost');
+    });
+
+    window.addEventListener('resize', function () {
+      if (trainingCtrl && trainingCtrl.isActive() && !trainingCtrl.isCompleted()) {
+        positionTrainingPointer(trainingCtrl.getCurrentStep());
+      }
+    });
+  }
+
+  // Expose debug handle for automated QA verification
+  window.SuitSummitApp = {
+    getState: function () { return gameState; },
+    getProfile: getCurrentProfile,
+    isDevMode: function () { return devModeActive; }
+  };
+
+  applyPreferences();
+  bindEvents();
+  initKeyboard();
+  initGamepad();
+  showScreen('home');
+})();
