@@ -1516,3 +1516,112 @@ body.reduced-motion *::after {
   .action-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .status-banner.toast { top: 62px; }
 }
+
+/* Jumbo cards + 3x3 horizontally fanned stacks */
+:root {
+  --hfan: 13px;
+  --fan-base: 39px;
+}
+.tableau {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  justify-content: center;
+  align-content: start;
+  gap: clamp(10px, 2.2vh, 22px) clamp(8px, 2vw, 28px);
+  padding: 6px 2px;
+}
+.tableau-col {
+  width: calc(var(--card-w) + var(--hfan) * 3);
+  height: var(--card-h);
+}
+.tableau-col.fan-right { --fan-base: 0px; }
+.tableau-col.fan-left { --fan-base: calc(var(--hfan) * 3); }
+.tableau-col.fan-center { --fan-base: calc(var(--hfan) * 1.5); }
+.tableau-col .card-el { top: 0; }
+.tableau-col.empty-col { height: var(--card-h); }
+.card-el { border-radius: 12px; box-shadow: 0 5px 14px rgba(0,0,0,0.42); }
+
+@media (min-width: 721px) {
+  :root {
+    --card-w: clamp(84px, min(11vw, 15vh), 132px);
+    --hfan: clamp(12px, 1.5vw, 20px);
+  }
+}
+@media (min-width: 721px) and (max-width: 960px) {
+  :root { --card-w: clamp(80px, min(12vw, 13vh), 118px); }
+}
+@media (max-width: 720px) {
+  :root {
+    --card-w: clamp(70px, 22.5vw, 92px);
+    --hfan: clamp(9px, 3vw, 13px);
+  }
+  .tableau { gap: 10px 6px; }
+  .trails-dock { padding: 8px 6px 10px; gap: 6px; }
+  .trails-pair { gap: 5px; }
+  .dock-slot { gap: 4px; }
+}
+
+/* Stock slight horizontal fan */
+.stock-pile .pile-card-wrap { overflow: visible; }
+.stock-pile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: inherit;
+  transform: translateX(-5px);
+  border: 1px solid rgba(255,255,255,0.35);
+  z-index: -1;
+  opacity: 0.0;
+}
+
+/* Opening shuffle */
+.shuffle-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.shuffle-deck { position: relative; width: var(--card-w); height: var(--card-h); }
+.shuffle-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+}
+.shuffling .shuffle-left { animation: riffleLeft 0.85s ease-in-out both; animation-delay: calc(var(--i) * 18ms); }
+.shuffling .shuffle-right { animation: riffleRight 0.85s ease-in-out both; animation-delay: calc(var(--i) * 18ms); }
+@keyframes riffleLeft {
+  0% { transform: translate(0,0) rotate(0); }
+  30% { transform: translate(-78%, 0) rotate(-8deg); }
+  62% { transform: translate(-18%, -6%) rotate(var(--tilt)); }
+  100% { transform: translate(0,0) rotate(0); }
+}
+@keyframes riffleRight {
+  0% { transform: translate(0,0) rotate(0); }
+  30% { transform: translate(78%, 0) rotate(8deg); }
+  62% { transform: translate(18%, 6%) rotate(var(--tilt)); }
+  100% { transform: translate(0,0) rotate(0); }
+}
+body.is-shuffling #tableau,
+body.is-shuffling .trails-dock { opacity: 0; }
+body.is-shuffling .shuffle-overlay.dealing ~ * { }
+.deal-fly { animation: dealFly 0.42s cubic-bezier(.2,.8,.3,1) backwards; }
+@keyframes dealFly {
+  from { opacity: 0; transform: translateY(26px) scale(0.7); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+body.reduced-motion .shuffle-overlay { display: none !important; }
+
+/* Fit 3 rows + dock within short viewports */
+.game-screen { min-height: 100vh; min-height: 100dvh; }
+@media (min-width: 721px) {
+  :root { --card-w: clamp(72px, min(11vw, 12.2vh), 124px); }
+}
+@media (max-width: 720px) {
+  :root { --card-w: clamp(64px, min(22.5vw, 11.4vh), 92px); }
+  .game-screen { padding-bottom: 8px; }
+}

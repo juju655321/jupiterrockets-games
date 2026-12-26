@@ -212,15 +212,66 @@
     dealAnimPending = true;
     gamepadFocusCol = 0;
     showScreen('game');
-    AudioFX.playDeal();
     renderGame();
     dealAnimPending = false;
+    playShuffleIntro();
 
     if (trainingCtrl) {
       hideToast();
     } else {
       hideToast();
     }
+  }
+
+
+  var shuffleToken = 0;
+
+  function playShuffleIntro() {
+    var prof = getCurrentProfile();
+    var reduced = prof.prefs && prof.prefs.reducedMotion;
+    var overlay = $('shuffle-overlay');
+    if (!overlay) return;
+    shuffleToken++;
+    var token = shuffleToken;
+    if (reduced) {
+      overlay.classList.add('hidden');
+      AudioFX.playDeal();
+      return;
+    }
+    var deckId = prof.equippedDeck || 'classic';
+    var backs = '';
+    for (var i = 0; i < 8; i++) {
+      var tilt = (Math.random() * 16 - 8).toFixed(1);
+      var side = i % 2 === 0 ? 'left' : 'right';
+      backs += '<div class="shuffle-card shuffle-' + side + '" style="--i:' + i + ';--tilt:' + tilt + 'deg">' + Decks.renderCardBackSVG(deckId) + '</div>';
+    }
+    overlay.innerHTML = '<div class="shuffle-deck">' + backs + '</div>';
+    overlay.classList.remove('hidden');
+    overlay.classList.remove('dealing');
+    void overlay.offsetWidth;
+    overlay.classList.add('shuffling');
+    document.body.classList.add('is-shuffling');
+    if (AudioFX.shuffle) AudioFX.shuffle();
+    setTimeout(function () {
+      if (token !== shuffleToken) return;
+      overlay.classList.remove('shuffling');
+      overlay.classList.add('dealing');
+      document.body.classList.remove('is-shuffling');
+      AudioFX.playDeal();
+      document.querySelectorAll('#tableau .card-el, #stock-card-visual, .trail-pile .pile-card-wrap').forEach(function (el, idx) {
+        el.classList.remove('deal-fly');
+        void el.offsetWidth;
+        el.style.animationDelay = (idx * 14) + 'ms';
+        el.classList.add('deal-fly');
+      });
+    }, 850);
+    setTimeout(function () {
+      if (token !== shuffleToken) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('dealing');
+      document.body.classList.remove('is-shuffling');
+      document.querySelectorAll('.deal-fly').forEach(function (el) { el.classList.remove('deal-fly'); });
+    }, 1500);
   }
 
   /* ===================== GAME RENDERING ===================== */
@@ -244,15 +295,16 @@
     $('hud-compass-progress').textContent = prof.compassProgress + '/30';
     $('btn-game-dev').classList.toggle('dev-on', devModeActive);
 
-    // Tableau 6x4
+    // Tableau: 9 stacks (3x3), horizontally fanned
     var tableau = $('tableau');
     tableau.innerHTML = '';
     var step = trainingCtrl && trainingCtrl.isActive() ? trainingCtrl.getCurrentStep() : null;
 
-    for (var colIdx = 0; colIdx < 6; colIdx++) {
+    for (var colIdx = 0; colIdx < gameState.columns.length; colIdx++) {
       var colCards = gameState.columns[colIdx];
       var colEl = document.createElement('div');
-      colEl.className = 'tableau-col' + (colCards.length === 0 ? ' empty-col' : '') + (colIdx === gamepadFocusCol ? ' gamepad-focus' : '');
+      var fanSide = (colIdx % 3 === 2) ? 'fan-right' : ((colIdx % 3 === 1) ? 'fan-center' : 'fan-left');
+      colEl.className = 'tableau-col ' + fanSide + (colCards.length === 0 ? ' empty-col' : '') + (colIdx === gamepadFocusCol ? ' gamepad-focus' : '');
       colEl.dataset.col = String(colIdx);
 
       for (var rowIdx = 0; rowIdx < colCards.length; rowIdx++) {
@@ -261,7 +313,10 @@
         var cardBtn = document.createElement('button');
         cardBtn.type = 'button';
         cardBtn.className = 'card-el' + (isExposed ? ' exposed' : '');
-        cardBtn.style.top = 'calc(' + rowIdx + ' * var(--fan-offset))';
+        var depth = (colCards.length - 1) - rowIdx; // 0 = front face-up card
+        var dir = fanSide === 'fan-right' ? 1 : -1;
+        cardBtn.style.left = 'calc(var(--fan-base) + ' + (dir * depth) + ' * var(--hfan))';
+        cardBtn.style.top = '0';
         cardBtn.style.zIndex = String(rowIdx + 1);
         cardBtn.dataset.col = String(colIdx);
         cardBtn.dataset.row = String(rowIdx);
@@ -269,15 +324,15 @@
 
         if (dealAnimPending) {
           cardBtn.classList.add('deal-anim');
-          cardBtn.style.animationDelay = ((colIdx * 6 + rowIdx) * 18) + 'ms';
+          cardBtn.style.animationDelay = ((colIdx * 4 + rowIdx) * 16) + 'ms';
         }
 
         if (card.faceUp) {
           cardBtn.innerHTML = Decks.renderCardFaceSVG(card, deckId);
-          cardBtn.setAttribute('aria-label', Rules.formatCard(card) + ' in column ' + (colIdx + 1));
+          cardBtn.setAttribute('aria-label', Rules.formatCard(card) + ' in stack ' + (colIdx + 1));
         } else {
           cardBtn.innerHTML = Decks.renderCardBackSVG(deckId);
-          cardBtn.setAttribute('aria-label', 'Face-down card in column ' + (colIdx + 1));
+          cardBtn.setAttribute('aria-label', 'Face-down card in stack ' + (colIdx + 1));
           cardBtn.disabled = true;
         }
 
@@ -916,7 +971,7 @@
       if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
 
       var k = e.key.toLowerCase();
-      if (k >= '1' && k <= '6') {
+      if (k >= '1' && k <= '9') {
         var col = parseInt(k, 10) - 1;
         gamepadFocusCol = col;
         var btn = document.querySelector('.tableau-col[data-col="' + col + '"] .card-el.exposed');
@@ -940,10 +995,10 @@
       } else if (k === 'u') {
         handleUndo();
       } else if (k === 'arrowleft') {
-        gamepadFocusCol = (gamepadFocusCol + 5) % 6;
+        gamepadFocusCol = (gamepadFocusCol + 8) % 9;
         renderGame();
       } else if (k === 'arrowright') {
-        gamepadFocusCol = (gamepadFocusCol + 1) % 6;
+        gamepadFocusCol = (gamepadFocusCol + 1) % 9;
         renderGame();
       } else if (k === 'enter') {
         var curBtn = document.querySelector('.tableau-col[data-col="' + gamepadFocusCol + '"] .card-el.exposed');
@@ -966,7 +1021,7 @@
         var leftPressed = axisX < -0.5 || (pad.buttons[14] && pad.buttons[14].pressed);
         var rightPressed = axisX > 0.5 || (pad.buttons[15] && pad.buttons[15].pressed);
         if ((leftPressed || rightPressed) && now - lastMoveTime > 190) {
-          gamepadFocusCol = leftPressed ? (gamepadFocusCol + 5) % 6 : (gamepadFocusCol + 1) % 6;
+          gamepadFocusCol = leftPressed ? (gamepadFocusCol + 8) % 9 : (gamepadFocusCol + 1) % 9;
           lastMoveTime = now;
           renderGame();
         }
@@ -1192,7 +1247,7 @@
     });
     $('btn-dev-win').addEventListener('click', function () {
       if (!gameState) startRound({});
-      gameState.columns = [[], [], [], [], [], []];
+      gameState.columns = [[], [], [], [], [], [], [], [], []];
       gameState.cardsCleared = 36;
       gameState.score = Math.max(gameState.score, 260);
       gameState.status = 'won';

@@ -61,8 +61,8 @@
 
   var TRAIL_KEYS = ['north', 'east', 'south', 'west'];
   var TRAIL_NAMES = { north: 'North', east: 'East', south: 'South', west: 'West' };
-  var TABLEAU_COLUMNS = 6;
-  var TABLEAU_ROWS = 6;
+  var TABLEAU_COLUMNS = 9;
+  var TABLEAU_ROWS = 4;
   var TABLEAU_TOTAL = TABLEAU_COLUMNS * TABLEAU_ROWS; // 36
   var STOCK_SIZE = 12;
 
@@ -73,7 +73,7 @@
   /**
    * Guaranteed-solvable 52-card deal generator (all 52 cards in play):
    * - 4 trail anchors (north, east, south, west)
-   * - 36 tableau cards in 6 columns x 6 cards arranged in valid peel order
+   * - 36 tableau cards in 9 stacks x 4 cards arranged in valid peel order
    * - 12 stock cards (the entire remainder)
    */
   function createGuaranteedDeal(rng) {
@@ -113,7 +113,7 @@
 
       // Distribute solutionSeq into 6 columns of 6 from the bottom (row 5) upward,
       // so solutionSeq[i] is always exposed when step i is reached.
-      var colSlots = [[], [], [], [], [], []];
+      var colSlots = [[], [], [], [], [], [], [], [], []];
       var solutionCols = [];
       for (var k = 0; k < TABLEAU_TOTAL; k++) {
         var availCols = [];

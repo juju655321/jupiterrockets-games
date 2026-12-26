@@ -207,38 +207,21 @@
     var deck = typeof deckId === 'string' ? getDeckById(deckId) : (deckId || DECKS[0]);
     var isRed = card.suit === 'H' || card.suit === 'D';
     var color = isRed ? deck.redColor : deck.blackColor;
-    var label = RANK_LABEL[card.rank] || String(card.rank);
-    var center = '';
-
-    if (card.rank === 1) {
-      center = '<circle cx="50" cy="70" r="24" fill="none" stroke="' + deck.goldAccent + '" stroke-width="1.3" opacity="0.65"/>' +
-               '<circle cx="50" cy="70" r="20" fill="' + color + '" opacity="0.08"/>' +
-               suitPath(card.suit, 50, 70, 30, color);
-    } else if (card.rank >= 11) {
-      center = renderCourtArtwork(card.rank, card.suit, color, deck);
-    } else {
-      var pts = PIP_LAYOUTS[card.rank] || [[50, 70]];
-      var pipSize = card.rank >= 8 ? 14 : 16;
-      for (var i = 0; i < pts.length; i++) {
-        center += suitPath(card.suit, pts[i][0], pts[i][1], pipSize, color);
-      }
+    if (!deck.isDarkFace) {
+      // High-contrast jumbo palette: deep navy-charcoal / vibrant berry-crimson, tinted per deck
+      color = isRed ? deck.redColor : deck.blackColor;
     }
+    var label = RANK_LABEL[card.rank] || String(card.rank);
+    var bigSize = label === '10' ? 62 : 78;
+    var cornerSize = label === '10' ? 20 : 24;
+    var frame = deck.isDarkFace ? deck.goldAccent : deck.faceBorder;
 
-    var fontSize = label === '10' ? 16 : 18;
-    var innerBorder = deck.isDarkFace
-      ? '<rect x="3" y="3" width="94" height="134" rx="7" fill="none" stroke="' + deck.goldAccent + '" stroke-width="0.9" opacity="0.5"/>'
-      : '';
-
-    return '<svg viewBox="0 0 100 140" class="card-svg" aria-hidden="true">' +
-      '<rect x="0.5" y="0.5" width="99" height="139" rx="9" fill="' + deck.faceBg + '" stroke="' + deck.faceBorder + '" stroke-width="1.2"/>' +
-      innerBorder +
-      '<text x="11" y="21" font-family="Georgia, serif" font-weight="700" font-size="' + fontSize + '" fill="' + color + '" text-anchor="middle">' + label + '</text>' +
-      suitPath(card.suit, 11, 32, 11, color) +
-      '<g transform="rotate(180 50 70)">' +
-        '<text x="11" y="21" font-family="Georgia, serif" font-weight="700" font-size="' + fontSize + '" fill="' + color + '" text-anchor="middle">' + label + '</text>' +
-        suitPath(card.suit, 11, 32, 11, color) +
-      '</g>' +
-      center +
+    return '<svg viewBox="0 0 100 140" class="card-svg jumbo-face" aria-hidden="true">' +
+      '<rect x="1" y="1" width="98" height="138" rx="11" fill="' + deck.faceBg + '" stroke="' + frame + '" stroke-width="2"/>' +
+      '<rect x="5" y="5" width="90" height="130" rx="8" fill="none" stroke="' + frame + '" stroke-width="0.8" opacity="0.55"/>' +
+      '<text x="13" y="27" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="' + cornerSize + '" fill="' + color + '" text-anchor="middle">' + label + '</text>' +
+      suitPath(card.suit, 84, 19, 20, color) +
+      '<text x="50" y="104" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="' + bigSize + '" fill="' + color + '" text-anchor="middle" letter-spacing="-2">' + label + '</text>' +
       '</svg>';
   }
 
@@ -291,7 +274,8 @@
     }
 
     return '<svg viewBox="0 0 100 140" class="card-svg card-back-svg" aria-hidden="true">' +
-      '<rect x="0.5" y="0.5" width="99" height="139" rx="9" fill="' + p + '" stroke="' + a + '" stroke-width="1.5"/>' +
+      '<rect x="0.5" y="0.5" width="99" height="139" rx="10" fill="#fbfaf6" stroke="#e6e1d6" stroke-width="1"/>' +
+      '<rect x="4" y="4" width="92" height="132" rx="8" fill="' + p + '" stroke="' + a + '" stroke-width="1.2"/>' +
       '<rect x="6" y="6" width="88" height="128" rx="6" fill="none" stroke="' + a + '" stroke-width="1" opacity="0.72"/>' +
       '<rect x="10" y="10" width="80" height="120" rx="4" fill="' + s + '" opacity="0.45"/>' +
       motif +

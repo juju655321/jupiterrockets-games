@@ -43,6 +43,12 @@
     enabled = !!val;
   }
 
+  function shuffle() {
+    for (var i = 0; i < 10; i++) {
+      tone(180 + (i % 4) * 40, 0.05, 'triangle', 0.04, i * 0.07, 120);
+    }
+  }
+
   function playDeal() {
     for (var i = 0; i < 6; i++) {
       tone(220 + i * 28, 0.06, 'triangle', 0.035, i * 0.045, 160);
@@ -176,6 +182,7 @@
   var api = {
     setEnabled: setEnabled,
     playDeal: playDeal,
+    shuffle: shuffle,
     playSnap: playSnap,
     playMatch: playMatch,
     playInvalid: playInvalid,
