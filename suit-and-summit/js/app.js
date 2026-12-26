@@ -674,17 +674,37 @@
     renderGame();
   }
 
+  var HINT_COST = 15;
+
   function handleHint() {
     if (!gameState || gameState.status !== 'playing') return;
+    var inTraining = !!(trainingCtrl && trainingCtrl.isActive());
+    var chargedLabel = '';
+    if (!inTraining && !activeHint) {
+      var prof = getCurrentProfile();
+      if (gameState.score >= HINT_COST) {
+        gameState.score -= HINT_COST;
+        chargedLabel = ' (-' + HINT_COST + ' pts)';
+      } else if (prof && prof.points >= HINT_COST) {
+        prof.points -= HINT_COST;
+        saveCurrentState();
+        chargedLabel = ' (-' + HINT_COST + ' pts)';
+      } else {
+        AudioFX.playInvalid();
+        setStatus('Need ' + HINT_COST + ' points for a hint.', 'alert');
+        renderGame();
+        return;
+      }
+    }
     var hint = Rules.getBestHint(gameState);
     activeHint = hint;
     if (hint.type === 'play' && hint.trailKey) {
       gameState.selectedTrail = hint.trailKey;
     }
     AudioFX.playSnap();
-    setStatus('Hint: ' + hint.reason, 'hint-active');
+    setStatus('Hint' + chargedLabel + ': ' + hint.reason, 'hint-active');
 
-    if (trainingCtrl && trainingCtrl.isActive()) {
+    if (inTraining) {
       trainingCtrl.handleAction('hint', {});
     }
     renderGame();
