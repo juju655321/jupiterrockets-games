@@ -1625,3 +1625,97 @@ body.reduced-motion .shuffle-overlay { display: none !important; }
   :root { --card-w: clamp(64px, min(22.5vw, 11.4vh), 92px); }
   .game-screen { padding-bottom: 8px; }
 }
+
+/* ===== Restore compact 6-column vertical-fan layout, single-screen lock ===== */
+html, body { height: 100%; overflow: hidden; }
+.home-screen { height: 100dvh; overflow-y: auto; }
+.game-screen.active {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom));
+  gap: 6px;
+}
+.game-screen .top-bar.clean-hud { flex: 0 0 auto; padding: 4px 8px; }
+.game-screen .table-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 auto;
+}
+.tableau {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+  align-content: start;
+  gap: clamp(3px, 1vw, 14px);
+  padding: 2px;
+  flex: 0 0 auto;
+}
+.tableau-col {
+  width: var(--card-w);
+  height: calc(var(--card-h) + var(--fan-offset) * 5);
+}
+.tableau-col.empty-col { height: var(--card-h); }
+.tableau-col .card-el { left: 0; }
+
+/* Dock: Stock + 4 trails on ONE row, actions on one compact row below */
+.trails-dock {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px clamp(4px, 1.4vw, 18px);
+  padding: 6px 8px 8px;
+}
+.trails-dock .stock-slot { order: 1; }
+.trails-dock .trails-pair { order: 2; display: flex; gap: clamp(4px, 1.4vw, 18px); }
+.trails-dock .action-controls {
+  order: 3;
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.trails-dock .btn-action { min-height: 40px; }
+
+/* Compact training banner */
+.training-banner { flex: 0 0 auto; padding: 6px 10px; margin: 0 auto; }
+.training-instruction { margin-top: 3px; font-size: 0.82rem; line-height: 1.3; }
+.training-title { font-size: 0.92rem; }
+
+:root {
+  --card-w: clamp(56px, min(8vw, 11vh), 104px);
+  --fan-offset: clamp(12px, 2.6vh, 28px);
+}
+@media (max-width: 720px) {
+  :root {
+    --card-w: min(calc((100vw - 30px) / 6), 11.5vh, 62px);
+    --fan-offset: clamp(11px, 2.7dvh, 20px);
+  }
+  .slot-label { font-size: 0.56rem; letter-spacing: 0.06em; }
+  .trails-dock { padding: 5px 4px 6px; }
+  .trails-dock .btn-action { min-height: 38px; font-size: 0.78rem; padding: 4px; }
+  .training-banner { padding: 5px 8px; }
+  .training-instruction {
+    font-size: 0.76rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .training-complete-actions { margin-top: 6px; }
+}
+@media (max-height: 680px) {
+  .game-screen.active { gap: 4px; }
+  .training-instruction { -webkit-line-clamp: 2; }
+}

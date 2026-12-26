@@ -295,7 +295,7 @@
     $('hud-compass-progress').textContent = prof.compassProgress + '/30';
     $('btn-game-dev').classList.toggle('dev-on', devModeActive);
 
-    // Tableau: 9 stacks (3x3), horizontally fanned
+    // Tableau: 6 columns x 6, vertically fanned
     var tableau = $('tableau');
     tableau.innerHTML = '';
     var step = trainingCtrl && trainingCtrl.isActive() ? trainingCtrl.getCurrentStep() : null;
@@ -303,8 +303,7 @@
     for (var colIdx = 0; colIdx < gameState.columns.length; colIdx++) {
       var colCards = gameState.columns[colIdx];
       var colEl = document.createElement('div');
-      var fanSide = (colIdx % 3 === 2) ? 'fan-right' : ((colIdx % 3 === 1) ? 'fan-center' : 'fan-left');
-      colEl.className = 'tableau-col ' + fanSide + (colCards.length === 0 ? ' empty-col' : '') + (colIdx === gamepadFocusCol ? ' gamepad-focus' : '');
+      colEl.className = 'tableau-col' + (colCards.length === 0 ? ' empty-col' : '') + (colIdx === gamepadFocusCol ? ' gamepad-focus' : '');
       colEl.dataset.col = String(colIdx);
 
       for (var rowIdx = 0; rowIdx < colCards.length; rowIdx++) {
@@ -313,10 +312,8 @@
         var cardBtn = document.createElement('button');
         cardBtn.type = 'button';
         cardBtn.className = 'card-el' + (isExposed ? ' exposed' : '');
-        var depth = (colCards.length - 1) - rowIdx; // 0 = front face-up card
-        var dir = fanSide === 'fan-right' ? 1 : -1;
-        cardBtn.style.left = 'calc(var(--fan-base) + ' + (dir * depth) + ' * var(--hfan))';
-        cardBtn.style.top = '0';
+        cardBtn.style.left = '0';
+        cardBtn.style.top = 'calc(' + rowIdx + ' * var(--fan-offset))';
         cardBtn.style.zIndex = String(rowIdx + 1);
         cardBtn.dataset.col = String(colIdx);
         cardBtn.dataset.row = String(rowIdx);
@@ -329,10 +326,10 @@
 
         if (card.faceUp) {
           cardBtn.innerHTML = Decks.renderCardFaceSVG(card, deckId);
-          cardBtn.setAttribute('aria-label', Rules.formatCard(card) + ' in stack ' + (colIdx + 1));
+          cardBtn.setAttribute('aria-label', Rules.formatCard(card) + ' in column ' + (colIdx + 1));
         } else {
           cardBtn.innerHTML = Decks.renderCardBackSVG(deckId);
-          cardBtn.setAttribute('aria-label', 'Face-down card in stack ' + (colIdx + 1));
+          cardBtn.setAttribute('aria-label', 'Face-down card in column ' + (colIdx + 1));
           cardBtn.disabled = true;
         }
 
@@ -971,7 +968,7 @@
       if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
 
       var k = e.key.toLowerCase();
-      if (k >= '1' && k <= '9') {
+      if (k >= '1' && k <= '6') {
         var col = parseInt(k, 10) - 1;
         gamepadFocusCol = col;
         var btn = document.querySelector('.tableau-col[data-col="' + col + '"] .card-el.exposed');
@@ -995,10 +992,10 @@
       } else if (k === 'u') {
         handleUndo();
       } else if (k === 'arrowleft') {
-        gamepadFocusCol = (gamepadFocusCol + 8) % 9;
+        gamepadFocusCol = (gamepadFocusCol + 5) % 6;
         renderGame();
       } else if (k === 'arrowright') {
-        gamepadFocusCol = (gamepadFocusCol + 1) % 9;
+        gamepadFocusCol = (gamepadFocusCol + 1) % 6;
         renderGame();
       } else if (k === 'enter') {
         var curBtn = document.querySelector('.tableau-col[data-col="' + gamepadFocusCol + '"] .card-el.exposed');
@@ -1021,7 +1018,7 @@
         var leftPressed = axisX < -0.5 || (pad.buttons[14] && pad.buttons[14].pressed);
         var rightPressed = axisX > 0.5 || (pad.buttons[15] && pad.buttons[15].pressed);
         if ((leftPressed || rightPressed) && now - lastMoveTime > 190) {
-          gamepadFocusCol = leftPressed ? (gamepadFocusCol + 8) % 9 : (gamepadFocusCol + 1) % 9;
+          gamepadFocusCol = leftPressed ? (gamepadFocusCol + 5) % 6 : (gamepadFocusCol + 1) % 6;
           lastMoveTime = now;
           renderGame();
         }
@@ -1247,7 +1244,7 @@
     });
     $('btn-dev-win').addEventListener('click', function () {
       if (!gameState) startRound({});
-      gameState.columns = [[], [], [], [], [], [], [], [], []];
+      gameState.columns = [[], [], [], [], [], []];
       gameState.cardsCleared = 36;
       gameState.score = Math.max(gameState.score, 260);
       gameState.status = 'won';
