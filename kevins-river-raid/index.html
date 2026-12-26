@@ -1444,13 +1444,17 @@ const toSy = wy => H - (wy - g.dist);
 let actx = null, muted = false;
 // Called from EVERY kind of first input (key, click, touch start+end, gamepad). It never latches, so if the browser
 // refuses the first attempt (autoplay policy) the next input simply tries again.
-// ---- music rotation: "Kevin's Cookie Laws" + two takes of "E-Minor Skank" (all by svenfromsveden) + "Island Breeze 80s" (80s pop reggae), shuffled with no back-to-back repeats.
+// ---- music rotation: "Kevin's Cookie Laws" + two takes of "E-Minor Skank" (all by svenfromsveden) + "Island Breeze 80s" (80s pop reggae) + four 90s hardcore punk instrumentals (two "Razor-Sharp Gallop", two "Bass-Led Run"), shuffled with no back-to-back repeats.
 // Tracks are only fetched when it is their turn (preload none, src set on demand), and nothing is loaded or played before the first user gesture.
 const TRACKS = [
   { src: 'assets/dba24c59.mp3', title: "Kevin's Cookie Laws" },
   { src: 'music/e-minor-skank.mp3', title: 'E-Minor Skank' },
   { src: 'music/e-minor-skank-take-2.mp3', title: 'E-Minor Skank (Take 2)' },
-  { src: 'music/track-island-breeze-80s.mp3', title: 'Island Breeze 80s' }];
+  { src: 'music/track-island-breeze-80s.mp3', title: 'Island Breeze 80s' },
+  { src: 'music/full-throttle-escape-v1.mp3', title: 'Razor-Sharp Gallop' },
+  { src: 'music/full-throttle-escape-v2.mp3', title: 'Razor-Sharp Gallop (Take 2)' },
+  { src: 'music/full-throttle-escape-v3.mp3', title: 'Bass-Led Run' },
+  { src: 'music/full-throttle-escape-v4.mp3', title: 'Bass-Led Run (Take 2)' }];
 const jukebox = { cur: -1, bag: [], plays: [], gesture: false };
 function nextTrackIndex() {
   if (!jukebox.bag.length) {
@@ -1467,7 +1471,7 @@ function loadTrack(i) {
 }
 function advanceTrack() { loadTrack(nextTrackIndex()); }
 music.addEventListener('ended', () => { advanceTrack(); if (jukebox.gesture && !muted && !document.hidden) { const p = music.play(); if (p && p.catch) p.catch(() => {}); } });
-music.addEventListener('error', () => { if (jukebox.plays.length < 6 && jukebox.gesture) { advanceTrack(); if (!muted) { const p = music.play(); if (p && p.catch) p.catch(() => {}); } } });
+music.addEventListener('error', () => { if (jukebox.plays.length < TRACKS.length + 2 && jukebox.gesture) { advanceTrack(); if (!muted) { const p = music.play(); if (p && p.catch) p.catch(() => {}); } } });
 function startAudio() {
   if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
   if (actx && actx.state === 'suspended') { const r = actx.resume(); if (r && r.catch) r.catch(() => {}); }
