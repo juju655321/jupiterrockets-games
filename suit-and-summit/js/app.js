@@ -51,7 +51,9 @@
     $('pref-high-contrast').checked = !!prefs.highContrast;
     var musicOn = prefs.musicEnabled !== false;
     var vol = typeof prefs.musicVolume === 'number' ? prefs.musicVolume : 0.35;
+    var track = prefs.musicTrack === 1 ? 1 : 0;
     AudioFX.setMusicVolume(vol);
+    if (AudioFX.setMusicTrack) AudioFX.setMusicTrack(track, false);
     AudioFX.setMusicEnabled(musicOn);
     if ($('pref-music')) $('pref-music').checked = musicOn;
     if ($('pref-music-volume')) $('pref-music-volume').value = String(Math.round(vol * 100));
@@ -61,6 +63,10 @@
       pill.textContent = musicOn ? '♪ Music On' : '♪ Music Off';
       pill.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
       pill.classList.toggle('music-off', !musicOn);
+    }
+    var trackBtn = $('btn-music-track');
+    if (trackBtn && AudioFX.getMusicTrack) {
+      trackBtn.textContent = '♫ ' + AudioFX.getMusicTrack().name;
     }
   }
 
@@ -376,6 +382,17 @@
       $('trail-' + tk).classList.toggle('training-highlight', !!(step && step.highlightTrail === tk));
     });
 
+    // Dock compass needle points at the active direction
+    var dockCompass = $('dock-compass');
+    if (dockCompass) {
+      var needleDeg = { north: 0, east: 90, south: 180, west: 270 };
+      var needle = dockCompass.querySelector('.dock-compass-needle');
+      if (needle) needle.style.transform = 'rotate(' + (needleDeg[gameState.selectedTrail] || 0) + 'deg)';
+      dockCompass.setAttribute('data-dir', gameState.selectedTrail);
+      dockCompass.classList.toggle('has-wild', gameState.compasses > 0);
+      dockCompass.setAttribute('aria-label', 'Compass pointing ' + trailName(gameState.selectedTrail) + '. Tap to switch direction');
+    }
+
     // Action Buttons
     $('compass-count').textContent = String(gameState.compasses);
     var compassBtn = $('btn-compass');
@@ -387,6 +404,12 @@
     $('btn-hint').classList.toggle('training-highlight', !!(step && step.highlightElement === '#btn-hint'));
 
     $('undo-count').textContent = String(gameState.undosLeft);
+
+    var reshuffleBtn = $('btn-reshuffle');
+    if (reshuffleBtn) {
+      $('reshuffle-count').textContent = String(gameState.reshufflesLeft || 0);
+      reshuffleBtn.disabled = !(gameState.reshufflesLeft > 0) || gameState.status !== 'playing' || Rules.getCardsLeft(gameState) === 0;
+    }
     $('btn-undo').disabled = gameState.undosLeft <= 0 || gameState.undoStack.length === 0 || gameState.status !== 'playing';
 
     renderTrainingUI();
@@ -586,6 +609,20 @@
       trainingCtrl.handleAction('hint', {});
     }
     renderGame();
+  }
+
+  function handleReshuffle() {
+    if (!gameState || gameState.status !== 'playing') return;
+    var res = Rules.reshuffleTableau(gameState);
+    if (!res.ok) {
+      AudioFX.playInvalid();
+      setStatus(res.reason, 'alert');
+      return;
+    }
+    activeHint = null;
+    renderGame();
+    playShuffleIntro();
+    setStatus('Reshuffled the board!');
   }
 
   function handleUndo() {
@@ -1088,10 +1125,18 @@
       });
     });
 
+    $('dock-compass').addEventListener('click', function () {
+      if (!gameState) return;
+      cycleTrail(1);
+      AudioFX.playSnap();
+      renderGame();
+    });
+
     $('stock-pile').addEventListener('click', handleStockDraw);
     $('btn-compass').addEventListener('click', handleToggleCompass);
     $('btn-hint').addEventListener('click', handleHint);
     $('btn-undo').addEventListener('click', handleUndo);
+    $('btn-reshuffle').addEventListener('click', handleReshuffle);
     $('btn-end-round').addEventListener('click', function () {
       closeGameMenu();
       if (gameState && gameState.status === 'playing') openModal('modal-confirm-end');
@@ -1156,6 +1201,23 @@
         prefs.musicEnabled = prefs.musicEnabled === false;
         applyPreferences();
         if (prefs.musicEnabled) AudioFX.tryPlayMusic();
+        persistStore();
+      });
+    }
+    if ($('btn-music-track')) {
+      $('btn-music-track').addEventListener('click', function () {
+        var prefs = getCurrentProfile().prefs;
+        var next = AudioFX.cycleMusicTrack();
+        prefs.musicTrack = next;
+        applyPreferences();
+        if (prefs.musicEnabled !== false) AudioFX.tryPlayMusic();
+        persistStore();
+      });
+      document.addEventListener('suit-summit-track', function (e) {
+        var prefs = getCurrentProfile().prefs;
+        prefs.musicTrack = e.detail.index;
+        var trackBtn = $('btn-music-track');
+        if (trackBtn) trackBtn.textContent = '♫ ' + e.detail.name;
         persistStore();
       });
     }

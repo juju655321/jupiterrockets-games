@@ -40,6 +40,7 @@
         soundEnabled: true,
         musicEnabled: true,
         musicVolume: 0.35,
+        musicTrack: 0,
         reducedMotion: false,
         highContrast: false
       }

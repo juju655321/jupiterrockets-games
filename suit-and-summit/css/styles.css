@@ -1719,3 +1719,68 @@ html, body { height: 100%; overflow: hidden; }
   .game-screen.active { gap: 4px; }
   .training-instruction { -webkit-line-clamp: 2; }
 }
+
+/* Dock compass rose, next to the lower cards */
+.dock-compass {
+  order: 2;
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  width: clamp(42px, calc(var(--card-w) * 0.78), 78px);
+  height: clamp(42px, calc(var(--card-w) * 0.78), 78px);
+  margin-bottom: calc((var(--card-h) - clamp(42px, calc(var(--card-w) * 0.78), 78px)) / 2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+}
+.dock-compass-face,
+.dock-compass-needle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.dock-compass-needle {
+  transform-origin: 50% 50%;
+  transition: transform 0.32s cubic-bezier(.2,.8,.2,1);
+}
+.dock-compass.has-wild {
+  box-shadow: 0 0 0 2px rgba(246, 214, 130, 0.55), 0 0 14px rgba(232, 184, 84, 0.55);
+}
+.dock-compass:focus-visible {
+  outline: 2px solid var(--gold-bright, #f6d682);
+  outline-offset: 3px;
+}
+body.reduced-motion .dock-compass-needle { transition: none; }
+.btn-compass .action-icon { display: inline-flex; align-items: center; }
+.mini-compass { width: 1.15em; height: 1.15em; display: block; }
+@media (max-width: 720px) {
+  .dock-compass {
+    width: 34px;
+    height: 34px;
+    margin-bottom: calc((var(--card-h) - 34px) / 2);
+  }
+  .trails-dock { gap: 4px 4px; padding-left: 3px; padding-right: 3px; }
+  .trails-dock .trails-pair { gap: 4px; }
+}
+
+/* Four compact action buttons: Compass, Hint, Undo, Reshuffle */
+.trails-dock .action-controls {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mini-shuffle { width: 1.15em; height: 1.15em; display: block; }
+.btn-reshuffle .action-icon { display: inline-flex; align-items: center; }
+@media (max-width: 720px) {
+  .trails-dock .btn-action {
+    font-size: 0.68rem;
+    padding: 4px 2px;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .trails-dock .action-controls { gap: 4px; }
+}

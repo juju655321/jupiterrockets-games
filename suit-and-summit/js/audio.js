@@ -110,23 +110,73 @@
   var musicVolume = 0.35;
   var musicStarted = false;
   var gestureBound = false;
+  var TRACKS = [
+    { id: '80s', name: 'World Tour 80s', src: 'assets/audio/suit-and-summit-80s-theme.mp3' },
+    { id: 'lounge', name: 'Smooth Lounge', src: 'assets/audio/suit-and-summit-theme.mp3' }
+  ];
+  var trackIndex = 0;
+  var endedBound = false;
+
+  function trackSrcMatches(el, src) {
+    var current = el.getAttribute('src') || '';
+    return current === src || current.slice(-src.length) === src;
+  }
+
+  function bindEnded(el) {
+    if (endedBound || !el) return;
+    endedBound = true;
+    el.addEventListener('ended', function () {
+      trackIndex = (trackIndex + 1) % TRACKS.length;
+      el.src = TRACKS[trackIndex].src;
+      el.loop = false;
+      if (musicEnabled) tryPlayMusic();
+      if (typeof document !== 'undefined') {
+        document.dispatchEvent(new CustomEvent('suit-summit-track', { detail: { index: trackIndex, name: TRACKS[trackIndex].name } }));
+      }
+    });
+  }
 
   function getMusicEl() {
     if (!musicEl && typeof document !== 'undefined') {
       musicEl = document.getElementById('bg-music');
       if (musicEl) {
-        musicEl.loop = true;
+        musicEl.loop = false;
         musicEl.volume = musicVolume;
+        if (!trackSrcMatches(musicEl, TRACKS[trackIndex].src)) musicEl.src = TRACKS[trackIndex].src;
+        bindEnded(musicEl);
       }
     }
     return musicEl;
+  }
+
+  function setMusicTrack(index, playNow) {
+    var next = Number(index);
+    if (!isFinite(next)) next = 0;
+    next = ((Math.round(next) % TRACKS.length) + TRACKS.length) % TRACKS.length;
+    var el = getMusicEl();
+    var changed = next !== trackIndex || (el && !trackSrcMatches(el, TRACKS[next].src));
+    trackIndex = next;
+    if (el && changed) {
+      el.loop = false;
+      el.src = TRACKS[trackIndex].src;
+    }
+    if (playNow && musicEnabled) tryPlayMusic();
+    return trackIndex;
+  }
+
+  function getMusicTrack() {
+    return { index: trackIndex, id: TRACKS[trackIndex].id, name: TRACKS[trackIndex].name };
+  }
+
+  function cycleMusicTrack() {
+    return setMusicTrack(trackIndex + 1, true);
   }
 
   function tryPlayMusic() {
     var el = getMusicEl();
     if (!el || !musicEnabled) return;
     try {
-      el.loop = true;
+      el.loop = false;
       el.volume = musicVolume;
       var p = el.play();
       if (p && typeof p.then === 'function') {
@@ -195,7 +245,10 @@
     setMusicEnabled: setMusicEnabled,
     setMusicVolume: setMusicVolume,
     isMusicPlaying: isMusicPlaying,
-    tryPlayMusic: tryPlayMusic
+    tryPlayMusic: tryPlayMusic,
+    setMusicTrack: setMusicTrack,
+    getMusicTrack: getMusicTrack,
+    cycleMusicTrack: cycleMusicTrack
   };
 
   if (typeof module !== 'undefined' && module.exports) {

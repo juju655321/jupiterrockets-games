@@ -192,6 +192,7 @@
       cardsCleared: 0,
       undosLeft: 3,
       undoStack: [],
+      reshufflesLeft: 1,
       compasses: typeof options.initialCompasses === 'number' ? options.initialCompasses : 1,
       compassArmed: false,
       compassUsed: 0,
@@ -220,6 +221,7 @@
       compasses: state.compasses,
       compassArmed: false,
       compassUsed: state.compassUsed,
+      reshufflesLeft: state.reshufflesLeft,
       status: state.status
     };
   }
@@ -284,7 +286,7 @@
       state.winPayout = calculateWinPayout(state.score, state.stock.length);
       return 'won';
     }
-    if (getLegalMoves(state).length === 0 && state.stock.length === 0 && state.compasses === 0) {
+    if (getLegalMoves(state).length === 0 && state.stock.length === 0 && state.compasses === 0 && !(state.reshufflesLeft > 0)) {
       state.status = 'lost';
       state.winPayout = 0;
       return 'lost';
@@ -413,6 +415,73 @@
     return { ok: true, armed: state.compassArmed };
   }
 
+
+  function cardMatchesAnyTrail(state, card) {
+    for (var t = 0; t < TRAIL_KEYS.length; t++) {
+      var top = getTrailTop(state, TRAIL_KEYS[t]);
+      if (top && isLegalRankMatch(card.rank, top.rank)) return true;
+    }
+    return false;
+  }
+
+  function exposedHasLegalPlay(state, columns) {
+    for (var c = 0; c < columns.length; c++) {
+      var col = columns[c];
+      if (!col.length) continue;
+      if (cardMatchesAnyTrail(state, col[col.length - 1])) return true;
+    }
+    return false;
+  }
+
+  function dealIntoCounts(cards, counts) {
+    var columns = [];
+    var idx = 0;
+    for (var c = 0; c < counts.length; c++) {
+      var col = [];
+      for (var r = 0; r < counts[c]; r++) {
+        var copy = cloneCard(cards[idx++]);
+        copy.faceUp = r === counts[c] - 1;
+        col.push(copy);
+      }
+      columns.push(col);
+    }
+    return columns;
+  }
+
+  function reshuffleTableau(state, rng) {
+    if (!state || state.status !== 'playing') return { ok: false, reason: 'Round is not active.' };
+    if (!(state.reshufflesLeft > 0)) return { ok: false, reason: 'No reshuffles left this round.' };
+    if (getCardsLeft(state) === 0) return { ok: false, reason: 'No cards left to reshuffle.' };
+
+    var counts = state.columns.map(function (col) { return col.length; });
+    var pool = [];
+    state.columns.forEach(function (col) {
+      col.forEach(function (card) { pool.push(cloneCard(card)); });
+    });
+    var anyCanMatch = pool.some(function (card) { return cardMatchesAnyTrail(state, card); });
+
+    var chosen = null;
+    var fallback = null;
+    for (var attempt = 0; attempt < 40; attempt++) {
+      var shuffled = shuffle(pool, rng);
+      var candidate = dealIntoCounts(shuffled, counts);
+      if (!fallback) fallback = candidate;
+      if (!anyCanMatch || exposedHasLegalPlay(state, candidate)) {
+        chosen = candidate;
+        break;
+      }
+    }
+    if (!chosen) chosen = fallback;
+
+    state.undoStack.push(takeSnapshot(state));
+    state.columns = chosen;
+    state.reshufflesLeft -= 1;
+    state.streak = 0;
+    state.compassArmed = false;
+    checkEndStatus(state);
+    return { ok: true, reshufflesLeft: state.reshufflesLeft, legalPlay: exposedHasLegalPlay(state, state.columns) };
+  }
+
   function undoMove(state) {
     if (state.status !== 'playing') {
       return { ok: false, reason: 'Cannot undo after round ends.' };
@@ -436,6 +505,7 @@
     state.compasses = snap.compasses;
     state.compassArmed = false;
     state.compassUsed = snap.compassUsed;
+    if (typeof snap.reshufflesLeft === 'number') state.reshufflesLeft = snap.reshufflesLeft;
     state.status = snap.status;
     state.undosLeft -= 1;
     return { ok: true, undosLeft: state.undosLeft };
@@ -581,6 +651,8 @@
     drawFromStock: drawFromStock,
     toggleCompass: toggleCompass,
     undoMove: undoMove,
+    reshuffleTableau: reshuffleTableau,
+    checkEndStatus: checkEndStatus,
     getBestHint: getBestHint
   };
 
