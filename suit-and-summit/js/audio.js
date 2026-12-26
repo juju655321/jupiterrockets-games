@@ -49,10 +49,35 @@
     }
   }
 
-  function playDeal() {
-    for (var i = 0; i < 6; i++) {
-      tone(220 + i * 28, 0.06, 'triangle', 0.035, i * 0.045, 160);
+  function flick(delay) {
+    var c = ensureContext();
+    if (!c) return;
+    var now = c.currentTime + (delay || 0);
+    var length = Math.floor(c.sampleRate * 0.045);
+    var buffer = c.createBuffer(1, length, c.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / length);
     }
+    var src = c.createBufferSource();
+    src.buffer = buffer;
+    var filter = c.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800 + Math.random() * 700;
+    filter.Q.value = 0.8;
+    var gain = c.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(c.destination);
+    src.start(now);
+    src.stop(now + 0.05);
+  }
+
+  function playDeal() {
+    for (var i = 0; i < 14; i++) flick(i * 0.016);
   }
 
   function playSnap() {

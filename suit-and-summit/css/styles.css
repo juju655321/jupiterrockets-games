@@ -1847,3 +1847,8 @@ body.reduced-motion .dock-compass-needle { transition: none; }
   from { opacity: 0; transform: translate(var(--deal-dx, 0px), var(--deal-dy, 26px)) scale(0.72) rotate(-6deg); }
   to { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
 }
+
+/* Deal flies from the stock with the Web Animations API; keep the table visible. */
+body.is-shuffling #tableau,
+body.is-shuffling .trails-dock { opacity: 1; }
+.shuffle-overlay { display: none !important; }

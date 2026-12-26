@@ -239,7 +239,7 @@
     gamepadFocusCol = 0;
     showScreen('game');
     renderGame();
-    playShuffleIntro();
+    playDealIntro();
 
     if (trainingCtrl) {
       hideToast();
@@ -253,74 +253,105 @@
 
 
   var shuffleToken = 0;
+  var isReshuffling = false;
+  var dealAnimations = [];
 
-  function playShuffleIntro() {
+  function cancelDealAnimations() {
+    dealAnimations.forEach(function (anim) {
+      try { anim.cancel(); } catch (e) {}
+    });
+    dealAnimations = [];
+  }
+
+  function stockCenter() {
+    var stock = $('stock-pile');
+    var rect = stock.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+
+  function flyFromStock(el, idx, origin) {
+    var rect = el.getBoundingClientRect();
+    var dx = origin.x - (rect.left + rect.width / 2);
+    var dy = origin.y - (rect.top + rect.height / 2);
+    var anim = el.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(0.82) rotate(-10deg)', opacity: 0.35 },
+      { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 }
+    ], {
+      duration: 240,
+      delay: idx * 16,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'backwards'
+    });
+    dealAnimations.push(anim);
+    return anim;
+  }
+
+  function flipReveal(el, delay) {
+    var anim = el.animate([
+      { transform: 'perspective(600px) rotateY(90deg) scale(1.04)' },
+      { transform: 'perspective(600px) rotateY(0deg) scale(1)' }
+    ], {
+      duration: 210,
+      delay: delay,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'backwards'
+    });
+    dealAnimations.push(anim);
+  }
+
+  function pulseStock() {
+    var stock = $('stock-pile');
+    if (!stock || !stock.animate) return;
+    var anim = stock.animate([
+      { transform: 'scale(1)' },
+      { transform: 'scale(0.93) translateY(2px)' },
+      { transform: 'scale(1.05) translateY(-2px)' },
+      { transform: 'scale(1)' }
+    ], { duration: 180, easing: 'ease-out' });
+    dealAnimations.push(anim);
+  }
+
+  function playDealIntro() {
     var prof = getCurrentProfile();
     var reduced = prof.prefs && prof.prefs.reducedMotion;
     var overlay = $('shuffle-overlay');
-    if (!overlay) return;
     shuffleToken++;
-    var token = shuffleToken;
-    if (reduced) {
+    cancelDealAnimations();
+    document.body.classList.remove('is-shuffling');
+    if (overlay) {
       overlay.classList.add('hidden');
-      overlay.classList.remove('dealing');
-      document.body.classList.remove('is-shuffling');
-      AudioFX.playDeal();
+      overlay.classList.remove('shuffling', 'dealing');
+      overlay.innerHTML = '';
+    }
+    if (reduced || !Element.prototype.animate) {
+      isReshuffling = false;
       return;
     }
-    var deckId = prof.equippedDeck || 'classic';
-    var backs = '';
-    for (var i = 0; i < 12; i++) {
-      var tilt = (Math.random() * 14 - 7).toFixed(1);
-      var side = i % 2 === 0 ? 'left' : 'right';
-      backs += '<div class="shuffle-card shuffle-' + side + '" style="--i:' + i + ';--tilt:' + tilt + 'deg">' + Decks.renderCardBackSVG(deckId) + '</div>';
+    var origin = stockCenter();
+    pulseStock();
+    if (AudioFX.playDeal) AudioFX.playDeal();
+
+    var cols = [];
+    document.querySelectorAll('#tableau .tableau-col').forEach(function (col) {
+      cols.push([].slice.call(col.querySelectorAll('.card-el')));
+    });
+    var maxRows = 0;
+    cols.forEach(function (cards) { if (cards.length > maxRows) maxRows = cards.length; });
+    var sequence = [];
+    for (var row = 0; row < maxRows; row++) {
+      for (var c = 0; c < cols.length; c++) {
+        if (cols[c][row]) sequence.push({ el: cols[c][row], flip: row === cols[c].length - 1 });
+      }
     }
-    overlay.innerHTML = '<div class="shuffle-deck">' + backs + '</div>';
-    overlay.classList.remove('hidden');
-    overlay.classList.remove('dealing');
-    overlay.style.opacity = '';
-    overlay.style.transform = '';
-    void overlay.offsetWidth;
-    overlay.classList.add('shuffling');
-    document.body.classList.add('is-shuffling');
-    if (AudioFX.shuffle) AudioFX.shuffle();
+    ['north', 'east', 'south', 'west'].forEach(function (tk) {
+      var wrap = $('trail-' + tk + '-card');
+      if (wrap) sequence.push({ el: wrap, flip: true });
+    });
 
-    var riffleMs = 820;
-    var stagger = 12;
-    var duration = 360;
-    setTimeout(function () {
-      if (token !== shuffleToken) return;
-      overlay.classList.remove('shuffling');
-      overlay.classList.add('dealing');
-      document.body.classList.remove('is-shuffling');
-      AudioFX.playDeal();
-      var cx = window.innerWidth / 2;
-      var cy = window.innerHeight / 2;
-      var nodes = document.querySelectorAll('#tableau .card-el, #stock-card-visual, .trail-pile .pile-card-wrap');
-      nodes.forEach(function (el, idx) {
-        var rect = el.getBoundingClientRect();
-        var dx = cx - (rect.left + rect.width / 2);
-        var dy = cy - (rect.top + rect.height / 2);
-        el.style.setProperty('--deal-dx', dx.toFixed(1) + 'px');
-        el.style.setProperty('--deal-dy', dy.toFixed(1) + 'px');
-        el.classList.remove('deal-anim', 'deal-fly');
-        void el.offsetWidth;
-        el.style.animationDelay = (idx * stagger) + 'ms';
-        el.classList.add('deal-fly');
-      });
-    }, riffleMs);
-
-    var cleanupMs = riffleMs + (48 * stagger) + duration + 140;
-    setTimeout(function () {
-      if (token !== shuffleToken) return;
-      overlay.classList.add('hidden');
-      overlay.classList.remove('dealing');
-      document.body.classList.remove('is-shuffling');
-      document.querySelectorAll('.deal-fly').forEach(function (el) {
-        el.classList.remove('deal-fly');
-        el.style.animationDelay = '';
-      });
-    }, cleanupMs);
+    sequence.forEach(function (item, idx) {
+      flyFromStock(item.el, idx, origin);
+      if (item.flip) flipReveal(item.el, idx * 16 + 240);
+    });
   }
 
   /* ===================== GAME RENDERING ===================== */
@@ -709,20 +740,78 @@
     renderGame();
   }
 
-  function handleReshuffle() {
-    if (!gameState || gameState.status !== 'playing') return;
+  function applyReshuffleNow() {
     var nextLayout = Layouts.pickLayout(gameState.layoutId || lastLayoutId);
     var res = Rules.reshuffleTableau(gameState, null, nextLayout);
     if (!res.ok) {
       AudioFX.playInvalid();
       setStatus(res.reason, 'alert');
-      return;
+      isReshuffling = false;
+      return false;
     }
     activeHint = null;
     renderGame();
-    playShuffleIntro();
     lastLayoutId = gameState.layoutId;
     setStatus('Reshuffled into ' + Layouts.getLayout(gameState.layoutId).name + '!');
+    playDealIntro();
+    isReshuffling = false;
+    return true;
+  }
+
+  function handleReshuffle() {
+    if (isReshuffling) return;
+    if (!gameState || gameState.status !== 'playing') return;
+    if (!(gameState.reshufflesLeft > 0) || Rules.getCardsLeft(gameState) === 0) {
+      AudioFX.playInvalid();
+      setStatus(!(gameState.reshufflesLeft > 0) ? 'No reshuffles left this round.' : 'No cards left to reshuffle.', 'alert');
+      return;
+    }
+    var prof = getCurrentProfile();
+    var reduced = prof.prefs && prof.prefs.reducedMotion;
+    if (reduced || !Element.prototype.animate) {
+      applyReshuffleNow();
+      return;
+    }
+    isReshuffling = true;
+    cancelDealAnimations();
+    var origin = stockCenter();
+    var cards = [].slice.call(document.querySelectorAll('#tableau .card-el'));
+    cards.forEach(function (el, idx) {
+      var rect = el.getBoundingClientRect();
+      var dx = origin.x - (rect.left + rect.width / 2);
+      var dy = origin.y - (rect.top + rect.height / 2);
+      var anim = el.animate([
+        { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(0.75) rotate(8deg)', opacity: 0.85 }
+      ], {
+        duration: 200,
+        delay: idx * 6,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards'
+      });
+      dealAnimations.push(anim);
+    });
+    var gatherMs = 200 + Math.max(0, cards.length - 1) * 6;
+    setTimeout(function () {
+      var stock = $('stock-pile');
+      if (stock && stock.animate) {
+        dealAnimations.push(stock.animate([
+          { transform: 'rotate(0deg) translateX(0)' },
+          { transform: 'rotate(-7deg) translateX(-5px)' },
+          { transform: 'rotate(6deg) translateX(5px)' },
+          { transform: 'rotate(-4deg) translateX(-3px)' },
+          { transform: 'rotate(0deg) translateX(0)' }
+        ], { duration: 240, easing: 'ease-in-out' }));
+      }
+      if (AudioFX.shuffle) AudioFX.shuffle();
+    }, gatherMs);
+    setTimeout(function () {
+      if (!gameState || gameState.status !== 'playing') {
+        isReshuffling = false;
+        return;
+      }
+      applyReshuffleNow();
+    }, gatherMs + 240);
   }
 
   function handleUndo() {
