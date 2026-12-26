@@ -1,0 +1,314 @@
+{
+  "schema_version": "1.0.0",
+  "app_name": "World Sitrep",
+  "updated_at": "2026-12-26T19:20:00Z",
+  "view": {
+    "lat": 20,
+    "lon": 15,
+    "altitude_m": 22000000,
+    "heading_deg": 0,
+    "pitch_deg": -90,
+    "layer": "carto_dark",
+    "title": "Global Sitrep",
+    "place": "Worldwide"
+  },
+  "private": true,
+  "sponsor": {
+    "enabled": false,
+    "name": "",
+    "tagline": "",
+    "badge": "Sponsored",
+    "cta_label": "",
+    "cta_url": "",
+    "logo_url": "",
+    "disclosure": "Sponsored placement. Sponsor links may be paid."
+  },
+  "region_presets": [
+    {
+      "id": "global",
+      "label": "Global",
+      "countries": "ALL",
+      "camera": {
+        "lat": 20,
+        "lon": 15,
+        "altitude_m": 22000000,
+        "heading_deg": 0,
+        "pitch_deg": -90
+      }
+    },
+    {
+      "id": "middle-east",
+      "label": "Middle East",
+      "countries": [
+        "ISR",
+        "PSE",
+        "LBN",
+        "SYR",
+        "JOR",
+        "IRQ",
+        "IRN",
+        "YEM",
+        "SAU",
+        "TUR"
+      ],
+      "camera": {
+        "lat": 30,
+        "lon": 42,
+        "altitude_m": 5500000,
+        "heading_deg": 0,
+        "pitch_deg": -90
+      }
+    },
+    {
+      "id": "eastern-europe",
+      "label": "Eastern Europe",
+      "countries": [
+        "UKR",
+        "RUS",
+        "BLR",
+        "MDA",
+        "POL",
+        "ROU"
+      ],
+      "camera": {
+        "lat": 50,
+        "lon": 32,
+        "altitude_m": 5000000,
+        "heading_deg": 0,
+        "pitch_deg": -90
+      }
+    },
+    {
+      "id": "sahel-horn",
+      "label": "Sahel & Horn of Africa",
+      "countries": [
+        "MLI",
+        "BFA",
+        "NER",
+        "TCD",
+        "MRT",
+        "NGA",
+        "SDN",
+        "SSD",
+        "ETH",
+        "ERI",
+        "SOM"
+      ],
+      "camera": {
+        "lat": 14,
+        "lon": 20,
+        "altitude_m": 7000000,
+        "heading_deg": 0,
+        "pitch_deg": -90
+      }
+    },
+    {
+      "id": "south-east-asia",
+      "label": "South / East Asia",
+      "countries": [
+        "AFG",
+        "PAK",
+        "IND",
+        "BGD",
+        "MMR",
+        "THA",
+        "CHN",
+        "TWN",
+        "PRK",
+        "KOR",
+        "PHL"
+      ],
+      "camera": {
+        "lat": 25,
+        "lon": 95,
+        "altitude_m": 8000000,
+        "heading_deg": 0,
+        "pitch_deg": -90
+      }
+    },
+    {
+      "id": "americas",
+      "label": "Americas",
+      "countries": [
+        "HTI",
+        "VEN",
+        "COL",
+        "ECU",
+        "MEX",
+        "PER",
+        "BRA",
+        "USA",
+        "CAN"
+      ],
+      "camera": {
+        "lat": 5,
+        "lon": -75,
+        "altitude_m": 12000000,
+        "heading_deg": 0,
+        "pitch_deg": -90
+      }
+    }
+  ],
+  "feeds": {
+    "base_path": "/feeds/",
+    "manifest": "/feeds/manifest.json",
+    "hotspots": "/feeds/hotspots.json",
+    "assets_path": "/feeds/assets/",
+    "stale_after_sec": 21600,
+    "refresh_seconds": 300
+  },
+  "globe": {
+    "ion_enabled": false,
+    "terrain": "ellipsoid",
+    "request_render_mode": true,
+    "default_layer": "carto_dark",
+    "imagery": {
+      "carto_dark": {
+        "type": "url_template",
+        "url": "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+        "subdomains": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "max_level": 20,
+        "attribution": "© OpenStreetMap contributors © CARTO",
+        "tuning": {
+          "brightness": 0.9,
+          "contrast": 1.1,
+          "saturation": 0.8,
+          "gamma": 1
+        }
+      },
+      "carto_dark_nolabels": {
+        "type": "url_template",
+        "url": "https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png",
+        "subdomains": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "max_level": 20,
+        "attribution": "© OpenStreetMap contributors © CARTO",
+        "tuning": {
+          "brightness": 0.9,
+          "contrast": 1.1,
+          "saturation": 0.8,
+          "gamma": 1
+        }
+      },
+      "satellite": {
+        "type": "url_template",
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2021_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg",
+        "max_level": 14,
+        "attribution": "Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2021)",
+        "tuning": {
+          "brightness": 0.65,
+          "contrast": 1.15,
+          "saturation": 0.55,
+          "gamma": 0.9
+        }
+      },
+      "black_marble": {
+        "type": "wmts",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{TileMatrix}/{TileRow}/{TileCol}.png",
+        "layer": "VIIRS_Black_Marble",
+        "tile_matrix_set": "GoogleMapsCompatible_Level8",
+        "format": "image/png",
+        "max_level": 8,
+        "attribution": "NASA EOSDIS GIBS",
+        "tuning": {
+          "brightness": 1,
+          "contrast": 1.2,
+          "saturation": 0.9,
+          "gamma": 1
+        }
+      },
+      "blue_marble": {
+        "type": "wmts",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{TileMatrix}/{TileRow}/{TileCol}.jpeg",
+        "layer": "BlueMarble_NextGeneration",
+        "tile_matrix_set": "GoogleMapsCompatible_Level8",
+        "format": "image/jpeg",
+        "max_level": 8,
+        "attribution": "NASA EOSDIS GIBS",
+        "tuning": {
+          "brightness": 0.6,
+          "contrast": 1.1,
+          "saturation": 0.5,
+          "gamma": 0.9
+        }
+      }
+    },
+    "fallback_order": {
+      "carto_dark": [
+        "black_marble",
+        "blue_marble",
+        "satellite"
+      ],
+      "carto_dark_nolabels": [
+        "carto_dark",
+        "black_marble",
+        "blue_marble"
+      ],
+      "satellite": [
+        "carto_dark",
+        "black_marble",
+        "blue_marble"
+      ],
+      "black_marble": [
+        "blue_marble",
+        "satellite"
+      ],
+      "blue_marble": [
+        "satellite"
+      ]
+    },
+    "tile_error_threshold": 8,
+    "tile_error_window_sec": 30,
+    "camera": {
+      "min_zoom_distance_m": 150000,
+      "max_zoom_distance_m": 30000000,
+      "min_pitch_deg": -90,
+      "max_pitch_deg": -35,
+      "fly_duration_min_s": 0.9,
+      "fly_duration_max_s": 1.4,
+      "hotspot_altitude_m": 900000
+    },
+    "cluster": {
+      "enabled": true,
+      "pixel_range": 48,
+      "minimum_cluster_size": 3,
+      "decluster_below_altitude_m": 1500000,
+      "recluster_above_altitude_m": 1800000
+    },
+    "categories": {
+      "war": {
+        "label": "War / Armed conflict",
+        "color": "#EF4444",
+        "marker": "/feeds/assets/marker-war.svg",
+        "glyph": "crosshair"
+      },
+      "civil_war": {
+        "label": "Civil war / Insurgency",
+        "color": "#F59E0B",
+        "marker": "/feeds/assets/marker-civil-war.svg",
+        "glyph": "split_shield"
+      },
+      "protest": {
+        "label": "Major protest / Unrest",
+        "color": "#06B6D4",
+        "marker": "/feeds/assets/marker-protest.svg",
+        "glyph": "megaphone"
+      },
+      "crisis": {
+        "label": "Breaking crisis / Humanitarian",
+        "color": "#A855F7",
+        "marker": "/feeds/assets/marker-crisis.svg",
+        "glyph": "diamond_exclamation"
+      }
+    }
+  }
+}

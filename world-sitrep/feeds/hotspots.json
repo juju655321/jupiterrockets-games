@@ -1,0 +1,592 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-26T19:59:38.152Z",
+  "hotspots": [
+    {
+      "id": "ukraine-eastern-frontline",
+      "title": "Ukraine Eastern Frontline (Donbas)",
+      "name": "Ukraine Eastern Frontline (Donbas)",
+      "summary": "Fighting continues along the eastern front in Donbas in the fifth winter of Russia's full-scale invasion, with both sides trading accusations of violations around the holiday ceasefires.",
+      "category": "war",
+      "severity": "high",
+      "country_name": "Ukraine",
+      "region": "Europe",
+      "lat": 48.0159,
+      "lon": 37.8028,
+      "keywords": [
+        "Ukraine",
+        "Donbas",
+        "Donetsk",
+        "eastern front",
+        "frontline",
+        "Pokrovsk"
+      ]
+    },
+    {
+      "id": "kyiv-russian-strikes",
+      "title": "Kyiv Under Renewed Russian Missile Strikes",
+      "name": "Kyiv Under Renewed Russian Missile Strikes",
+      "summary": "Russia hit Kyiv with missiles shortly after the Christmas ceasefire ended, killing at least one person and leaving thousands of residential buildings without heat, and Ukraine accused Russia of firing North Korean missiles at a Kyiv power plant.",
+      "category": "war",
+      "severity": "high",
+      "country_name": "Ukraine",
+      "region": "Europe",
+      "lat": 50.4501,
+      "lon": 30.5234,
+      "keywords": [
+        "Kyiv",
+        "Kiev",
+        "Russian strikes",
+        "missile attack",
+        "ceasefire",
+        "Ukraine"
+      ]
+    },
+    {
+      "id": "zaporizhzhia-front",
+      "title": "Zaporizhzhia Front",
+      "name": "Zaporizhzhia Front",
+      "summary": "UN briefings reported deadly attacks on Zaporizhzhia, and Russian military intelligence troops have been reported moving toward the city as the Kremlin turns its attention there.",
+      "category": "war",
+      "severity": "elevated",
+      "country_name": "Ukraine",
+      "region": "Europe",
+      "lat": 47.8388,
+      "lon": 35.1396,
+      "keywords": [
+        "Zaporizhzhia",
+        "Zaporizhzhia front",
+        "southern Ukraine",
+        "Russian offensive"
+      ]
+    },
+    {
+      "id": "finland-russia-airspace",
+      "title": "Finland–Russia Airspace Tensions",
+      "name": "Finland–Russia Airspace Tensions",
+      "summary": "Finland reported a suspected Russian military aircraft over the Gulf of Finland hours after saying an object it shot down was likely a Russian cruise missile, and NATO said it would bolster eastern-flank defences.",
+      "category": "crisis",
+      "severity": "elevated",
+      "country_name": "Finland",
+      "region": "Europe",
+      "lat": 60.05,
+      "lon": 25.6,
+      "keywords": [
+        "Finland",
+        "airspace violation",
+        "Gulf of Finland",
+        "NATO eastern flank",
+        "Russian missile",
+        "Porvoo"
+      ]
+    },
+    {
+      "id": "serbia-kosovo-election",
+      "title": "Serbia Presidential Election and Kosovo Dispute",
+      "name": "Serbia Presidential Election and Kosovo Dispute",
+      "summary": "Serbia is heading into a key presidential election, with President Vučić's SNS boycotting the vote, while Serbia's leaders still face the unresolved dispute with Kosovo.",
+      "category": "crisis",
+      "severity": "elevated",
+      "country_name": "Serbia",
+      "region": "Europe",
+      "lat": 44.7866,
+      "lon": 20.4489,
+      "keywords": [
+        "Serbia",
+        "presidential election",
+        "Kosovo",
+        "Vucic",
+        "Belgrade",
+        "SNS"
+      ]
+    },
+    {
+      "id": "gaza-strip",
+      "title": "Gaza Strip",
+      "name": "Gaza Strip",
+      "summary": "Israeli attacks in Gaza killed at least four Palestinians on December 26 despite the ceasefire framework, while aid deliveries remain far below agreed levels and winter cold is worsening conditions in displacement sites.",
+      "category": "war",
+      "severity": "high",
+      "country_name": "Palestine (Gaza Strip)",
+      "region": "Middle East",
+      "lat": 31.5017,
+      "lon": 34.4668,
+      "keywords": [
+        "Gaza",
+        "Gaza Strip",
+        "ceasefire",
+        "Israeli strike",
+        "Hamas",
+        "Rafah"
+      ]
+    },
+    {
+      "id": "west-bank",
+      "title": "Occupied West Bank",
+      "name": "Occupied West Bank",
+      "summary": "The UN reported record West Bank settler attacks, which rose sharply in 2026, and West Bank Christians celebrated Christmas amid attacks on homes and churches.",
+      "category": "crisis",
+      "severity": "high",
+      "country_name": "Palestine (West Bank)",
+      "region": "Middle East",
+      "lat": 31.9522,
+      "lon": 35.2332,
+      "keywords": [
+        "West Bank",
+        "settlers",
+        "settler attacks",
+        "Jenin",
+        "Nablus",
+        "Hebron"
+      ]
+    },
+    {
+      "id": "beirut-hezbollah-protests",
+      "title": "Beirut Hezbollah Disarmament Protests",
+      "name": "Beirut Hezbollah Disarmament Protests",
+      "summary": "Hezbollah supporters blocked the road to Beirut's airport as protests in their third week resumed after a Christmas pause, escalating a standoff with the government over disarming the group.",
+      "category": "protest",
+      "severity": "high",
+      "country_name": "Lebanon",
+      "region": "Middle East",
+      "lat": 33.8938,
+      "lon": 35.5018,
+      "keywords": [
+        "Hezbollah",
+        "Beirut",
+        "Lebanon protests",
+        "disarmament",
+        "airport road",
+        "Lebanon"
+      ]
+    },
+    {
+      "id": "yemen-taiz-civil-war",
+      "title": "Yemen Civil War (Taiz Siege)",
+      "name": "Yemen Civil War (Taiz Siege)",
+      "summary": "Houthis have tightened their siege of Taiz and reportedly took strategic high ground overlooking the city, while missile debris killed two women in Riyadh as fighting in Yemen intensified.",
+      "category": "civil_war",
+      "severity": "high",
+      "country_name": "Yemen",
+      "region": "Middle East",
+      "lat": 13.5795,
+      "lon": 44.0209,
+      "keywords": [
+        "Yemen",
+        "Houthis",
+        "Taiz",
+        "Ansarallah",
+        "Yemen war",
+        "Riyadh"
+      ]
+    },
+    {
+      "id": "red-sea-bab-el-mandeb",
+      "title": "Red Sea and Bab el-Mandeb Shipping",
+      "name": "Red Sea and Bab el-Mandeb Shipping",
+      "summary": "Yemen's war and Houthi threats continue to weigh on Red Sea and Bab el-Mandeb shipping, with Yemen seeking outside military aid as the Houthis threaten the sea lane.",
+      "category": "crisis",
+      "severity": "elevated",
+      "country_name": "Yemen",
+      "region": "Middle East",
+      "lat": 12.5833,
+      "lon": 43.3333,
+      "keywords": [
+        "Red Sea",
+        "Bab el-Mandeb",
+        "Houthi shipping",
+        "shipping attacks",
+        "Gulf of Aden"
+      ]
+    },
+    {
+      "id": "strait-of-hormuz",
+      "title": "Strait of Hormuz and Iran Tensions",
+      "name": "Strait of Hormuz and Iran Tensions",
+      "summary": "Iran said an oil tanker was ablaze after colliding with a sea mine in the Strait of Hormuz, amid continued US-Iran and Israel-Iran tensions after earlier strikes.",
+      "category": "crisis",
+      "severity": "high",
+      "country_name": "Iran",
+      "region": "Middle East",
+      "lat": 26.5667,
+      "lon": 56.25,
+      "keywords": [
+        "Strait of Hormuz",
+        "Hormuz",
+        "Iran",
+        "oil tanker",
+        "sea mine",
+        "Iran Israel"
+      ]
+    },
+    {
+      "id": "baghdad-security-threats",
+      "title": "Baghdad Security Tensions",
+      "name": "Baghdad Security Tensions",
+      "summary": "Iraq tightened security across Baghdad as Iran-backed fighters issued threats, days after Tehran vowed revenge for a US strike that killed Iranians inside Iraq.",
+      "category": "crisis",
+      "severity": "elevated",
+      "country_name": "Iraq",
+      "region": "Middle East",
+      "lat": 33.3152,
+      "lon": 44.3661,
+      "keywords": [
+        "Iraq",
+        "Baghdad",
+        "Iran-backed militias",
+        "militia threats",
+        "US strike Iraq"
+      ]
+    },
+    {
+      "id": "sudan-civil-war",
+      "title": "Sudan Civil War",
+      "name": "Sudan Civil War",
+      "summary": "Sudan's army and the Rapid Support Forces continue their war, with rival forces clashing near the Ethiopian border and the UN reporting about 380,000 people displaced by the latest escalation.",
+      "category": "civil_war",
+      "severity": "high",
+      "country_name": "Sudan",
+      "region": "Africa",
+      "lat": 15.5007,
+      "lon": 32.5599,
+      "keywords": [
+        "Sudan",
+        "RSF",
+        "Rapid Support Forces",
+        "Sudanese army",
+        "Khartoum",
+        "Sudan war"
+      ]
+    },
+    {
+      "id": "darfur-el-fasher",
+      "title": "Darfur (El Fasher)",
+      "name": "Darfur (El Fasher)",
+      "summary": "UN briefings reported drone strikes in Darfur as Sudan's war widens and humanitarian needs remain colossal.",
+      "category": "civil_war",
+      "severity": "high",
+      "country_name": "Sudan",
+      "region": "Africa",
+      "lat": 13.6279,
+      "lon": 25.3494,
+      "keywords": [
+        "Darfur",
+        "El Fasher",
+        "North Darfur",
+        "drone strikes",
+        "Sudan"
+      ]
+    },
+    {
+      "id": "south-sudan-famine",
+      "title": "South Sudan Famine Risk",
+      "name": "South Sudan Famine Risk",
+      "summary": "The UN warned that famine is projected in three areas of South Sudan by March amid a worsening humanitarian and public-health situation.",
+      "category": "crisis",
+      "severity": "high",
+      "country_name": "South Sudan",
+      "region": "Africa",
+      "lat": 4.8594,
+      "lon": 31.5713,
+      "keywords": [
+        "South Sudan",
+        "famine",
+        "Juba",
+        "food insecurity",
+        "humanitarian"
+      ]
+    },
+    {
+      "id": "eastern-drc-conflict",
+      "title": "Eastern DR Congo Conflict (Goma, North and South Kivu, Ituri)",
+      "name": "Eastern DR Congo Conflict (Goma, North and South Kivu, Ituri)",
+      "summary": "Eastern DR Congo remains engulfed in conflict, with December humanitarian situation reports from North Kivu, South Kivu and Ituri and Uganda expanding its military mission in the country.",
+      "category": "civil_war",
+      "severity": "high",
+      "country_name": "Democratic Republic of the Congo",
+      "region": "Africa",
+      "lat": -1.6585,
+      "lon": 29.2205,
+      "keywords": [
+        "DR Congo",
+        "DRC",
+        "Goma",
+        "North Kivu",
+        "South Kivu",
+        "M23"
+      ]
+    },
+    {
+      "id": "drc-ebola-outbreak",
+      "title": "DR Congo Ebola Outbreak",
+      "name": "DR Congo Ebola Outbreak",
+      "summary": "The Ebola outbreak in DR Congo has killed more than 7,000 people, and the WHO warned that violence is disrupting the response.",
+      "category": "crisis",
+      "severity": "high",
+      "country_name": "Democratic Republic of the Congo",
+      "region": "Africa",
+      "lat": 0.5153,
+      "lon": 29.4731,
+      "keywords": [
+        "Ebola",
+        "DR Congo",
+        "outbreak",
+        "WHO",
+        "epidemic"
+      ]
+    },
+    {
+      "id": "lake-chad-boko-haram",
+      "title": "Lake Chad Basin Boko Haram Violence",
+      "name": "Lake Chad Basin Boko Haram Violence",
+      "summary": "Boko Haram killed 56 Chadian soldiers in the Lake Chad area near the Niger border amid a surge in jihadist violence, and Chad's army said it killed more than 200 of the group's fighters.",
+      "category": "war",
+      "severity": "high",
+      "country_name": "Chad",
+      "region": "Africa",
+      "lat": 13.45,
+      "lon": 14.2,
+      "keywords": [
+        "Boko Haram",
+        "Lake Chad",
+        "Chad",
+        "jihadist",
+        "Niger border"
+      ]
+    },
+    {
+      "id": "somalia-insurgency",
+      "title": "Somalia Insurgency",
+      "name": "Somalia Insurgency",
+      "summary": "The UN Security Council renewed the African Union peacekeeping mission in Somalia as funding doubts linger.",
+      "category": "civil_war",
+      "severity": "elevated",
+      "country_name": "Somalia",
+      "region": "Africa",
+      "lat": 2.0469,
+      "lon": 45.3182,
+      "keywords": [
+        "Somalia",
+        "Mogadishu",
+        "Al-Shabaab",
+        "AUSSOM",
+        "peacekeeping"
+      ]
+    },
+    {
+      "id": "mozambique-cabo-delgado",
+      "title": "Northern Mozambique (Cabo Delgado)",
+      "name": "Northern Mozambique (Cabo Delgado)",
+      "summary": "Crisis Group reported that army killings of militia members have deepened tensions in northern Mozambique.",
+      "category": "civil_war",
+      "severity": "elevated",
+      "country_name": "Mozambique",
+      "region": "Africa",
+      "lat": -12.973,
+      "lon": 40.5178,
+      "keywords": [
+        "Mozambique",
+        "Cabo Delgado",
+        "insurgency",
+        "Pemba",
+        "militia"
+      ]
+    },
+    {
+      "id": "ethiopia-conflict",
+      "title": "Ethiopia Internal Conflict",
+      "name": "Ethiopia Internal Conflict",
+      "summary": "Ethiopian refugees who fled fighting have been told to leave school shelters in Kenya, with many fearing a resurgence of violence at home.",
+      "category": "civil_war",
+      "severity": "elevated",
+      "country_name": "Ethiopia",
+      "region": "Africa",
+      "lat": 11.5936,
+      "lon": 37.3908,
+      "keywords": [
+        "Ethiopia",
+        "Amhara",
+        "Ethiopian refugees",
+        "fighting",
+        "Kenya border"
+      ]
+    },
+    {
+      "id": "myanmar-civil-war",
+      "title": "Myanmar Civil War",
+      "name": "Myanmar Civil War",
+      "summary": "Myanmar's civil war, ongoing since the 2021 military coup, saw a tense Christmas in the Karen region, with the junta declaring only a brief holiday ceasefire.",
+      "category": "civil_war",
+      "severity": "high",
+      "country_name": "Myanmar",
+      "region": "Asia-Pacific",
+      "lat": 16.8895,
+      "lon": 97.6348,
+      "keywords": [
+        "Myanmar",
+        "Burma",
+        "civil war",
+        "junta",
+        "Karen",
+        "military coup"
+      ]
+    },
+    {
+      "id": "bangladesh-hasina-return-protests",
+      "title": "Bangladesh Unrest Ahead of Sheikh Hasina's Return",
+      "name": "Bangladesh Unrest Ahead of Sheikh Hasina's Return",
+      "summary": "Thousands protested and cars were torched in Bangladesh as ousted former prime minister Sheikh Hasina, sentenced to death in absentia, prepared to return from exile.",
+      "category": "protest",
+      "severity": "high",
+      "country_name": "Bangladesh",
+      "region": "Asia-Pacific",
+      "lat": 23.8103,
+      "lon": 90.4125,
+      "keywords": [
+        "Bangladesh",
+        "Sheikh Hasina",
+        "Dhaka",
+        "protests",
+        "unrest",
+        "Awami League"
+      ]
+    },
+    {
+      "id": "pakistan-afghanistan-border",
+      "title": "Pakistan–Afghanistan Border Tensions and Militancy",
+      "name": "Pakistan–Afghanistan Border Tensions and Militancy",
+      "summary": "A bomb killed people at a funeral in northwestern Pakistan, Afghanistan said it struck a Pakistani intelligence facility, the UN reported civilians killed in an airstrike in Afghanistan, and Pakistan closed Al Jazeera's Islamabad bureau.",
+      "category": "crisis",
+      "severity": "high",
+      "country_name": "Pakistan",
+      "region": "Asia-Pacific",
+      "lat": 34.0151,
+      "lon": 71.5249,
+      "keywords": [
+        "Pakistan",
+        "Afghanistan",
+        "Durand Line",
+        "Taliban",
+        "bombing",
+        "Khyber Pakhtunkhwa"
+      ]
+    },
+    {
+      "id": "korean-peninsula",
+      "title": "Korean Peninsula Tensions",
+      "name": "Korean Peninsula Tensions",
+      "summary": "North Korea accused Japan of escalating tensions with a military buildup, South Korea is advancing a nuclear-submarine plan, and Ukraine accused Russia of firing North Korean missiles at Kyiv.",
+      "category": "crisis",
+      "severity": "elevated",
+      "country_name": "North Korea / South Korea",
+      "region": "Asia-Pacific",
+      "lat": 37.956,
+      "lon": 126.677,
+      "keywords": [
+        "North Korea",
+        "South Korea",
+        "Korean Peninsula",
+        "DMZ",
+        "Kim Jong Un",
+        "Pyongyang"
+      ]
+    },
+    {
+      "id": "taiwan-strait",
+      "title": "Taiwan Strait and US–China Tensions",
+      "name": "Taiwan Strait and US–China Tensions",
+      "summary": "China warned of global economic chaos over a US bill curbing its access to advanced chips, even as Washington extended a trade truce with Beijing.",
+      "category": "crisis",
+      "severity": "elevated",
+      "country_name": "Taiwan",
+      "region": "Asia-Pacific",
+      "lat": 24,
+      "lon": 119.5,
+      "keywords": [
+        "Taiwan",
+        "Taiwan Strait",
+        "China",
+        "US China",
+        "chips",
+        "Beijing"
+      ]
+    },
+    {
+      "id": "haiti-gang-crisis",
+      "title": "Haiti Gang Violence (Port-au-Prince and Carrefour)",
+      "name": "Haiti Gang Violence (Port-au-Prince and Carrefour)",
+      "summary": "Fighting between security forces and gangs has driven violence and displacement in the Carrefour and Port-au-Prince communes, with about 340,000 people in Carrefour needing urgent aid.",
+      "category": "crisis",
+      "severity": "high",
+      "country_name": "Haiti",
+      "region": "Americas",
+      "lat": 18.5392,
+      "lon": -72.335,
+      "keywords": [
+        "Haiti",
+        "Port-au-Prince",
+        "Carrefour",
+        "gangs",
+        "displacement"
+      ]
+    },
+    {
+      "id": "cuba-us-tensions",
+      "title": "Cuba–US Tensions and Energy Crisis",
+      "name": "Cuba–US Tensions and Energy Crisis",
+      "summary": "A US warship was spotted off Cuba amid mounting tensions and talk of possible US military action, while Cubans face mounting hardship under sanctions and a US energy blockade.",
+      "category": "crisis",
+      "severity": "high",
+      "country_name": "Cuba",
+      "region": "Americas",
+      "lat": 23.1136,
+      "lon": -82.3666,
+      "keywords": [
+        "Cuba",
+        "Havana",
+        "US military",
+        "energy blockade",
+        "sanctions",
+        "Trinidad and Tobago"
+      ]
+    },
+    {
+      "id": "ecuador-esmeraldas-landslides",
+      "title": "Ecuador El Niño Landslides (Esmeraldas)",
+      "name": "Ecuador El Niño Landslides (Esmeraldas)",
+      "summary": "Floods and landslides linked to El Niño killed at least 17 people in Ecuador's northwestern Esmeraldas region.",
+      "category": "crisis",
+      "severity": "elevated",
+      "country_name": "Ecuador",
+      "region": "Americas",
+      "lat": 0.9592,
+      "lon": -79.6539,
+      "keywords": [
+        "Ecuador",
+        "Esmeraldas",
+        "landslides",
+        "El Nino",
+        "floods"
+      ]
+    },
+    {
+      "id": "peru-mudslide",
+      "title": "Southeastern Peru El Niño Mudslide",
+      "name": "Southeastern Peru El Niño Mudslide",
+      "summary": "The death toll from an El Niño-linked mudslide in southeastern Peru, about 1,400 km southeast of Lima, rose to 73, with around 60 people still missing.",
+      "category": "crisis",
+      "severity": "elevated",
+      "country_name": "Peru",
+      "region": "Americas",
+      "lat": -13.8,
+      "lon": -70.6,
+      "keywords": [
+        "Peru",
+        "mudslide",
+        "landslide",
+        "El Nino",
+        "southeastern Peru"
+      ]
+    }
+  ]
+}

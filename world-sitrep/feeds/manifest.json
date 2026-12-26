@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-26T19:59:38.152Z",
+  "stale_after_sec": 21600,
+  "last_sync_ok": true,
+  "counts": {
+    "total": 30,
+    "by_category": {
+      "war": 5,
+      "crisis": 15,
+      "protest": 2,
+      "civil_war": 8
+    }
+  },
+  "files": [
+    {
+      "path": "hotspots.json",
+      "count": 30
+    }
+  ]
+}

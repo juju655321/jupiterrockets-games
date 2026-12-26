@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Crisis hotspot">
+  <title>Crisis hotspot</title>
+  <defs>
+    <radialGradient id="cr-core" cx="42%" cy="36%" r="70%">
+      <stop offset="0" stop-color="#1A2233"/>
+      <stop offset="1" stop-color="#070B12"/>
+    </radialGradient>
+    <radialGradient id="cr-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0.62" stop-color="#A855F7" stop-opacity="0"/>
+      <stop offset="0.86" stop-color="#A855F7" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#A855F7" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="cr-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  
+  <circle cx="32" cy="32" r="32" fill="url(#cr-halo)"/>
+  <circle cx="32" cy="32" r="29.2" fill="none" stroke="#A855F7" stroke-opacity="0.32" stroke-width="1.6"/>
+  <g filter="url(#cr-glow)">
+    <circle cx="32" cy="32" r="25.6" fill="url(#cr-core)" stroke="#A855F7" stroke-width="2.6"/>
+  </g>
+  
+  <circle cx="32" cy="32" r="21.6" fill="none" stroke="#10B981" stroke-opacity="0.7" stroke-width="1.5"/>
+  <path d="M32 12.8 L49.2 30 L32 47.2 L14.8 30 Z" fill="#1E1033" stroke="#C084FC" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M32 16.6 L45.4 30 L32 43.4 L18.6 30 Z" fill="none" stroke="#10B981" stroke-width="1.3" stroke-linejoin="round" stroke-opacity="0.9"/>
+  <rect x="29.6" y="20.2" width="4.8" height="13.2" rx="2.2" fill="#F5F3FF"/>
+  <circle cx="32" cy="38.2" r="2.7" fill="#34D399"/>
+  <path d="M20.6 50.6 C24.4 47.6 27.6 53.2 32 50.4 C36.4 47.6 39.6 53.2 43.4 50.2" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+</svg>

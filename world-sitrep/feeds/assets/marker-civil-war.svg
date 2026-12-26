@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Civil war hotspot">
+  <title>Civil war hotspot</title>
+  <defs>
+    <radialGradient id="cw-core" cx="42%" cy="36%" r="70%">
+      <stop offset="0" stop-color="#1A2233"/>
+      <stop offset="1" stop-color="#070B12"/>
+    </radialGradient>
+    <radialGradient id="cw-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0.62" stop-color="#F59E0B" stop-opacity="0"/>
+      <stop offset="0.86" stop-color="#F59E0B" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="cw-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  
+  <circle cx="32" cy="32" r="32" fill="url(#cw-halo)"/>
+  <circle cx="32" cy="32" r="29.2" fill="none" stroke="#F59E0B" stroke-opacity="0.32" stroke-width="1.6"/>
+  <g filter="url(#cw-glow)">
+    <circle cx="32" cy="32" r="25.6" fill="url(#cw-core)" stroke="#F59E0B" stroke-width="2.6"/>
+  </g>
+  
+  <path d="M32 13.2 L47.2 18.4 V31.2 C47.2 40.6 40.8 47.6 32 51.2 C23.2 47.6 16.8 40.6 16.8 31.2 V18.4 Z" fill="#1A1408" stroke="#FBBF24" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M32 13.2 L18.2 18.0 V31.0 C18.2 39.6 24.0 46.2 32 49.6 Z" fill="#F59E0B" fill-opacity="0.92"/>
+  <path d="M32 13.2 L45.8 18.0 V31.0 C45.8 39.6 40.0 46.2 32 49.6 Z" fill="#78350F"/>
+  <path d="M33.6 15.4 L29.2 27.2 L34.4 29.6 L29.6 41.6 L36.2 30.4 L31.2 28.0 Z" fill="#FEF3C7" stroke="#451A03" stroke-width="0.8" stroke-linejoin="round"/>
+  <path d="M32 13.6 V50.4" stroke="#070B12" stroke-width="1.5" stroke-dasharray="2.4 2.2"/>
+</svg>

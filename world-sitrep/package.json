@@ -1,0 +1,23 @@
+{
+  "name": "world-sitrep",
+  "version": "1.0.0",
+  "private": true,
+  "description": "World Sitrep — Global Current-Events Sitrep Globe",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "fast-xml-parser": "^4.5.1"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.2.0"
+  }
+}

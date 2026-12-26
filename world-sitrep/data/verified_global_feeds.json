@@ -1,0 +1,450 @@
+{
+  "project": "World Sitrep (Global Current-Events Sitrep Globe)",
+  "description": "Free, keyless global public feeds curl-tested on 2026-12-26. Only endpoints that returned HTTP 200 with valid RSS/Atom XML, JSON, or GeoJSON are listed under verifiedEndpoints.",
+  "generatedAt": "2026-12-26T14:23:42-05:00",
+  "testMethod": "curl -sL --compressed (HTTP status + Content-Type captured), then parsed with Python xml.etree / json to confirm feed structure and item counts.",
+  "summary": {
+    "tested": 34,
+    "verifiedHttp200": 27,
+    "excluded": 7,
+    "verifiedByFeedType": {
+      "rss": 15,
+      "gdelt_api": 1,
+      "usgs_geojson": 4,
+      "bsky_api": 7
+    }
+  },
+  "verifiedEndpoints": [
+    {
+      "id": "bbc-world",
+      "name": "BBC News World",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "text/xml; charset=utf-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "30 items; first: Zelensky warns of potential 'massive' Russian strikes ahead of next ceasefire",
+      "verifiedAt": "2026-12-26T14:20:00-05:00"
+    },
+    {
+      "id": "aljazeera-all",
+      "name": "Al Jazeera English (All News)",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/rss+xml; charset=UTF-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "25 items; first: Ukraine accuses Russia of firing North Korean missiles at Kyiv power plant",
+      "verifiedAt": "2026-12-26T14:20:00-05:00"
+    },
+    {
+      "id": "france24-en",
+      "name": "France 24 English",
+      "url": "https://www.france24.com/en/rss",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/rss+xml; charset=utf-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "24 items; first: Serbia to hold presidential election",
+      "verifiedAt": "2026-12-26T14:20:00-05:00"
+    },
+    {
+      "id": "dw-world-xml",
+      "name": "DW World (RSS 2.0)",
+      "url": "https://rss.dw.com/xml/rss-en-world",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/xml; charset=UTF-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "13 items; first: Mada Masr case puts press freedom on trial in Egypt",
+      "verifiedAt": "2026-12-26T14:20:00-05:00"
+    },
+    {
+      "id": "dw-world-rdf",
+      "name": "DW World (RSS 1.0 / RDF)",
+      "url": "https://rss.dw.com/rdf/rss-en-world",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "text/xml; charset=UTF-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "13 items; first: Mada Masr case puts press freedom on trial in Egypt",
+      "verifiedAt": "2026-12-26T14:20:00-05:00"
+    },
+    {
+      "id": "guardian-world",
+      "name": "The Guardian World",
+      "url": "https://www.theguardian.com/world/rss",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "text/xml; charset=UTF-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "45 items; first: Economic hardship bites as Nigeria’s president ‘T-Pain’ seeks re-election",
+      "verifiedAt": "2026-12-26T14:20:00-05:00",
+      "requestNote": "Returns HTTP 200 with curl's default User-Agent; returns HTTP 403 to a browser-style User-Agent."
+    },
+    {
+      "id": "npr-world",
+      "name": "NPR World",
+      "url": "https://feeds.npr.org/1004/rss.xml",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "text/xml;charset=UTF-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "10 items; first: Israeli fire kills at least 4 people in Gaza, and other Mideast news",
+      "verifiedAt": "2026-12-26T14:20:00-05:00"
+    },
+    {
+      "id": "un-news-all",
+      "name": "UN News (All)",
+      "url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/rss+xml; charset=utf-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "30 items; first: ‘It is never the same work’: The field veterans behind the UN’s biggest emergency aid hub",
+      "verifiedAt": "2026-12-26T14:20:01-05:00"
+    },
+    {
+      "id": "reliefweb-updates-rss",
+      "name": "ReliefWeb Updates RSS",
+      "url": "https://reliefweb.int/updates/rss.xml",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/rss+xml; charset=utf-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "20 items; first: CHILE: Environmental Emergency – Los Bronces Mine, Chile - Situation Report N°2",
+      "verifiedAt": "2026-12-26T14:20:01-05:00"
+    },
+    {
+      "id": "crisisgroup-rss",
+      "name": "International Crisis Group (English RSS)",
+      "url": "https://www.crisisgroup.org/rss.xml",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/rss+xml; charset=utf-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "10 items; first: Will Israel's New Government Change Course on Palestine?",
+      "verifiedAt": "2026-12-26T14:20:01-05:00"
+    },
+    {
+      "id": "crisisgroup-rss-alt",
+      "name": "International Crisis Group (RSS, mixed English/Arabic items)",
+      "url": "https://www.crisisgroup.org/rss",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/rss+xml; charset=utf-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "10 items; first: حرب اليمن: الحوثيون يشددون حصارهم على تعز",
+      "verifiedAt": "2026-12-26T14:20:01-05:00"
+    },
+    {
+      "id": "skynews-world",
+      "name": "Sky News World",
+      "url": "https://feeds.skynews.com/feeds/rss/world.xml",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/xml; charset=utf-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "10 items; first: Almost 40 people killed in crushes in Nigeria",
+      "verifiedAt": "2026-12-26T14:20:02-05:00"
+    },
+    {
+      "id": "abcnews-international",
+      "name": "ABC News International",
+      "url": "https://abcnews.go.com/abcnews/internationalheadlines",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "text/xml;charset=UTF-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "25 items; first: Fox hunts are a contentious post-Christmas tradition in Britain",
+      "verifiedAt": "2026-12-26T14:20:03-05:00"
+    },
+    {
+      "id": "pbs-newshour-world",
+      "name": "PBS NewsHour World",
+      "url": "https://www.pbs.org/newshour/feeds/rss/world",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/rss+xml; charset=UTF-8",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "20 items; first: 20 women killed in second Nigeria stampede during Christmas food distribution",
+      "verifiedAt": "2026-12-26T14:20:03-05:00"
+    },
+    {
+      "id": "nyt-world",
+      "name": "The New York Times World",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/xml",
+      "feedType": "rss",
+      "regionScope": "global",
+      "sampleCountOrTitle": "53 items; first: Russia Hammers Kyiv After Christmas Cease-Fire Ends",
+      "verifiedAt": "2026-12-26T14:20:03-05:00"
+    },
+    {
+      "id": "gdelt-conflict",
+      "name": "GDELT 2.0 Doc API: conflict / protest / ceasefire / airstrike",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%28conflict+OR+protest+OR+ceasefire+OR+airstrike%29&mode=ArtList&maxrecords=10&format=json",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "gdelt_api",
+      "regionScope": "global",
+      "sampleCountOrTitle": "10 articles; first: Israel kills four people including a married couple in Gaza (20261020T140000Z)",
+      "verifiedAt": "2026-12-26T14:20:20-05:00"
+    },
+    {
+      "id": "usgs-significant-week",
+      "name": "USGS Significant Earthquakes (past week)",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_week.geojson",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "usgs_geojson",
+      "regionScope": "global",
+      "sampleCountOrTitle": "1 features; first: M 5.8 - 34 km ESE of Erciş, Turkey",
+      "verifiedAt": "2026-12-26T14:23:39-05:00"
+    },
+    {
+      "id": "usgs-significant-month",
+      "name": "USGS Significant Earthquakes (past 30 days)",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "usgs_geojson",
+      "regionScope": "global",
+      "sampleCountOrTitle": "18 features; first: M 5.8 - 34 km ESE of Erciş, Turkey",
+      "verifiedAt": "2026-12-26T14:23:39-05:00"
+    },
+    {
+      "id": "usgs-45-day",
+      "name": "USGS M4.5+ Earthquakes (past day)",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "usgs_geojson",
+      "regionScope": "global",
+      "sampleCountOrTitle": "7 features; first: M 5.0 - 77 km WNW of Diego de Almagro, Chile",
+      "verifiedAt": "2026-12-26T14:23:39-05:00"
+    },
+    {
+      "id": "usgs-45-week",
+      "name": "USGS M4.5+ Earthquakes (past 7 days)",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "usgs_geojson",
+      "regionScope": "global",
+      "sampleCountOrTitle": "87 features; first: M 5.0 - 77 km WNW of Diego de Almagro, Chile",
+      "verifiedAt": "2026-12-26T14:23:39-05:00"
+    },
+    {
+      "id": "bsky-ukraine",
+      "name": "Bluesky search: ukraine frontline",
+      "url": "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=ukraine+frontline&limit=25&sort=latest",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "bsky_api",
+      "regionScope": "Europe",
+      "sampleCountOrTitle": "25 posts",
+      "verifiedAt": "2026-12-26T14:23:39-05:00"
+    },
+    {
+      "id": "bsky-gaza",
+      "name": "Bluesky search: gaza ceasefire",
+      "url": "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=gaza+ceasefire&limit=25&sort=latest",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "bsky_api",
+      "regionScope": "Middle East",
+      "sampleCountOrTitle": "23 posts",
+      "verifiedAt": "2026-12-26T14:23:40-05:00"
+    },
+    {
+      "id": "bsky-sudan",
+      "name": "Bluesky search: sudan conflict",
+      "url": "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=sudan+conflict&limit=25&sort=latest",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "bsky_api",
+      "regionScope": "Africa",
+      "sampleCountOrTitle": "25 posts",
+      "verifiedAt": "2026-12-26T14:23:40-05:00"
+    },
+    {
+      "id": "bsky-protest",
+      "name": "Bluesky search: protest demonstration",
+      "url": "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=protest+demonstration&limit=25&sort=latest",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "bsky_api",
+      "regionScope": "global",
+      "sampleCountOrTitle": "24 posts",
+      "verifiedAt": "2026-12-26T14:23:40-05:00"
+    },
+    {
+      "id": "bsky-myanmar",
+      "name": "Bluesky search: myanmar civil war",
+      "url": "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=myanmar+civil+war&limit=25&sort=latest",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "bsky_api",
+      "regionScope": "Asia-Pacific",
+      "sampleCountOrTitle": "25 posts",
+      "verifiedAt": "2026-12-26T14:23:41-05:00"
+    },
+    {
+      "id": "bsky-haiti",
+      "name": "Bluesky search: haiti crisis",
+      "url": "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=haiti+crisis&limit=25&sort=latest",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "bsky_api",
+      "regionScope": "Americas",
+      "sampleCountOrTitle": "25 posts",
+      "verifiedAt": "2026-12-26T14:23:41-05:00"
+    },
+    {
+      "id": "bsky-redsea",
+      "name": "Bluesky search: red sea shipping",
+      "url": "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=red+sea+shipping&limit=25&sort=latest",
+      "method": "GET",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "feedType": "bsky_api",
+      "regionScope": "Middle East",
+      "sampleCountOrTitle": "25 posts",
+      "verifiedAt": "2026-12-26T14:23:42-05:00"
+    }
+  ],
+  "excludedCandidates": [
+    {
+      "id": "gdelt-war",
+      "name": "GDELT 2.0 Doc API: war / civil war / offensive (last 3 days)",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%28war+OR+%22civil+war%22+OR+offensive%29&mode=ArtList&maxrecords=10&format=json&timespan=3d",
+      "httpStatus": 429,
+      "contentType": "",
+      "reason": "HTTP 429 rate-limited on final verification pass (returned HTTP 200 with valid JSON earlier the same day when requests were spaced out)",
+      "responseSnippet": "Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset: https://blog.gdeltproject.org/using-the-new-web-ngrams-dataset-to-find-relevant",
+      "attempts": [
+        "429",
+        "429",
+        "429"
+      ],
+      "testedAt": "2026-12-26T14:21:26-05:00"
+    },
+    {
+      "id": "gdelt-protests",
+      "name": "GDELT 2.0 Doc API: protests / demonstrations (last 3 days)",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%28protest+OR+protesters+OR+demonstration+OR+riot%29&mode=ArtList&maxrecords=10&format=json&timespan=3d",
+      "httpStatus": 429,
+      "contentType": "",
+      "reason": "HTTP 429 rate-limited on final verification pass (returned HTTP 200 with valid JSON earlier the same day when requests were spaced out)",
+      "responseSnippet": "Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset: https://blog.gdeltproject.org/using-the-new-web-ngrams-dataset-to-find-relevant",
+      "attempts": [
+        "429",
+        "429",
+        "429"
+      ],
+      "testedAt": "2026-12-26T14:22:29-05:00"
+    },
+    {
+      "id": "gdelt-humanitarian",
+      "name": "GDELT 2.0 Doc API: humanitarian crisis / famine / displacement (last 3 days)",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22humanitarian+crisis%22+OR+famine+OR+displaced%29&mode=ArtList&maxrecords=10&format=json&timespan=3d",
+      "httpStatus": 429,
+      "contentType": "",
+      "reason": "HTTP 429 rate-limited on final verification pass (returned HTTP 200 with valid JSON earlier the same day when requests were spaced out)",
+      "responseSnippet": "Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset: https://blog.gdeltproject.org/using-the-new-web-ngrams-dataset-to-find-relevant",
+      "attempts": [
+        "429",
+        "429",
+        "429"
+      ],
+      "testedAt": "2026-12-26T14:23:29-05:00"
+    },
+    {
+      "id": "reliefweb-v1-reports",
+      "name": "ReliefWeb API v1 Reports",
+      "url": "https://api.reliefweb.int/v1/reports?appname=world-sitrep&limit=10",
+      "httpStatus": 410,
+      "contentType": "application/json",
+      "reason": "HTTP 410",
+      "responseSnippet": "{\"status\":410,\"time\":1,\"error\":{\"type\":\"Exception\",\"message\":\"The API version 'v1' has been decommissioned. Please use version 'v2' instead.\"}}",
+      "attempts": [
+        "410"
+      ],
+      "testedAt": "2026-12-26T14:23:39-05:00"
+    },
+    {
+      "id": "reliefweb-v1-disasters",
+      "name": "ReliefWeb API v1 Disasters",
+      "url": "https://api.reliefweb.int/v1/disasters?appname=world-sitrep&limit=10",
+      "httpStatus": 410,
+      "contentType": "application/json",
+      "reason": "HTTP 410",
+      "responseSnippet": "{\"status\":410,\"time\":1,\"error\":{\"type\":\"Exception\",\"message\":\"The API version 'v1' has been decommissioned. Please use version 'v2' instead.\"}}",
+      "attempts": [
+        "410"
+      ],
+      "testedAt": "2026-12-26T14:23:39-05:00"
+    },
+    {
+      "id": "reliefweb-v2-reports",
+      "name": "ReliefWeb API v2 Reports",
+      "url": "https://api.reliefweb.int/v2/reports?appname=world-sitrep&limit=10",
+      "httpStatus": 403,
+      "contentType": "application/json",
+      "reason": "HTTP 403",
+      "responseSnippet": "{\"status\":403,\"time\":40,\"error\":{\"type\":\"AccessDeniedHttpException\",\"message\":\"You are not using an approved appname. Kindly request an appname from ReliefWeb here: https:\\/\\/apidoc.reliefweb.int\\/#appname\"}}",
+      "attempts": [
+        "403"
+      ],
+      "testedAt": "2026-12-26T14:23:39-05:00"
+    },
+    {
+      "id": "reliefweb-v2-disasters",
+      "name": "ReliefWeb API v2 Disasters",
+      "url": "https://api.reliefweb.int/v2/disasters?appname=world-sitrep&limit=10",
+      "httpStatus": 403,
+      "contentType": "application/json",
+      "reason": "HTTP 403",
+      "responseSnippet": "{\"status\":403,\"time\":33,\"error\":{\"type\":\"AccessDeniedHttpException\",\"message\":\"You are not using an approved appname. Kindly request an appname from ReliefWeb here: https:\\/\\/apidoc.reliefweb.int\\/#appname\"}}",
+      "attempts": [
+        "403"
+      ],
+      "testedAt": "2026-12-26T14:23:39-05:00"
+    }
+  ],
+  "notes": [
+    "ReliefWeb API: v1 endpoints return HTTP 410 (decommissioned); v2 endpoints return HTTP 403 because the appname is not approved (ReliefWeb requires a registered appname). ReliefWeb content is still available keylessly via the ReliefWeb Updates RSS feed, which is verified.",
+    "GDELT rate-limiting: the three GDELT regional/topic variants (gdelt-war, gdelt-protests, gdelt-humanitarian) each returned HTTP 200 with valid JSON articles earlier on 2026-12-26 when requests were spaced out, but returned HTTP 429 (rate limit) on the final verification pass, so they are listed under excludedCandidates. Only the GDELT query confirmed HTTP 200 on the final pass (gdelt-conflict) is listed as verified. Retries were stopped; clients should space GDELT requests at least 5-8 seconds apart and back off on HTTP 429.",
+    "GDELT Doc API enforces roughly one request every 5 seconds; clients should space requests and retry on HTTP 429.",
+    "The Guardian World RSS returns HTTP 403 to browser-style User-Agent strings but HTTP 200 to curl's default User-Agent.",
+    "USGS feeds are GeoJSON FeatureCollections; feature counts vary by time window (significant_week can legitimately contain few or zero features)."
+  ]
+}

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>World Sitrep — Live Global Events Radar</title>
+    <meta
+      name="description"
+      content="A free 3D globe of wars, civil wars, protests, and breaking crises, built from public feeds."
+    />
+    <meta property="og:title" content="World Sitrep — Live Global Events Radar" />
+    <meta property="og:description" content="Spin a 3D Earth, search any country or event, and open a live situation briefing." />
+    <meta property="og:image" content="./og.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="World Sitrep — Live Global Events Radar" />
+    <meta name="twitter:image" content="./og.png" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      window.CESIUM_BASE_URL = "https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/";
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <img src="./feeds/assets/world-sitrep-logo.svg" alt="World Sitrep — Live Global Events Radar" />
+        </div>
+        <form id="search-form" class="search" role="search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search country, city, region, or event — Ukraine, Sudan, Gaza, protest…"
+            autocomplete="off"
+          />
+          <button type="submit">Jump</button>
+        </form>
+        <div class="top-actions">
+          <span id="clock" class="clock">UTC --:--</span>
+          <button id="about-btn" type="button" class="ghost">About / Sources</button>
+        </div>
+      </header>
+
+      <nav class="chips" id="region-chips" aria-label="Regions">
+        <button type="button" data-region="Global" class="active">Global</button>
+        <button type="button" data-region="Europe">Europe</button>
+        <button type="button" data-region="Middle East">Middle East</button>
+        <button type="button" data-region="Africa">Africa</button>
+        <button type="button" data-region="Asia-Pacific">Asia-Pacific</button>
+        <button type="button" data-region="Americas">Americas</button>
+      </nav>
+
+      <main class="stage">
+        <div id="globe" class="globe"></div>
+        <div id="markers" class="markers" aria-hidden="true"></div>
+
+        <aside class="panel left-panel">
+          <section>
+            <h2>Layers</h2>
+            <label class="layer war"><input type="checkbox" data-layer="war" checked /> Wars &amp; armed conflicts</label>
+            <label class="layer civil_war"><input type="checkbox" data-layer="civil_war" checked /> Civil wars &amp; insurgencies</label>
+            <label class="layer protest"><input type="checkbox" data-layer="protest" checked /> Protests &amp; unrest</label>
+            <label class="layer crisis"><input type="checkbox" data-layer="crisis" checked /> Crises &amp; disasters</label>
+          </section>
+          <section>
+            <h2>Basemap</h2>
+            <div class="basemaps" id="basemaps">
+              <button type="button" data-base="dark">Dark</button>
+              <button type="button" data-base="night">Night</button>
+              <button type="button" data-base="earth" class="active">Earth</button>
+              <button type="button" data-base="sat">Satellite</button>
+            </div>
+          </section>
+          <section class="hotspot-list-wrap">
+            <h2>Active hotspots <span id="hotspot-count">0</span></h2>
+            <div id="hotspot-list" class="hotspot-list"></div>
+          </section>
+        </aside>
+
+        <aside id="briefing" class="panel briefing hidden">
+          <button type="button" class="close" id="briefing-close" aria-label="Close briefing">×</button>
+          <p class="kicker" id="briefing-kicker">Situation briefing</p>
+          <h2 id="briefing-title">Hotspot</h2>
+          <div class="brief-meta">
+            <span id="briefing-severity" class="pill">Severity</span>
+            <span id="briefing-count" class="pill">0 events</span>
+            <span id="briefing-region" class="pill">Region</span>
+          </div>
+          <p id="briefing-summary"></p>
+          <div id="briefing-feed" class="feed compact"></div>
+        </aside>
+
+        <div id="sponsor-slot" class="sponsor hidden"></div>
+        <div id="status-line" class="status-line">Loading live feeds…</div>
+      </main>
+
+      <section class="feed-dock">
+        <div class="feed-head">
+          <h2>Live feed</h2>
+          <div class="feed-filters" id="feed-filters">
+            <button type="button" data-filter="all" class="active">All</button>
+            <button type="button" data-filter="war">Wars</button>
+            <button type="button" data-filter="civil_war">Civil</button>
+            <button type="button" data-filter="protest">Protests</button>
+            <button type="button" data-filter="crisis">Crises</button>
+          </div>
+        </div>
+        <div id="live-feed" class="feed"></div>
+      </section>
+    </div>
+
+    <dialog id="about-modal">
+      <form method="dialog" class="modal-card">
+        <header>
+          <h2>About World Sitrep</h2>
+          <button type="submit" class="close" aria-label="Close">×</button>
+        </header>
+        <p>
+          World Sitrep is a free global situation board. It plots open-source reporting on a 3D Earth
+          so you can spin the globe, search a country or event, and open a live briefing. Every item
+          keeps its source, time, and a status badge.
+        </p>
+        <h3>Status badges</h3>
+        <ul>
+          <li><span class="badge verified">Verified</span> Official or institutional feeds such as USGS, UN News, ReliefWeb, and Crisis Group.</li>
+          <li><span class="badge reported">Reported</span> Major newsroom copy. Reported is not the same as independently confirmed.</li>
+          <li><span class="badge live">Live Feed</span> GDELT Project 2.0 machine-collected articles or events.</li>
+          <li><span class="badge unconfirmed">Unconfirmed</span> Public Bluesky posts. Treat these as leads.</li>
+        </ul>
+        <h3>Free feeds</h3>
+        <ul>
+          <li>GDELT Project 2.0 Doc API, spaced politely, with the GDELT 2.0 event export if the Doc API rate-limits.</li>
+          <li>Verified RSS from BBC, Al Jazeera, France 24, DW, The Guardian, NPR, UN News, ReliefWeb Updates, Crisis Group, Sky News, ABC News, PBS NewsHour, and The New York Times.</li>
+          <li>USGS significant week/month and M4.5+ day/week GeoJSON feeds.</li>
+          <li>Seven keyless Bluesky searches on api.bsky.app.</li>
+          <li>ReliefWeb v1/v2 JSON APIs are skipped (410/403). ReliefWeb Updates RSS is used instead.</li>
+        </ul>
+        <h3>Caveats</h3>
+        <ul>
+          <li>The globe shows what public sources are publishing, not a complete intelligence picture.</li>
+          <li>Headline matching can pin a story to the wrong place. Open the source before relying on a pin.</li>
+          <li>The 30 verified hotspot coordinates keep the radar populated if a free API rate-limits or goes offline.</li>
+          <li>Imagery is keyless. CARTO Dark Matter is wired as the spec primary, but anonymous CARTO tiles currently stamp “API KEY REQUIRED”, so the globe boots on NASA GIBS Blue Marble and keeps Night lights and EOxCloudless as toggles. No Cesium ion token is used.</li>
+        </ul>
+        <p id="source-status" class="source-status"></p>
+        <button type="submit" class="primary">Close</button>
+      </form>
+    </dialog>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
