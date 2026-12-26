@@ -98,6 +98,11 @@
     }
   }
 
+  function playShop() {
+    var notes = [659.25, 783.99, 987.77, 1318.5];
+    for (var i = 0; i < notes.length; i++) tone(notes[i], 0.22, 'triangle', 0.07, i * 0.07);
+  }
+
   function playLoss() {
     tone(392, 0.22, 'sine', 0.06, 0, 349);
     tone(330, 0.28, 'sine', 0.06, 0.18, 262);
@@ -240,6 +245,7 @@
     playCompass: playCompass,
     playUndo: playUndo,
     playWin: playWin,
+    playShop: playShop,
     playLoss: playLoss,
     initMusic: initMusic,
     setMusicEnabled: setMusicEnabled,

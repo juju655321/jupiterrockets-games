@@ -261,6 +261,8 @@
         <div class="menu-stat"><span>Compass</span><strong id="hud-compass-progress">0/30</strong><small>to a Compass</small></div>
       </div>
       <nav class="menu-list" aria-label="Game menu">
+        <button id="btn-game-shop" class="btn menu-item menu-shop" type="button"><svg class="shop-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e0b15a" stroke="#7a5416" stroke-width="1.4"/><path d="M12 6.2l1.5 3.4 3.7.4-2.8 2.5.8 3.6L12 14.3 8.8 16.1l.8-3.6-2.8-2.5 3.7-.4z" fill="#fff4cc"/></svg> <span id="menu-shop-label">Shop · 0 pts</span></button>
+        <div id="menu-layout-name" class="menu-layout-name">Layout: Classic Columns</div>
         <button id="btn-music-toggle" class="btn menu-item music-pill" type="button" aria-pressed="true">♪ Music On</button>
         <button id="btn-music-track" class="btn menu-item" type="button" aria-label="Switch soundtrack">♫ World Tour 80s</button>
         <button id="btn-game-collection" class="btn menu-item" type="button">Collection (Wonders &amp; Decks)</button>
@@ -307,6 +309,25 @@
           <button id="btn-buy-compass" class="btn btn-primary" type="button">Acquire Compass — 120 pts</button>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <div id="modal-shop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="modal-card modal-wide shop-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="shop-title" class="modal-title">World Tour Shop</h2>
+          <p class="modal-subtitle">Earned points only: <strong id="shop-points">0</strong> · Compasses: <strong id="shop-compasses">1</strong></p>
+        </div>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-shop" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-shop-tab="shop-upgrades" role="tab" type="button">Upgrades</button>
+        <button class="tab-btn" data-shop-tab="shop-decks" role="tab" type="button">Card Decks</button>
+      </div>
+      <div id="shop-upgrades" class="tab-panel active"><div id="shop-upgrade-list" class="shop-upgrade-list"></div></div>
+      <div id="shop-decks" class="tab-panel hidden"><div id="shop-decks-grid" class="decks-grid"></div></div>
     </div>
   </div>
 
@@ -410,6 +431,7 @@
       <div id="result-unlock-banner" class="result-unlock hidden"></div>
       <div class="modal-footer">
         <button id="btn-result-next" class="btn btn-primary" type="button">Next Summit</button>
+        <button id="btn-result-shop" class="btn btn-secondary" type="button">Visit Shop</button>
         <button id="btn-result-home" class="btn btn-secondary" type="button">Home</button>
       </div>
     </div>
@@ -453,6 +475,7 @@
   <!-- Classic script tags (no type="module") so file:// works 100% offline with zero CORS issues -->
   <script src="js/wonders.js"></script>
   <script src="js/decks.js"></script>
+  <script src="js/layouts.js"></script>
   <script src="js/rules-engine.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/audio.js"></script>

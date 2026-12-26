@@ -1784,3 +1784,48 @@ body.reduced-motion .dock-compass-needle { transition: none; }
   }
   .trails-dock .action-controls { gap: 4px; }
 }
+
+/* Layout silhouettes */
+.tableau-col { position: relative; }
+.tableau-col .card-el { top: var(--col-shift, 0px); }
+
+/* Shop */
+.menu-shop { display: flex; align-items: center; gap: 8px; }
+.shop-coin { width: 22px; height: 22px; flex: 0 0 auto; }
+.menu-layout-name {
+  padding: 2px 12px 6px;
+  color: var(--gold, #e5ba70);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+.shop-upgrade-list { display: flex; flex-direction: column; gap: 8px; }
+.shop-upgrade {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(8, 24, 18, 0.55);
+  border: 1px solid rgba(229, 186, 112, 0.28);
+}
+.shop-upgrade-copy { display: flex; flex-direction: column; gap: 2px; }
+.shop-upgrade-copy span, .shop-upgrade-copy small { opacity: 0.85; font-size: 0.82rem; }
+.shop-card { max-height: min(86dvh, 760px); overflow: auto; }
+
+/* Polished opening shuffle */
+.shuffle-card { overflow: hidden; }
+.shuffle-card svg { width: 100%; height: 100%; display: block; }
+.shuffling .shuffle-left { animation: riffleLeft 0.6s ease-in-out both; animation-delay: calc(var(--i) * 8ms); }
+.shuffling .shuffle-right { animation: riffleRight 0.6s ease-in-out both; animation-delay: calc(var(--i) * 8ms); }
+.shuffle-overlay.dealing {
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+}
+.deal-fly { animation: dealFromCenter 0.32s cubic-bezier(.2,.8,.3,1) backwards; }
+@keyframes dealFromCenter {
+  from { opacity: 0; transform: translate(var(--deal-dx, 0px), var(--deal-dy, 26px)) scale(0.72); }
+  to { opacity: 1; transform: translate(0, 0) scale(1); }
+}

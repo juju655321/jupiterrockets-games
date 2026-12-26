@@ -8,6 +8,7 @@
   var Storage = window.SuitSummit.Storage;
   var AudioFX = window.SuitSummit.Audio;
   var Training = window.SuitSummit.Training;
+  var Layouts = window.SuitSummit.Layouts;
 
   var store = Storage.loadStore();
   var devModeActive = false;
@@ -16,6 +17,7 @@
   var trainingCtrl = null;
   var activeHint = null;
   var dealAnimPending = false;
+  var lastLayoutId = null;
   var renameTargetId = null;
   var gamepadFocusCol = 0;
   var dragState = null;
@@ -198,18 +200,36 @@
     persistStore();
 
     activeHint = null;
+    var fx = Storage.upgradeEffects(prof);
     if (options.training) {
       trainingCtrl = Training.createTrainingController();
       gameState = Rules.createGameState({
         deal: Training.createTrainingDeal(),
-        initialCompasses: Math.max(prof.compasses, 2),
+        initialCompasses: Math.max(prof.compasses, 2) + fx.bonusCompasses,
+        initialUndos: fx.undos,
+        initialReshuffles: fx.reshuffles,
+        suitBonus: fx.suitBonus,
+        streakBonus: fx.streakBonus,
+        payoutMultiplier: fx.payoutMultiplier,
+        layoutId: 'classic',
+        layoutCounts: [6, 6, 6, 6, 6, 6],
         wonderId: wonderId,
         isTraining: true
       });
+      lastLayoutId = 'classic';
     } else {
       trainingCtrl = null;
+      var layout = Layouts.pickLayout(lastLayoutId);
+      lastLayoutId = layout.id;
       gameState = Rules.createGameState({
-        initialCompasses: prof.compasses,
+        initialCompasses: prof.compasses + fx.bonusCompasses,
+        initialUndos: fx.undos,
+        initialReshuffles: fx.reshuffles,
+        suitBonus: fx.suitBonus,
+        streakBonus: fx.streakBonus,
+        payoutMultiplier: fx.payoutMultiplier,
+        layoutId: layout.id,
+        layoutCounts: layout.counts,
         wonderId: wonderId,
         isTraining: false
       });
@@ -225,7 +245,10 @@
     if (trainingCtrl) {
       hideToast();
     } else {
-      hideToast();
+      var shown = Layouts.getLayout(gameState.layoutId);
+      setStatus('Layout: ' + shown.name);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { hideToast(); toastTimer = null; }, 700);
     }
   }
 
@@ -241,43 +264,64 @@
     var token = shuffleToken;
     if (reduced) {
       overlay.classList.add('hidden');
+      overlay.classList.remove('dealing');
+      document.body.classList.remove('is-shuffling');
       AudioFX.playDeal();
       return;
     }
     var deckId = prof.equippedDeck || 'classic';
     var backs = '';
     for (var i = 0; i < 8; i++) {
-      var tilt = (Math.random() * 16 - 8).toFixed(1);
+      var tilt = (Math.random() * 10 - 5).toFixed(1);
       var side = i % 2 === 0 ? 'left' : 'right';
       backs += '<div class="shuffle-card shuffle-' + side + '" style="--i:' + i + ';--tilt:' + tilt + 'deg">' + Decks.renderCardBackSVG(deckId) + '</div>';
     }
     overlay.innerHTML = '<div class="shuffle-deck">' + backs + '</div>';
     overlay.classList.remove('hidden');
     overlay.classList.remove('dealing');
+    overlay.style.opacity = '';
+    overlay.style.transform = '';
     void overlay.offsetWidth;
     overlay.classList.add('shuffling');
     document.body.classList.add('is-shuffling');
     if (AudioFX.shuffle) AudioFX.shuffle();
+
+    var riffleMs = 600;
+    var stagger = 10;
+    var duration = 320;
     setTimeout(function () {
       if (token !== shuffleToken) return;
       overlay.classList.remove('shuffling');
       overlay.classList.add('dealing');
       document.body.classList.remove('is-shuffling');
       AudioFX.playDeal();
-      document.querySelectorAll('#tableau .card-el, #stock-card-visual, .trail-pile .pile-card-wrap').forEach(function (el, idx) {
+      var cx = window.innerWidth / 2;
+      var cy = window.innerHeight / 2;
+      var nodes = document.querySelectorAll('#tableau .card-el, #stock-card-visual, .trail-pile .pile-card-wrap');
+      nodes.forEach(function (el, idx) {
+        var rect = el.getBoundingClientRect();
+        var dx = cx - (rect.left + rect.width / 2);
+        var dy = cy - (rect.top + rect.height / 2);
+        el.style.setProperty('--deal-dx', dx.toFixed(1) + 'px');
+        el.style.setProperty('--deal-dy', dy.toFixed(1) + 'px');
         el.classList.remove('deal-fly');
         void el.offsetWidth;
-        el.style.animationDelay = (idx * 14) + 'ms';
+        el.style.animationDelay = (idx * stagger) + 'ms';
         el.classList.add('deal-fly');
       });
-    }, 850);
+    }, riffleMs);
+
+    var cleanupMs = riffleMs + (46 * stagger) + duration + 120;
     setTimeout(function () {
       if (token !== shuffleToken) return;
       overlay.classList.add('hidden');
       overlay.classList.remove('dealing');
       document.body.classList.remove('is-shuffling');
-      document.querySelectorAll('.deal-fly').forEach(function (el) { el.classList.remove('deal-fly'); });
-    }, 1500);
+      document.querySelectorAll('.deal-fly').forEach(function (el) {
+        el.classList.remove('deal-fly');
+        el.style.animationDelay = '';
+      });
+    }, cleanupMs);
   }
 
   /* ===================== GAME RENDERING ===================== */
@@ -311,6 +355,10 @@
       var colEl = document.createElement('div');
       colEl.className = 'tableau-col' + (colCards.length === 0 ? ' empty-col' : '') + (colIdx === gamepadFocusCol ? ' gamepad-focus' : '');
       colEl.dataset.col = String(colIdx);
+      var layoutInfo = Layouts.getLayout(gameState.layoutId || 'classic');
+      var shiftFactor = (layoutInfo.offsets && layoutInfo.offsets[colIdx]) || 0;
+      colEl.style.setProperty('--col-shift-factor', String(shiftFactor));
+      colEl.dataset.len = String(colCards.length);
 
       for (var rowIdx = 0; rowIdx < colCards.length; rowIdx++) {
         var card = colCards[rowIdx];
@@ -319,7 +367,7 @@
         cardBtn.type = 'button';
         cardBtn.className = 'card-el' + (isExposed ? ' exposed' : '');
         cardBtn.style.left = '0';
-        cardBtn.style.top = 'calc(' + rowIdx + ' * var(--fan-offset))';
+        cardBtn.style.top = 'calc(var(--col-shift, 0px) + ' + rowIdx + ' * var(--col-fan, var(--fan-offset)))';
         cardBtn.style.zIndex = String(rowIdx + 1);
         cardBtn.dataset.col = String(colIdx);
         cardBtn.dataset.row = String(rowIdx);
@@ -413,6 +461,37 @@
     $('btn-undo').disabled = gameState.undosLeft <= 0 || gameState.undoStack.length === 0 || gameState.status !== 'playing';
 
     renderTrainingUI();
+    fitTableauFans();
+    var layoutLabel = $('menu-layout-name');
+    if (layoutLabel) layoutLabel.textContent = 'Layout: ' + Layouts.getLayout(gameState.layoutId || 'classic').name;
+    var shopLabel = $('menu-shop-label');
+    if (shopLabel) shopLabel.textContent = 'Shop · ' + prof.points + ' pts';
+  }
+
+  function fitTableauFans() {
+    var tableau = $('tableau');
+    var area = document.querySelector('.table-area');
+    var dock = document.querySelector('.trails-dock');
+    if (!tableau || !area || !dock) return;
+    var card = tableau.querySelector('.card-el');
+    var cardH = card ? card.getBoundingClientRect().height : 80;
+    var avail = area.clientHeight - dock.offsetHeight - 8;
+    if (avail < cardH + 20) avail = cardH + 20;
+    var baseFan = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fan-offset')) || 16;
+    tableau.querySelectorAll('.tableau-col').forEach(function (colEl) {
+      var len = parseInt(colEl.dataset.len || '1', 10) || 1;
+      var factor = parseFloat(colEl.style.getPropertyValue('--col-shift-factor') || '0') || 0;
+      var shift = factor * cardH * 0.72;
+      var gaps = Math.max(1, len - 1);
+      var fan = Math.min(baseFan, (avail - cardH - shift) / gaps);
+      if (fan < 6) fan = 6;
+      if (shift + cardH + gaps * fan > avail) {
+        shift = Math.max(0, avail - cardH - gaps * fan);
+      }
+      colEl.style.setProperty('--col-shift', shift.toFixed(1) + 'px');
+      colEl.style.setProperty('--col-fan', fan.toFixed(2) + 'px');
+      colEl.style.height = (shift + cardH + gaps * fan).toFixed(1) + 'px';
+    });
   }
 
   /* ===================== POINTER DRAG-AND-DROP & TAP ===================== */
@@ -613,7 +692,8 @@
 
   function handleReshuffle() {
     if (!gameState || gameState.status !== 'playing') return;
-    var res = Rules.reshuffleTableau(gameState);
+    var nextLayout = Layouts.pickLayout(gameState.layoutId || lastLayoutId);
+    var res = Rules.reshuffleTableau(gameState, null, nextLayout);
     if (!res.ok) {
       AudioFX.playInvalid();
       setStatus(res.reason, 'alert');
@@ -622,7 +702,8 @@
     activeHint = null;
     renderGame();
     playShuffleIntro();
-    setStatus('Reshuffled the board!');
+    lastLayoutId = gameState.layoutId;
+    setStatus('Reshuffled into ' + Layouts.getLayout(gameState.layoutId).name + '!');
   }
 
   function handleUndo() {
@@ -805,6 +886,105 @@
       panel.classList.toggle('hidden', panel.id !== tabId);
       panel.classList.toggle('active', panel.id === tabId);
     });
+  }
+
+
+  function openShop() {
+    closeGameMenu();
+    renderShop();
+    openModal('modal-shop');
+  }
+
+  function renderShop() {
+    var prof = getCurrentProfile();
+    Storage.ensureUpgrades(prof);
+    $('shop-points').textContent = String(prof.points);
+    $('shop-compasses').textContent = String(prof.compasses);
+    var list = $('shop-upgrade-list');
+    list.innerHTML = '';
+    Storage.getUpgradeCatalog().forEach(function (item) {
+      var level = item.consumable ? 0 : (prof.upgrades[item.id] || 0);
+      var maxed = !item.consumable && level >= item.maxLevel;
+      var price = item.consumable ? item.prices[0] : item.prices[Math.min(level, item.prices.length - 1)];
+      var desc = item.consumable ? item.desc : item.desc[Math.min(level, item.desc.length - 1)];
+      if (maxed) desc = item.desc[item.desc.length - 1];
+      var row = document.createElement('div');
+      row.className = 'shop-upgrade';
+      row.innerHTML =
+        '<div class="shop-upgrade-copy"><strong>' + item.name + '</strong>' +
+        '<span>' + desc + '</span>' +
+        (item.consumable ? '' : '<small>Level ' + level + ' / ' + item.maxLevel + '</small>') +
+        '</div>' +
+        '<button class="btn btn-sm ' + (maxed ? 'btn-secondary' : 'btn-primary') + '" type="button" data-upgrade="' + item.id + '" ' + (maxed || prof.points < price ? 'disabled' : '') + '>' +
+        (maxed ? 'MAXED' : (price + ' pts')) + '</button>';
+      var btn = row.querySelector('button');
+      btn.addEventListener('click', function () { purchaseUpgrade(item.id); });
+      list.appendChild(row);
+    });
+
+    var grid = $('shop-decks-grid');
+    grid.innerHTML = '';
+    var sampleCard = { id: 'KS', rank: 13, suit: 'S', faceUp: true };
+    Decks.DECKS.forEach(function (d) {
+      var unlocked = prof.unlockedDecks.indexOf(d.id) !== -1;
+      var equipped = prof.equippedDeck === d.id;
+      var canAfford = prof.points >= d.price;
+      var card = document.createElement('div');
+      card.className = 'deck-card' + (equipped ? ' equipped' : '');
+      card.innerHTML =
+        '<div class="deck-preview-pair">' +
+          '<div class="deck-mini-card">' + Decks.renderCardFaceSVG(sampleCard, d) + '</div>' +
+          '<div class="deck-mini-card">' + Decks.renderCardBackSVG(d) + '</div>' +
+        '</div>' +
+        '<h3 class="deck-name">' + d.name + '</h3>' +
+        '<button class="btn btn-sm ' + (equipped ? 'btn-primary' : 'btn-secondary') + '" type="button" ' + ((!unlocked && !canAfford) ? 'disabled' : '') + '>' +
+          (equipped ? 'Equipped' : (unlocked ? 'Equip Deck' : 'Unlock — ' + d.price + ' pts')) +
+        '</button>';
+      card.querySelector('button').addEventListener('click', function () {
+        var res = Storage.unlockDeck(prof, d.id);
+        if (res.ok) {
+          if (AudioFX.playShop) AudioFX.playShop();
+          persistStore();
+          renderShop();
+          renderCollection();
+          if (gameState) renderGame();
+          renderHome();
+        }
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function purchaseUpgrade(id) {
+    var prof = getCurrentProfile();
+    var before = Storage.upgradeEffects(prof);
+    var beforeLevel = (prof.upgrades && prof.upgrades[id]) || 0;
+    var res = Storage.buyUpgrade(prof, id);
+    if (!res.ok) {
+      AudioFX.playInvalid();
+      setStatus(res.reason, 'alert');
+      return;
+    }
+    if (AudioFX.playShop) AudioFX.playShop();
+    else AudioFX.playWin();
+    if (gameState && gameState.status === 'playing') {
+      if (id === 'compassWild') gameState.compasses += 1;
+      var after = Storage.upgradeEffects(prof);
+      if (id === 'extraReshuffles') gameState.reshufflesLeft += Math.max(0, after.reshuffles - before.reshuffles);
+      if (id === 'extraUndos') gameState.undosLeft += Math.max(0, after.undos - before.undos);
+      if (id === 'compassPouch') gameState.compasses += Math.max(0, after.bonusCompasses - before.bonusCompasses);
+      if (id === 'suitMastery') gameState.suitBonus = after.suitBonus;
+      if (id === 'goldenStreak') gameState.streakBonus = after.streakBonus;
+      if (id === 'summitPayout') gameState.payoutMultiplier = after.payoutMultiplier;
+    } else if (id === 'compassWild' && gameState) {
+      gameState.compasses += 1;
+    }
+    persistStore();
+    renderShop();
+    renderCollection();
+    if (gameState) renderGame();
+    renderHome();
+    setStatus(id === 'compassWild' ? 'Compass wild added!' : 'Upgrade purchased!');
   }
 
   function renderCollection() {
@@ -1112,6 +1292,17 @@
     $('btn-wonder-picker').addEventListener('click', function () { closeGameMenu(); openCollectionModal('tab-wonders'); });
     $('btn-game-training').addEventListener('click', function () { closeGameMenu(); startRound({ training: true }); });
     $('btn-game-collection').addEventListener('click', function () { closeGameMenu(); openCollectionModal('tab-decks'); });
+    if ($('btn-game-shop')) $('btn-game-shop').addEventListener('click', openShop);
+    if ($('btn-result-shop')) $('btn-result-shop').addEventListener('click', function () { closeModal('modal-result'); openShop(); });
+    document.querySelectorAll('#modal-shop [data-shop-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#modal-shop [data-shop-tab]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        $('shop-upgrades').classList.toggle('hidden', btn.dataset.shopTab !== 'shop-upgrades');
+        $('shop-upgrades').classList.toggle('active', btn.dataset.shopTab === 'shop-upgrades');
+        $('shop-decks').classList.toggle('hidden', btn.dataset.shopTab !== 'shop-decks');
+        $('shop-decks').classList.toggle('active', btn.dataset.shopTab === 'shop-decks');
+      });
+    });
     $('btn-game-rules').addEventListener('click', function () { closeGameMenu(); openModal('modal-rules'); });
     $('btn-game-settings').addEventListener('click', function () { closeGameMenu(); openModal('modal-settings'); });
     $('btn-game-dev').addEventListener('click', function () { closeGameMenu(); toggleDevMode(); });
@@ -1333,6 +1524,27 @@
   // Expose debug handle for automated QA verification
   window.SuitSummitApp = {
     getState: function () { return gameState; },
+    previewLayout: function (id) {
+      if (!gameState) return null;
+      var layout = Layouts.getLayout(id);
+      var pool = [];
+      gameState.columns.forEach(function (col) { col.forEach(function (card) { pool.push(card); }); });
+      var counts = Layouts.proportionalCounts(pool.length, layout.counts);
+      var idx = 0;
+      gameState.columns = counts.map(function (n) {
+        var col = [];
+        for (var r = 0; r < n; r++) {
+          var card = pool[idx++];
+          card.faceUp = r === n - 1;
+          col.push(card);
+        }
+        return col;
+      });
+      gameState.layoutId = layout.id;
+      gameState.layoutCounts = layout.counts.slice();
+      renderGame();
+      return gameState.columns.map(function (c) { return c.length; });
+    },
     getProfile: getCurrentProfile,
     isDevMode: function () { return devModeActive; }
   };

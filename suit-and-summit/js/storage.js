@@ -43,6 +43,14 @@
         musicTrack: 0,
         reducedMotion: false,
         highContrast: false
+      },
+      upgrades: {
+        extraReshuffles: 0,
+        extraUndos: 0,
+        compassPouch: 0,
+        suitMastery: 0,
+        goldenStreak: 0,
+        summitPayout: 0
       }
     };
   }
@@ -78,7 +86,8 @@
         var def = createDefaultProfile(i);
         var p = parsed.profiles[i] || {};
         parsed.profiles[i] = Object.assign({}, def, p, {
-          prefs: Object.assign({}, def.prefs, p.prefs || {})
+          prefs: Object.assign({}, def.prefs, p.prefs || {}),
+          upgrades: Object.assign({}, def.upgrades, p.upgrades || {})
         });
       }
       return parsed;
@@ -151,6 +160,57 @@
     };
   }
 
+
+  var UPGRADE_CATALOG = [
+    { id: 'compassWild', name: 'Compass Wild (+1)', consumable: true, maxLevel: Infinity, prices: [120], desc: 'Adds +1 Compass wild immediately.' },
+    { id: 'extraReshuffles', name: 'Extra Reshuffles', maxLevel: 2, prices: [300, 650], desc: ['Start every round with 2 Reshuffles.', 'Start every round with 3 Reshuffles.'] },
+    { id: 'extraUndos', name: 'Extra Undos', maxLevel: 2, prices: [250, 550], desc: ['Start every round with 4 Undos.', 'Start every round with 5 Undos.'] },
+    { id: 'compassPouch', name: 'Compass Pouch', maxLevel: 2, prices: [450, 900], desc: ['Start every round with +1 bonus Compass.', 'Start every round with +2 bonus Compasses.'] },
+    { id: 'suitMastery', name: 'Suit Mastery', maxLevel: 2, prices: [350, 750], desc: ['Same-suit bonus increases to +10.', 'Same-suit bonus increases to +15.'] },
+    { id: 'goldenStreak', name: 'Golden Streak', maxLevel: 2, prices: [400, 850], desc: ['+3 extra points on every streak match.', '+6 extra points on every streak match.'] },
+    { id: 'summitPayout', name: 'Summit Payout', maxLevel: 2, prices: [500, 1000], desc: ['+25% Win Payout bonus.', '+50% Win Payout bonus.'] }
+  ];
+
+  function ensureUpgrades(profile) {
+    var def = { extraReshuffles: 0, extraUndos: 0, compassPouch: 0, suitMastery: 0, goldenStreak: 0, summitPayout: 0 };
+    profile.upgrades = Object.assign({}, def, profile.upgrades || {});
+    return profile.upgrades;
+  }
+
+  function getUpgradeCatalog() { return UPGRADE_CATALOG; }
+
+  function buyUpgrade(profile, id) {
+    ensureUpgrades(profile);
+    var item = null;
+    for (var i = 0; i < UPGRADE_CATALOG.length; i++) if (UPGRADE_CATALOG[i].id === id) item = UPGRADE_CATALOG[i];
+    if (!item) return { ok: false, reason: 'Unknown upgrade.' };
+    if (item.consumable) {
+      if (profile.points < item.prices[0]) return { ok: false, reason: 'Need ' + item.prices[0] + ' points.' };
+      profile.points -= item.prices[0];
+      profile.compasses += 1;
+      return { ok: true, id: id, consumable: true, points: profile.points, compasses: profile.compasses };
+    }
+    var level = profile.upgrades[id] || 0;
+    if (level >= item.maxLevel) return { ok: false, reason: 'Already maxed.', maxed: true };
+    var price = item.prices[level];
+    if (profile.points < price) return { ok: false, reason: 'Need ' + price + ' points.' };
+    profile.points -= price;
+    profile.upgrades[id] = level + 1;
+    return { ok: true, id: id, level: profile.upgrades[id], points: profile.points };
+  }
+
+  function upgradeEffects(profile) {
+    var u = ensureUpgrades(profile);
+    return {
+      reshuffles: 1 + (u.extraReshuffles || 0),
+      undos: 3 + (u.extraUndos || 0),
+      bonusCompasses: u.compassPouch || 0,
+      suitBonus: 5 + 5 * (u.suitMastery || 0),
+      streakBonus: 3 * (u.goldenStreak || 0),
+      payoutMultiplier: 1 + 0.25 * (u.summitPayout || 0)
+    };
+  }
+
   function buyCompass(profile) {
     if (profile.points < COMPASS_PRICE) {
       return { ok: false, reason: 'Need ' + COMPASS_PRICE + ' points to acquire a Compass.' };
@@ -206,6 +266,10 @@
     applyRoundWin: applyRoundWin,
     applyRoundLoss: applyRoundLoss,
     buyCompass: buyCompass,
+    buyUpgrade: buyUpgrade,
+    getUpgradeCatalog: getUpgradeCatalog,
+    upgradeEffects: upgradeEffects,
+    ensureUpgrades: ensureUpgrades,
     unlockDeck: unlockDeck,
     createDevSandboxProfile: createDevSandboxProfile
   };

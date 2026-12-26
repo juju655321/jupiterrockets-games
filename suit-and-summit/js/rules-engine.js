@@ -76,8 +76,20 @@
    * - 36 tableau cards in 6 columns x 6 cards arranged in valid peel order
    * - 12 stock cards (the entire remainder)
    */
-  function createGuaranteedDeal(rng) {
+  function normalizeCounts(layoutCounts) {
+    var fallback = [6, 6, 6, 6, 6, 6];
+    if (!layoutCounts || layoutCounts.length !== 6) return fallback;
+    var sum = 0;
+    for (var i = 0; i < 6; i++) {
+      if (!(layoutCounts[i] >= 0)) return fallback;
+      sum += layoutCounts[i];
+    }
+    return sum === 36 ? layoutCounts.slice() : fallback;
+  }
+
+  function createGuaranteedDeal(rng, layoutCounts) {
     var rand = rng || Math.random;
+    var capacities = normalizeCounts(layoutCounts);
 
     for (var attempt = 0; attempt < 400; attempt++) {
       var pool = shuffle(createStandardDeck(), rand);
@@ -118,7 +130,7 @@
       for (var k = 0; k < TABLEAU_TOTAL; k++) {
         var availCols = [];
         for (var col = 0; col < TABLEAU_COLUMNS; col++) {
-          if (colSlots[col].length < TABLEAU_ROWS) availCols.push(col);
+          if (colSlots[col].length < capacities[col]) availCols.push(col);
         }
         var chosenCol = availCols[Math.floor(rand() * availCols.length)];
         colSlots[chosenCol].unshift(solutionSeq[k]);
@@ -157,7 +169,8 @@
         westAnchor: cloneCard(anchors.west),
         columns: columns,
         stock: stock,
-        solutionMoves: solutionMoves
+        solutionMoves: solutionMoves,
+        layoutCounts: capacities.slice()
       };
     }
 
@@ -166,7 +179,7 @@
 
   function createGameState(opts) {
     var options = opts || {};
-    var deal = options.deal || createGuaranteedDeal(options.rng);
+    var deal = options.deal || createGuaranteedDeal(options.rng, options.layoutCounts);
     function anchorFor(key) {
       if (deal.anchors && deal.anchors[key]) return deal.anchors[key];
       return deal[key + 'Anchor'];
@@ -190,15 +203,20 @@
       maxStreak: 0,
       suitMatches: 0,
       cardsCleared: 0,
-      undosLeft: 3,
+      undosLeft: typeof options.initialUndos === 'number' ? options.initialUndos : 3,
       undoStack: [],
-      reshufflesLeft: 1,
+      reshufflesLeft: typeof options.initialReshuffles === 'number' ? options.initialReshuffles : 1,
       compasses: typeof options.initialCompasses === 'number' ? options.initialCompasses : 1,
       compassArmed: false,
       compassUsed: 0,
       status: 'playing',
       winPayout: 0,
-      solutionMoves: deal.solutionMoves || []
+      solutionMoves: deal.solutionMoves || [],
+      layoutId: options.layoutId || 'classic',
+      layoutCounts: (deal.layoutCounts || options.layoutCounts || [6, 6, 6, 6, 6, 6]).slice(),
+      suitBonus: typeof options.suitBonus === 'number' ? options.suitBonus : 5,
+      streakBonus: typeof options.streakBonus === 'number' ? options.streakBonus : 0,
+      payoutMultiplier: typeof options.payoutMultiplier === 'number' ? options.payoutMultiplier : 1
     };
   }
 
@@ -222,6 +240,8 @@
       compassArmed: false,
       compassUsed: state.compassUsed,
       reshufflesLeft: state.reshufflesLeft,
+      layoutId: state.layoutId,
+      layoutCounts: (state.layoutCounts || [6, 6, 6, 6, 6, 6]).slice(),
       status: state.status
     };
   }
@@ -283,7 +303,7 @@
     var left = getCardsLeft(state);
     if (left === 0) {
       state.status = 'won';
-      state.winPayout = calculateWinPayout(state.score, state.stock.length);
+      state.winPayout = Math.round(calculateWinPayout(state.score, state.stock.length) * (state.payoutMultiplier || 1));
       return 'won';
     }
     if (getLegalMoves(state).length === 0 && state.stock.length === 0 && state.compasses === 0 && !(state.reshufflesLeft > 0)) {
@@ -341,11 +361,13 @@
       state.compassArmed = false;
       state.compassUsed += 1;
       state.streak = 0;
-      pointsEarned = 10 + (sameSuit ? 5 : 0);
+      pointsEarned = 10 + (sameSuit ? (state.suitBonus || 5) : 0);
     } else {
       state.streak += 1;
       if (state.streak > state.maxStreak) state.maxStreak = state.streak;
       pointsEarned = calculateMoveScore(state.streak, sameSuit);
+      if (sameSuit) pointsEarned += (state.suitBonus || 5) - 5;
+      pointsEarned += state.streakBonus || 0;
     }
 
     if (sameSuit) state.suitMatches += 1;
@@ -448,12 +470,23 @@
     return columns;
   }
 
-  function reshuffleTableau(state, rng) {
+  function reshuffleTableau(state, rng, nextLayout) {
     if (!state || state.status !== 'playing') return { ok: false, reason: 'Round is not active.' };
     if (!(state.reshufflesLeft > 0)) return { ok: false, reason: 'No reshuffles left this round.' };
     if (getCardsLeft(state) === 0) return { ok: false, reason: 'No cards left to reshuffle.' };
 
     var counts = state.columns.map(function (col) { return col.length; });
+    if (nextLayout && nextLayout.counts) {
+      var Layouts = (typeof module !== 'undefined' && module.exports)
+        ? require('./layouts.js')
+        : (root.SuitSummit && root.SuitSummit.Layouts);
+      var remaining = getCardsLeft(state);
+      counts = Layouts && Layouts.proportionalCounts
+        ? Layouts.proportionalCounts(remaining, nextLayout.counts)
+        : nextLayout.counts.slice();
+      state.layoutId = nextLayout.id;
+      state.layoutCounts = nextLayout.counts.slice();
+    }
     var pool = [];
     state.columns.forEach(function (col) {
       col.forEach(function (card) { pool.push(cloneCard(card)); });
@@ -506,6 +539,8 @@
     state.compassArmed = false;
     state.compassUsed = snap.compassUsed;
     if (typeof snap.reshufflesLeft === 'number') state.reshufflesLeft = snap.reshufflesLeft;
+    if (snap.layoutId) state.layoutId = snap.layoutId;
+    if (snap.layoutCounts) state.layoutCounts = snap.layoutCounts.slice();
     state.status = snap.status;
     state.undosLeft -= 1;
     return { ok: true, undosLeft: state.undosLeft };
@@ -641,6 +676,7 @@
     calculateMoveScore: calculateMoveScore,
     calculateWinPayout: calculateWinPayout,
     createGuaranteedDeal: createGuaranteedDeal,
+    generateSolvableDeal: createGuaranteedDeal,
     createGameState: createGameState,
     getExposedCard: getExposedCard,
     getTrailTop: getTrailTop,
