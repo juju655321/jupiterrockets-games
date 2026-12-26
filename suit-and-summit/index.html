@@ -61,52 +61,23 @@
 
   <!-- GAMEPLAY SCREEN -->
   <section id="game-screen" class="screen game-screen" aria-label="Uncle Gary's World Tour Solitaire Game Board">
-    <header class="top-bar">
-      <div class="top-left">
-        <button id="btn-back-home" class="btn btn-icon-text" type="button" aria-label="Return to Home">← Home</button>
-        <button id="btn-wonder-picker" class="wonder-chip" type="button" title="Switch unlocked Wonder">
-          <span id="hud-wonder-name" class="wonder-chip-name">Great Wall of China</span>
-          <span id="hud-wonder-country" class="wonder-chip-country">China</span>
-        </button>
-        <span id="hud-player-badge" class="player-chip">♠ Player 1</span>
+    <header class="top-bar clean-hud">
+      <div class="score-pill" aria-live="polite">
+        <span class="stat-label">Score</span>
+        <span id="hud-score" class="stat-val">0</span>
       </div>
-
-      <div class="top-stats" aria-live="polite">
-        <div class="stat-pill">
-          <span class="stat-label">Score</span>
-          <span id="hud-score" class="stat-val">0</span>
-        </div>
-        <div class="stat-pill" id="hud-streak-pill">
-          <span class="stat-label">Streak</span>
-          <span id="hud-streak" class="stat-val">0</span>
-        </div>
-        <div class="stat-pill">
-          <span class="stat-label">Cards</span>
-          <span id="hud-cards-left" class="stat-val">36</span>
-        </div>
-        <div class="stat-pill stat-pill-wide">
-          <span class="stat-label">Points</span>
-          <span id="hud-points" class="stat-val">0</span>
-        </div>
-        <div class="stat-pill stat-pill-wide" title="Clear 30 cards across completed rounds to earn a free Compass">
-          <span class="stat-label">Compass</span>
-          <span id="hud-compass-progress" class="stat-val">0/30</span>
-        </div>
+      <div class="stat-pill streak-chip hidden" id="hud-streak-pill" aria-live="polite" title="Current streak">
+        <span aria-hidden="true">🔥</span>
+        <span>×<span id="hud-streak">0</span></span>
       </div>
-
-      <div class="top-right">
-        <button id="btn-music-toggle" class="btn btn-sm btn-ghost music-pill" type="button" aria-pressed="true" title="Toggle background music">♪ Music On</button>
-        <button id="btn-game-training" class="btn btn-sm btn-ghost" type="button">Training</button>
-        <button id="btn-game-collection" class="btn btn-sm btn-ghost" type="button">Collection</button>
-        <button id="btn-game-rules" class="btn btn-sm btn-ghost" type="button">Rules</button>
-        <button id="btn-game-settings" class="btn btn-sm btn-ghost" type="button" aria-label="Settings">⚙</button>
-        <button id="btn-game-dev" class="btn btn-sm btn-ghost btn-dev" type="button">Dev</button>
-      </div>
+      <button id="btn-menu" class="btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="game-menu">
+        <span aria-hidden="true">☰</span>
+      </button>
     </header>
 
-    <!-- Status / Hint / Compass Banner -->
-    <div id="status-banner" class="status-banner" role="status" aria-live="polite">
-      <span id="status-text">Select a trail — North, East, South, or West — then tap or drag any exposed card ±1 in rank.</span>
+    <!-- Floating feedback toast (only shown briefly for real feedback) -->
+    <div id="status-banner" class="status-banner toast hidden" role="status" aria-live="polite">
+      <span id="status-text"></span>
     </div>
 
     <!-- Interactive Training Banner -->
@@ -185,9 +156,6 @@
             <span class="action-icon">↩</span>
             <span>Undo (<span id="undo-count">3</span>)</span>
           </button>
-          <button id="btn-end-round" class="btn btn-action btn-danger-soft" type="button">
-            <span>End Round</span>
-          </button>
         </div>
       </div>
     </div>
@@ -206,6 +174,38 @@
 
   <!-- Drag Ghost Layer -->
   <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <!-- ☰ Hamburger Game Menu -->
+  <div id="game-menu" class="menu-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <aside class="menu-drawer">
+      <div class="menu-head">
+        <div>
+          <p class="menu-eyebrow" id="menu-title">Menu</p>
+          <button id="btn-wonder-picker" class="wonder-chip" type="button" title="Switch unlocked Wonder">
+            <span id="hud-wonder-name" class="wonder-chip-name">Great Wall of China</span>
+            <span id="hud-wonder-country" class="wonder-chip-country">China</span>
+          </button>
+        </div>
+        <button id="btn-menu-close" class="btn btn-ghost btn-close-menu" type="button" aria-label="Close menu">✕</button>
+      </div>
+      <div class="menu-status">
+        <span id="hud-player-badge" class="player-chip">♠ Uncle Gary</span>
+        <div class="menu-stat"><span>Points</span><strong id="hud-points">0</strong></div>
+        <div class="menu-stat"><span>Cards left</span><strong id="hud-cards-left">36</strong></div>
+        <div class="menu-stat"><span>Compass</span><strong id="hud-compass-progress">0/30</strong><small>to a Compass</small></div>
+      </div>
+      <nav class="menu-list" aria-label="Game menu">
+        <button id="btn-music-toggle" class="btn menu-item music-pill" type="button" aria-pressed="true">♪ Music On</button>
+        <button id="btn-game-collection" class="btn menu-item" type="button">Collection (Wonders &amp; Decks)</button>
+        <button id="btn-game-training" class="btn menu-item" type="button">Interactive Training</button>
+        <button id="btn-game-rules" class="btn menu-item" type="button">How to Play / Rules</button>
+        <button id="btn-game-settings" class="btn menu-item" type="button">Options / Settings</button>
+        <button id="btn-game-dev" class="btn menu-item btn-dev" type="button">Developer Mode</button>
+        <button id="btn-end-round" class="btn menu-item btn-danger-soft" type="button">End Round</button>
+        <button id="btn-back-home" class="btn menu-item" type="button">Home / Switch Player</button>
+      </nav>
+    </aside>
+  </div>
 
   <!-- COLLECTION MODAL (Wonders / Decks / Compasses) -->
   <div id="modal-collection" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="collection-title">

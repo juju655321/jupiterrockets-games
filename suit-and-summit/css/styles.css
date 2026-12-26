@@ -1414,3 +1414,105 @@ body.reduced-motion *::after {
   }
   .game-screen { padding-top: 6px; gap: 6px; }
 }
+
+/* Clean gameplay HUD + hamburger menu */
+.top-bar.clean-hud {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgba(8, 22, 16, 0.55);
+}
+.score-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(7, 19, 14, 0.72);
+  border: 1px solid rgba(229, 186, 112, 0.35);
+}
+.score-pill .stat-val { font-size: 1.25rem; }
+.streak-chip {
+  flex-direction: row;
+  gap: 4px;
+  min-height: 36px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.menu-btn {
+  margin-left: auto;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 14px;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.status-banner.toast {
+  position: fixed;
+  left: 50%;
+  top: 68px;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(640px, calc(100vw - 24px));
+  margin: 0;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  pointer-events: none;
+}
+.action-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(3, 10, 7, 0.55);
+  display: flex;
+  justify-content: flex-end;
+}
+.menu-drawer {
+  width: min(380px, 92vw);
+  height: 100%;
+  overflow-y: auto;
+  padding: 18px 16px 28px;
+  background: rgba(9, 24, 18, 0.98);
+  border-left: 1px solid var(--gold-dim);
+  box-shadow: -18px 0 40px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.menu-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.menu-eyebrow {
+  margin: 0 0 8px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+.btn-close-menu { min-width: 44px; min-height: 44px; padding: 0; }
+.menu-status {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.menu-status .player-chip { grid-column: 1 / -1; }
+.menu-stat {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+.menu-stat strong { display: block; color: var(--gold-bright); font-size: 1.05rem; }
+.menu-stat small { display: block; opacity: 0.8; }
+.menu-list { display: flex; flex-direction: column; gap: 8px; }
+.menu-item { width: 100%; justify-content: flex-start; min-height: 48px; }
+
+@media (max-width: 720px) {
+  .action-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .status-banner.toast { top: 62px; }
+}
