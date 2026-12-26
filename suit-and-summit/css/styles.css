@@ -1815,17 +1815,35 @@ body.reduced-motion .dock-compass-needle { transition: none; }
 .shop-card { max-height: min(86dvh, 760px); overflow: auto; }
 
 /* Polished opening shuffle */
-.shuffle-card { overflow: hidden; }
+.shuffle-card { overflow: hidden; border-radius: var(--card-radius, 12px); }
 .shuffle-card svg { width: 100%; height: 100%; display: block; }
-.shuffling .shuffle-left { animation: riffleLeft 0.6s ease-in-out both; animation-delay: calc(var(--i) * 8ms); }
-.shuffling .shuffle-right { animation: riffleRight 0.6s ease-in-out both; animation-delay: calc(var(--i) * 8ms); }
+.shuffling .shuffle-left { animation: riffleLeftTwo 0.78s cubic-bezier(.4,0,.2,1) both; animation-delay: calc(var(--i) * 10ms); }
+.shuffling .shuffle-right { animation: riffleRightTwo 0.78s cubic-bezier(.4,0,.2,1) both; animation-delay: calc(var(--i) * 10ms); }
+@keyframes riffleLeftTwo {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  22% { transform: translate(-96%, -4%) rotate(-12deg); }
+  46% { transform: translate(-10%, 2%) rotate(var(--tilt)); }
+  70% { transform: translate(-84%, -6%) rotate(-9deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes riffleRightTwo {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  22% { transform: translate(96%, 4%) rotate(12deg); }
+  46% { transform: translate(10%, -2%) rotate(var(--tilt)); }
+  70% { transform: translate(84%, 6%) rotate(9deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
 .shuffle-overlay.dealing {
   opacity: 0;
-  transform: scale(0.86);
+  transform: scale(0.84);
   transition: opacity 0.22s ease-out, transform 0.22s ease-out;
 }
-.deal-fly { animation: dealFromCenter 0.32s cubic-bezier(.2,.8,.3,1) backwards; }
+#tableau .card-el.deal-fly,
+.card-el.deal-fly,
+.deal-fly {
+  animation: dealFromCenter 0.36s cubic-bezier(.2,.82,.3,1) backwards !important;
+}
 @keyframes dealFromCenter {
-  from { opacity: 0; transform: translate(var(--deal-dx, 0px), var(--deal-dy, 26px)) scale(0.72); }
-  to { opacity: 1; transform: translate(0, 0) scale(1); }
+  from { opacity: 0; transform: translate(var(--deal-dx, 0px), var(--deal-dy, 26px)) scale(0.72) rotate(-6deg); }
+  to { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
 }

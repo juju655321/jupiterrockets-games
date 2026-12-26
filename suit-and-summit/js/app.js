@@ -235,11 +235,10 @@
       });
     }
 
-    dealAnimPending = true;
+    dealAnimPending = false;
     gamepadFocusCol = 0;
     showScreen('game');
     renderGame();
-    dealAnimPending = false;
     playShuffleIntro();
 
     if (trainingCtrl) {
@@ -271,8 +270,8 @@
     }
     var deckId = prof.equippedDeck || 'classic';
     var backs = '';
-    for (var i = 0; i < 8; i++) {
-      var tilt = (Math.random() * 10 - 5).toFixed(1);
+    for (var i = 0; i < 12; i++) {
+      var tilt = (Math.random() * 14 - 7).toFixed(1);
       var side = i % 2 === 0 ? 'left' : 'right';
       backs += '<div class="shuffle-card shuffle-' + side + '" style="--i:' + i + ';--tilt:' + tilt + 'deg">' + Decks.renderCardBackSVG(deckId) + '</div>';
     }
@@ -286,9 +285,9 @@
     document.body.classList.add('is-shuffling');
     if (AudioFX.shuffle) AudioFX.shuffle();
 
-    var riffleMs = 600;
-    var stagger = 10;
-    var duration = 320;
+    var riffleMs = 820;
+    var stagger = 12;
+    var duration = 360;
     setTimeout(function () {
       if (token !== shuffleToken) return;
       overlay.classList.remove('shuffling');
@@ -304,14 +303,14 @@
         var dy = cy - (rect.top + rect.height / 2);
         el.style.setProperty('--deal-dx', dx.toFixed(1) + 'px');
         el.style.setProperty('--deal-dy', dy.toFixed(1) + 'px');
-        el.classList.remove('deal-fly');
+        el.classList.remove('deal-anim', 'deal-fly');
         void el.offsetWidth;
         el.style.animationDelay = (idx * stagger) + 'ms';
         el.classList.add('deal-fly');
       });
     }, riffleMs);
 
-    var cleanupMs = riffleMs + (46 * stagger) + duration + 120;
+    var cleanupMs = riffleMs + (48 * stagger) + duration + 140;
     setTimeout(function () {
       if (token !== shuffleToken) return;
       overlay.classList.add('hidden');
