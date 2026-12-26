@@ -147,74 +147,11 @@
           </div>
         </div>
 
-        <button id="dock-compass" class="dock-compass" type="button" aria-label="Compass, switch active direction" title="Switch direction">
-          <svg class="dock-compass-face" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-            <defs>
-              <radialGradient id="brassBezel" cx="35%" cy="30%" r="75%">
-                <stop offset="0%" stop-color="#fff1c2"/>
-                <stop offset="38%" stop-color="#e0b15a"/>
-                <stop offset="72%" stop-color="#a8742a"/>
-                <stop offset="100%" stop-color="#6d4514"/>
-              </radialGradient>
-              <radialGradient id="ivoryFace" cx="40%" cy="35%" r="70%">
-                <stop offset="0%" stop-color="#fffaf0"/>
-                <stop offset="70%" stop-color="#f3e6c8"/>
-                <stop offset="100%" stop-color="#d9c49a"/>
-              </radialGradient>
-              <linearGradient id="needleRed" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#ff6b5a"/>
-                <stop offset="100%" stop-color="#9e1d1d"/>
-              </linearGradient>
-              <linearGradient id="needleGold" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f6e2a4"/>
-                <stop offset="100%" stop-color="#b8862e"/>
-              </linearGradient>
-            </defs>
-            <circle cx="50" cy="50" r="48" fill="url(#brassBezel)" stroke="#5c3a10" stroke-width="1.4"/>
-            <circle cx="50" cy="50" r="42.5" fill="none" stroke="#f8e7b0" stroke-width="1.1" opacity="0.85"/>
-            <circle cx="50" cy="50" r="39.5" fill="url(#ivoryFace)" stroke="#8a5a1c" stroke-width="1.2"/>
-            <g stroke="#8a5a1c" stroke-width="1.1" stroke-linecap="round">
-              <line x1="50" y1="12.5" x2="50" y2="17.5"/>
-              <line x1="50" y1="82.5" x2="50" y2="87.5"/>
-              <line x1="12.5" y1="50" x2="17.5" y2="50"/>
-              <line x1="82.5" y1="50" x2="87.5" y2="50"/>
-              <line x1="73.5" y1="26.5" x2="70.6" y2="29.4" opacity="0.7"/>
-              <line x1="26.5" y1="26.5" x2="29.4" y2="29.4" opacity="0.7"/>
-              <line x1="73.5" y1="73.5" x2="70.6" y2="70.6" opacity="0.7"/>
-              <line x1="26.5" y1="73.5" x2="29.4" y2="70.6" opacity="0.7"/>
-            </g>
-            <g fill="#6b3f12" font-family="Georgia, 'Times New Roman', serif" font-weight="700" text-anchor="middle">
-              <text x="50" y="24.2" font-size="9">N</text>
-              <text x="78.2" y="53.2" font-size="8">E</text>
-              <text x="50" y="82.4" font-size="8">S</text>
-              <text x="22" y="53.2" font-size="8">W</text>
-            </g>
-            <g transform="translate(50 50)">
-              <polygon points="0,-28 3.2,-3.2 0,0 -3.2,-3.2" fill="#c9a24a"/>
-              <polygon points="0,28 3.2,3.2 0,0 -3.2,3.2" fill="#8d6a2a"/>
-              <polygon points="28,0 3.2,3.2 0,0 3.2,-3.2" fill="#c9a24a"/>
-              <polygon points="-28,0 -3.2,3.2 0,0 -3.2,-3.2" fill="#b08a38"/>
-              <polygon points="16,-16 2.4,-2.2 0,0 -2.2,-2.4" fill="#e7d39a" opacity="0.95"/>
-              <polygon points="16,16 2.2,2.4 0,0 2.4,-2.2" fill="#d4bc78"/>
-              <polygon points="-16,16 -2.4,2.2 0,0 2.2,2.4" fill="#cbb56e"/>
-              <polygon points="-16,-16 -2.2,-2.4 0,0 -2.4,2.2" fill="#e2cc90"/>
-            </g>
-          </svg>
-          <svg class="dock-compass-needle" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-            <polygon points="50,16 55.2,50 50,46 44.8,50" fill="url(#needleRed)" stroke="#7a1414" stroke-width="0.6"/>
-            <polygon points="50,84 55.2,50 50,54 44.8,50" fill="url(#needleGold)" stroke="#7a5416" stroke-width="0.6"/>
-            <circle cx="50" cy="50" r="4.2" fill="#f3d48a" stroke="#7a5416" stroke-width="1"/>
-            <circle cx="50" cy="50" r="1.6" fill="#6d4514"/>
-          </svg>
-                  <span id="dock-compass-count" class="dock-compass-count" aria-hidden="true">1</span>
-          <span id="dock-compass-pips" class="dock-compass-pips" aria-hidden="true"></span>
-</button>
-
         <!-- Action Controls -->
         <div class="action-controls" role="toolbar" aria-label="Game Controls">
-          <button id="btn-compass" class="btn btn-action btn-compass" type="button">
-            <span class="action-icon compass-mini-wrap" aria-hidden="true"><svg class="mini-compass" viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="16" r="14.5" fill="#c9963e" stroke="#6d4514" stroke-width="1.2"/><circle cx="16" cy="16" r="11.2" fill="#f7edd4" stroke="#8a5a1c" stroke-width="0.8"/><polygon points="16,4.2 18.2,16 16,14.4 13.8,16" fill="#c4332c"/><polygon points="16,27.8 18.2,16 16,17.6 13.8,16" fill="#d4af55"/><circle cx="16" cy="16" r="1.7" fill="#6d4514"/></svg><span id="compass-mini-badge" class="compass-mini-badge">1</span></span>
-            <span>Compass (<span id="compass-count">1</span>)</span>
+          <button id="btn-compass" class="btn btn-action btn-compass" type="button" aria-label="Compass Wild" title="Compass Wild: play any open card onto any trail">
+            <span class="action-icon compass-mini-wrap" aria-hidden="true"><svg class="mini-compass" viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="16" r="14.5" fill="#c9963e" stroke="#6d4514" stroke-width="1.2"/><circle cx="16" cy="16" r="11.2" fill="#f7edd4" stroke="#8a5a1c" stroke-width="0.8"/><polygon points="16,4.2 18.2,16 16,14.4 13.8,16" fill="#c4332c"/><polygon points="16,27.8 18.2,16 16,17.6 13.8,16" fill="#d4af55"/><circle cx="16" cy="16" r="1.7" fill="#6d4514"/></svg><span id="compass-mini-badge" class="compass-mini-badge">1</span><span id="compass-mini-pips" class="compass-mini-pips" aria-hidden="true"></span></span>
+            <span class="compass-wild-label">Compass Wild</span><span id="compass-count" class="sr-only hidden-count">1</span>
           </button>
           <button id="btn-hint" class="btn btn-action btn-hint" type="button" aria-label="Hint (15 points)">
             <span class="action-icon">💡</span>
@@ -266,7 +203,7 @@
         <span id="hud-player-badge" class="player-chip">♠ Uncle Gary</span>
         <div class="menu-stat"><span>Points</span><strong id="hud-points">0</strong></div>
         <div class="menu-stat"><span>Cards left</span><strong id="hud-cards-left">36</strong></div>
-        <div class="menu-stat"><span>Compass</span><strong id="hud-compass-progress">0/30</strong><small>to a Compass</small></div>
+        <div class="menu-stat"><span>Compass Wild</span><strong id="hud-compass-progress">0/30</strong><small>to a Compass Wild</small></div>
       </div>
       <nav class="menu-list" aria-label="Game menu">
         <button id="btn-game-shop" class="btn menu-item menu-shop" type="button"><svg class="shop-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e0b15a" stroke="#7a5416" stroke-width="1.4"/><path d="M12 6.2l1.5 3.4 3.7.4-2.8 2.5.8 3.6L12 14.3 8.8 16.1l.8-3.6-2.8-2.5 3.7-.4z" fill="#fff4cc"/></svg> <span id="menu-shop-label">Shop · 0 pts</span></button>
@@ -291,14 +228,14 @@
       <div class="modal-header">
         <div>
           <h2 id="collection-title" class="modal-title">Collection &amp; Wonders</h2>
-          <p class="modal-subtitle">Points available: <strong id="collection-points">0</strong> · Compasses: <strong id="collection-compasses">1</strong></p>
+          <p class="modal-subtitle">Points available: <strong id="collection-points">0</strong> · Compass Wilds: <strong id="collection-compasses">1</strong></p>
         </div>
         <button class="btn btn-ghost btn-close-modal" data-close="modal-collection" type="button" aria-label="Close">✕</button>
       </div>
       <div class="tabs-bar" role="tablist">
         <button class="tab-btn active" data-tab="tab-wonders" role="tab" aria-selected="true" type="button">Seven Wonders (7)</button>
         <button class="tab-btn" data-tab="tab-decks" role="tab" aria-selected="false" type="button">Card Decks (8)</button>
-        <button class="tab-btn" data-tab="tab-compass" role="tab" aria-selected="false" type="button">Compasses</button>
+        <button class="tab-btn" data-tab="tab-compass" role="tab" aria-selected="false" type="button">Compass Wilds</button>
       </div>
       <div id="tab-wonders" class="tab-panel active">
         <div id="wonders-grid" class="wonders-grid"></div>
@@ -309,13 +246,13 @@
       <div id="tab-compass" class="tab-panel hidden">
         <div class="compass-shop-card">
           <div class="compass-emblem">🧭</div>
-          <h3>Explorer's Compass (Wild Card)</h3>
-          <p>Use a Compass anytime during a round to play <strong>any exposed card</strong> onto your selected trail, regardless of rank.</p>
+          <h3>Compass Wild</h3>
+          <p>Tap <strong>Compass Wild</strong> anytime during a round to play <strong>any open card</strong> onto any trail, regardless of rank.</p>
           <div class="progress-track-wrap">
-            <div class="progress-label">Free Compass Progress: <strong id="shop-compass-progress">0 / 30</strong> cards cleared</div>
+            <div class="progress-label">Free Compass Wild Progress: <strong id="shop-compass-progress">0 / 30</strong> cards cleared</div>
             <div class="progress-track"><div id="shop-compass-bar" class="progress-fill" style="width:0%"></div></div>
           </div>
-          <button id="btn-buy-compass" class="btn btn-primary" type="button">Acquire Compass — 120 pts</button>
+          <button id="btn-buy-compass" class="btn btn-primary" type="button">Acquire Compass Wild — 120 pts</button>
         </div>
       </div>
     </div>
@@ -327,7 +264,7 @@
       <div class="modal-header">
         <div>
           <h2 id="shop-title" class="modal-title">World Tour Shop</h2>
-          <p class="modal-subtitle">Earned points only: <strong id="shop-points">0</strong> · Compasses: <strong id="shop-compasses">1</strong></p>
+          <p class="modal-subtitle">Earned points only: <strong id="shop-points">0</strong> · Compass Wilds: <strong id="shop-compasses">1</strong></p>
         </div>
         <button class="btn btn-ghost btn-close-modal" data-close="modal-shop" type="button" aria-label="Close">✕</button>
       </div>
@@ -351,9 +288,10 @@
         <div class="rule-item"><strong>1. Goal:</strong> Clear all 36 tableau cards across the 6 fanned columns (6 cards each) onto the four compass trails: <strong>North</strong>, <strong>East</strong>, <strong>South</strong>, and <strong>West</strong>. Every deal is guaranteed solvable!</div>
         <div class="rule-item"><strong>2. Matching (±1 &amp; A–K Wrap):</strong> Play any exposed bottom card whose rank is <strong>1 higher or 1 lower</strong> than a trail's top card. Aces and Kings wrap around (A ↔ K).</div>
         <div class="rule-item"><strong>3. Suit Bonus &amp; Streaks:</strong> Suit never blocks a move, but matching the trail's suit awards a <strong>+5 Suit Bonus</strong>. Chaining board cards builds your streak: <code>10 + min(streak−1, 8)×2 + suit bonus</code>.</div>
-        <div class="rule-item"><strong>4. Stock &amp; Compass:</strong> Tap the 12-card Stock pile to flip a card into the spot just above the trails, then tap or drag it onto any trail — North, East, South, or West (placing it resets your streak). Stuck? Use a <strong>Compass</strong> wild card to match any exposed card. Earn +1 Compass every 30 cards cleared or acquire one for 120 pts.</div>
-        <div class="rule-item"><strong>5. Winning &amp; Progression:</strong> Clearing the board pays <code>100 + Round Score + (Stock Left × 5)</code> points and unlocks the next Wonder in sequence. Earn points to unlock all 8 card decks!</div>
-        <div class="rule-item"><strong>6. Controls:</strong> Tap or drag-and-drop cards with mouse or iPad touch. Keyboard: <code>1–6</code> play column, <code>N/E/S/W</code> select a trail, <code>Space</code> draw Stock, <code>C</code> Compass, <code>H</code> Hint, <code>U</code> Undo. PS5 / 8BitDo controllers also supported.</div>
+        <div class="rule-item"><strong>4. Stock:</strong> Tap the 12-card Stock pile to flip a card into the spot just above the trails, then tap or drag it onto any trail — North, East, South, or West (placing it resets your streak).</div>
+        <div class="rule-item"><strong>5. Compass Wild:</strong> Stuck? Tap the <strong>Compass Wild</strong> button to arm a wild play, then tap any open board card — it can go onto <strong>any trail</strong>, regardless of rank. The gold number badge on the button shows how many Compass Wild charges you have left. Earn +1 every 30 cards cleared, or upgrade it in the World Tour Shop (Compass Pouch) for extra charges every round!</div>
+        <div class="rule-item"><strong>6. Winning &amp; Progression:</strong> Clearing the board pays <code>100 + Round Score + (Stock Left × 5)</code> points and unlocks the next Wonder in sequence. Earn points to unlock all 8 card decks!</div>
+        <div class="rule-item"><strong>7. Controls:</strong> Tap or drag-and-drop cards with mouse or iPad touch. Keyboard: <code>1–6</code> play column, <code>N/E/S/W</code> select a trail, <code>Space</code> draw Stock, <code>C</code> Compass Wild, <code>H</code> Hint, <code>U</code> Undo. PS5 / 8BitDo controllers also supported.</div>
       </div>
       <div class="modal-footer">
         <button id="btn-rules-start-training" class="btn btn-primary" type="button">Start Interactive Training</button>
@@ -468,7 +406,7 @@
         <label class="dev-label">Sandbox Actions &amp; QA Triggers</label>
         <div class="dev-btn-row">
           <button id="btn-dev-points" class="btn btn-sm btn-secondary" type="button">+500 Pts</button>
-          <button id="btn-dev-compass" class="btn btn-sm btn-secondary" type="button">+3 Compasses</button>
+          <button id="btn-dev-compass" class="btn btn-sm btn-secondary" type="button">+3 Compass Wilds</button>
           <button id="btn-dev-training" class="btn btn-sm btn-secondary" type="button">Run Training</button>
           <button id="btn-dev-hint" class="btn btn-sm btn-secondary" type="button">Test Hint</button>
           <button id="btn-dev-win" class="btn btn-sm btn-secondary" type="button">Test Win</button>

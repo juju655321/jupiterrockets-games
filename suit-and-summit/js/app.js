@@ -745,17 +745,12 @@
     var n = Math.max(0, gameState.compasses || 0);
     var upgrades = (prof && prof.upgrades) || {};
     var pouch = Math.max(0, Math.min(2, upgrades.compassPouch || 0));
-    var dockCount = $('dock-compass-count');
-    if (dockCount) {
-      dockCount.textContent = String(n);
-      dockCount.classList.toggle('is-empty', n === 0);
-    }
     var mini = $('compass-mini-badge');
     if (mini) {
       mini.textContent = String(n);
       mini.classList.toggle('is-empty', n === 0);
     }
-    var pips = $('dock-compass-pips');
+    var pips = $('compass-mini-pips');
     if (pips) {
       var want = pouch;
       if (pips.childNodes.length !== want) {
@@ -763,11 +758,12 @@
         for (var i = 0; i < want; i++) pips.appendChild(document.createElement('i'));
       }
     }
-    var dock = $('dock-compass');
-    if (dock) {
-      dock.setAttribute('data-compasses', String(n));
-      dock.setAttribute('data-pouch', String(pouch));
-      dock.title = 'Compass wilds: ' + n + (pouch ? ' · Compass Pouch +' + pouch + ' per round' : '') + ' · Tap to switch direction';
+    var btn = $('btn-compass');
+    if (btn) {
+      btn.setAttribute('data-compasses', String(n));
+      btn.setAttribute('data-pouch', String(pouch));
+      btn.setAttribute('aria-label', 'Compass Wild, ' + n + ' charge' + (n === 1 ? '' : 's') + ' left' + (pouch ? ', Compass Pouch +' + pouch + ' per round' : ''));
+      btn.title = 'Compass Wild: ' + n + ' left' + (pouch ? ' · Compass Pouch +' + pouch + ' per round' : '') + ' · Play any open card onto any trail';
     }
   }
 
@@ -775,44 +771,17 @@
   function spinCompassPowerUp() {
     compassSpinAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
     compassSpinAnims = [];
-    var dockCount = $('dock-compass-count');
-    if (dockCount) {
-      dockCount.classList.remove('bump');
-      void dockCount.offsetWidth;
-      dockCount.classList.add('bump');
+    var miniBadge = $('compass-mini-badge');
+    if (miniBadge) {
+      miniBadge.classList.remove('bump');
+      void miniBadge.offsetWidth;
+      miniBadge.classList.add('bump');
     }
     if (motionReduced() || !Element.prototype.animate) return;
     var ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
     var dirDeg = { north: 0, east: 90, south: 180, west: 270 };
-    var base = gameState ? (dirDeg[gameState.selectedTrail] || 0) : 0;
-    var needle = document.querySelector('#dock-compass .dock-compass-needle');
-    var face = document.querySelector('#dock-compass .dock-compass-face');
     var miniSvg = document.querySelector('#btn-compass .mini-compass');
-    if (needle) needle.classList.add('compass-spin-lock');
-    // Needle: two full turns, landing exactly on the active direction.
-    if (needle) {
-      compassSpinAnims.push(needle.animate([
-        { transform: 'rotate(' + base + 'deg)' },
-        { transform: 'rotate(' + (base + 360) + 'deg)', offset: 0.48 },
-        { transform: 'rotate(' + (base + 720) + 'deg)' }
-      ], { duration: 900, easing: ease }));
-    }
-    // Brass rose: one full turn with a tiny lift, landing upright.
-    if (face) {
-      compassSpinAnims.push(face.animate([
-        { transform: 'rotate(0deg) scale(1)' },
-        { transform: 'rotate(180deg) scale(1.08)', offset: 0.45 },
-        { transform: 'rotate(360deg) scale(1)' }
-      ], { duration: 900, easing: ease }));
-    }
-    if (needle) {
-      var spinToken = compassSpinAnims[0];
-      if (spinToken) spinToken.finished.then(function () {
-        requestAnimationFrame(function () {
-          if (compassSpinAnims[0] === spinToken) needle.classList.remove('compass-spin-lock');
-        });
-      }).catch(function () {});
-    }
+    // Mini compass (brass rose + needle together): two full turns with a tiny lift.
     if (miniSvg) {
       compassSpinAnims.push(miniSvg.animate([
         { transform: 'rotate(0deg) scale(1)' },
@@ -895,7 +864,7 @@
         '<div class="deal-fx-face deal-fx-front">' + html + '</div>' +
         '<div class="deal-fx-face deal-fx-back">' + Decks.renderCardBackSVG(currentDeckId()) + '</div>' +
         '</div>';
-      document.body.appendChild(wrap);
+      dealLayer().appendChild(wrap);
       var inner = wrap.firstElementChild;
       inner.animate([
         { transform: 'rotateY(180deg)' },
@@ -909,7 +878,7 @@
       wrap.style.width = fromRect.width + 'px';
       wrap.style.height = fromRect.height + 'px';
       wrap.innerHTML = html;
-      document.body.appendChild(wrap);
+      dealLayer().appendChild(wrap);
     }
     var fc = rectCenter(fromRect);
     var tc = rectCenter(toRect);
@@ -940,6 +909,7 @@
     // Any external re-render (play, draw, undo, wonder switch, training...) mid-animation
     // ends the sequence cleanly so no card is left hidden and no clone lingers.
     if (dealSequenceActive && !dealInternalRender) cancelDealSequence();
+    if (drawnPlaceFlight && !drawnPlaceInternalRender) cancelDrawnPlaceFlight();
     var prof = getCurrentProfile();
     var deckId = prof.equippedDeck || 'classic';
     var wonder = Wonders.getWonderById(gameState.wonderId);
@@ -1048,17 +1018,6 @@
     });
 
     renderDrawnCard(deckId, step);
-
-    // Dock compass needle points at the active direction
-    var dockCompass = $('dock-compass');
-    if (dockCompass) {
-      var needleDeg = { north: 0, east: 90, south: 180, west: 270 };
-      var needle = dockCompass.querySelector('.dock-compass-needle');
-      if (needle) needle.style.transform = 'rotate(' + (needleDeg[gameState.selectedTrail] || 0) + 'deg)';
-      dockCompass.setAttribute('data-dir', gameState.selectedTrail);
-      dockCompass.classList.toggle('has-wild', gameState.compasses > 0);
-      dockCompass.setAttribute('aria-label', 'Compass pointing ' + trailName(gameState.selectedTrail) + '. Tap to switch direction');
-    }
 
     // Action Buttons
     $('compass-count').textContent = String(gameState.compasses);
@@ -1263,13 +1222,14 @@
       if (!local || local.pointerId !== e.pointerId) return;
       var ds = local;
       local = null;
+      var ghostRect = ds.isDragging ? $('drag-ghost').getBoundingClientRect() : null;
       $('drag-ghost').classList.add('hidden');
       btn.classList.remove('dragging-source');
       clearTrailDropHighlights();
       if (canceled) return;
       if (ds.isDragging) {
         var hitTrail = hitTestTrail(e.clientX, e.clientY);
-        if (hitTrail) handlePlaceDrawn(hitTrail);
+        if (hitTrail) handlePlaceDrawn(hitTrail, ghostRect);
       } else {
         pulseDrawnReminder();
         setStatus('Place the drawn card onto a trail first.', 'alert');
@@ -1371,11 +1331,29 @@
     }
   }
 
-  function handlePlaceDrawn(trailKey) {
+  /* Drawn-card placement flight. The clone lives on #deal-fx-layer (above the dock),
+     the previous trail top stays visible underneath, and the new top is revealed in
+     the same frame the clone is removed, so there is never an empty/blink frame. */
+  var drawnPlaceFlight = null;
+  var drawnPlaceInternalRender = false;
+
+  function cancelDrawnPlaceFlight() {
+    var f = drawnPlaceFlight;
+    if (!f) return;
+    drawnPlaceFlight = null;
+    try { if (f.anim) f.anim.cancel(); } catch (e) {}
+    if (f.clone && f.clone.parentNode) f.clone.parentNode.removeChild(f.clone);
+    drawnFlightBusy = false;
+  }
+
+  function handlePlaceDrawn(trailKey, dragRect) {
     if (!gameState || gameState.status !== 'playing' || !gameState.drawnCard) return false;
     if (drawnFlightBusy) return false;
-    var fromRect = $('drawn-card').getBoundingClientRect();
-    var face = $('drawn-card').innerHTML;
+    var drawnEl = $('drawn-card');
+    var fromRect = (dragRect && dragRect.width > 0) ? dragRect : drawnEl.getBoundingClientRect();
+    var face = drawnEl.innerHTML;
+    var trailCardEl = $('trail-' + trailKey + '-card');
+    var prevHtml = trailCardEl ? trailCardEl.innerHTML : '';
     var res = Rules.placeDrawnCard(gameState, trailKey);
     if (!res.ok) {
       AudioFX.playInvalid();
@@ -1390,16 +1368,73 @@
       trainingCtrl.handleAction('place-drawn', { trailKey: trailKey });
     }
 
-    renderGame();
-    var trailEl = $('trail-' + trailKey);
-    var toRect = trailEl.getBoundingClientRect();
-    if (!motionReduced() && Element.prototype.animate && fromRect.width > 0) {
-      drawnFlightBusy = true;
-      trailEl.classList.add('deal-pending');
-      flyCardClone(face, fromRect, toRect, { duration: 340, bow: 12 }, function () {
-        trailEl.classList.remove('deal-pending');
-        drawnFlightBusy = false;
-      });
+    drawnPlaceInternalRender = true;
+    try { renderGame(); } finally { drawnPlaceInternalRender = false; }
+
+    trailCardEl = $('trail-' + trailKey + '-card');
+    var animate = !motionReduced() && !!Element.prototype.animate && fromRect.width > 0 && trailCardEl;
+    if (animate) {
+      var newHtml = trailCardEl.innerHTML;
+      var toRect = trailCardEl.getBoundingClientRect();
+      if (true) {
+        // Drop highlights scale the trail up 1.04 and ease back over ~150ms; aim at the
+        // settled position so the clone lands exactly on the real trail card.
+        var settleBtn = $('trail-' + trailKey);
+        var savedTransition = settleBtn.style.transition;
+        var savedTransform = settleBtn.style.transform;
+        settleBtn.style.transition = 'none';
+        var hoverLift = false;
+        try { hoverLift = settleBtn.matches(':hover') || !!dragRect; } catch (e) {}
+        settleBtn.style.transform = hoverLift ? 'translateY(-2px)' : 'none';
+        toRect = trailCardEl.getBoundingClientRect();
+        settleBtn.style.transform = savedTransform;
+        settleBtn.style.transition = savedTransition;
+      }
+      if (toRect.width > 0) {
+        // Keep the previous trail top visible underneath the incoming card.
+        trailCardEl.innerHTML = prevHtml;
+        var clone = makeFxCard(face, fromRect, 'is-flying drawn-place-flight');
+        var fc = rectCenter(fromRect);
+        var tc = rectCenter(toRect);
+        var dx = tc.x - fc.x;
+        var dy = tc.y - fc.y;
+        var sx = toRect.width / (fromRect.width || toRect.width);
+        var sy = toRect.height / (fromRect.height || toRect.height);
+        var frames = arcFrames(dx, dy, 12, 0, 6, 1);
+        frames[2] = { transform: t3(dx, dy, 0, sx, sy), offset: 1 };
+        var anim = clone.animate(frames, {
+          duration: 340,
+          easing: 'cubic-bezier(.22, 1, .36, 1)',
+          fill: 'both'
+        });
+        var flight = { clone: clone, anim: anim, trailKey: trailKey };
+        drawnPlaceFlight = flight;
+        drawnFlightBusy = true;
+        var land = function () {
+          if (drawnPlaceFlight !== flight) return;
+          drawnPlaceFlight = null;
+          // Same frame: reveal the new trail top, then drop the clone that covers it.
+          var liveEl = $('trail-' + trailKey + '-card');
+          if (liveEl) {
+            var live = liveEl.getBoundingClientRect();
+            var cur = clone.getBoundingClientRect();
+            if (live.width > 0 && (Math.abs(live.left - cur.left) > 0.5 || Math.abs(live.top - cur.top) > 0.5 || Math.abs(live.width - cur.width) > 0.5 || Math.abs(live.height - cur.height) > 0.5)) {
+              try { anim.cancel(); } catch (e) {}
+              clone.style.transform = 'none';
+              clone.style.left = live.left + 'px';
+              clone.style.top = live.top + 'px';
+              clone.style.width = live.width + 'px';
+              clone.style.height = live.height + 'px';
+            }
+          }
+          var el = $('trail-' + trailKey + '-card');
+          if (el) el.innerHTML = newHtml;
+          if (clone.parentNode) clone.parentNode.removeChild(clone);
+          drawnFlightBusy = false;
+          if (AudioFX.playSnap) AudioFX.playSnap();
+        };
+        anim.finished.then(land).catch(function () { land(); });
+      }
     }
     if (res.status === 'won' || res.status === 'lost') {
       handleRoundComplete(res.status);
@@ -1418,9 +1453,9 @@
     activeHint = null;
     if (res.armed) {
       AudioFX.playCompass();
-      setStatus('Compass ready: tap any exposed card to play it as a wild match (tap Compass again to cancel).', 'compass-ready');
+      setStatus('Compass Wild ready: tap any open card to play it onto any trail (tap Compass Wild again to cancel).', 'compass-ready');
     } else {
-      setStatus('Compass canceled.');
+      setStatus('Compass Wild canceled.');
     }
     renderGame();
   }
@@ -1620,7 +1655,7 @@
     $('result-title').textContent = isWin ? 'Summit Reached!' : 'Trail Ended';
     $('result-subtitle').textContent = isWin
       ? (gameState.isTraining ? 'Training board cleared!' : 'You conquered ' + Wonders.getWonderById(gameState.wonderId).name + '!')
-      : 'No legal moves, Stock cards, or Compasses remain. Abandoned or lost rounds award 0 points.';
+      : 'No legal moves, Stock cards, or Compass Wilds remain. Abandoned or lost rounds award 0 points.';
 
     var stockBonus = gameState.stock.length * 5;
     $('result-breakdown').innerHTML =
@@ -1636,7 +1671,7 @@
       prof.selectedWonder = summary.newlyUnlockedWonder.id;
       persistStore();
     } else if (summary && summary.earnedCompasses > 0) {
-      unlockBanner.textContent = '🧭 Earned +' + summary.earnedCompasses + ' Compass from clearing 30 cards!';
+      unlockBanner.textContent = '🧭 Earned +' + summary.earnedCompasses + ' Compass Wild from clearing 30 cards!';
       unlockBanner.classList.remove('hidden');
     } else {
       unlockBanner.classList.add('hidden');
@@ -1675,7 +1710,7 @@
     if (trainingCtrl.isCompleted()) {
       $('training-step-badge').textContent = 'Complete';
       $('training-title').textContent = 'Training Complete — Ready for the Summit!';
-      $('training-instruction').textContent = 'You mastered ±1 matching, Ace–King wrapping, drag-and-drop trails, Stock draws, Compass wilds, and Smart Hints.';
+      $('training-instruction').textContent = 'You mastered ±1 matching, Ace–King wrapping, drag-and-drop trails, Stock draws, Compass Wilds, and Smart Hints.';
       $('training-complete-actions').classList.remove('hidden');
       hideTrainingPointer();
       return;
@@ -1859,7 +1894,7 @@
     renderCollection();
     if (gameState) renderGame();
     renderHome();
-    setStatus(id === 'compassWild' ? 'Compass wild added!' : 'Upgrade purchased!');
+    setStatus(id === 'compassWild' ? 'Compass Wild added!' : 'Upgrade purchased!');
   }
 
   function renderCollection() {
@@ -2202,13 +2237,6 @@
         AudioFX.playSnap();
         renderGame();
       });
-    });
-
-    $('dock-compass').addEventListener('click', function () {
-      if (!gameState) return;
-      cycleTrail(1);
-      AudioFX.playSnap();
-      renderGame();
     });
 
     $('stock-pile').addEventListener('click', handleStockDraw);

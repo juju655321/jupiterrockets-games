@@ -2039,3 +2039,40 @@ body.is-dealing .tableau-col.gamepad-focus::after { opacity: 0; }
 .trail-pile.pulse-place { animation: drawnPulse 0.42s ease-out; }
 body.reduced-motion .drawn-card.pulse-place,
 body.reduced-motion .trail-pile.pulse-place { animation: none; }
+
+/* Polish: bottom dock compass removed; Compass Wild button carries badge + upgrade pips */
+.hidden-count {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.btn-compass { position: relative; }
+.compass-wild-label { white-space: nowrap; }
+.compass-mini-pips {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  gap: 2px;
+  pointer-events: none;
+}
+.compass-mini-pips i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #7ee3b8;
+  border: 1px solid #1d5a40;
+  box-shadow: 0 0 4px rgba(126, 227, 184, 0.8);
+}
+.compass-mini-badge.bump { animation: compassBump 0.42s cubic-bezier(.2,.9,.3,1.3); }
+body.reduced-motion .compass-mini-badge.bump { animation: none; }
+.deal-fx-card.drawn-place-flight { z-index: 5; }
+@media (max-width: 720px) {
+  .trails-dock .btn-compass { font-size: 0.64rem; letter-spacing: -0.01em; }
+}
+@media (max-width: 380px) {
+  .trails-dock .btn-compass { font-size: 0.6rem; }
+}

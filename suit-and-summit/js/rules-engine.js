@@ -505,7 +505,7 @@
   function toggleCompass(state) {
     if (state.status !== 'playing') return { ok: false, reason: 'Round is not active.' };
     if (state.compasses <= 0) {
-      return { ok: false, reason: 'No Compasses available. Clear 30 cards or acquire one in Collection.' };
+      return { ok: false, reason: 'No Compass Wild charges available. Clear 30 cards or get one in the World Tour Shop.' };
     }
     state.compassArmed = !state.compassArmed;
     return { ok: true, armed: state.compassArmed };
@@ -669,7 +669,7 @@
           type: 'compass',
           colIdx: deepestCol,
           trailKey: state.selectedTrail,
-          reason: 'No direct matches and Stock is empty — use a Compass wild to clear ' + formatCard(getExposedCard(state, deepestCol)) + '.'
+          reason: 'No direct matches and Stock is empty — use a Compass Wild to clear ' + formatCard(getExposedCard(state, deepestCol)) + '.'
         };
       }
       return { type: 'none', reason: 'No legal moves remain.' };

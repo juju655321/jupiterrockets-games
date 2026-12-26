@@ -226,10 +226,10 @@
 
 
   var UPGRADE_CATALOG = [
-    { id: 'compassWild', name: 'Compass Wild (+1)', consumable: true, maxLevel: Infinity, prices: [120], desc: 'Adds +1 Compass wild immediately.' },
+    { id: 'compassWild', name: 'Compass Wild (+1)', consumable: true, maxLevel: Infinity, prices: [120], desc: 'Adds +1 Compass Wild charge immediately.' },
     { id: 'extraReshuffles', name: 'Extra Reshuffles', maxLevel: 2, prices: [300, 650], desc: ['Start every round with 2 Reshuffles.', 'Start every round with 3 Reshuffles.'] },
     { id: 'extraUndos', name: 'Extra Undos', maxLevel: 2, prices: [250, 550], desc: ['Start every round with 4 Undos.', 'Start every round with 5 Undos.'] },
-    { id: 'compassPouch', name: 'Compass Pouch', maxLevel: 2, prices: [450, 900], desc: ['Start every round with +1 bonus Compass.', 'Start every round with +2 bonus Compasses.'] },
+    { id: 'compassPouch', name: 'Compass Pouch', maxLevel: 2, prices: [450, 900], desc: ['Start every round with +1 bonus Compass Wild charge.', 'Start every round with +2 bonus Compass Wild charges.'] },
     { id: 'suitMastery', name: 'Suit Mastery', maxLevel: 2, prices: [350, 750], desc: ['Same-suit bonus increases to +10.', 'Same-suit bonus increases to +15.'] },
     { id: 'goldenStreak', name: 'Golden Streak', maxLevel: 2, prices: [400, 850], desc: ['+3 extra points on every streak match.', '+6 extra points on every streak match.'] },
     { id: 'summitPayout', name: 'Summit Payout', maxLevel: 2, prices: [500, 1000], desc: ['+25% Win Payout bonus.', '+50% Win Payout bonus.'] }
@@ -277,7 +277,7 @@
 
   function buyCompass(profile) {
     if (profile.points < COMPASS_PRICE) {
-      return { ok: false, reason: 'Need ' + COMPASS_PRICE + ' points to acquire a Compass.' };
+      return { ok: false, reason: 'Need ' + COMPASS_PRICE + ' points to acquire a Compass Wild.' };
     }
     profile.points -= COMPASS_PRICE;
     profile.compasses += 1;

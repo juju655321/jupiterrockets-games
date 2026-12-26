@@ -93,8 +93,8 @@
     {
       id: 'use-compass',
       stepNum: 5,
-      title: 'Compass Wild Card',
-      instruction: 'Activate your Compass button, then play 9♠ (Column 4) onto any trail — Compasses match any exposed card regardless of rank! You earn +1 Compass every 30 cards cleared.',
+      title: 'Compass Wild',
+      instruction: 'Tap the Compass Wild button, then play 9♠ (Column 4) onto any trail — a Compass Wild lets any open card go onto any trail, regardless of rank! The gold badge shows your charges. You earn +1 Compass Wild every 30 cards cleared.',
       highlightCol: 3,
       highlightElement: '#btn-compass',
       pointerFrom: { type: 'selector', selector: '#btn-compass' },
