@@ -815,7 +815,10 @@ body.reduced-motion *::after {
   white-space: nowrap;
 }
 
-.btn-compass.armed {
+/* Keep the armed gold fill even while the pointer rests on the button after the tap
+   (.btn:hover otherwise repaints it dark and hides the dark armed label). */
+.btn.btn-compass.armed,
+.btn.btn-compass.armed:hover:not(:disabled) {
   background: linear-gradient(135deg, #f3ce88, #c99238);
   color: #13221a;
   border-color: #fff0c7;
@@ -1852,3 +1855,147 @@ body.reduced-motion .dock-compass-needle { transition: none; }
 body.is-shuffling #tableau,
 body.is-shuffling .trails-dock { opacity: 1; }
 .shuffle-overlay { display: none !important; }
+
+/* ===== Silky shuffle / deal / flip engine (GPU-composited clones) ===== */
+.deal-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 850;
+  pointer-events: none;
+  overflow: visible;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+}
+.deal-pending { visibility: hidden !important; pointer-events: none !important; }
+.deal-fx-card {
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  transition: none !important;
+}
+.deal-fx-card svg, .deal-fx-face svg { display: block; width: 100%; height: 100%; border-radius: 10px; }
+.deal-fx-card.is-flying { box-shadow: 0 14px 26px rgba(0, 0, 0, 0.5); }
+.deal-fx-flip { transform-style: preserve-3d; -webkit-transform-style: preserve-3d; box-shadow: none; background: transparent; }
+.deal-fx-flip-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+}
+.deal-fx-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  background: #fff;
+}
+.deal-fx-face.deal-fx-back { transform: rotateY(180deg); background: transparent; }
+.riffle-card { box-shadow: 0 1px 0 rgba(255,255,255,0.25), 0 3px 8px rgba(0,0,0,0.38); border-radius: 10px; overflow: hidden; }
+.riffle-shadow {
+  position: fixed;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.42), rgba(0,0,0,0) 70%);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ===== Compass power-up: counter badge, upgrade pips, spin ===== */
+.dock-compass { overflow: visible; }
+.dock-compass-count {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display, inherit);
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1;
+  color: #2a1a05;
+  background: linear-gradient(180deg, #fff1c2, #e0b15a 60%, #c08a34);
+  border: 1.5px solid #5c3a10;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  pointer-events: none;
+  z-index: 3;
+}
+.dock-compass-count.is-empty { opacity: 0.6; filter: grayscale(0.6); }
+.dock-compass-pips {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 3;
+}
+.dock-compass-pips i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #7ee3b8;
+  border: 1px solid #1d5a40;
+  box-shadow: 0 0 4px rgba(126, 227, 184, 0.8);
+}
+.compass-mini-wrap { position: relative; }
+.compass-mini-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: #2a1a05;
+  background: linear-gradient(180deg, #fff1c2, #e0b15a);
+  border: 1px solid #5c3a10;
+  pointer-events: none;
+}
+.compass-mini-badge.is-empty { opacity: 0.55; }
+.dock-compass-face, .mini-compass { transform-origin: 50% 50%; will-change: transform; }
+.dock-compass-count.bump { animation: compassBump 0.42s cubic-bezier(.2,.9,.3,1.3); }
+@keyframes compassBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@media (max-width: 720px) {
+  .dock-compass-count { top: -6px; right: -8px; min-width: 15px; height: 15px; font-size: 9.5px; padding: 0 3px; }
+  .dock-compass-pips { bottom: -4px; }
+  .dock-compass-pips i { width: 4px; height: 4px; }
+}
+body.reduced-motion .dock-compass-count.bump { animation: none; }
+
+.dock-compass-needle.compass-spin-lock { transition: none !important; }
+
+/* Hide the gamepad column focus ring while cards are hidden for the deal (no empty ghost outline). */
+body.is-dealing .tableau-col.gamepad-focus::after { opacity: 0; }
+
+/* Narration toggle in the ☰ menu (matches the Music pill) */
+.narration-pill.narration-off { opacity: 0.7; }
+.narration-pill[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}

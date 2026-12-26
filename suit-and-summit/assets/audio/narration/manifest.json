@@ -1,0 +1,108 @@
+{
+  "game": "Uncle Gary's World Tour Solitaire",
+  "voice": {
+    "name": "Bill Oxley",
+    "voice_id": "T5cu6IU92Krx4mh43osx",
+    "model_id": "eleven_multilingual_v2"
+  },
+  "format": {
+    "codec": "mp3",
+    "bitrate": "128k",
+    "channels": 1,
+    "sample_rate": 44100,
+    "loudness": "EBU R128 loudnorm, target -16 LUFS, true peak -1.5 dBTP"
+  },
+  "clips": [
+    {
+      "key": "welcome",
+      "filename": "welcome.mp3",
+      "text": "Welcome aboard, Uncle Gary! Pack your passport—seven wonders of the world are waiting.",
+      "duration": 5.433,
+      "bytes": 87396
+    },
+    {
+      "key": "wonder-great-wall",
+      "filename": "wonder-great-wall.mp3",
+      "text": "Stop one: the Great Wall of China. Watch the ridges and play your cards smart.",
+      "duration": 5.616,
+      "bytes": 90322
+    },
+    {
+      "key": "wonder-petra",
+      "filename": "wonder-petra.mp3",
+      "text": "Welcome to Petra, the Rose City carved in stone. Let's uncover a winning streak.",
+      "duration": 5.329,
+      "bytes": 85724
+    },
+    {
+      "key": "wonder-colosseum",
+      "filename": "wonder-colosseum.mp3",
+      "text": "The Colosseum of Rome! Step into the arena and clear the board.",
+      "duration": 4.362,
+      "bytes": 70260
+    },
+    {
+      "key": "wonder-chichen-itza",
+      "filename": "wonder-chichen-itza.mp3",
+      "text": "Chichen Itza—ancient Mayan pyramids under the jungle sky. Keep those combos rolling.",
+      "duration": 6.269,
+      "bytes": 100771
+    },
+    {
+      "key": "wonder-machu-picchu",
+      "filename": "wonder-machu-picchu.mp3",
+      "text": "High in the Andes—Machu Picchu! Steady hands take the summit.",
+      "duration": 4.206,
+      "bytes": 67752
+    },
+    {
+      "key": "wonder-taj-mahal",
+      "filename": "wonder-taj-mahal.mp3",
+      "text": "The Taj Mahal at golden hour. Take your time and enjoy the view.",
+      "duration": 4.624,
+      "bytes": 74439
+    },
+    {
+      "key": "wonder-christ-redeemer",
+      "filename": "wonder-christ-redeemer.mp3",
+      "text": "Rio de Janeiro—Christ the Redeemer! Final stop on the World Tour. Bring it home!",
+      "duration": 5.381,
+      "bytes": 86560
+    },
+    {
+      "key": "streak",
+      "filename": "streak.mp3",
+      "text": "What a streak! You are cruising now!",
+      "duration": 2.534,
+      "bytes": 41003
+    },
+    {
+      "key": "compass",
+      "filename": "compass.mp3",
+      "text": "Compass wild! Chart your own course!",
+      "duration": 2.168,
+      "bytes": 35151
+    },
+    {
+      "key": "reshuffle",
+      "filename": "reshuffle.mp3",
+      "text": "Fresh shuffle—let's see what turns up!",
+      "duration": 2.508,
+      "bytes": 40585
+    },
+    {
+      "key": "victory",
+      "filename": "victory.mp3",
+      "text": "Summit reached! Another stamp in your passport, Uncle Gary!",
+      "duration": 3.709,
+      "bytes": 59811
+    },
+    {
+      "key": "grand-victory",
+      "filename": "grand-victory.mp3",
+      "text": "All seven wonders conquered! You did it, Uncle Gary—true World Tour Champion!",
+      "duration": 5.381,
+      "bytes": 86560
+    }
+  ]
+}

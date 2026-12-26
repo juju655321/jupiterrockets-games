@@ -70,6 +70,42 @@
     if (trackBtn && AudioFX.getMusicTrack) {
       trackBtn.textContent = '♫ ' + AudioFX.getMusicTrack().name;
     }
+    var narrationOn = prefs.narrationEnabled !== false;
+    if (AudioFX.setNarrationEnabled) AudioFX.setNarrationEnabled(narrationOn);
+    var narrationPill = $('btn-narration-toggle');
+    if (narrationPill) {
+      narrationPill.textContent = narrationOn ? '🎙 Narration: On' : '🎙 Narration: Off';
+      narrationPill.setAttribute('aria-pressed', narrationOn ? 'true' : 'false');
+      narrationPill.classList.toggle('narration-off', !narrationOn);
+    }
+  }
+
+  /* ===================== NARRATION CUES (ElevenLabs voice lines) ===================== */
+  var narrationWelcomed = false;          // welcome plays once per page session
+  var lastWonderNarration = { id: null, at: 0 };
+  var WONDER_REPEAT_WINDOW_MS = 20000;    // restarting the same Wonder within 20s skips its intro
+
+  function narrate(key, opts) {
+    if (!AudioFX.playNarration) return false;
+    try { return AudioFX.playNarration(key, opts); } catch (e) { return false; }
+  }
+
+  function narrationIsOn() {
+    return !AudioFX.isNarrationEnabled || AudioFX.isNarrationEnabled();
+  }
+
+  function narrateRoundStart(wonderId, isTraining) {
+    var welcomeQueued = false;
+    if (!narrationWelcomed && narrationIsOn()) {
+      narrationWelcomed = true;
+      welcomeQueued = narrate('welcome');
+    }
+    if (isTraining || !narrationIsOn()) return;
+    var now = Date.now();
+    if (lastWonderNarration.id === wonderId && now - lastWonderNarration.at < WONDER_REPEAT_WINDOW_MS) return;
+    lastWonderNarration = { id: wonderId, at: now };
+    // If the welcome is speaking, the Wonder intro follows right after it (never on top).
+    narrate('wonder-' + wonderId, { queue: welcomeQueued });
   }
 
   function applyWonderBackdrop(wonderId, showImage) {
@@ -110,6 +146,7 @@
     $('home-screen').classList.toggle('active', screenId === 'home');
     $('game-screen').classList.toggle('active', screenId === 'game');
     if (screenId === 'home') {
+      if (dealSequenceActive) cancelDealSequence();
       applyWonderBackdrop(getCurrentProfile().selectedWonder, false);
       hideTrainingPointer();
       renderHome();
@@ -240,6 +277,7 @@
     showScreen('game');
     renderGame();
     playDealIntro();
+    narrateRoundStart(wonderId, !!options.training);
 
     if (trainingCtrl) {
       hideToast();
@@ -252,9 +290,36 @@
   }
 
 
+  /* ===================== SHUFFLE / DEAL / FLIP ANIMATION ENGINE =====================
+     All motion runs on fixed-position clones inside #deal-fx-layer using the Web
+     Animations API with translate3d/rotate transforms only (no layout during motion).
+     A monotonic token cancels everything cleanly on interruption. */
   var shuffleToken = 0;
   var isReshuffling = false;
+  var dealSequenceActive = false;
+  var dealInternalRender = false;
   var dealAnimations = [];
+  var dealTimers = [];
+  var DEAL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+  function dealLayer() {
+    var layer = $('deal-fx-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'deal-fx-layer';
+      layer.className = 'deal-fx-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(layer);
+    }
+    return layer;
+  }
+
+  function motionReduced() {
+    var prof = getCurrentProfile();
+    if (prof && prof.prefs && prof.prefs.reducedMotion) return true;
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+    return false;
+  }
 
   function cancelDealAnimations() {
     dealAnimations.forEach(function (anim) {
@@ -263,100 +328,451 @@
     dealAnimations = [];
   }
 
-  function stockCenter() {
-    var stock = $('stock-pile');
-    var rect = stock.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  function dealLater(fn, ms, token) {
+    var id = setTimeout(function () {
+      if (token !== shuffleToken) return;
+      fn();
+    }, ms);
+    dealTimers.push(id);
+    return id;
   }
 
-  function flyFromStock(el, idx, origin) {
-    var rect = el.getBoundingClientRect();
-    var dx = origin.x - (rect.left + rect.width / 2);
-    var dy = origin.y - (rect.top + rect.height / 2);
-    var anim = el.animate([
-      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(0.82) rotate(-10deg)', opacity: 0.35 },
-      { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 }
-    ], {
-      duration: 240,
-      delay: idx * 16,
-      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-      fill: 'backwards'
-    });
+  function revealPendingCards() {
+    document.querySelectorAll('.deal-pending').forEach(function (el) { el.classList.remove('deal-pending'); });
+  }
+
+  /* Cancel any in-flight shuffle/deal sequence and leave the board fully visible. */
+  function cancelDealSequence() {
+    shuffleToken++;
+    dealTimers.forEach(function (id) { clearTimeout(id); });
+    dealTimers = [];
+    cancelDealAnimations();
+    var layer = $('deal-fx-layer');
+    if (layer && layer.childNodes.length) layer.innerHTML = '';
+    revealPendingCards();
+    dealSequenceActive = false;
+    isReshuffling = false;
+    document.body.classList.remove('is-dealing');
+  }
+
+  function trackAnim(anim) {
     dealAnimations.push(anim);
     return anim;
   }
 
-  function flipReveal(el, delay) {
-    var anim = el.animate([
-      { transform: 'perspective(600px) rotateY(90deg) scale(1.04)' },
-      { transform: 'perspective(600px) rotateY(0deg) scale(1)' }
-    ], {
-      duration: 210,
-      delay: delay,
-      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-      fill: 'backwards'
-    });
-    dealAnimations.push(anim);
+  function onAnimDone(anim, token, fn) {
+    anim.finished.then(function () {
+      if (token !== shuffleToken) return;
+      // Reveal + remove inside one rAF so both land on the same painted frame (no blink).
+      requestAnimationFrame(function () {
+        if (token !== shuffleToken) return;
+        fn();
+      });
+    }).catch(function () {});
   }
 
-  function pulseStock() {
-    var stock = $('stock-pile');
-    if (!stock || !stock.animate) return;
-    var anim = stock.animate([
-      { transform: 'scale(1)' },
-      { transform: 'scale(0.93) translateY(2px)' },
-      { transform: 'scale(1.05) translateY(-2px)' },
-      { transform: 'scale(1)' }
-    ], { duration: 180, easing: 'ease-out' });
-    dealAnimations.push(anim);
+  function rectCenter(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+
+  function stockCenter() {
+    return rectCenter($('stock-pile').getBoundingClientRect());
   }
 
-  function playDealIntro() {
+  function currentDeckId() {
     var prof = getCurrentProfile();
-    var reduced = prof.prefs && prof.prefs.reducedMotion;
-    var overlay = $('shuffle-overlay');
-    shuffleToken++;
-    cancelDealAnimations();
-    document.body.classList.remove('is-shuffling');
-    if (overlay) {
-      overlay.classList.add('hidden');
-      overlay.classList.remove('shuffling', 'dealing');
-      overlay.innerHTML = '';
-    }
-    if (reduced || !Element.prototype.animate) {
-      isReshuffling = false;
-      return;
-    }
-    var origin = stockCenter();
-    pulseStock();
-    if (AudioFX.playDeal) AudioFX.playDeal();
+    return (prof && prof.equippedDeck) || 'classic';
+  }
 
+  function makeFxCard(html, rect, cls) {
+    var el = document.createElement('div');
+    el.className = 'deal-fx-card' + (cls ? ' ' + cls : '');
+    el.style.left = rect.left + 'px';
+    el.style.top = rect.top + 'px';
+    el.style.width = rect.width + 'px';
+    el.style.height = rect.height + 'px';
+    el.innerHTML = html;
+    dealLayer().appendChild(el);
+    return el;
+  }
+
+  function t3(x, y, rot, sx, sy) {
+    return 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + (sx == null ? 1 : sx).toFixed(3) + ',' + (sy == null ? (sx == null ? 1 : sx) : sy).toFixed(3) + ')';
+  }
+
+  /* Curved flight keyframes from (0,0) to (dx,dy) with a sideways bow. */
+  function arcFrames(dx, dy, bow, rot0, rotMid, s0) {
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var px = -dy / len, py = dx / len;
+    var mx = dx * 0.5 + px * bow;
+    var my = dy * 0.5 + py * bow - Math.min(18, len * 0.06);
+    return [
+      { transform: t3(0, 0, rot0, s0), offset: 0 },
+      { transform: t3(mx, my, rotMid, 1.05), offset: 0.55 },
+      { transform: t3(dx, dy, 0, 1), offset: 1 }
+    ];
+  }
+
+  /* ---------- Riffle shuffle (two halves, interleave, bridge, square-up) ---------- */
+  function riffleSpot(stockRect) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = stockRect.width, h = stockRect.height;
+    var spread = w * 0.98;
+    var half = w / 2 + spread + 6;
+    var c = rectCenter(stockRect);
+    var cx = Math.max(half + 4, Math.min(vw - half - 4, c.x));
+    // Prefer just above the stock, over the lower tableau; clamp inside the viewport.
+    var cy = stockRect.top - h * 0.95;
+    cy = Math.max(h * 0.62 + 6, Math.min(vh - h * 0.62 - 6, cy));
+    return { cx: cx, cy: cy, w: w, h: h, spread: spread };
+  }
+
+  function playRiffle(token, done) {
+    var stock = $('stock-pile');
+    var stockRect = stock.getBoundingClientRect();
+    var spot = riffleSpot(stockRect);
+    var back = Decks.renderCardBackSVG(currentDeckId());
+    var base = { left: spot.cx - spot.w / 2, top: spot.cy - spot.h / 2, width: spot.w, height: spot.h };
+
+    var shadow = document.createElement('div');
+    shadow.className = 'riffle-shadow';
+    shadow.style.left = (spot.cx - spot.w * 1.3) + 'px';
+    shadow.style.top = (spot.cy + spot.h * 0.36) + 'px';
+    shadow.style.width = (spot.w * 2.6) + 'px';
+    shadow.style.height = (spot.h * 0.34) + 'px';
+    dealLayer().appendChild(shadow);
+    trackAnim(shadow.animate([
+      { opacity: 0, transform: 'scale(0.8)' },
+      { opacity: 1, transform: 'scale(1)', offset: 0.2 },
+      { opacity: 0.8, transform: 'scale(1.25)', offset: 0.45 },
+      { opacity: 1, transform: 'scale(1)', offset: 0.85 },
+      { opacity: 0, transform: 'scale(0.9)' }
+    ], { duration: 560, easing: 'ease-in-out', fill: 'both' }));
+
+    var PER = 6;
+    var cards = [];
+    for (var side = 0; side < 2; side++) {
+      for (var i = 0; i < PER; i++) {
+        var el = makeFxCard(back, base, 'riffle-card');
+        cards.push({ el: el, side: side === 0 ? -1 : 1, i: i });
+      }
+    }
+    var D = 520;
+    cards.forEach(function (c) {
+      var s = c.side, i = c.i;
+      var stackY = -i * 0.7;
+      var outX = s * spot.spread;
+      // Interleave order: left card i and right card i fall alternately.
+      var order = i * 2 + (s > 0 ? 1 : 0);
+      var fallStart = 0.30 + order * 0.018;
+      var fallEnd = Math.min(0.74, fallStart + 0.16);
+      var interY = -(order * 0.75);
+      c.el.style.zIndex = String(10 + order);
+      var frames = [
+        { transform: t3(0, stackY, 0, 1), offset: 0 },
+        { transform: t3(outX * 0.55, stackY - 5, s * 5, 1.02), offset: 0.12 },
+        { transform: t3(outX, stackY - 8 - i * 0.4, s * (11 - i * 0.6), 1.03), offset: 0.26 },
+        { transform: t3(outX * 0.92, stackY - 6, s * 9, 1.03), offset: fallStart },
+        { transform: t3(outX * 0.35, interY - 3, s * 3, 1.01), offset: (fallStart + fallEnd) / 2 },
+        { transform: t3(s * 1.5, interY, s * 0.6, 1), offset: fallEnd },
+        { transform: t3(s * 1.5, interY, s * 0.6, 1), offset: 0.76 },
+        // Bridge: the interleaved deck bows upward then springs flat
+        { transform: t3(0, interY - 9, 0, 1, 0.94), offset: 0.85 },
+        { transform: t3(0, interY + 1, 0, 1.01, 1.01), offset: 0.93 },
+        { transform: t3(0, -i * 0.35 - (s > 0 ? 0.3 : 0), 0, 1), offset: 1 }
+      ];
+      trackAnim(c.el.animate(frames, { duration: D, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'both' }));
+    });
+    if (AudioFX.playRiffle) AudioFX.playRiffle(); else if (AudioFX.shuffle) AudioFX.shuffle();
+
+    dealLater(function () {
+      cards.forEach(function (c) { c.el.remove(); });
+      shadow.remove();
+      done();
+    }, D, token);
+  }
+
+  /* ---------- Collect deal targets (tableau row-major, then compass trails) ---------- */
+  function collectDealTargets(includeTrails) {
     var cols = [];
     document.querySelectorAll('#tableau .tableau-col').forEach(function (col) {
       cols.push([].slice.call(col.querySelectorAll('.card-el')));
     });
     var maxRows = 0;
     cols.forEach(function (cards) { if (cards.length > maxRows) maxRows = cards.length; });
-    var sequence = [];
+    var targets = [];
     for (var row = 0; row < maxRows; row++) {
       for (var c = 0; c < cols.length; c++) {
-        if (cols[c][row]) sequence.push({ el: cols[c][row], flip: row === cols[c].length - 1 });
+        var el = cols[c][row];
+        if (el) targets.push({ el: el, flip: row === cols[c].length - 1 && !el.querySelector('.card-back') && el.classList.contains('exposed'), back: !el.classList.contains('exposed') });
       }
     }
-    ['north', 'east', 'south', 'west'].forEach(function (tk) {
-      var wrap = $('trail-' + tk + '-card');
-      if (wrap) sequence.push({ el: wrap, flip: true });
-    });
+    if (includeTrails) {
+      ['north', 'east', 'south', 'west'].forEach(function (tk) {
+        var wrap = $('trail-' + tk + '-card');
+        if (wrap && wrap.firstElementChild) targets.push({ el: wrap, flip: true, back: false });
+      });
+    }
+    return targets;
+  }
 
-    sequence.forEach(function (item, idx) {
-      flyFromStock(item.el, idx, origin);
-      if (item.flip) flipReveal(item.el, idx * 16 + 240);
+  function buildFlipper(target, rect) {
+    var back = Decks.renderCardBackSVG(currentDeckId());
+    var wrap = document.createElement('div');
+    wrap.className = 'deal-fx-card deal-fx-flip';
+    wrap.style.left = rect.left + 'px';
+    wrap.style.top = rect.top + 'px';
+    wrap.style.width = rect.width + 'px';
+    wrap.style.height = rect.height + 'px';
+    wrap.innerHTML = '<div class="deal-fx-flip-inner">' +
+      '<div class="deal-fx-face deal-fx-front">' + target.el.innerHTML + '</div>' +
+      '<div class="deal-fx-face deal-fx-back">' + back + '</div>' +
+      '</div>';
+    dealLayer().appendChild(wrap);
+    return wrap;
+  }
+
+  function flipReveal(target, rect, token, delay, done) {
+    var flipper = buildFlipper(target, rect);
+    var inner = flipper.firstElementChild;
+    var anim = trackAnim(inner.animate([
+      { transform: 'rotateY(180deg)' },
+      { transform: 'rotateY(268deg)', offset: 0.5 },
+      { transform: 'rotateY(360deg)' }
+    ], { duration: 260, delay: delay || 0, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'both' }));
+    if (delay) {
+      // slight lift while turning
+      trackAnim(flipper.animate([
+        { transform: 'translate3d(0,0,0) scale(1)' },
+        { transform: 'translate3d(0,-4px,0) scale(1.05)', offset: 0.5 },
+        { transform: 'translate3d(0,0,0) scale(1)' }
+      ], { duration: 260, delay: delay, easing: 'ease-in-out', fill: 'both' }));
+    } else {
+      trackAnim(flipper.animate([
+        { transform: 'translate3d(0,0,0) scale(1)' },
+        { transform: 'translate3d(0,-4px,0) scale(1.05)', offset: 0.5 },
+        { transform: 'translate3d(0,0,0) scale(1)' }
+      ], { duration: 260, easing: 'ease-in-out', fill: 'both' }));
+    }
+    onAnimDone(anim, token, function () {
+      target.el.classList.remove('deal-pending');
+      flipper.remove();
+      if (done) done();
     });
+  }
+
+  /* ---------- Deal from stock to the pre-laid-out board ---------- */
+  function dealOutFromStock(token, includeTrails, done) {
+    var targets = collectDealTargets(includeTrails);
+    // Hide every target before the first paint of this phase.
+    targets.forEach(function (t) { t.el.classList.add('deal-pending'); });
+    if (!targets.length) { done(); return; }
+
+    // ONE read pass for all geometry.
+    var stockRect = $('stock-pile').getBoundingClientRect();
+    var sc = rectCenter(stockRect);
+    var rects = targets.map(function (t) { return t.el.getBoundingClientRect(); });
+    var back = Decks.renderCardBackSVG(currentDeckId());
+
+    var stock = $('stock-pile');
+    if (stock.animate) {
+      trackAnim(stock.animate([
+        { transform: 'translate3d(0,0,0)' },
+        { transform: 'translate3d(0,2px,0) scale(0.97)', offset: 0.4 },
+        { transform: 'translate3d(0,0,0)' }
+      ], { duration: 220, easing: 'ease-out' }));
+    }
+    if (AudioFX.playDeal) AudioFX.playDeal();
+
+    var STAGGER = targets.length > 20 ? 26 : 34;
+    var DUR = 320;
+    var remaining = targets.length;
+
+    function oneDone() {
+      remaining--;
+      if (remaining <= 0 && token === shuffleToken) done();
+    }
+
+    targets.forEach(function (t, idx) {
+      var r = rects[idx];
+      var tc = rectCenter(r);
+      // Clone sized like the target, centered on the stock.
+      var startRect = { left: sc.x - r.width / 2, top: sc.y - r.height / 2, width: r.width, height: r.height };
+      var clone = makeFxCard(back, startRect, 'is-flying');
+      clone.style.zIndex = String(20 + idx);
+      var dx = tc.x - sc.x, dy = tc.y - sc.y;
+      var bow = (idx % 2 === 0 ? 1 : -1) * Math.min(34, Math.max(10, Math.abs(dy) * 0.12));
+      var s0 = stockRect.width / (r.width || stockRect.width);
+      var delay = idx * STAGGER;
+      clone.style.transform = t3(0, 0, -8, s0);
+      var anim = trackAnim(clone.animate(arcFrames(dx, dy, bow, -8, (idx % 2 === 0 ? 6 : -6), s0), {
+        duration: DUR,
+        delay: delay,
+        easing: DEAL_EASE,
+        fill: 'both'
+      }));
+      onAnimDone(anim, token, function () {
+        if (t.flip) {
+          // Swap the landed back-clone for a two-sided flipper on the same frame.
+          var flipper = buildFlipper(t, r);
+          flipper.style.zIndex = String(20 + idx);
+          clone.remove();
+          var inner = flipper.firstElementChild;
+          var fa = trackAnim(inner.animate([
+            { transform: 'rotateY(180deg)' },
+            { transform: 'rotateY(270deg)', offset: 0.5 },
+            { transform: 'rotateY(360deg)' }
+          ], { duration: 260, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'both' }));
+          trackAnim(flipper.animate([
+            { transform: 'translate3d(0,0,0) scale(1)' },
+            { transform: 'translate3d(0,-4px,0) scale(1.05)', offset: 0.5 },
+            { transform: 'translate3d(0,0,0) scale(1)' }
+          ], { duration: 260, easing: 'ease-in-out', fill: 'both' }));
+          onAnimDone(fa, token, function () {
+            t.el.classList.remove('deal-pending');
+            flipper.remove();
+            oneDone();
+          });
+        } else {
+          t.el.classList.remove('deal-pending');
+          clone.remove();
+          oneDone();
+        }
+      });
+    });
+  }
+
+  function finishDealSequence(token) {
+    if (token !== shuffleToken) return;
+    var layer = $('deal-fx-layer');
+    if (layer) layer.innerHTML = '';
+    revealPendingCards();
+    dealSequenceActive = false;
+    isReshuffling = false;
+    document.body.classList.remove('is-dealing');
+  }
+
+  /* New Game / Restart / after reshuffle: riffle at the stock, then rapid deal + flips. */
+  function playDealIntro(opts) {
+    var includeTrails = !(opts && opts.trails === false);
+    shuffleToken++;
+    var token = shuffleToken;
+    dealTimers.forEach(function (id) { clearTimeout(id); });
+    dealTimers = [];
+    cancelDealAnimations();
+    var layer = dealLayer();
+    layer.innerHTML = '';
+    document.body.classList.remove('is-shuffling');
+    var overlay = $('shuffle-overlay');
+    if (overlay) {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('shuffling', 'dealing');
+      overlay.innerHTML = '';
+    }
+    if (motionReduced() || !Element.prototype.animate) {
+      revealPendingCards();
+      dealSequenceActive = false;
+      isReshuffling = false;
+      return;
+    }
+    dealSequenceActive = true;
+    isReshuffling = true;
+    document.body.classList.add('is-dealing');
+    // Pre-hide targets synchronously so the freshly rendered board never flashes.
+    collectDealTargets(includeTrails).forEach(function (t) { t.el.classList.add('deal-pending'); });
+    playRiffle(token, function () {
+      dealOutFromStock(token, includeTrails, function () { finishDealSequence(token); });
+    });
+  }
+
+
+  /* ===================== COMPASS POWER-UP: BADGES & SPIN ===================== */
+  function updateCompassBadges(prof) {
+    if (!gameState) return;
+    var n = Math.max(0, gameState.compasses || 0);
+    var upgrades = (prof && prof.upgrades) || {};
+    var pouch = Math.max(0, Math.min(2, upgrades.compassPouch || 0));
+    var dockCount = $('dock-compass-count');
+    if (dockCount) {
+      dockCount.textContent = String(n);
+      dockCount.classList.toggle('is-empty', n === 0);
+    }
+    var mini = $('compass-mini-badge');
+    if (mini) {
+      mini.textContent = String(n);
+      mini.classList.toggle('is-empty', n === 0);
+    }
+    var pips = $('dock-compass-pips');
+    if (pips) {
+      var want = pouch;
+      if (pips.childNodes.length !== want) {
+        pips.innerHTML = '';
+        for (var i = 0; i < want; i++) pips.appendChild(document.createElement('i'));
+      }
+    }
+    var dock = $('dock-compass');
+    if (dock) {
+      dock.setAttribute('data-compasses', String(n));
+      dock.setAttribute('data-pouch', String(pouch));
+      dock.title = 'Compass wilds: ' + n + (pouch ? ' · Compass Pouch +' + pouch + ' per round' : '') + ' · Tap to switch direction';
+    }
+  }
+
+  var compassSpinAnims = [];
+  function spinCompassPowerUp() {
+    compassSpinAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+    compassSpinAnims = [];
+    var dockCount = $('dock-compass-count');
+    if (dockCount) {
+      dockCount.classList.remove('bump');
+      void dockCount.offsetWidth;
+      dockCount.classList.add('bump');
+    }
+    if (motionReduced() || !Element.prototype.animate) return;
+    var ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    var dirDeg = { north: 0, east: 90, south: 180, west: 270 };
+    var base = gameState ? (dirDeg[gameState.selectedTrail] || 0) : 0;
+    var needle = document.querySelector('#dock-compass .dock-compass-needle');
+    var face = document.querySelector('#dock-compass .dock-compass-face');
+    var miniSvg = document.querySelector('#btn-compass .mini-compass');
+    if (needle) needle.classList.add('compass-spin-lock');
+    // Needle: two full turns, landing exactly on the active direction.
+    if (needle) {
+      compassSpinAnims.push(needle.animate([
+        { transform: 'rotate(' + base + 'deg)' },
+        { transform: 'rotate(' + (base + 360) + 'deg)', offset: 0.48 },
+        { transform: 'rotate(' + (base + 720) + 'deg)' }
+      ], { duration: 900, easing: ease }));
+    }
+    // Brass rose: one full turn with a tiny lift, landing upright.
+    if (face) {
+      compassSpinAnims.push(face.animate([
+        { transform: 'rotate(0deg) scale(1)' },
+        { transform: 'rotate(180deg) scale(1.08)', offset: 0.45 },
+        { transform: 'rotate(360deg) scale(1)' }
+      ], { duration: 900, easing: ease }));
+    }
+    if (needle) {
+      var spinToken = compassSpinAnims[0];
+      if (spinToken) spinToken.finished.then(function () {
+        requestAnimationFrame(function () {
+          if (compassSpinAnims[0] === spinToken) needle.classList.remove('compass-spin-lock');
+        });
+      }).catch(function () {});
+    }
+    if (miniSvg) {
+      compassSpinAnims.push(miniSvg.animate([
+        { transform: 'rotate(0deg) scale(1)' },
+        { transform: 'rotate(360deg) scale(1.25)', offset: 0.5 },
+        { transform: 'rotate(720deg) scale(1)' }
+      ], { duration: 900, easing: ease }));
+    }
   }
 
   /* ===================== GAME RENDERING ===================== */
   function renderGame() {
     if (!gameState) return;
+    // Any external re-render (play, draw, undo, wonder switch, training...) mid-animation
+    // ends the sequence cleanly so no card is left hidden and no clone lingers.
+    if (dealSequenceActive && !dealInternalRender) cancelDealSequence();
     var prof = getCurrentProfile();
     var deckId = prof.equippedDeck || 'classic';
     var wonder = Wonders.getWonderById(gameState.wonderId);
@@ -473,6 +889,7 @@
 
     // Action Buttons
     $('compass-count').textContent = String(gameState.compasses);
+    updateCompassBadges(prof);
     var compassBtn = $('btn-compass');
     compassBtn.disabled = gameState.compasses <= 0 || gameState.status !== 'playing';
     compassBtn.classList.toggle('armed', gameState.compassArmed);
@@ -642,6 +1059,7 @@
     activeHint = null;
     if (res.usedCompass) {
       AudioFX.playCompass();
+      spinCompassPowerUp();
     } else {
       AudioFX.playMatch(res.streak, res.sameSuit);
     }
@@ -660,6 +1078,10 @@
 
     if (res.status === 'won' || res.status === 'lost') {
       handleRoundComplete(res.status);
+    } else if (res.usedCompass) {
+      narrate('compass');
+    } else if (res.streak >= 5 && res.streak % 5 === 0) {
+      narrate('streak');
     }
   }
 
@@ -740,80 +1162,113 @@
     renderGame();
   }
 
-  function applyReshuffleNow() {
+  function applyReshuffleNow(animated) {
     var nextLayout = Layouts.pickLayout(gameState.layoutId || lastLayoutId);
     var res = Rules.reshuffleTableau(gameState, null, nextLayout);
     if (!res.ok) {
       AudioFX.playInvalid();
       setStatus(res.reason, 'alert');
       isReshuffling = false;
+      dealSequenceActive = false;
+      revealPendingCards();
       return false;
     }
     activeHint = null;
-    renderGame();
+    dealInternalRender = true;
+    try { renderGame(); } finally { dealInternalRender = false; }
     lastLayoutId = gameState.layoutId;
     setStatus('Reshuffled into ' + Layouts.getLayout(gameState.layoutId).name + '!');
-    playDealIntro();
-    isReshuffling = false;
+    narrate('reshuffle');
+    if (animated === false) {
+      revealPendingCards();
+      isReshuffling = false;
+      dealSequenceActive = false;
+    } else {
+      playDealIntro({ trails: false });
+    }
     return true;
   }
 
+  /* Reshuffle: gather remaining tableau cards into the stock along curved arcs,
+     settle, then riffle + redeal (handled by playDealIntro). */
   function handleReshuffle() {
-    if (isReshuffling) return;
     if (!gameState || gameState.status !== 'playing') return;
+    if (isReshuffling || dealSequenceActive) {
+      // Spam-click mid-animation: cancel cleanly. If the reshuffle was already
+      // applied (deal phase), just reveal the finished board. If still gathering,
+      // the old board returns untouched and this click does nothing further.
+      cancelDealSequence();
+      return;
+    }
     if (!(gameState.reshufflesLeft > 0) || Rules.getCardsLeft(gameState) === 0) {
       AudioFX.playInvalid();
       setStatus(!(gameState.reshufflesLeft > 0) ? 'No reshuffles left this round.' : 'No cards left to reshuffle.', 'alert');
       return;
     }
-    var prof = getCurrentProfile();
-    var reduced = prof.prefs && prof.prefs.reducedMotion;
-    if (reduced || !Element.prototype.animate) {
-      applyReshuffleNow();
+    if (motionReduced() || !Element.prototype.animate) {
+      applyReshuffleNow(false);
       return;
     }
+    shuffleToken++;
+    var token = shuffleToken;
+    dealSequenceActive = true;
     isReshuffling = true;
-    cancelDealAnimations();
-    var origin = stockCenter();
-    var cards = [].slice.call(document.querySelectorAll('#tableau .card-el'));
-    cards.forEach(function (el, idx) {
-      var rect = el.getBoundingClientRect();
-      var dx = origin.x - (rect.left + rect.width / 2);
-      var dy = origin.y - (rect.top + rect.height / 2);
-      var anim = el.animate([
-        { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(0.75) rotate(8deg)', opacity: 0.85 }
-      ], {
-        duration: 200,
-        delay: idx * 6,
-        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-        fill: 'forwards'
-      });
-      dealAnimations.push(anim);
-    });
-    var gatherMs = 200 + Math.max(0, cards.length - 1) * 6;
-    setTimeout(function () {
-      var stock = $('stock-pile');
-      if (stock && stock.animate) {
-        dealAnimations.push(stock.animate([
-          { transform: 'rotate(0deg) translateX(0)' },
-          { transform: 'rotate(-7deg) translateX(-5px)' },
-          { transform: 'rotate(6deg) translateX(5px)' },
-          { transform: 'rotate(-4deg) translateX(-3px)' },
-          { transform: 'rotate(0deg) translateX(0)' }
-        ], { duration: 240, easing: 'ease-in-out' }));
-      }
-      if (AudioFX.shuffle) AudioFX.shuffle();
-    }, gatherMs);
-    setTimeout(function () {
-      if (!gameState || gameState.status !== 'playing') {
-        isReshuffling = false;
-        return;
-      }
-      applyReshuffleNow();
-    }, gatherMs + 240);
-  }
+    document.body.classList.add('is-dealing');
 
+    var cards = [].slice.call(document.querySelectorAll('#tableau .card-el'));
+    // ONE read pass.
+    var stockRect = $('stock-pile').getBoundingClientRect();
+    var sc = rectCenter(stockRect);
+    var snaps = cards.map(function (el) { return { el: el, rect: el.getBoundingClientRect(), html: el.innerHTML }; });
+
+    var DUR = 340;
+    var STAGGER = cards.length > 1 ? Math.min(16, 260 / (cards.length - 1)) : 0;
+    var clones = [];
+    snaps.forEach(function (s, idx) {
+      var clone = makeFxCard(s.html, s.rect, 'is-flying');
+      clone.style.zIndex = String(20 + idx);
+      clones.push(clone);
+      // Hide the real card on the same frame the clone appears (same synchronous task).
+      s.el.classList.add('deal-pending');
+    });
+    var last = null;
+    snaps.forEach(function (s, idx) {
+      var c = rectCenter(s.rect);
+      var dx = sc.x - c.x, dy = sc.y - c.y;
+      var bow = (idx % 2 === 0 ? -1 : 1) * Math.min(40, Math.max(14, Math.abs(dx) * 0.14));
+      var endScale = stockRect.width / (s.rect.width || stockRect.width);
+      var frames = arcFrames(dx, dy, bow, 0, (idx % 2 === 0 ? -9 : 9), 1);
+      frames[2] = { transform: t3(dx, dy, (idx % 3 - 1) * 2, endScale), offset: 1 };
+      last = trackAnim(clones[idx].animate(frames, {
+        duration: DUR,
+        delay: idx * STAGGER,
+        easing: 'cubic-bezier(.4,.05,.2,1)',
+        fill: 'both'
+      }));
+    });
+    if (AudioFX.playGather) AudioFX.playGather();
+
+    var gatherMs = DUR + Math.max(0, cards.length - 1) * STAGGER;
+    dealLater(function () {
+      // Landed on the stock: keep the gathered pile visible through the settle so the
+      // cards never blink out; the riffle (playDealIntro) replaces them on its first frame.
+      var stock = $('stock-pile');
+      if (stock.animate) {
+        trackAnim(stock.animate([
+          { transform: 'translate3d(0,0,0) scale(1)' },
+          { transform: 'translate3d(0,2px,0) scale(0.96, 0.94)', offset: 0.45 },
+          { transform: 'translate3d(0,0,0) scale(1)' }
+        ], { duration: 160, easing: 'ease-out' }));
+      }
+      dealLater(function () {
+        if (!gameState || gameState.status !== 'playing') {
+          cancelDealSequence();
+          return;
+        }
+        applyReshuffleNow(true);
+      }, 150, token);
+    }, gatherMs, token);
+  }
   function handleUndo() {
     if (!gameState || gameState.status !== 'playing') return;
     var res = Rules.undoMove(gameState);
@@ -854,6 +1309,13 @@
 
     if (isWin) AudioFX.playWin();
     else AudioFX.playLoss();
+
+    if (isWin && !gameState.isTraining) {
+      // Grand victory: conquering the 7th Wonder (Christ the Redeemer) or the win that completes all 7.
+      var grandWin = gameState.wonderId === 'christ-redeemer' ||
+        (prof.wins === 7 && (prof.unlockedWonders || []).length >= 7);
+      narrate(grandWin ? 'grand-victory' : 'victory');
+    }
 
     $('result-emblem').textContent = isWin ? '⛰' : '🌙';
     $('result-title').textContent = isWin ? 'Summit Reached!' : 'Trail Ended';
@@ -1494,6 +1956,14 @@
     });
 
     // Settings toggles
+    if ($('btn-narration-toggle')) {
+      $('btn-narration-toggle').addEventListener('click', function () {
+        var prefs = getCurrentProfile().prefs;
+        prefs.narrationEnabled = prefs.narrationEnabled === false;
+        applyPreferences();
+        persistStore();
+      });
+    }
     if ($('btn-music-toggle')) {
       $('btn-music-toggle').addEventListener('click', function () {
         var prefs = getCurrentProfile().prefs;

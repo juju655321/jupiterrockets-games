@@ -39,6 +39,7 @@
       prefs: {
         soundEnabled: true,
         musicEnabled: true,
+        narrationEnabled: true,
         musicVolume: 0.35,
         musicTrack: 0,
         reducedMotion: false,
