@@ -1,0 +1,77 @@
+{
+  "game": "Uncle Gary's World Tour Solitaire",
+  "note": "Five new 1980s-style instrumental tracks generated with ElevenLabs Music, loudness-matched to the existing soundtrack (about -15.5 LUFS), 192 kbps stereo 48 kHz MP3, 0.5 s fade in/out. Not yet wired into the game.",
+  "tracks": [
+    {
+      "id": "island-breeze-80s",
+      "title": "Island Breeze 80s",
+      "filename": "track-island-breeze-80s.mp3",
+      "vibe": "80s Pop Reggae",
+      "bpm": 102,
+      "instrumental": true,
+      "duration_seconds": 114.0,
+      "bytes": 2736620,
+      "loudness_lufs": -15.6,
+      "sample_rate": 48000,
+      "channels": 2,
+      "bitrate_kbps": 192
+    },
+    {
+      "id": "yacht-club-sunset",
+      "title": "Yacht Club Sunset",
+      "filename": "track-yacht-club-sunset.mp3",
+      "vibe": "80s Yacht Rock / Soft Rock",
+      "bpm": 98,
+      "instrumental": true,
+      "duration_seconds": 114.264,
+      "bytes": 2742956,
+      "loudness_lufs": -15.6,
+      "sample_rate": 48000,
+      "channels": 2,
+      "bitrate_kbps": 192
+    },
+    {
+      "id": "lanai-morning",
+      "title": "Lanai Morning",
+      "filename": "track-lanai-morning.mp3",
+      "vibe": "Warm 80s Sitcom-Theme Soft Pop",
+      "bpm": 108,
+      "instrumental": true,
+      "duration_seconds": 113.496,
+      "bytes": 2724524,
+      "loudness_lufs": -15.6,
+      "sample_rate": 48000,
+      "channels": 2,
+      "bitrate_kbps": 192
+    },
+    {
+      "id": "horizon-80s-pop",
+      "title": "Horizon 80s Pop",
+      "filename": "track-horizon-80s-pop.mp3",
+      "vibe": "Mid-80s Adult-Contemporary Soft Pop",
+      "bpm": 104,
+      "instrumental": true,
+      "duration_seconds": 114.696,
+      "bytes": 2753324,
+      "loudness_lufs": -15.6,
+      "sample_rate": 48000,
+      "channels": 2,
+      "bitrate_kbps": 192
+    },
+    {
+      "id": "local-forecast",
+      "title": "Local Forecast",
+      "filename": "track-local-forecast.mp3",
+      "vibe": "80s/90s Smooth Jazz-Pop Broadcast Groove",
+      "bpm": 106,
+      "instrumental": true,
+      "duration_seconds": 113.784,
+      "bytes": 2731436,
+      "loudness_lufs": -15.6,
+      "sample_rate": 48000,
+      "channels": 2,
+      "bitrate_kbps": 192
+    }
+  ],
+  "total_bytes": 13688860
+}

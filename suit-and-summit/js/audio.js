@@ -200,6 +200,11 @@
   var gestureBound = false;
   var TRACKS = [
     { id: '80s', name: 'World Tour 80s', src: 'assets/audio/suit-and-summit-80s-theme.mp3' },
+    { id: 'island-breeze-80s', name: 'Island Breeze 80s', src: 'assets/audio/track-island-breeze-80s.mp3' },
+    { id: 'yacht-club-sunset', name: 'Yacht Club Sunset', src: 'assets/audio/track-yacht-club-sunset.mp3' },
+    { id: 'lanai-morning', name: 'Lanai Morning', src: 'assets/audio/track-lanai-morning.mp3' },
+    { id: 'horizon-80s-pop', name: 'Horizon 80s Pop', src: 'assets/audio/track-horizon-80s-pop.mp3' },
+    { id: 'local-forecast', name: 'Local Forecast', src: 'assets/audio/track-local-forecast.mp3' },
     { id: 'lounge', name: 'Smooth Lounge', src: 'assets/audio/suit-and-summit-theme.mp3' }
   ];
   var trackIndex = 0;
@@ -253,7 +258,7 @@
   }
 
   function getMusicTrack() {
-    return { index: trackIndex, id: TRACKS[trackIndex].id, name: TRACKS[trackIndex].name };
+    return { index: trackIndex, id: TRACKS[trackIndex].id, name: TRACKS[trackIndex].name, count: TRACKS.length };
   }
 
   function cycleMusicTrack() {
@@ -322,7 +327,9 @@
      One <audio> element, one clip at a time. High-priority lines (welcome, wonder
      intros, victory, grand-victory) cut off low-priority callouts; low-priority
      callouts (streak, compass, reshuffle) skip if anything is speaking and respect
-     a cooldown. Background music ducks to ~30% while a line plays. */
+     a cooldown. Wonder fun facts (priority 'fact') never interrupt anything and are
+     cut off cleanly by any high-priority line (welcome, Wonder intros, victory,
+     grand-victory). Background music ducks to ~30% while a line plays. */
   var NARRATION_BASE = 'assets/audio/narration/';
   var NARRATION_CLIPS = {
     'welcome': { priority: 'high' },
@@ -335,6 +342,27 @@
     'wonder-christ-redeemer': { priority: 'high' },
     'victory': { priority: 'high' },
     'grand-victory': { priority: 'high' },
+    'fact-great-wall-1': { priority: 'fact' },
+    'fact-great-wall-2': { priority: 'fact' },
+    'fact-great-wall-3': { priority: 'fact' },
+    'fact-petra-1': { priority: 'fact' },
+    'fact-petra-2': { priority: 'fact' },
+    'fact-petra-3': { priority: 'fact' },
+    'fact-colosseum-1': { priority: 'fact' },
+    'fact-colosseum-2': { priority: 'fact' },
+    'fact-colosseum-3': { priority: 'fact' },
+    'fact-chichen-itza-1': { priority: 'fact' },
+    'fact-chichen-itza-2': { priority: 'fact' },
+    'fact-chichen-itza-3': { priority: 'fact' },
+    'fact-machu-picchu-1': { priority: 'fact' },
+    'fact-machu-picchu-2': { priority: 'fact' },
+    'fact-machu-picchu-3': { priority: 'fact' },
+    'fact-taj-mahal-1': { priority: 'fact' },
+    'fact-taj-mahal-2': { priority: 'fact' },
+    'fact-taj-mahal-3': { priority: 'fact' },
+    'fact-christ-redeemer-1': { priority: 'fact' },
+    'fact-christ-redeemer-2': { priority: 'fact' },
+    'fact-christ-redeemer-3': { priority: 'fact' },
     'streak': { priority: 'low' },
     'compass': { priority: 'low' },
     'reshuffle': { priority: 'low' }
@@ -505,7 +533,15 @@
     if (narrationCurrent) {
       var curPriority = NARRATION_CLIPS[narrationCurrent].priority;
       if (isLow) return false;                       // never talk over anything
-      if (curPriority === 'low') {
+      if (clip.priority === 'fact') {
+        // Wonder facts never interrupt anything; optionally wait behind a high line.
+        if (opts.queue && curPriority === 'high') {
+          if (narrationQueue.indexOf(key) === -1 && narrationQueue.length < 2) narrationQueue.push(key);
+          return true;
+        }
+        return false;
+      }
+      if (curPriority === 'low' || curPriority === 'fact') {
         // High-priority line cuts off a callout.
         narrationQueue = [];
         stopNarrationElement();

@@ -1999,3 +1999,43 @@ body.is-dealing .tableau-col.gamepad-focus::after { opacity: 0; }
   border-color: var(--gold);
   color: var(--gold-bright);
 }
+
+/* Staged Stock card: floats just above the four trails. Zero layout cost when empty. */
+.drawn-card-spot {
+  position: fixed;
+  z-index: 40;
+  width: var(--card-w);
+  height: var(--card-h);
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.drawn-card-spot.hidden { display: none !important; }
+.drawn-card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 2px solid rgba(246, 214, 130, 0.85);
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(246, 214, 130, 0.28), 0 0 18px rgba(232, 184, 84, 0.45);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  overflow: hidden;
+}
+.drawn-card svg { display: block; width: 100%; height: 100%; }
+.drawn-card.deal-pending { visibility: hidden !important; }
+.trail-pile.drawn-target {
+  box-shadow: 0 0 0 2px rgba(246, 214, 130, 0.75), 0 0 16px rgba(232, 184, 84, 0.55);
+}
+@keyframes drawnPulse {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  40% { transform: translate3d(0, -3px, 0) scale(1.06); }
+}
+.drawn-card.pulse-place { animation: drawnPulse 0.42s ease-out; }
+.trail-pile.pulse-place { animation: drawnPulse 0.42s ease-out; }
+body.reduced-motion .drawn-card.pulse-place,
+body.reduced-motion .trail-pile.pulse-place { animation: none; }

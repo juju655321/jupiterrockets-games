@@ -99,6 +99,11 @@
       <!-- 6x4 Fanned Tableau -->
       <div id="tableau" class="tableau" role="region" aria-label="Six card columns"></div>
 
+      <!-- Staged Stock card: floats just above the four trails, no label -->
+      <div id="drawn-card-spot" class="drawn-card-spot hidden" aria-hidden="true">
+        <button id="drawn-card" class="drawn-card" type="button" aria-label="Drawn card"></button>
+      </div>
+
       <!-- Lower Row: Stock + North/East/South/West Trails + Controls -->
       <div class="trails-dock">
         <!-- Stock Pile -->
@@ -267,7 +272,7 @@
         <button id="btn-game-shop" class="btn menu-item menu-shop" type="button"><svg class="shop-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e0b15a" stroke="#7a5416" stroke-width="1.4"/><path d="M12 6.2l1.5 3.4 3.7.4-2.8 2.5.8 3.6L12 14.3 8.8 16.1l.8-3.6-2.8-2.5 3.7-.4z" fill="#fff4cc"/></svg> <span id="menu-shop-label">Shop · 0 pts</span></button>
         <div id="menu-layout-name" class="menu-layout-name">Layout: Classic Columns</div>
         <button id="btn-music-toggle" class="btn menu-item music-pill" type="button" aria-pressed="true">♪ Music On</button>
-        <button id="btn-music-track" class="btn menu-item" type="button" aria-label="Switch soundtrack">♫ World Tour 80s</button>
+        <button id="btn-music-track" class="btn menu-item" type="button" aria-label="Switch soundtrack">Track: World Tour 80s (1/7)</button>
         <button id="btn-narration-toggle" class="btn menu-item music-pill narration-pill" type="button" aria-pressed="true">🎙 Narration: On</button>
         <button id="btn-game-collection" class="btn menu-item" type="button">Collection (Wonders &amp; Decks)</button>
         <button id="btn-game-training" class="btn menu-item" type="button">Interactive Training</button>
@@ -346,7 +351,7 @@
         <div class="rule-item"><strong>1. Goal:</strong> Clear all 36 tableau cards across the 6 fanned columns (6 cards each) onto the four compass trails: <strong>North</strong>, <strong>East</strong>, <strong>South</strong>, and <strong>West</strong>. Every deal is guaranteed solvable!</div>
         <div class="rule-item"><strong>2. Matching (±1 &amp; A–K Wrap):</strong> Play any exposed bottom card whose rank is <strong>1 higher or 1 lower</strong> than a trail's top card. Aces and Kings wrap around (A ↔ K).</div>
         <div class="rule-item"><strong>3. Suit Bonus &amp; Streaks:</strong> Suit never blocks a move, but matching the trail's suit awards a <strong>+5 Suit Bonus</strong>. Chaining board cards builds your streak: <code>10 + min(streak−1, 8)×2 + suit bonus</code>.</div>
-        <div class="rule-item"><strong>4. Stock &amp; Compass:</strong> Draw from the 12-card Stock pile onto your active trail anytime (resets streak). Stuck? Use a <strong>Compass</strong> wild card to match any exposed card. Earn +1 Compass every 30 cards cleared or acquire one for 120 pts.</div>
+        <div class="rule-item"><strong>4. Stock &amp; Compass:</strong> Tap the 12-card Stock pile to flip a card into the spot just above the trails, then tap or drag it onto any trail — North, East, South, or West (placing it resets your streak). Stuck? Use a <strong>Compass</strong> wild card to match any exposed card. Earn +1 Compass every 30 cards cleared or acquire one for 120 pts.</div>
         <div class="rule-item"><strong>5. Winning &amp; Progression:</strong> Clearing the board pays <code>100 + Round Score + (Stock Left × 5)</code> points and unlocks the next Wonder in sequence. Earn points to unlock all 8 card decks!</div>
         <div class="rule-item"><strong>6. Controls:</strong> Tap or drag-and-drop cards with mouse or iPad touch. Keyboard: <code>1–6</code> play column, <code>N/E/S/W</code> select a trail, <code>Space</code> draw Stock, <code>C</code> Compass, <code>H</code> Hint, <code>U</code> Undo. PS5 / 8BitDo controllers also supported.</div>
       </div>

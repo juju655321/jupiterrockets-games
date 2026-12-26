@@ -1,0 +1,246 @@
+{
+  "game": "Uncle Gary's World Tour Solitaire",
+  "kind": "wonder-fun-facts",
+  "voice": {
+    "name": "Bill Oxley",
+    "voice_id": "T5cu6IU92Krx4mh43osx",
+    "model_id": "eleven_multilingual_v2"
+  },
+  "format": {
+    "codec": "mp3",
+    "bitrate": "128k",
+    "channels": 1,
+    "sample_rate": 44100,
+    "loudness": "EBU R128 loudnorm (two-pass), target -16 LUFS, true peak -1.5 dBTP"
+  },
+  "playback_hint": "3 facts per wonder; cycle through a wonder's facts without repeating one until all 3 have played.",
+  "by_wonder": {
+    "great-wall": [
+      "fact-great-wall-1",
+      "fact-great-wall-2",
+      "fact-great-wall-3"
+    ],
+    "petra": [
+      "fact-petra-1",
+      "fact-petra-2",
+      "fact-petra-3"
+    ],
+    "colosseum": [
+      "fact-colosseum-1",
+      "fact-colosseum-2",
+      "fact-colosseum-3"
+    ],
+    "chichen-itza": [
+      "fact-chichen-itza-1",
+      "fact-chichen-itza-2",
+      "fact-chichen-itza-3"
+    ],
+    "machu-picchu": [
+      "fact-machu-picchu-1",
+      "fact-machu-picchu-2",
+      "fact-machu-picchu-3"
+    ],
+    "taj-mahal": [
+      "fact-taj-mahal-1",
+      "fact-taj-mahal-2",
+      "fact-taj-mahal-3"
+    ],
+    "christ-redeemer": [
+      "fact-christ-redeemer-1",
+      "fact-christ-redeemer-2",
+      "fact-christ-redeemer-3"
+    ]
+  },
+  "clips": [
+    {
+      "key": "fact-great-wall-1",
+      "wonder": "great-wall",
+      "index": 1,
+      "filename": "fact-great-wall-1.mp3",
+      "text": "Fun fact: the Great Wall stretches over thirteen thousand miles across northern China, built over more than two thousand years.",
+      "duration": 8.255,
+      "bytes": 132536
+    },
+    {
+      "key": "fact-great-wall-2",
+      "wonder": "great-wall",
+      "index": 2,
+      "filename": "fact-great-wall-2.mp3",
+      "text": "Did you know sticky rice mortar helped hold sections of the Ming-era Great Wall together? Some walls are still rock solid centuries later.",
+      "duration": 8.856,
+      "bytes": 142149
+    },
+    {
+      "key": "fact-great-wall-3",
+      "wonder": "great-wall",
+      "index": 3,
+      "filename": "fact-great-wall-3.mp3",
+      "text": "Watchtowers along the Great Wall sent smoke signals by day and fire beacons by night to pass warnings across miles of mountains.",
+      "duration": 8.725,
+      "bytes": 140059
+    },
+    {
+      "key": "fact-petra-1",
+      "wonder": "petra",
+      "index": 1,
+      "filename": "fact-petra-1.mp3",
+      "text": "Fun fact: Petra was carved straight into rose-red sandstone cliffs by the Nabataeans more than two thousand years ago.",
+      "duration": 8.62,
+      "bytes": 138387
+    },
+    {
+      "key": "fact-petra-2",
+      "wonder": "petra",
+      "index": 2,
+      "filename": "fact-petra-2.mp3",
+      "text": "Even in the desert, Petra had clever dams, cisterns, and terracotta pipes that brought fresh water into the city year-round.",
+      "duration": 8.777,
+      "bytes": 140895
+    },
+    {
+      "key": "fact-petra-3",
+      "wonder": "petra",
+      "index": 3,
+      "filename": "fact-petra-3.mp3",
+      "text": "To reach Petra's famous Treasury, travelers walk through the Siq—a winding canyon with rock walls towering hundreds of feet high.",
+      "duration": 8.438,
+      "bytes": 135461
+    },
+    {
+      "key": "fact-colosseum-1",
+      "wonder": "colosseum",
+      "index": 1,
+      "filename": "fact-colosseum-1.mp3",
+      "text": "Fun fact: the Roman Colosseum could seat over fifty thousand spectators, and eighty numbered entrances let crowds fill it in minutes.",
+      "duration": 9.509,
+      "bytes": 152598
+    },
+    {
+      "key": "fact-colosseum-2",
+      "wonder": "colosseum",
+      "index": 2,
+      "filename": "fact-colosseum-2.mp3",
+      "text": "Beneath the Colosseum's wooden arena floor sat a maze of underground tunnels and hand-cranked lifts for stage sets and scenery.",
+      "duration": 8.49,
+      "bytes": 136297
+    },
+    {
+      "key": "fact-colosseum-3",
+      "wonder": "colosseum",
+      "index": 3,
+      "filename": "fact-colosseum-3.mp3",
+      "text": "Sailors from the Roman navy used to hoist a giant retractable canvas awning over the Colosseum to shade the crowd from the sun.",
+      "duration": 8.594,
+      "bytes": 137969
+    },
+    {
+      "key": "fact-chichen-itza-1",
+      "wonder": "chichen-itza",
+      "index": 1,
+      "filename": "fact-chichen-itza-1.mp3",
+      "text": "Fun fact: El Castillo at Chichen Itza has ninety-one steps on each of its four sides—plus the top platform, that makes three hundred sixty-five for the solar year.",
+      "duration": 11.703,
+      "bytes": 187706
+    },
+    {
+      "key": "fact-chichen-itza-2",
+      "wonder": "chichen-itza",
+      "index": 2,
+      "filename": "fact-chichen-itza-2.mp3",
+      "text": "On the spring and autumn equinoxes, sunlight casts a shadow down the pyramid's staircase that looks like a giant serpent gliding to the ground.",
+      "duration": 9.561,
+      "bytes": 153434
+    },
+    {
+      "key": "fact-chichen-itza-3",
+      "wonder": "chichen-itza",
+      "index": 3,
+      "filename": "fact-chichen-itza-3.mp3",
+      "text": "Clap your hands at the base of El Castillo and the echo bounces back like the chirping call of the quetzal bird.",
+      "duration": 7.053,
+      "bytes": 113310
+    },
+    {
+      "key": "fact-machu-picchu-1",
+      "wonder": "machu-picchu",
+      "index": 1,
+      "filename": "fact-machu-picchu-1.mp3",
+      "text": "Fun fact: Inca builders cut Machu Picchu's stone blocks so tightly together without mortar that not even a knife blade fits between them.",
+      "duration": 9.195,
+      "bytes": 147582
+    },
+    {
+      "key": "fact-machu-picchu-2",
+      "wonder": "machu-picchu",
+      "index": 2,
+      "filename": "fact-machu-picchu-2.mp3",
+      "text": "Perched nearly eight thousand feet up in the Andes, Machu Picchu stayed hidden from Spanish conquistadors for centuries.",
+      "duration": 7.758,
+      "bytes": 124594
+    },
+    {
+      "key": "fact-machu-picchu-3",
+      "wonder": "machu-picchu",
+      "index": 3,
+      "filename": "fact-machu-picchu-3.mp3",
+      "text": "Machu Picchu's stepped hillside terraces were engineered with layered gravel and topsoil so heavy mountain rains drain without washing the city away.",
+      "duration": 10.893,
+      "bytes": 174750
+    },
+    {
+      "key": "fact-taj-mahal-1",
+      "wonder": "taj-mahal",
+      "index": 1,
+      "filename": "fact-taj-mahal-1.mp3",
+      "text": "Fun fact: the Taj Mahal's white marble subtly shifts color through the day—soft pink at dawn, bright white at noon, and warm gold under moonlight.",
+      "duration": 10.998,
+      "bytes": 176421
+    },
+    {
+      "key": "fact-taj-mahal-2",
+      "wonder": "taj-mahal",
+      "index": 2,
+      "filename": "fact-taj-mahal-2.mp3",
+      "text": "Its four tall minarets actually lean slightly outward on purpose, so in an earthquake they would fall away from the main dome.",
+      "duration": 8.176,
+      "bytes": 131282
+    },
+    {
+      "key": "fact-taj-mahal-3",
+      "wonder": "taj-mahal",
+      "index": 3,
+      "filename": "fact-taj-mahal-3.mp3",
+      "text": "More than twenty thousand artisans and a thousand elephants helped build the Taj Mahal in the sixteen hundreds.",
+      "duration": 6.113,
+      "bytes": 98263
+    },
+    {
+      "key": "fact-christ-redeemer-1",
+      "wonder": "christ-redeemer",
+      "index": 1,
+      "filename": "fact-christ-redeemer-1.mp3",
+      "text": "Fun fact: Christ the Redeemer stands ninety-eight feet tall atop Mount Corcovado, with arms stretching ninety-two feet wide over Rio.",
+      "duration": 8.359,
+      "bytes": 134207
+    },
+    {
+      "key": "fact-christ-redeemer-2",
+      "wonder": "christ-redeemer",
+      "index": 2,
+      "filename": "fact-christ-redeemer-2.mp3",
+      "text": "The statue is covered in roughly six million tiny soapstone tiles, chosen because soapstone resists rain, wind, and scorching sun.",
+      "duration": 9.378,
+      "bytes": 150508
+    },
+    {
+      "key": "fact-christ-redeemer-3",
+      "wonder": "christ-redeemer",
+      "index": 3,
+      "filename": "fact-christ-redeemer-3.mp3",
+      "text": "Because it crowns a high mountain peak, Christ the Redeemer gets struck by lightning several times a year—and has built-in lightning rods along its head and arms.",
+      "duration": 9.273,
+      "bytes": 148836
+    }
+  ],
+  "total_bytes": 2997244
+}

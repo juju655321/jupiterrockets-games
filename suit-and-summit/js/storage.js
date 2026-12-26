@@ -52,8 +52,70 @@
         suitMastery: 0,
         goldenStreak: 0,
         summitPayout: 0
-      }
+      },
+      // Per-Wonder non-repeating fun-fact rotation: { [wonderId]: { heard: [0..2], last: 0..2|null } }
+      wonderFactsState: {}
     };
+  }
+
+  var WONDER_FACT_COUNT = 3;
+
+  function isFactIndex(v) {
+    return v === 0 || v === 1 || v === 2;
+  }
+
+  /* Make sure a profile has a clean wonderFactsState map (older saves default to {}). */
+  function ensureWonderFactsState(prof) {
+    if (!prof) return {};
+    var st = prof.wonderFactsState;
+    if (!st || typeof st !== 'object' || Array.isArray(st)) {
+      prof.wonderFactsState = {};
+      return prof.wonderFactsState;
+    }
+    Object.keys(st).forEach(function (wid) {
+      var e = st[wid];
+      if (!e || typeof e !== 'object' || Array.isArray(e)) { delete st[wid]; return; }
+      var heard = [];
+      if (Array.isArray(e.heard)) {
+        e.heard.forEach(function (v) {
+          var n = Number(v);
+          if (isFactIndex(n) && heard.indexOf(n) === -1) heard.push(n);
+        });
+      }
+      e.heard = heard;
+      e.last = isFactIndex(Number(e.last)) && e.last !== null ? Number(e.last) : null;
+    });
+    return st;
+  }
+
+  /**
+   * Pick the next fun-fact index (0, 1 or 2) for a Wonder without repeating.
+   * Chooses randomly among the facts not yet heard in the current cycle, records
+   * the pick in heard/last, and saves the store when one is supplied.
+   * Once all 3 have been heard, the cycle resets and the new cycle never starts
+   * with the fact that played last, so there is never a back-to-back repeat.
+   * opts.random: optional RNG (defaults to Math.random); opts.store + opts.storageBackend persist.
+   */
+  function pickNextWonderFact(prof, wonderId, opts) {
+    opts = opts || {};
+    var rng = typeof opts.random === 'function' ? opts.random : Math.random;
+    var st = ensureWonderFactsState(prof);
+    var entry = st[wonderId];
+    if (!entry) entry = st[wonderId] = { heard: [], last: null };
+    var all = [];
+    for (var i = 0; i < WONDER_FACT_COUNT; i++) all.push(i);
+    if (entry.heard.length >= WONDER_FACT_COUNT) entry.heard = [];
+    var pool = all.filter(function (i) { return entry.heard.indexOf(i) === -1; });
+    if (entry.heard.length === 0 && entry.last !== null && pool.length > 1) {
+      pool = pool.filter(function (i) { return i !== entry.last; });
+    }
+    var r = Number(rng());
+    if (!isFinite(r) || r < 0) r = 0;
+    var pick = pool[Math.min(pool.length - 1, Math.floor(r * pool.length))];
+    entry.heard.push(pick);
+    entry.last = pick;
+    if (opts.store && !opts.skipSave) saveStore(opts.store, opts.storageBackend);
+    return pick;
   }
 
   function createDefaultStore() {
@@ -90,6 +152,7 @@
           prefs: Object.assign({}, def.prefs, p.prefs || {}),
           upgrades: Object.assign({}, def.upgrades, p.upgrades || {})
         });
+        ensureWonderFactsState(parsed.profiles[i]);
       }
       return parsed;
     } catch (e) {
@@ -272,7 +335,10 @@
     upgradeEffects: upgradeEffects,
     ensureUpgrades: ensureUpgrades,
     unlockDeck: unlockDeck,
-    createDevSandboxProfile: createDevSandboxProfile
+    createDevSandboxProfile: createDevSandboxProfile,
+    ensureWonderFactsState: ensureWonderFactsState,
+    pickNextWonderFact: pickNextWonderFact,
+    WONDER_FACT_COUNT: WONDER_FACT_COUNT
   };
 
   if (typeof module !== 'undefined' && module.exports) {

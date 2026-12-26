@@ -53,7 +53,9 @@
     $('pref-high-contrast').checked = !!prefs.highContrast;
     var musicOn = prefs.musicEnabled !== false;
     var vol = typeof prefs.musicVolume === 'number' ? prefs.musicVolume : 0.35;
-    var track = prefs.musicTrack === 1 ? 1 : 0;
+    var track = Number(prefs.musicTrack);
+    if (!isFinite(track) || track < 0) track = 0;
+    track = Math.floor(track);
     AudioFX.setMusicVolume(vol);
     if (AudioFX.setMusicTrack) AudioFX.setMusicTrack(track, false);
     AudioFX.setMusicEnabled(musicOn);
@@ -68,7 +70,7 @@
     }
     var trackBtn = $('btn-music-track');
     if (trackBtn && AudioFX.getMusicTrack) {
-      trackBtn.textContent = '♫ ' + AudioFX.getMusicTrack().name;
+      trackBtn.textContent = musicTrackLabel(AudioFX.getMusicTrack());
     }
     var narrationOn = prefs.narrationEnabled !== false;
     if (AudioFX.setNarrationEnabled) AudioFX.setNarrationEnabled(narrationOn);
@@ -81,6 +83,12 @@
   }
 
   /* ===================== NARRATION CUES (ElevenLabs voice lines) ===================== */
+  function musicTrackLabel(t) {
+    if (!t) return 'Track: World Tour 80s (1/7)';
+    var count = t.count || 7;
+    return 'Track: ' + t.name + ' (' + (t.index + 1) + '/' + count + ')';
+  }
+
   var narrationWelcomed = false;          // welcome plays once per page session
   var lastWonderNarration = { id: null, at: 0 };
   var WONDER_REPEAT_WINDOW_MS = 20000;    // restarting the same Wonder within 20s skips its intro
@@ -94,6 +102,46 @@
     return !AudioFX.isNarrationEnabled || AudioFX.isNarrationEnabled();
   }
 
+  /* Wonder intros already spoken this page session (per Wonder). */
+  var wonderIntrosHeard = {};
+  var roundFactPlayed = false;            // mid-round fun fact plays at most once per round
+
+  function narrationBusy() {
+    if (!AudioFX.getNarrationState) return false;
+    try {
+      var st = AudioFX.getNarrationState();
+      return !!(st.current || (st.queue && st.queue.length) || st.pendingUnlock);
+    } catch (e) { return false; }
+  }
+
+  /* Pick (and persist per profile) the next non-repeating fun fact for a Wonder and speak it. */
+  function narrateWonderFact(wonderId, opts) {
+    if (!wonderId || !narrationIsOn() || !Storage.pickNextWonderFact) return false;
+    opts = opts || {};
+    if (narrationBusy()) {
+      var st = AudioFX.getNarrationState();
+      var cur = st.current || '';
+      var curIsHigh = cur && cur.indexOf('fact-') !== 0 && ['streak', 'compass', 'reshuffle'].indexOf(cur) === -1;
+      if (!(opts.queue && curIsHigh)) return false;   // don't consume a fact that can't be spoken
+    }
+    var prof = getCurrentProfile();
+    var idx = Storage.pickNextWonderFact(prof, wonderId);
+    persistStore();
+    return narrate('fact-' + wonderId + '-' + (idx + 1), opts);
+  }
+
+  /* Mid-round: once per round (never in Training), after the 10th board card is cleared,
+     speak a fresh fun fact if nothing else is being narrated. If something is speaking,
+     try again after the next cleared card. */
+  function maybeNarrateMidRoundFact() {
+    if (!gameState || gameState.isTraining || gameState.status !== 'playing') return;
+    if (roundFactPlayed || (gameState.cardsCleared || 0) < 10) return;
+    if (!narrationIsOn()) return;
+    if (narrationBusy()) return;
+    roundFactPlayed = true;
+    narrateWonderFact(gameState.wonderId);
+  }
+
   function narrateRoundStart(wonderId, isTraining) {
     var welcomeQueued = false;
     if (!narrationWelcomed && narrationIsOn()) {
@@ -104,6 +152,12 @@
     var now = Date.now();
     if (lastWonderNarration.id === wonderId && now - lastWonderNarration.at < WONDER_REPEAT_WINDOW_MS) return;
     lastWonderNarration = { id: wonderId, at: now };
+    if (wonderIntrosHeard[wonderId]) {
+      // Return round at a Wonder whose intro already played this session: fresh fun fact instead.
+      narrateWonderFact(wonderId, { queue: welcomeQueued });
+      return;
+    }
+    wonderIntrosHeard[wonderId] = true;
     // If the welcome is speaking, the Wonder intro follows right after it (never on top).
     narrate('wonder-' + wonderId, { queue: welcomeQueued });
   }
@@ -276,6 +330,7 @@
     gamepadFocusCol = 0;
     showScreen('game');
     renderGame();
+    roundFactPlayed = false;
     playDealIntro();
     narrateRoundStart(wonderId, !!options.training);
 
@@ -767,6 +822,118 @@
     }
   }
 
+
+  var drawnFlightBusy = false;
+
+  function positionDrawnSpot() {
+    var spot = $('drawn-card-spot');
+    var pair = document.querySelector('.trails-pair');
+    if (!spot || !pair || spot.classList.contains('hidden')) return;
+    var pr = pair.getBoundingClientRect();
+    var label = pair.querySelector('.slot-label');
+    var topEdge = label ? label.getBoundingClientRect().top : pr.top;
+    var h = spot.offsetHeight || pr.height;
+    var gap = Math.max(6, Math.min(14, h * 0.08));
+    spot.style.left = (pr.left + pr.width / 2) + 'px';
+    spot.style.top = Math.max(4, topEdge - gap - h) + 'px';
+  }
+
+  function renderDrawnCard(deckId, step) {
+    var spot = $('drawn-card-spot');
+    var btn = $('drawn-card');
+    if (!spot || !btn) return;
+    if (!gameState || !gameState.drawnCard || gameState.status !== 'playing') {
+      spot.classList.add('hidden');
+      spot.setAttribute('aria-hidden', 'true');
+      btn.innerHTML = '';
+      btn.classList.remove('hint-glow', 'training-highlight', 'pulse-place');
+      return;
+    }
+    spot.classList.remove('hidden');
+    spot.setAttribute('aria-hidden', 'false');
+    btn.innerHTML = Decks.renderCardFaceSVG(gameState.drawnCard, deckId);
+    btn.setAttribute('aria-label', 'Drawn card ' + Rules.formatCard(gameState.drawnCard) + '. Tap a trail or drag it onto a trail.');
+    btn.classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'place-drawn'));
+    btn.classList.toggle('training-highlight', !!(step && step.expectAction === 'stock' && step.drawn));
+    positionDrawnSpot();
+  }
+
+  function pulseDrawnReminder() {
+    var btn = $('drawn-card');
+    if (btn) {
+      btn.classList.remove('pulse-place');
+      void btn.offsetWidth;
+      btn.classList.add('pulse-place');
+    }
+    TRAIL_KEYS.forEach(function (tk) {
+      var el = $('trail-' + tk);
+      el.classList.remove('pulse-place');
+      void el.offsetWidth;
+      el.classList.add('pulse-place');
+    });
+    setTimeout(function () {
+      if (btn) btn.classList.remove('pulse-place');
+      TRAIL_KEYS.forEach(function (tk) { $('trail-' + tk).classList.remove('pulse-place'); });
+    }, 480);
+  }
+
+  function flyCardClone(html, fromRect, toRect, opts, done) {
+    opts = opts || {};
+    if (motionReduced() || !Element.prototype.animate || !fromRect || !toRect) {
+      if (done) done();
+      return;
+    }
+    var wrap;
+    if (opts.flip) {
+      wrap = document.createElement('div');
+      wrap.className = 'deal-fx-card deal-fx-flip';
+      wrap.style.left = fromRect.left + 'px';
+      wrap.style.top = fromRect.top + 'px';
+      wrap.style.width = fromRect.width + 'px';
+      wrap.style.height = fromRect.height + 'px';
+      wrap.innerHTML = '<div class="deal-fx-flip-inner">' +
+        '<div class="deal-fx-face deal-fx-front">' + html + '</div>' +
+        '<div class="deal-fx-face deal-fx-back">' + Decks.renderCardBackSVG(currentDeckId()) + '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      var inner = wrap.firstElementChild;
+      inner.animate([
+        { transform: 'rotateY(180deg)' },
+        { transform: 'rotateY(360deg)' }
+      ], { duration: opts.duration || 420, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'both' });
+    } else {
+      wrap = document.createElement('div');
+      wrap.className = 'deal-fx-card is-flying';
+      wrap.style.left = fromRect.left + 'px';
+      wrap.style.top = fromRect.top + 'px';
+      wrap.style.width = fromRect.width + 'px';
+      wrap.style.height = fromRect.height + 'px';
+      wrap.innerHTML = html;
+      document.body.appendChild(wrap);
+    }
+    var fc = rectCenter(fromRect);
+    var tc = rectCenter(toRect);
+    var dx = tc.x - fc.x;
+    var dy = tc.y - fc.y;
+    var sx = toRect.width / (fromRect.width || toRect.width);
+    var sy = toRect.height / (fromRect.height || toRect.height);
+    var bow = (opts.bow == null ? 18 : opts.bow);
+    var frames = arcFrames(dx, dy, bow, opts.flip ? -8 : 0, 6, 1);
+    frames[2] = { transform: t3(dx, dy, 0, sx, sy), offset: 1 };
+    var anim = wrap.animate(frames, {
+      duration: opts.duration || 420,
+      easing: 'cubic-bezier(.22, 1, .36, 1)',
+      fill: 'both'
+    });
+    anim.finished.then(function () {
+      wrap.remove();
+      if (done) done();
+    }).catch(function () {
+      wrap.remove();
+      if (done) done();
+    });
+  }
+
   /* ===================== GAME RENDERING ===================== */
   function renderGame() {
     if (!gameState) return;
@@ -860,7 +1027,8 @@
       stockBtn.disabled = gameState.status !== 'playing';
     } else {
       stockVisual.innerHTML = '<div class="stock-empty-label">Empty</div>';
-      stockBtn.disabled = true;
+      // Keep Stock tappable while a drawn card is waiting so the reminder pulse can fire.
+      stockBtn.disabled = !(gameState.drawnCard && gameState.status === 'playing');
     }
     $('stock-count-badge').textContent = String(gameState.stock.length);
     stockBtn.classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'stock'));
@@ -873,8 +1041,13 @@
       $('trail-' + tk).setAttribute('aria-label', trailName(tk) + ' Trail: ' + Rules.formatCard(top));
       $('trail-' + tk).classList.toggle('selected', gameState.selectedTrail === tk);
       $('trail-' + tk).classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'play' && activeHint.trailKey === tk));
-      $('trail-' + tk).classList.toggle('training-highlight', !!(step && step.highlightTrail === tk));
+      var trainingPlace = !!(step && step.expectAction === 'stock' && step.drawn);
+      $('trail-' + tk).classList.toggle('training-highlight', !!(step && step.highlightTrail === tk) || trainingPlace);
+      $('trail-' + tk).classList.toggle('drawn-target', !!gameState.drawnCard && gameState.status === 'playing');
+      $('trail-' + tk).classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'place-drawn' && activeHint.trailKey === tk) || !!(activeHint && activeHint.type === 'play' && activeHint.trailKey === tk));
     });
+
+    renderDrawnCard(deckId, step);
 
     // Dock compass needle points at the active direction
     var dockCompass = $('dock-compass');
@@ -1041,6 +1214,71 @@
     });
   }
 
+
+  function bindDrawnCardDrag() {
+    var btn = $('drawn-card');
+    if (!btn || btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    var local = null;
+    btn.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      if (!gameState || gameState.status !== 'playing' || !gameState.drawnCard || drawnFlightBusy) return;
+      e.preventDefault();
+      btn.setPointerCapture(e.pointerId);
+      local = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        isDragging: false
+      };
+    });
+    btn.addEventListener('pointermove', function (e) {
+      if (!local || local.pointerId !== e.pointerId) return;
+      var dx = e.clientX - local.startX;
+      var dy = e.clientY - local.startY;
+      if (!local.isDragging && Math.hypot(dx, dy) >= 8) {
+        local.isDragging = true;
+        var ghost = $('drag-ghost');
+        ghost.innerHTML = btn.innerHTML;
+        ghost.classList.remove('hidden');
+        btn.classList.add('dragging-source');
+        AudioFX.playSnap();
+      }
+      if (local.isDragging) {
+        var ghostEl = $('drag-ghost');
+        ghostEl.style.left = e.clientX + 'px';
+        ghostEl.style.top = e.clientY + 'px';
+        var hovered = hitTestTrail(e.clientX, e.clientY);
+        TRAIL_KEYS.forEach(function (tk) {
+          var el = $('trail-' + tk);
+          el.classList.remove('drop-invalid');
+          el.classList.add('drop-valid');
+          if (hovered && hovered !== tk) {
+            // keep all four glowing; hovered stays valid
+          }
+        });
+      }
+    });
+    function endDrag(e, canceled) {
+      if (!local || local.pointerId !== e.pointerId) return;
+      var ds = local;
+      local = null;
+      $('drag-ghost').classList.add('hidden');
+      btn.classList.remove('dragging-source');
+      clearTrailDropHighlights();
+      if (canceled) return;
+      if (ds.isDragging) {
+        var hitTrail = hitTestTrail(e.clientX, e.clientY);
+        if (hitTrail) handlePlaceDrawn(hitTrail);
+      } else {
+        pulseDrawnReminder();
+        setStatus('Place the drawn card onto a trail first.', 'alert');
+      }
+    }
+    btn.addEventListener('pointerup', function (e) { endDrag(e, false); });
+    btn.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+  }
+
   /* ===================== GAMEPLAY ACTIONS ===================== */
   function attemptPlayCard(colIdx, trailKey, sourceEl) {
     if (!gameState || gameState.status !== 'playing') return;
@@ -1083,29 +1321,90 @@
     } else if (res.streak >= 5 && res.streak % 5 === 0) {
       narrate('streak');
     }
+    if (res.status !== 'won' && res.status !== 'lost') maybeNarrateMidRoundFact();
   }
 
   function handleStockDraw() {
     if (!gameState || gameState.status !== 'playing') return;
-    var res = Rules.drawFromStock(gameState, gameState.selectedTrail);
+    if (drawnFlightBusy) return;
+    if (gameState.drawnCard) {
+      AudioFX.playInvalid();
+      pulseDrawnReminder();
+      setStatus('Place the drawn card onto a trail first.', 'alert');
+      return;
+    }
+    var stockRect = $('stock-pile').getBoundingClientRect();
+    var res = Rules.drawFromStock(gameState);
     if (!res.ok) {
       AudioFX.playInvalid();
-      setStatus(res.reason, 'alert');
+      if (res.reason === 'place-drawn-first') {
+        pulseDrawnReminder();
+        setStatus('Place the drawn card onto a trail first.', 'alert');
+      } else {
+        setStatus(res.reason, 'alert');
+      }
       return;
     }
     activeHint = null;
     AudioFX.playStock();
-    var trailLabel = trailName(res.trailKey);
-    setStatus('Drew ' + Rules.formatCard(res.card) + ' onto ' + trailLabel + ' Trail (streak reset).');
+    setStatus('Drew ' + Rules.formatCard(res.card) + '. Tap or drag it onto a trail.');
 
     if (trainingCtrl && trainingCtrl.isActive()) {
       trainingCtrl.handleAction('stock', {});
     }
 
     renderGame();
+    var spot = $('drawn-card');
+    var dest = spot.getBoundingClientRect();
+    var face = spot.innerHTML;
+    if (!motionReduced() && Element.prototype.animate && dest.width > 0) {
+      drawnFlightBusy = true;
+      spot.classList.add('deal-pending');
+      flyCardClone(face, stockRect, dest, { flip: true, duration: 440, bow: 22 }, function () {
+        spot.classList.remove('deal-pending');
+        drawnFlightBusy = false;
+        if (AudioFX.playFlip) AudioFX.playFlip();
+      });
+    }
     if (res.status === 'lost') {
       handleRoundComplete('lost');
     }
+  }
+
+  function handlePlaceDrawn(trailKey) {
+    if (!gameState || gameState.status !== 'playing' || !gameState.drawnCard) return false;
+    if (drawnFlightBusy) return false;
+    var fromRect = $('drawn-card').getBoundingClientRect();
+    var face = $('drawn-card').innerHTML;
+    var res = Rules.placeDrawnCard(gameState, trailKey);
+    if (!res.ok) {
+      AudioFX.playInvalid();
+      setStatus(res.reason, 'alert');
+      return false;
+    }
+    activeHint = null;
+    AudioFX.playStock();
+    setStatus('Placed ' + Rules.formatCard(res.card) + ' onto ' + trailName(trailKey) + ' Trail (streak reset).');
+
+    if (trainingCtrl && trainingCtrl.isActive()) {
+      trainingCtrl.handleAction('place-drawn', { trailKey: trailKey });
+    }
+
+    renderGame();
+    var trailEl = $('trail-' + trailKey);
+    var toRect = trailEl.getBoundingClientRect();
+    if (!motionReduced() && Element.prototype.animate && fromRect.width > 0) {
+      drawnFlightBusy = true;
+      trailEl.classList.add('deal-pending');
+      flyCardClone(face, fromRect, toRect, { duration: 340, bow: 12 }, function () {
+        trailEl.classList.remove('deal-pending');
+        drawnFlightBusy = false;
+      });
+    }
+    if (res.status === 'won' || res.status === 'lost') {
+      handleRoundComplete(res.status);
+    }
+    return true;
   }
 
   function handleToggleCompass() {
@@ -1150,7 +1449,7 @@
     }
     var hint = Rules.getBestHint(gameState);
     activeHint = hint;
-    if (hint.type === 'play' && hint.trailKey) {
+    if ((hint.type === 'play' || hint.type === 'place-drawn') && hint.trailKey) {
       gameState.selectedTrail = hint.trailKey;
     }
     AudioFX.playSnap();
@@ -1385,7 +1684,9 @@
     var step = trainingCtrl.getCurrentStep();
     $('training-step-badge').textContent = 'Step ' + step.stepNum + ' of ' + trainingCtrl.getTotalSteps();
     $('training-title').textContent = step.title;
-    $('training-instruction').textContent = step.instruction;
+    $('training-instruction').textContent = (step.expectAction === 'stock' && step.drawn && gameState && gameState.drawnCard && step.placeInstruction)
+      ? step.placeInstruction
+      : step.instruction;
     $('training-complete-actions').classList.add('hidden');
 
     requestAnimationFrame(function () { positionTrainingPointer(step); });
@@ -1413,6 +1714,10 @@
 
     var fromSpec = (step.pointerArmedFrom && gameState.compassArmed) ? step.pointerArmedFrom : step.pointerFrom;
     var toSpec = (step.pointerArmedTo && gameState.compassArmed) ? step.pointerArmedTo : step.pointerTo;
+    if (step.expectAction === 'stock' && step.drawn && gameState && gameState.drawnCard) {
+      fromSpec = step.placePointerFrom || fromSpec;
+      toSpec = step.placePointerTo || toSpec;
+    }
 
     var fromEl = resolvePointerTarget(fromSpec);
     var toEl = resolvePointerTarget(toSpec);
@@ -1761,7 +2066,12 @@
         var btn = document.querySelector('.tableau-col[data-col="' + col + '"] .card-el.exposed');
         attemptPlayCard(col, gameState.selectedTrail, btn);
       } else if (k === 'n' || k === 'e' || k === 's' || k === 'w') {
-        gameState.selectedTrail = ({ n: 'north', e: 'east', s: 'south', w: 'west' })[k];
+        var letterTrail = ({ n: 'north', e: 'east', s: 'south', w: 'west' })[k];
+        if (gameState.drawnCard) {
+          handlePlaceDrawn(letterTrail);
+          return;
+        }
+        gameState.selectedTrail = letterTrail;
         AudioFX.playSnap();
         renderGame();
       } else if (k === 'tab') {
@@ -1814,7 +2124,11 @@
         }
         if (justPressed(0)) {
           var btn = document.querySelector('.tableau-col[data-col="' + gamepadFocusCol + '"] .card-el.exposed');
-          attemptPlayCard(gamepadFocusCol, gameState.selectedTrail, btn);
+          if (gameState.drawnCard && !Rules.canPlayCardOnTrail(gameState, gamepadFocusCol, gameState.selectedTrail)) {
+            handlePlaceDrawn(gameState.selectedTrail);
+          } else {
+            attemptPlayCard(gamepadFocusCol, gameState.selectedTrail, btn);
+          }
         }
         if (justPressed(1)) handleToggleCompass();
         if (justPressed(2)) {
@@ -1880,6 +2194,10 @@
     TRAIL_KEYS.forEach(function (tk) {
       $('trail-' + tk).addEventListener('click', function () {
         if (!gameState) return;
+        if (gameState.drawnCard && gameState.status === 'playing') {
+          handlePlaceDrawn(tk);
+          return;
+        }
         gameState.selectedTrail = tk;
         AudioFX.playSnap();
         renderGame();
@@ -1894,6 +2212,8 @@
     });
 
     $('stock-pile').addEventListener('click', handleStockDraw);
+    bindDrawnCardDrag();
+    window.addEventListener('resize', positionDrawnSpot);
     $('btn-compass').addEventListener('click', handleToggleCompass);
     $('btn-hint').addEventListener('click', handleHint);
     $('btn-undo').addEventListener('click', handleUndo);
@@ -1986,7 +2306,7 @@
         var prefs = getCurrentProfile().prefs;
         prefs.musicTrack = e.detail.index;
         var trackBtn = $('btn-music-track');
-        if (trackBtn) trackBtn.textContent = '♫ ' + e.detail.name;
+        if (trackBtn) trackBtn.textContent = musicTrackLabel(AudioFX.getMusicTrack ? AudioFX.getMusicTrack() : { index: e.detail.index, name: e.detail.name });
         persistStore();
       });
     }

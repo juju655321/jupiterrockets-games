@@ -80,11 +80,15 @@
       id: 'draw-stock',
       stepNum: 4,
       title: 'Draw from the Stock Pile',
-      instruction: 'Tap the Stock pile to deal a fresh card onto whichever of the four trails (North, East, South, West) is active. Drawing resets your streak, so clear board chains first whenever possible.',
+      instruction: 'Tap the Stock pile. The card pops up just above the trails, then tap or drag it onto any trail (North, East, South, or West). Placing it resets your streak, so clear board chains first whenever possible.',
       highlightElement: '#stock-pile',
       pointerFrom: { type: 'selector', selector: '#stock-pile' },
       pointerTo: { type: 'selector', selector: '#stock-pile' },
-      expectAction: 'stock'
+      expectAction: 'stock',
+      drawn: false,
+      placeInstruction: 'The drawn card is waiting just above the trails. Tap or drag it onto any trail — North, East, South, or West.',
+      placePointerFrom: { type: 'selector', selector: '#drawn-card' },
+      placePointerTo: { type: 'trail', trailKey: 'west' }
     },
     {
       id: 'use-compass',
@@ -112,6 +116,7 @@
   ];
 
   function createTrainingController() {
+    STEPS.forEach(function (st) { if ('drawn' in st) st.drawn = false; });
     var stepIndex = 0;
     var active = true;
     var completed = false;
@@ -142,6 +147,10 @@
             return { matched: true, completed: completed };
           }
         } else if (step.expectAction === 'stock' && actionType === 'stock') {
+          step.drawn = true;
+          return { matched: true, completed: false, awaitingPlace: true };
+        } else if (step.expectAction === 'stock' && actionType === 'place-drawn') {
+          step.drawn = false;
           this.advance();
           return { matched: true, completed: completed };
         } else if (step.expectAction === 'compass-play' && actionType === 'play' && detail.usedCompass) {

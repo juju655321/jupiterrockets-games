@@ -198,6 +198,7 @@
         return col.map(cloneCard);
       }),
       stock: deal.stock.map(cloneCard),
+      drawnCard: null,
       score: 0,
       streak: 0,
       maxStreak: 0,
@@ -231,6 +232,7 @@
       selectedTrail: state.selectedTrail,
       columns: state.columns.map(function (col) { return col.map(cloneCard); }),
       stock: state.stock.map(cloneCard),
+      drawnCard: state.drawnCard ? cloneCard(state.drawnCard) : null,
       score: state.score,
       streak: state.streak,
       maxStreak: state.maxStreak,
@@ -306,7 +308,7 @@
       state.winPayout = Math.round(calculateWinPayout(state.score, state.stock.length) * (state.payoutMultiplier || 1));
       return 'won';
     }
-    if (getLegalMoves(state).length === 0 && state.stock.length === 0 && state.compasses === 0 && !(state.reshufflesLeft > 0)) {
+    if (!state.drawnCard && getLegalMoves(state).length === 0 && state.stock.length === 0 && state.compasses === 0 && !(state.reshufflesLeft > 0)) {
       state.status = 'lost';
       state.winPayout = 0;
       return 'lost';
@@ -401,31 +403,103 @@
     };
   }
 
-  function drawFromStock(state, trailKey) {
+  function drawFromStock(state) {
     if (state.status !== 'playing') {
       return { ok: false, reason: 'Round is already over.' };
+    }
+    if (state.drawnCard) {
+      return { ok: false, reason: 'place-drawn-first' };
     }
     if (state.stock.length === 0) {
       return { ok: false, reason: 'Stock pile is empty.' };
     }
-    var targetTrail = trailKey || state.selectedTrail;
     state.undoStack.push(takeSnapshot(state));
 
     var drawn = state.stock.pop();
     drawn.faceUp = true;
-    state.trails[targetTrail].push(drawn);
-    state.selectedTrail = targetTrail;
-    state.streak = 0;
+    state.drawnCard = drawn;
     state.compassArmed = false;
 
     var newStatus = checkEndStatus(state);
     return {
       ok: true,
       card: drawn,
-      trailKey: targetTrail,
       stockLeft: state.stock.length,
       status: newStatus
     };
+  }
+
+  function placeDrawnCard(state, trailKey) {
+    if (state.status !== 'playing') {
+      return { ok: false, reason: 'Round is already over.' };
+    }
+    if (!state.drawnCard) {
+      return { ok: false, reason: 'No drawn card to place.' };
+    }
+    if (TRAIL_KEYS.indexOf(trailKey) === -1) {
+      return { ok: false, reason: 'Choose a trail: North, East, South, or West.' };
+    }
+    state.undoStack.push(takeSnapshot(state));
+
+    var placed = state.drawnCard;
+    placed.faceUp = true;
+    state.trails[trailKey].push(placed);
+    state.selectedTrail = trailKey;
+    state.streak = 0;
+    state.drawnCard = null;
+    state.compassArmed = false;
+
+    var newStatus = checkEndStatus(state);
+    return {
+      ok: true,
+      card: placed,
+      trailKey: trailKey,
+      status: newStatus
+    };
+  }
+
+  /**
+   * Smart trail for a staged drawn card:
+   * prefer a trail where the drawn card does not bury a trail top that an
+   * exposed board card can currently play onto, and prefer a trail whose new
+   * top sets up a ±1 (or Ace–King) play with an exposed board card.
+   */
+  function chooseDrawnTrail(state) {
+    var drawn = state.drawnCard;
+    var exposed = [];
+    for (var c = 0; c < state.columns.length; c++) {
+      var card = getExposedCard(state, c);
+      if (card) exposed.push(card);
+    }
+    var bestKey = TRAIL_KEYS[0];
+    var bestScore = -Infinity;
+    for (var t = 0; t < TRAIL_KEYS.length; t++) {
+      var tk = TRAIL_KEYS[t];
+      var top = getTrailTop(state, tk);
+      var useful = 0;
+      var buried = 0;
+      var setups = 0;
+      for (var e = 0; e < exposed.length; e++) {
+        var ex = exposed[e];
+        var matchesDrawn = isLegalRankMatch(ex.rank, drawn.rank);
+        if (matchesDrawn) setups += 1;
+        if (top && isLegalRankMatch(ex.rank, top.rank)) {
+          useful += 1;
+          if (!matchesDrawn) buried += 1;
+        }
+      }
+      var score = 0;
+      if (buried === 0) score += 100;
+      else score -= buried * 12;
+      if (setups > 0) score += 40 + setups * 6;
+      if (top && isLegalRankMatch(drawn.rank, top.rank)) score += 4;
+      if (tk === state.selectedTrail) score += 1;
+      if (score > bestScore) {
+        bestScore = score;
+        bestKey = tk;
+      }
+    }
+    return bestKey;
   }
 
   function toggleCompass(state) {
@@ -507,6 +581,12 @@
     if (!chosen) chosen = fallback;
 
     state.undoStack.push(takeSnapshot(state));
+    if (state.drawnCard) {
+      var folded = cloneCard(state.drawnCard);
+      folded.faceUp = false;
+      state.stock.push(folded);
+      state.drawnCard = null;
+    }
     state.columns = chosen;
     state.reshufflesLeft -= 1;
     state.streak = 0;
@@ -530,6 +610,7 @@
     state.selectedTrail = snap.selectedTrail;
     state.columns = snap.columns;
     state.stock = snap.stock;
+    state.drawnCard = snap.drawnCard ? cloneCard(snap.drawnCard) : null;
     state.score = snap.score;
     state.streak = snap.streak;
     state.maxStreak = snap.maxStreak;
@@ -554,13 +635,25 @@
       return { type: 'none', reason: 'This round has ended.' };
     }
 
+    if (state.drawnCard) {
+      var drawnTrail = chooseDrawnTrail(state);
+      var drawnTop = getTrailTop(state, drawnTrail);
+      return {
+        type: 'place-drawn',
+        trailKey: drawnTrail,
+        card: state.drawnCard,
+        targetCard: drawnTop,
+        reason: 'Place ' + formatCard(state.drawnCard) + ' from above the trails onto the ' + trailLabel(drawnTrail) + ' trail' + (drawnTop ? ' (' + formatCard(drawnTop) + ')' : '') + '.'
+      };
+    }
+
     var directMoves = getLegalMoves(state);
     if (directMoves.length === 0) {
       if (state.stock.length > 0) {
         return {
           type: 'stock',
           trailKey: state.selectedTrail,
-          reason: 'No direct tableau matches — draw a card from Stock onto your selected trail.'
+          reason: 'No direct tableau matches — draw a card from Stock, then place it on the trail you choose.'
         };
       }
       if (state.compasses > 0) {
@@ -685,6 +778,7 @@
     getLegalMoves: getLegalMoves,
     playCard: playCard,
     drawFromStock: drawFromStock,
+    placeDrawnCard: placeDrawnCard,
     toggleCompass: toggleCompass,
     undoMove: undoMove,
     reshuffleTableau: reshuffleTableau,
