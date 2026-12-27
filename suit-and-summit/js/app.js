@@ -73,6 +73,12 @@
       trackBtn.textContent = musicTrackLabel(AudioFX.getMusicTrack());
     }
     syncHudMusic(musicOn, vol);
+    var titleMusic = $('btn-title-music');
+    if (titleMusic) {
+      titleMusic.classList.toggle('music-off', !musicOn);
+      titleMusic.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+      titleMusic.title = musicOn ? 'Music: On' : 'Music: Off';
+    }
     var narrationOn = prefs.narrationEnabled !== false;
     if (AudioFX.setNarrationEnabled) AudioFX.setNarrationEnabled(narrationOn);
     var narrationPill = $('btn-narration-toggle');
@@ -324,44 +330,126 @@
     }
   }
 
-  /* ===================== HOME SCREEN ===================== */
+  /* ===================== TITLE SCREEN & SAVE FILES ===================== */
+  function wonderNumberFor(prof) {
+    var list = Wonders.WONDERS || [];
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].id === prof.selectedWonder) idx = i;
+    return idx + 1 || 1;
+  }
+
+  function boardLabel(stage) {
+    stage = stage || 0;
+    if (stage === 0) return 'Classic';
+    var lv = Layouts.getSculptedLevel(stage);
+    return 'Level ' + stage + ' · ' + (lv ? lv.name : 'Sculpted');
+  }
+
+  function formatPoints(n) {
+    n = Math.max(0, Math.round(n || 0));
+    try { return n.toLocaleString('en-US'); } catch (e) { return String(n); }
+  }
+
+  function formatLastPlayed(ts) {
+    if (!ts) return '';
+    try {
+      var d = new Date(ts);
+      return 'Last played ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', ' +
+        d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  function saveHasProgress(p) {
+    return Storage.hasSaveProgress ? Storage.hasSaveProgress(p) : false;
+  }
+
+  function renderTitleMenu() {
+    var prof = getCurrentProfile();
+    var hasSave = saveHasProgress(prof);
+    var label = $('btn-play-label');
+    if (label) label.textContent = hasSave ? 'Continue' : 'Play';
+    var pill = $('continue-pill');
+    if (pill) {
+      if (hasSave) {
+        pill.textContent = prof.name + ' · Wonder ' + wonderNumberFor(prof) + ' · ' + formatPoints(prof.points) + ' pts';
+        pill.classList.remove('hidden');
+      } else {
+        pill.textContent = '';
+        pill.classList.add('hidden');
+      }
+    }
+    var cont = $('btn-play-summit');
+    var ng = $('btn-new-game');
+    if (cont && ng) {
+      cont.classList.toggle('title-btn-gold', hasSave);
+      ng.classList.toggle('is-primary-new', !hasSave);
+      // Fresh start: New Game leads the menu.
+      var wrap = cont.parentNode;
+      if (!hasSave && wrap && wrap.previousSibling !== ng) wrap.parentNode.insertBefore(ng, wrap);
+      if (hasSave && wrap && wrap.nextSibling !== ng) wrap.parentNode.insertBefore(ng, wrap.nextSibling);
+    }
+    var music = $('btn-title-music');
+    if (music) {
+      var on = !(prof.prefs && prof.prefs.musicEnabled === false);
+      music.classList.toggle('music-off', !on);
+      music.setAttribute('aria-pressed', on ? 'true' : 'false');
+      music.title = on ? 'Music: On' : 'Music: Off';
+    }
+  }
+
   function renderHome() {
     var activeProf = getCurrentProfile();
-    var wonder = Wonders.getWonderById(activeProf.selectedWonder);
-    $('btn-play-label').textContent = 'Climb ' + wonder.name;
     fillLevelSelects();
     $('dev-home-badge').classList.toggle('hidden', !devModeActive);
     $('btn-home-dev').classList.toggle('dev-on', devModeActive);
     $('btn-game-dev').classList.toggle('dev-on', devModeActive);
+    renderTitleMenu();
+    renderSaveList();
+    renderLevelGrid();
+    if ($('levels-save-name')) $('levels-save-name').textContent = activeProf.name;
+  }
 
+  function renderSaveList() {
     var grid = $('profile-grid');
+    if (!grid) return;
     grid.innerHTML = '';
 
     store.profiles.forEach(function (realP) {
       var isActive = realP.id === store.activeProfileId;
       var displayP = (isActive && devModeActive && devSandboxProfile) ? devSandboxProfile : realP;
       var card = document.createElement('div');
-      card.className = 'profile-card' + (isActive ? ' active' : '');
+      card.className = 'profile-card save-row' + (isActive ? ' active' : '');
       card.setAttribute('role', 'listitem');
       card.setAttribute('tabindex', '0');
       card.dataset.profileId = realP.id;
+      var used = saveHasProgress(realP);
+      var last = formatLastPlayed(realP.lastPlayed);
+      var wonder = Wonders.getWonderById(displayP.selectedWonder);
 
       card.innerHTML =
         '<div class="profile-top">' +
           '<span class="profile-emblem">' + displayP.emblem + '</span>' +
-          '<button class="profile-rename-btn" type="button" title="Rename profile" aria-label="Rename ' + escapeHtml(displayP.name) + '">✎</button>' +
+          '<button class="profile-rename-btn" type="button" title="Rename save file" aria-label="Rename ' + escapeHtml(displayP.name) + '">✎</button>' +
         '</div>' +
-        '<div class="profile-name">' + escapeHtml(displayP.name) + '</div>' +
-        '<div class="profile-meta">' +
-          '<div>Wins: <strong>' + displayP.wins + '</strong> · Pts: <strong>' + displayP.points + '</strong></div>' +
-          '<div>Wonders: ' + displayP.unlockedWonders.length + '/7 · 🧭 ' + displayP.compasses + '</div>' +
+        '<div class="save-info">' +
+          '<div class="profile-name">' + escapeHtml(displayP.name) + (isActive ? '<span class="save-active-tag">Active</span>' : '') + '</div>' +
+          '<div class="profile-meta">' +
+            '<div>' + escapeHtml(boardLabel(displayP.tourStage)) + ' · ' + escapeHtml(wonder ? wonder.name : '') + '</div>' +
+            '<div>Pts: <strong>' + formatPoints(displayP.points) + '</strong> · Wins: <strong>' + displayP.wins + '</strong> · Wonders: ' + displayP.unlockedWonders.length + '/7 · 🧭 ' + displayP.compasses + '</div>' +
+            '<div class="save-last">' + (last ? escapeHtml(last) : (used ? 'Saved game' : 'Fresh file · not played yet')) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="save-actions">' +
+          '<button class="btn btn-primary save-load-btn" type="button" aria-label="Play / Load ' + escapeHtml(displayP.name) + '">Play / Load</button>' +
+          '<button class="btn btn-secondary save-delete-btn" type="button" aria-label="Delete ' + escapeHtml(displayP.name) + '">Delete</button>' +
         '</div>';
 
       card.addEventListener('click', function (e) {
-        if (e.target.closest('.profile-rename-btn')) return;
+        if (e.target.closest('.profile-rename-btn') || e.target.closest('.save-delete-btn') || e.target.closest('.save-load-btn')) return;
         selectProfile(realP.id);
       });
       card.addEventListener('keydown', function (e) {
+        if (e.target !== card) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           selectProfile(realP.id);
@@ -372,9 +460,127 @@
         e.stopPropagation();
         openRenameModal(realP.id);
       });
+      card.querySelector('.save-load-btn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        selectProfile(realP.id);
+        closeModal('modal-saves');
+        startRound({ tourStage: getCurrentProfile().tourStage || 0 });
+      });
+      card.querySelector('.save-delete-btn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        openDeleteSaveConfirm(realP.id);
+      });
 
       grid.appendChild(card);
     });
+  }
+
+  var pendingDeleteSaveId = null;
+  function openDeleteSaveConfirm(profileId) {
+    var target = store.profiles.find(function (p) { return p.id === profileId; });
+    if (!target) return;
+    pendingDeleteSaveId = profileId;
+    $('delete-save-copy').textContent = 'Delete the save file "' + target.name + '" (' + formatPoints(target.points) + ' pts)? This cannot be undone. Your other saved games stay safe.';
+    openModal('modal-delete-save');
+  }
+
+  function confirmDeleteSave() {
+    var id = pendingDeleteSaveId;
+    pendingDeleteSaveId = null;
+    closeModal('modal-delete-save');
+    if (!id || !Storage.deleteSave) return;
+    var wasActive = store.activeProfileId === id;
+    var res = Storage.deleteSave(store, id);
+    if (!res || !res.ok) return;
+    if (devModeActive && (wasActive || !devSandboxProfile)) {
+      devSandboxProfile = Storage.createDevSandboxProfile(getRealProfile());
+    }
+    persistStore();
+    applyPreferences();
+    renderHome();
+    renderDevPanel();
+    openModal('modal-saves');
+  }
+
+  function openNewGameModal() {
+    closeModal('modal-saves');
+    var input = $('new-game-name');
+    if (input) input.value = '';
+    if (input) input.placeholder = 'Explorer ' + (store.profiles.length + 1);
+    openModal('modal-new-game');
+    setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
+  }
+
+  function startNewGame(name) {
+    if (!Storage.createNewSave) return;
+    if (devModeActive) toggleDevMode(); // leave sandbox so the fresh file is a real save
+    var prof = Storage.createNewSave(store, name);
+    prof.tourStage = 0;
+    persistStore();
+    closeModal('modal-new-game');
+    closeModal('modal-saves');
+    applyPreferences();
+    renderHome();
+    renderDevPanel();
+    startRound({ tourStage: 0, wonderId: prof.selectedWonder });
+  }
+
+  var selectedLevelStage = 0;
+  function renderLevelGrid() {
+    var grid = $('level-grid');
+    if (!grid) return;
+    var prof = getCurrentProfile();
+    var current = prof.tourStage || 0;
+    grid.innerHTML = '';
+    var items = [{ level: 0, name: 'Classic Columns', wonder: prof.selectedWonder }];
+    Layouts.getSculptedLevels().forEach(function (lv) { items.push(lv); });
+    items.forEach(function (lv) {
+      var w = Wonders.getWonderById(lv.wonder);
+      var unlocked = !lv.wonder || lv.level === 0 || (prof.unlockedWonders || []).indexOf(lv.wonder) !== -1 || devModeActive;
+      var tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'level-tile' + (lv.level === selectedLevelStage ? ' selected' : '') + (lv.level === current ? ' current' : '');
+      tile.dataset.stage = String(lv.level);
+      tile.setAttribute('role', 'listitem');
+      tile.innerHTML =
+        '<span class="level-tile-kicker">' + (lv.level === 0 ? 'Opening Board' : 'Sculpted ' + lv.level) + '</span>' +
+        '<span class="level-tile-name">' + escapeHtml(lv.name) + '</span>' +
+        '<span class="level-tile-sub">' + escapeHtml(w ? w.name : '') + (lv.tokens ? ' · ✦ tokens' : '') + '' + '</span>';
+      tile.addEventListener('click', function () {
+        selectedLevelStage = lv.level;
+        if ($('level-select')) $('level-select').value = String(lv.level);
+        renderLevelGrid();
+      });
+      tile.addEventListener('dblclick', function () {
+        selectedLevelStage = lv.level;
+        playSelectedLevel();
+      });
+      grid.appendChild(tile);
+    });
+  }
+
+  function openLevelModal() {
+    selectedLevelStage = getCurrentProfile().tourStage || 0;
+    fillLevelSelects();
+    renderLevelGrid();
+    if ($('levels-save-name')) $('levels-save-name').textContent = getCurrentProfile().name;
+    openModal('modal-levels');
+  }
+
+  function playSelectedLevel() {
+    var stage = selectedLevelStage;
+    if ($('level-select') && $('level-select').value !== '') stage = parseInt($('level-select').value, 10) || 0;
+    var prof = getCurrentProfile();
+    prof.tourStage = stage;
+    persistStore();
+    closeModal('modal-levels');
+    startRound({ tourStage: stage, wonderId: prof.selectedWonder });
+  }
+
+  function openDeckStore() {
+    openShop();
+    var tab = document.querySelector('#modal-shop [data-shop-tab="shop-decks"]');
+    if (tab) tab.click();
   }
 
   function selectProfile(profileId) {
@@ -398,6 +604,57 @@
     setTimeout(function () { $('rename-input').focus(); $('rename-input').select(); }, 30);
   }
 
+
+  /* Title-screen keyboard & gamepad menu navigation (Up/Down + Enter/A). */
+  function initTitleNavigation() {
+    function titleButtons() {
+      return Array.prototype.slice.call(document.querySelectorAll('#home-screen .title-menu .title-btn, #home-screen .title-menu .title-link-btn'))
+        .filter(function (b) { return b.offsetParent !== null; });
+    }
+    function titleActive() {
+      return $('home-screen').classList.contains('active') && !document.querySelector('.modal-backdrop:not(.hidden)');
+    }
+    function moveTitleFocus(dir) {
+      var btns = titleButtons();
+      if (!btns.length) return;
+      var i = btns.indexOf(document.activeElement);
+      i = i === -1 ? (dir > 0 ? 0 : btns.length - 1) : (i + dir + btns.length) % btns.length;
+      btns.forEach(function (b) { b.classList.remove('pad-focus'); });
+      btns[i].classList.add('pad-focus');
+      try { btns[i].focus({ preventScroll: true }); } catch (e) { btns[i].focus(); }
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!titleActive()) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); moveTitleFocus(1); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); moveTitleFocus(-1); }
+    });
+    if (!navigator.getGamepads) return;
+    var prev = {};
+    var lastMove = 0;
+    function pollTitle() {
+      try {
+        var pads = navigator.getGamepads();
+        var pad = pads && pads[0];
+        if (pad && titleActive()) {
+          var now = performance.now();
+          var down = (pad.axes[1] || 0) > 0.5 || (pad.buttons[13] && pad.buttons[13].pressed);
+          var up = (pad.axes[1] || 0) < -0.5 || (pad.buttons[12] && pad.buttons[12].pressed);
+          if ((down || up) && now - lastMove > 200) { moveTitleFocus(down ? 1 : -1); lastMove = now; }
+          var a = pad.buttons[0] && pad.buttons[0].pressed;
+          if (a && !prev.a) {
+            var f = document.activeElement;
+            if (f && f.closest && f.closest('#home-screen .title-menu')) f.click();
+            else moveTitleFocus(1);
+          }
+          prev.a = !!a;
+        }
+      } catch (e) {}
+      requestAnimationFrame(pollTitle);
+    }
+    requestAnimationFrame(pollTitle);
+  }
+
   /* ===================== START ROUND & TRAINING ===================== */
   function startRound(opts) {
     var options = opts || {};
@@ -409,6 +666,7 @@
     var prof = getCurrentProfile();
     var wonderId = options.wonderId || prof.selectedWonder || 'great-wall';
     prof.selectedWonder = wonderId;
+    if (!devModeActive && Storage.markSavePlayed) Storage.markSavePlayed(prof);
     persistStore();
 
     activeHint = null;
@@ -2187,6 +2445,7 @@
 
   /* ===================== COLLECTION MODAL ===================== */
   function openCollectionModal(initialTab) {
+    if (Decks.preloadAllDeckBacks) Decks.preloadAllDeckBacks();
     renderCollection();
     if (initialTab) switchCollectionTab(initialTab);
     openModal('modal-collection');
@@ -2206,9 +2465,52 @@
 
 
   function openShop() {
+    if (Decks.preloadAllDeckBacks) Decks.preloadAllDeckBacks();
     closeGameMenu();
     renderShop();
     openModal('modal-shop');
+  }
+
+
+  /* ---------- Collector's Deck Store: large flippable 3D preview (back <-> court face) ---------- */
+  var deckFlipState = {};
+  function deckShowcaseMarkup(d, sampleCard) {
+    var flipped = !!deckFlipState[d.id];
+    return '<div class="deck-showcase' + (flipped ? ' is-flipped' : '') + '" data-deck="' + d.id + '">' +
+        '<button class="deck-flip-stage" type="button" data-flip-deck="' + d.id + '" aria-pressed="' + (flipped ? 'true' : 'false') + '" aria-label="Flip the ' + d.name + ' preview to see the ' + (flipped ? 'collector back' : 'face card') + '">' +
+          '<span class="deck-flip-inner">' +
+            '<span class="deck-flip-face deck-flip-back">' + Decks.renderCardBackSVG(d) + '</span>' +
+            '<span class="deck-flip-face deck-flip-front">' + Decks.renderCardFaceSVG(sampleCard, d) + '</span>' +
+          '</span>' +
+        '</button>' +
+        '<button class="deck-flip-pill" type="button" data-flip-deck="' + d.id + '" aria-label="Flip ' + d.name + ' preview"><span class="deck-flip-icon" aria-hidden="true">&#8635;</span> <span class="deck-flip-label">' + (flipped ? 'Back' : 'Flip') + '</span></button>' +
+      '</div>';
+  }
+  function bindDeckFlipButtons(container) {
+    if (!container) return;
+    container.querySelectorAll('[data-flip-deck]').forEach(function (btn) {
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var id = btn.getAttribute('data-flip-deck');
+        deckFlipState[id] = !deckFlipState[id];
+        var flipped = !!deckFlipState[id];
+        // Sync every showcase of this deck (Shop + Collection) without re-rendering.
+        document.querySelectorAll('.deck-showcase[data-deck="' + id + '"]').forEach(function (sc) {
+          sc.classList.toggle('is-flipped', flipped);
+          var stage = sc.querySelector('.deck-flip-stage');
+          if (stage) stage.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+          var lab = sc.querySelector('.deck-flip-label');
+          if (lab) lab.textContent = flipped ? 'Back' : 'Flip';
+        });
+        if (AudioFX.playFlip) AudioFX.playFlip();
+      });
+    });
+  }
+  function preloadAllBacksLazily() {
+    if (!Decks.preloadAllDeckBacks) return;
+    if (window.requestIdleCallback) window.requestIdleCallback(function () { Decks.preloadAllDeckBacks(); }, { timeout: 2500 });
+    else setTimeout(function () { Decks.preloadAllDeckBacks(); }, 600);
   }
 
   function renderShop() {
@@ -2248,15 +2550,12 @@
       var card = document.createElement('div');
       card.className = 'deck-card' + (equipped ? ' equipped' : '');
       card.innerHTML =
-        '<div class="deck-preview-pair">' +
-          '<div class="deck-mini-card">' + Decks.renderCardFaceSVG(sampleCard, d) + '</div>' +
-          '<div class="deck-mini-card">' + Decks.renderCardBackSVG(d) + '</div>' +
-        '</div>' +
+        deckShowcaseMarkup(d, sampleCard) +
         '<h3 class="deck-name">' + d.name + '</h3>' +
         '<button class="btn btn-sm ' + (equipped ? 'btn-primary' : 'btn-secondary') + '" type="button" ' + ((!unlocked && !canAfford) ? 'disabled' : '') + '>' +
           (equipped ? 'Equipped' : (unlocked ? 'Equip Deck' : 'Unlock — ' + d.price + ' pts')) +
         '</button>';
-      card.querySelector('button').addEventListener('click', function () {
+      card.querySelector('button.btn').addEventListener('click', function () {
         var res = Storage.unlockDeck(prof, d.id);
         if (res.ok) {
           if (AudioFX.playShop) AudioFX.playShop();
@@ -2269,6 +2568,7 @@
       });
       grid.appendChild(card);
     });
+    bindDeckFlipButtons(grid);
   }
 
   function purchaseUpgrade(id) {
@@ -2358,17 +2658,14 @@
       var card = document.createElement('div');
       card.className = 'deck-card' + (equipped ? ' equipped' : '');
       card.innerHTML =
-        '<div class="deck-preview-pair">' +
-          '<div class="deck-mini-card">' + Decks.renderCardFaceSVG(sampleCard, d) + '</div>' +
-          '<div class="deck-mini-card">' + Decks.renderCardBackSVG(d) + '</div>' +
-        '</div>' +
+        deckShowcaseMarkup(d, sampleCard) +
         '<h3 class="deck-name">' + d.name + '</h3>' +
         '<p class="deck-tagline">' + d.tagline + '</p>' +
         '<button class="btn btn-sm ' + (equipped ? 'btn-primary' : 'btn-secondary') + '" type="button" ' + ((!unlocked && !canAfford) ? 'disabled' : '') + '>' +
           (equipped ? 'Equipped' : (unlocked ? 'Equip Deck' : 'Unlock — ' + d.price + ' pts')) +
         '</button>';
 
-      card.querySelector('button').addEventListener('click', function () {
+      card.querySelector('button.btn').addEventListener('click', function () {
         var res = Storage.unlockDeck(prof, d.id);
         if (res.ok) {
           AudioFX.playCompass();
@@ -2380,6 +2677,7 @@
       });
       dGrid.appendChild(card);
     });
+    bindDeckFlipButtons(dGrid);
   }
 
   /* ===================== DEVELOPER MODE (NON-DESTRUCTIVE SANDBOX) ===================== */
@@ -2601,6 +2899,27 @@
 
   function bindEvents() {
     $('btn-play-summit').addEventListener('click', function () { startRound({ tourStage: getCurrentProfile().tourStage || 0 }); });
+    if ($('btn-new-game')) $('btn-new-game').addEventListener('click', openNewGameModal);
+    if ($('btn-saves-new')) $('btn-saves-new').addEventListener('click', openNewGameModal);
+    if ($('btn-new-game-start')) $('btn-new-game-start').addEventListener('click', function () { startNewGame($('new-game-name').value); });
+    if ($('btn-new-game-quick')) $('btn-new-game-quick').addEventListener('click', function () { startNewGame(''); });
+    if ($('new-game-name')) $('new-game-name').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); startNewGame($('new-game-name').value); }
+    });
+    if ($('btn-select-level')) $('btn-select-level').addEventListener('click', openLevelModal);
+    if ($('btn-level-play')) $('btn-level-play').addEventListener('click', playSelectedLevel);
+    if ($('btn-saved-games')) $('btn-saved-games').addEventListener('click', function () { renderSaveList(); openModal('modal-saves'); });
+    if ($('btn-delete-save-yes')) $('btn-delete-save-yes').addEventListener('click', confirmDeleteSave);
+    if ($('btn-title-decks')) $('btn-title-decks').addEventListener('click', openDeckStore);
+    if ($('btn-title-music')) $('btn-title-music').addEventListener('click', function () {
+      var prefs = getCurrentProfile().prefs;
+      prefs.musicEnabled = prefs.musicEnabled === false;
+      applyPreferences();
+      if (prefs.musicEnabled) AudioFX.tryPlayMusic();
+      persistStore();
+      renderTitleMenu();
+    });
+    initTitleNavigation();
     $('btn-home-training').addEventListener('click', function () { startRound({ training: true }); });
     $('btn-home-collection').addEventListener('click', function () { openCollectionModal('tab-wonders'); });
     $('btn-home-rules').addEventListener('click', function () { openModal('modal-rules'); });
@@ -2719,6 +3038,8 @@
         prof.tourStage = stage;
         persistStore();
         fillLevelSelects();
+        selectedLevelStage = stage;
+        renderLevelGrid();
         if (id === 'menu-level-select') {
           closeGameMenu();
           startRound({ tourStage: stage, wonderId: prof.selectedWonder });
@@ -2996,6 +3317,8 @@
 
   AudioFX.initMusic();
   applyPreferences();
+  if (Decks.preloadDeckBack) Decks.preloadDeckBack(currentDeckId());
+  preloadAllBacksLazily();
   bindEvents();
   initKeyboard();
   initGamepad();

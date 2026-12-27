@@ -1,10 +1,11 @@
-/* Suit & Summit — 8 Unlockable Distinctive Card Decks (100% Bundled Inline SVG) */
+/* Suit & Summit — 8 Unlockable Collector's-Edition Card Decks (ultra-realistic bundled WebP backs + inline SVG fallback) */
 (function (root) {
   'use strict';
 
   var DECKS = [
     {
       id: 'classic',
+      backImage: 'assets/decks/classic-back.webp',
       name: 'Classic',
       price: 0,
       tagline: 'Crisp ivory faces, illustrated courts & crimson lattice back',
@@ -21,6 +22,7 @@
     },
     {
       id: 'monochrome',
+      backImage: 'assets/decks/monochrome-back.webp',
       name: 'Monochrome',
       price: 250,
       tagline: 'Minimalist charcoal & slate typography, geometric obsidian back',
@@ -37,6 +39,7 @@
     },
     {
       id: 'ocean-tide',
+      backImage: 'assets/decks/ocean-tide-back.webp',
       name: 'Ocean Tide',
       price: 430,
       tagline: 'Sea-glass aqua faces & deep indigo wave-crest back',
@@ -53,6 +56,7 @@
     },
     {
       id: 'desert-dusk',
+      backImage: 'assets/decks/desert-dusk-back.webp',
       name: 'Desert Dusk',
       price: 650,
       tagline: 'Warm sandstone faces with copper accents & Petra dune-arch back',
@@ -69,6 +73,7 @@
     },
     {
       id: 'midnight-gold',
+      backImage: 'assets/decks/midnight-gold-back.webp',
       name: 'Midnight Gold',
       price: 900,
       tagline: 'Dark obsidian faces, luminous jewel suits & gold filigree back',
@@ -86,6 +91,7 @@
     },
     {
       id: 'alpine-frost',
+      backImage: 'assets/decks/alpine-frost-back.webp',
       name: 'Alpine Frost',
       price: 1150,
       tagline: 'Glacial porcelain faces & ice-blue silver compass-rose back',
@@ -102,6 +108,7 @@
     },
     {
       id: 'jade-summit',
+      backImage: 'assets/decks/jade-summit-back.webp',
       name: 'Jade Summit',
       price: 1450,
       tagline: 'Botanical ivory faces & emerald-gold mountain-ridge back',
@@ -118,6 +125,7 @@
     },
     {
       id: 'royal-wonder',
+      backImage: 'assets/decks/royal-wonder-back.webp',
       name: 'Royal Wonder',
       price: 1800,
       tagline: 'Antique parchment faces & crimson hammered-gold medallion back',
@@ -225,7 +233,7 @@
       '</svg>';
   }
 
-  function renderCardBackSVG(deckId) {
+  function renderCardBackSVGBase(deckId) {
     var deck = typeof deckId === 'string' ? getDeckById(deckId) : (deckId || DECKS[0]);
     var p = deck.backPrimary;
     var s = deck.backSecondary;
@@ -282,13 +290,43 @@
       '</svg>';
   }
 
+  /* Collector's-edition back: ultra-realistic image over the inline SVG fallback.
+     If the image fails to load it removes itself and the inline SVG shows through. */
+  function renderCardBackSVG(deckId) {
+    var deck = typeof deckId === 'string' ? getDeckById(deckId) : (deckId || DECKS[0]);
+    var svg = renderCardBackSVGBase(deck);
+    if (!deck.backImage) return svg;
+    return '<span class="card-back-art" data-deck="' + deck.id + '">' + svg +
+      '<img class="card-back-img" src="' + deck.backImage + '" alt="" aria-hidden="true" draggable="false" loading="eager" decoding="sync" ' +
+      'onerror="this.parentNode.classList.add(\'back-img-failed\');this.remove();">' +
+      '</span>';
+  }
+
+  var preloadedBacks = {};
+  function preloadDeckBack(deckId) {
+    if (typeof Image === 'undefined') return null;
+    var deck = typeof deckId === 'string' ? getDeckById(deckId) : (deckId || DECKS[0]);
+    if (!deck.backImage) return null;
+    if (preloadedBacks[deck.id]) return preloadedBacks[deck.id];
+    var img = new Image();
+    img.decoding = 'async';
+    img.src = deck.backImage;
+    preloadedBacks[deck.id] = img;
+    return img;
+  }
+  function preloadAllDeckBacks() {
+    DECKS.forEach(function (d) { preloadDeckBack(d.id); });
+  }
+
   var api = {
     DECKS: DECKS,
     SUIT_SYMBOL: SUIT_SYMBOL,
     RANK_LABEL: RANK_LABEL,
     getDeckById: getDeckById,
     renderCardFaceSVG: renderCardFaceSVG,
-    renderCardBackSVG: renderCardBackSVG
+    renderCardBackSVG: renderCardBackSVG,
+    preloadDeckBack: preloadDeckBack,
+    preloadAllDeckBacks: preloadAllDeckBacks
   };
 
   if (typeof module !== 'undefined' && module.exports) {

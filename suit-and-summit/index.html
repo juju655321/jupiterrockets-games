@@ -15,52 +15,81 @@
     <div id="wonder-bg-vignette" class="wonder-bg-vignette"></div>
   </div>
 
-  <!-- HOME SCREEN -->
-  <main id="home-screen" class="screen home-screen active" aria-label="Uncle Gary's World Tour Solitaire Home">
-    <div class="home-shell">
-      <header class="home-hero">
-        <div class="brand-crest" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="44" height="44">
-            <circle cx="24" cy="24" r="21" fill="none" stroke="#e5ba70" stroke-width="1.5" opacity="0.8"/>
-            <polygon points="24,5 28,20 43,24 28,28 24,43 20,28 5,24 20,20" fill="#e5ba70"/>
-            <circle cx="24" cy="24" r="4" fill="#0d261c"/>
+  <!-- HOME / TITLE SCREEN -->
+  <main id="home-screen" class="screen home-screen title-screen active" aria-label="Uncle Gary's World Tour Solitaire Title Screen">
+    <div class="title-backdrop" aria-hidden="true"></div>
+    <div class="title-vignette" aria-hidden="true"></div>
+
+    <div class="title-topbar">
+      <span id="dev-home-badge" class="dev-pill hidden">DEV SANDBOX</span>
+      <div class="title-topbar-spacer"></div>
+      <button id="btn-title-music" class="title-icon-btn" type="button" aria-pressed="true" aria-label="Toggle music" title="Music on/off">♪</button>
+      <button id="btn-home-settings" class="title-icon-btn" type="button" aria-label="Settings" title="Settings">⚙</button>
+      <button id="btn-home-dev" class="title-icon-btn title-dev-btn btn-dev" type="button" title="Developer / Testing Mode (Ctrl+Shift+D)" aria-label="Developer / Testing Mode">Dev</button>
+    </div>
+
+    <div class="title-stage">
+      <header class="title-lockup">
+        <div class="title-crest" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="84" height="84">
+            <defs>
+              <linearGradient id="crestGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff1c4"/>
+                <stop offset="0.5" stop-color="#e5ba70"/>
+                <stop offset="1" stop-color="#a8742a"/>
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="rgba(6,19,14,0.55)" stroke="url(#crestGold)" stroke-width="2.5"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="url(#crestGold)" stroke-width="1" opacity="0.7"/>
+            <g fill="url(#crestGold)">
+              <polygon points="60,8 65,52 60,60 55,52"/>
+              <polygon points="60,112 65,68 60,60 55,68"/>
+              <polygon points="8,60 52,55 60,60 52,65"/>
+              <polygon points="112,60 68,55 60,60 68,65"/>
+            </g>
+            <g fill="url(#crestGold)" opacity="0.75">
+              <polygon points="24,24 56,54 60,60 52,58"/>
+              <polygon points="96,96 64,66 60,60 68,62"/>
+              <polygon points="96,24 66,56 60,60 62,52"/>
+              <polygon points="24,96 54,64 60,60 58,68"/>
+            </g>
+            <circle cx="60" cy="60" r="9" fill="#0d261c" stroke="url(#crestGold)" stroke-width="2"/>
+            <circle cx="60" cy="60" r="3" fill="#f7d996"/>
           </svg>
         </div>
-        <p class="brand-eyebrow">UNCLE GARY'S WORLD TOUR SOLITAIRE</p>
-        <h1 class="home-title">Find your own summit.</h1>
-        <p class="home-subtitle">Four compass trails. Seven Wonders. Play at your own pace · No real-money purchases</p>
+        <p class="title-eyebrow">Seven Wonders · Collector's Edition</p>
+        <h1 class="title-logo">
+          <span class="title-logo-small">Uncle Gary's</span>
+          <span class="title-logo-main">World Tour</span>
+          <span class="title-logo-sub">Solitaire</span>
+        </h1>
+        <div class="title-rule" aria-hidden="true"><span></span><i>✦</i><span></span></div>
       </header>
 
-      <section class="profiles-section" aria-labelledby="profiles-heading">
-        <div class="section-row">
-          <h2 id="profiles-heading" class="section-label">Choose Your Explorer Profile</h2>
-          <span id="dev-home-badge" class="dev-pill hidden">DEV SANDBOX</span>
+      <nav class="title-menu" aria-label="Main Menu">
+        <div class="title-continue-wrap">
+          <button id="btn-play-summit" class="btn title-btn title-btn-gold" type="button">
+            <span id="btn-play-label">Continue</span>
+          </button>
+          <div id="continue-pill" class="continue-pill hidden" aria-live="polite"></div>
         </div>
-        <div id="profile-grid" class="profile-grid" role="list"></div>
-      </section>
-
-      <section class="home-actions" aria-label="Main Menu">
-        <button id="btn-play-summit" class="btn btn-primary btn-lg" type="button">
-          <span class="btn-icon">⛰</span>
-          <span id="btn-play-label">Climb Great Wall of China</span>
-        </button>
-        <label class="level-picker" for="level-select">Board
-          <select id="level-select" aria-label="Choose board"></select>
-        </label>
-        <div class="home-secondary-row">
-          <button id="btn-home-training" class="btn btn-secondary" type="button">Interactive Training</button>
-          <button id="btn-home-collection" class="btn btn-secondary" type="button">Collection &amp; Wonders</button>
-          <button id="btn-home-rules" class="btn btn-ghost" type="button">How to Play</button>
-          <button id="btn-home-settings" class="btn btn-ghost" type="button">Settings</button>
-          <button id="btn-home-dev" class="btn btn-ghost btn-dev" type="button" title="Developer / Testing Mode (Ctrl+Shift+D)">Dev</button>
+        <button id="btn-new-game" class="btn title-btn" type="button">New Game</button>
+        <button id="btn-select-level" class="btn title-btn" type="button">Select Level</button>
+        <button id="btn-saved-games" class="btn title-btn" type="button">Saved Games</button>
+        <button id="btn-title-decks" class="btn title-btn" type="button">Deck Store</button>
+        <div class="title-menu-links">
+          <button id="btn-home-rules" class="title-link-btn" type="button">How to Play</button>
+          <span aria-hidden="true">·</span>
+          <button id="btn-home-collection" class="title-link-btn" type="button">Collection &amp; Wonders</button>
+          <span aria-hidden="true">·</span>
+          <button id="btn-home-training" class="title-link-btn" type="button">Training</button>
         </div>
-      </section>
-
-      <footer class="home-footer">
-        <span>100% Free &amp; Offline · Desktop, iPad Touch &amp; Gamepad Ready</span>
-        <button id="btn-master-reset" class="btn-master-reset" type="button" title="Clear all saved progress and start over">⟲ Master Reset</button>
-      </footer>
+      </nav>
     </div>
+
+    <footer class="title-footer">
+      <span>100% Free &amp; Offline · Desktop, iPad Touch &amp; Gamepad Ready</span>
+    </footer>
   </main>
 
   <!-- GAMEPLAY SCREEN -->
@@ -480,6 +509,82 @@
       <div class="modal-footer">
         <button id="btn-master-reset-yes" class="btn btn-danger" type="button">Yes, Reset Everything</button>
         <button class="btn btn-secondary btn-close-modal" data-close="modal-master-reset" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW GAME MODAL -->
+  <div id="modal-new-game" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="new-game-title">
+    <div class="modal-card modal-narrow title-modal">
+      <div class="modal-header">
+        <h2 id="new-game-title" class="modal-title">New Game</h2>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-new-game" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-copy">Start a brand-new save file from the beginning. Your other saved games stay safe.</p>
+      <label class="title-field-label" for="new-game-name">Save file name</label>
+      <input id="new-game-name" class="text-input" type="text" maxlength="20" placeholder="Explorer" autocomplete="off" />
+      <div class="modal-footer title-modal-footer">
+        <button id="btn-new-game-start" class="btn btn-primary" type="button">Start Fresh File</button>
+        <button id="btn-new-game-quick" class="btn btn-secondary" type="button">Quick Start</button>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-new-game" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SELECT LEVEL MODAL -->
+  <div id="modal-levels" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-wide title-modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="levels-title" class="modal-title">Select Level</h2>
+          <p class="modal-subtitle">World Tour boards for <strong id="levels-save-name">Uncle Gary</strong></p>
+        </div>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-levels" type="button" aria-label="Close">✕</button>
+      </div>
+      <label class="level-picker title-level-picker" for="level-select">Board
+        <select id="level-select" aria-label="Choose board"></select>
+      </label>
+      <div id="level-grid" class="level-grid" role="list"></div>
+      <div class="modal-footer">
+        <button id="btn-level-play" class="btn btn-primary" type="button">Play Selected Board</button>
+        <button class="btn btn-secondary btn-close-modal" data-close="modal-levels" type="button">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED GAMES MODAL -->
+  <div id="modal-saves" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="saves-title">
+    <div class="modal-card modal-wide title-modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="saves-title" class="modal-title">Saved Games</h2>
+          <p class="modal-subtitle">Load a save file, or delete an old one to replay fresh.</p>
+        </div>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-saves" type="button" aria-label="Close">✕</button>
+      </div>
+      <section class="profiles-section" aria-labelledby="profiles-heading">
+        <h3 id="profiles-heading" class="section-label">Explorer Save Files</h3>
+        <div id="profile-grid" class="profile-grid save-list" role="list"></div>
+      </section>
+      <div class="modal-footer saves-footer">
+        <button id="btn-saves-new" class="btn btn-primary" type="button">＋ New Game</button>
+        <button class="btn btn-secondary btn-close-modal" data-close="modal-saves" type="button">Back</button>
+        <button id="btn-master-reset" class="btn-master-reset" type="button" title="Clear all saved progress and start over">⟲ Master Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE SAVE CONFIRM -->
+  <div id="modal-delete-save" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-save-title">
+    <div class="modal-card modal-narrow title-modal">
+      <div class="modal-header">
+        <h2 id="delete-save-title" class="modal-title">Delete Old Game</h2>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-delete-save" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-copy" id="delete-save-copy">Delete this save file? This cannot be undone.</p>
+      <div class="modal-footer">
+        <button id="btn-delete-save-yes" class="btn btn-danger" type="button">Delete Old Game</button>
+        <button class="btn btn-secondary btn-close-modal" data-close="modal-delete-save" type="button">Cancel</button>
       </div>
     </div>
   </div>

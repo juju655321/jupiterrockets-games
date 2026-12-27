@@ -141,11 +141,12 @@
       var raw = ls.getItem(STORAGE_KEY);
       if (!raw) return createDefaultStore();
       var parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.profiles) || parsed.profiles.length !== 5) {
+      // Save files can be added (New Game) or removed (Delete), so any count >= 1 is valid.
+      if (!parsed || !Array.isArray(parsed.profiles) || parsed.profiles.length < 1) {
         return createDefaultStore();
       }
       // Ensure every profile has all required fields
-      for (var i = 0; i < 5; i++) {
+      for (var i = 0; i < parsed.profiles.length; i++) {
         var def = createDefaultProfile(i);
         var p = parsed.profiles[i] || {};
         parsed.profiles[i] = Object.assign({}, def, p, {
@@ -154,6 +155,11 @@
         });
         ensureWonderFactsState(parsed.profiles[i]);
       }
+      // Drop malformed entries and make sure the active save file still exists.
+      parsed.profiles = parsed.profiles.filter(function (p) { return p && typeof p === 'object'; });
+      if (!parsed.profiles.length) return createDefaultStore();
+      var activeFound = parsed.profiles.some(function (p) { return p.id === parsed.activeProfileId; });
+      if (!activeFound) parsed.activeProfileId = parsed.profiles[0].id;
       return parsed;
     } catch (e) {
       return createDefaultStore();
@@ -318,6 +324,71 @@
     return sandbox;
   }
 
+
+  /* ===================== SAVE FILES (New Game / Saved Games / Delete) ===================== */
+  function hasSaveProgress(p) {
+    if (!p) return false;
+    if (p.started) return true;
+    return (p.roundsPlayed || 0) > 0 || (p.wins || 0) > 0 || (p.points || 0) > 0 ||
+      (p.tourStage || 0) > 0 || (p.bestScore || 0) > 0;
+  }
+
+  function uniqueSaveId(store) {
+    var n = 1;
+    var ids = store.profiles.map(function (p) { return p.id; });
+    while (ids.indexOf('save-' + n) !== -1) n++;
+    return 'save-' + n;
+  }
+
+  function nextSaveNumber(store) {
+    return store.profiles.length + 1;
+  }
+
+  /** Create a brand-new fresh save file, make it active, and keep every other save untouched. */
+  function createNewSave(store, name) {
+    var prof = createDefaultProfile(store.profiles.length);
+    prof.id = uniqueSaveId(store);
+    var clean = typeof name === 'string' ? name.trim().slice(0, 20) : '';
+    prof.name = clean || ('Explorer ' + nextSaveNumber(store));
+    prof.emblem = DEFAULT_EMBLEMS[store.profiles.length % DEFAULT_EMBLEMS.length] || '★';
+    prof.started = true;
+    prof.createdAt = Date.now();
+    prof.lastPlayed = Date.now();
+    store.profiles.push(prof);
+    store.activeProfileId = prof.id;
+    return prof;
+  }
+
+  function markSavePlayed(prof) {
+    if (!prof) return;
+    prof.started = true;
+    prof.lastPlayed = Date.now();
+  }
+
+  /** Remove a save file. If it was active, switch to the most recently played remaining
+      save; if none remain, start a clean fresh state. */
+  function deleteSave(store, id) {
+    var idx = -1;
+    for (var i = 0; i < store.profiles.length; i++) if (store.profiles[i].id === id) idx = i;
+    if (idx === -1) return { ok: false, reason: 'Save file not found.' };
+    var wasActive = store.activeProfileId === id;
+    store.profiles.splice(idx, 1);
+    var freshCreated = false;
+    if (!store.profiles.length) {
+      var fresh = createDefaultProfile(0);
+      store.profiles.push(fresh);
+      store.activeProfileId = fresh.id;
+      freshCreated = true;
+    } else if (wasActive || !store.profiles.some(function (p) { return p.id === store.activeProfileId; })) {
+      var best = store.profiles[0];
+      store.profiles.forEach(function (p) {
+        if ((p.lastPlayed || 0) > (best.lastPlayed || 0)) best = p;
+      });
+      store.activeProfileId = best.id;
+    }
+    return { ok: true, wasActive: wasActive, freshCreated: freshCreated, activeProfileId: store.activeProfileId };
+  }
+
   var api = {
     STORAGE_KEY: STORAGE_KEY,
     COMPASS_PRICE: COMPASS_PRICE,
@@ -338,6 +409,10 @@
     createDevSandboxProfile: createDevSandboxProfile,
     ensureWonderFactsState: ensureWonderFactsState,
     pickNextWonderFact: pickNextWonderFact,
+    hasSaveProgress: hasSaveProgress,
+    createNewSave: createNewSave,
+    deleteSave: deleteSave,
+    markSavePlayed: markSavePlayed,
     WONDER_FACT_COUNT: WONDER_FACT_COUNT
   };
 
