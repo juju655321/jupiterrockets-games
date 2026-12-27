@@ -177,14 +177,168 @@
     throw new Error('Failed to generate guaranteed solvable deal');
   }
 
+
+  /* ---------- Sculpted 2D boards ---------- */
+  function cloneSlot(slot) {
+    return {
+      sid: slot.sid,
+      x: slot.x,
+      y: slot.y,
+      angle: slot.angle,
+      layer: slot.layer,
+      token: !!slot.token,
+      coveredBy: slot.coveredBy.slice(),
+      removed: !!slot.removed,
+      card: slot.card ? cloneCard(slot.card) : null
+    };
+  }
+  function cloneBoard(board) {
+    return board ? board.map(cloneSlot) : null;
+  }
+  function isSlotOpen(state, idx) {
+    var slot = state.board && state.board[idx];
+    if (!slot || slot.removed) return false;
+    for (var i = 0; i < slot.coveredBy.length; i++) {
+      var cover = state.board[slot.coveredBy[i]];
+      if (cover && !cover.removed) return false;
+    }
+    return true;
+  }
+  function syncBoardColumns(state) {
+    if (!state.board) return;
+    state.columns = state.board.map(function (slot) {
+      if (slot.removed) return [];
+      if (slot.token) return [{ id: 'token-' + slot.sid, token: true, rank: -1, suit: 'token', faceUp: true }];
+      return [slot.card];
+    });
+  }
+  function refreshBoardFaces(state) {
+    if (!state.board) return;
+    state.board.forEach(function (slot, idx) {
+      if (slot.removed || slot.token || !slot.card) return;
+      slot.card.faceUp = isSlotOpen(state, idx);
+    });
+    syncBoardColumns(state);
+  }
+  function collectOpenTokens(state) {
+    var collected = [];
+    if (!state.board) return collected;
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (var i = 0; i < state.board.length; i++) {
+        var slot = state.board[i];
+        if (!slot.token || slot.removed) continue;
+        if (!isSlotOpen(state, i)) continue;
+        slot.removed = true;
+        state.compasses += 1;
+        state.score += 50;
+        state.tokensCollected = (state.tokensCollected || 0) + 1;
+        collected.push({ sid: slot.sid, index: i });
+        changed = true;
+      }
+    }
+    if (collected.length) refreshBoardFaces(state);
+    else syncBoardColumns(state);
+    return collected;
+  }
+
+  function createSculptedDeal(level, rng) {
+    var rand = rng || Math.random;
+    var spec = level.cards;
+    var coveredBy = level.coveredBy;
+    var playIdx = [];
+    spec.forEach(function (c, i) { if (!c.token) playIdx.push(i); });
+    var playCount = playIdx.length;
+    if (playCount > 48) throw new Error('Sculpted board has too many cards');
+
+    for (var attempt = 0; attempt < 500; attempt++) {
+      var pool = shuffle(createStandardDeck(), rand);
+      var anchors = {};
+      var heads = {};
+      for (var a = 0; a < TRAIL_KEYS.length; a++) {
+        var anchor = pool.pop();
+        anchor.faceUp = true;
+        anchors[TRAIL_KEYS[a]] = anchor;
+        heads[TRAIL_KEYS[a]] = anchor.rank;
+      }
+      var removed = spec.map(function () { return false; });
+      function openNow(i) {
+        if (removed[i]) return false;
+        for (var k = 0; k < coveredBy[i].length; k++) if (!removed[coveredBy[i][k]]) return false;
+        return true;
+      }
+      function sweepTokens() {
+        var ch = true;
+        while (ch) {
+          ch = false;
+          for (var i = 0; i < spec.length; i++) {
+            if (spec[i].token && !removed[i] && openNow(i)) { removed[i] = true; ch = true; }
+          }
+        }
+      }
+      var order = [];
+      var trailsUsed = [];
+      var ok = true;
+      sweepTokens();
+      for (var step = 0; step < playCount; step++) {
+        var candidates = [];
+        for (var i = 0; i < spec.length; i++) {
+          if (spec[i].token || removed[i] || !openNow(i)) continue;
+          for (var t = 0; t < TRAIL_KEYS.length; t++) {
+            for (var p = 0; p < pool.length; p++) {
+              if (isLegalRankMatch(pool[p].rank, heads[TRAIL_KEYS[t]])) {
+                candidates.push({ slot: i, idx: p, trail: TRAIL_KEYS[t] });
+              }
+            }
+          }
+        }
+        if (!candidates.length) { ok = false; break; }
+        var pick = candidates[Math.floor(rand() * candidates.length)];
+        var chosen = pool.splice(pick.idx, 1)[0];
+        order.push({ slot: pick.slot, card: chosen, trail: pick.trail });
+        heads[pick.trail] = chosen.rank;
+        removed[pick.slot] = true;
+        sweepTokens();
+      }
+      if (!ok) continue;
+      var board = spec.map(function (c, i) {
+        return {
+          sid: i, x: c.x, y: c.y, angle: c.angle, layer: c.layer,
+          token: !!c.token, coveredBy: coveredBy[i].slice(), removed: false, card: null
+        };
+      });
+      order.forEach(function (o) {
+        var copy = cloneCard(o.card);
+        copy.faceUp = false;
+        board[o.slot].card = copy;
+      });
+      var stock = pool.map(function (c) { var copy = cloneCard(c); copy.faceUp = false; return copy; });
+      return {
+        anchors: {
+          north: cloneCard(anchors.north),
+          east: cloneCard(anchors.east),
+          south: cloneCard(anchors.south),
+          west: cloneCard(anchors.west)
+        },
+        board: board,
+        stock: stock,
+        columns: [],
+        solutionMoves: order.map(function (o) { return { colIdx: o.slot, trailKey: o.trail, cardId: o.card.id }; }),
+        layoutCounts: [6, 6, 6, 6, 6, 6]
+      };
+    }
+    throw new Error('Failed to generate sculpted deal');
+  }
+
   function createGameState(opts) {
     var options = opts || {};
-    var deal = options.deal || createGuaranteedDeal(options.rng, options.layoutCounts);
+    var deal = options.deal || (options.sculpted ? createSculptedDeal(options.sculpted, options.rng) : createGuaranteedDeal(options.rng, options.layoutCounts));
     function anchorFor(key) {
       if (deal.anchors && deal.anchors[key]) return deal.anchors[key];
       return deal[key + 'Anchor'];
     }
-    return {
+    var state = {
       wonderId: options.wonderId || 'great-wall',
       isTraining: !!options.isTraining,
       trails: {
@@ -194,9 +348,15 @@
         west: [cloneCard(anchorFor('west'))]
       },
       selectedTrail: 'west',
-      columns: deal.columns.map(function (col) {
+      columns: (deal.columns || []).map(function (col) {
         return col.map(cloneCard);
       }),
+      board: deal.board ? cloneBoard(deal.board) : null,
+      sculptedLevel: options.sculptedLevel || 0,
+      sculptedName: options.sculptedName || '',
+      bigBoard: !!options.bigBoard,
+      tokensCollected: 0,
+      bigBoardBonus: 0,
       stock: deal.stock.map(cloneCard),
       drawnCard: null,
       score: 0,
@@ -219,6 +379,11 @@
       streakBonus: typeof options.streakBonus === 'number' ? options.streakBonus : 0,
       payoutMultiplier: typeof options.payoutMultiplier === 'number' ? options.payoutMultiplier : 1
     };
+    if (state.board) {
+      refreshBoardFaces(state);
+      collectOpenTokens(state);
+    }
+    return state;
   }
 
   function takeSnapshot(state) {
@@ -231,6 +396,9 @@
       },
       selectedTrail: state.selectedTrail,
       columns: state.columns.map(function (col) { return col.map(cloneCard); }),
+      board: cloneBoard(state.board),
+      tokensCollected: state.tokensCollected || 0,
+      bigBoardBonus: state.bigBoardBonus || 0,
       stock: state.stock.map(cloneCard),
       drawnCard: state.drawnCard ? cloneCard(state.drawnCard) : null,
       score: state.score,
@@ -249,6 +417,11 @@
   }
 
   function getExposedCard(state, colIdx) {
+    if (state.board) {
+      var slot = state.board[colIdx];
+      if (!slot || slot.removed || slot.token || !isSlotOpen(state, colIdx)) return null;
+      return slot.card;
+    }
     var col = state.columns[colIdx];
     if (!col || col.length === 0) return null;
     return col[col.length - 1];
@@ -376,18 +549,36 @@
     state.score += pointsEarned;
     state.cardsCleared += 1;
 
-    var removed = state.columns[colIdx].pop();
-    removed.faceUp = true;
-    state.trails[targetTrail].push(removed);
-    state.selectedTrail = targetTrail;
-
+    var removed;
     var uncovered = null;
-    if (state.columns[colIdx].length > 0) {
-      uncovered = state.columns[colIdx][state.columns[colIdx].length - 1];
-      uncovered.faceUp = true;
+    var tokensCollected = [];
+    if (state.board) {
+      var slot = state.board[colIdx];
+      removed = slot.card;
+      slot.card = null;
+      slot.removed = true;
+      removed.faceUp = true;
+      state.trails[targetTrail].push(removed);
+      state.selectedTrail = targetTrail;
+      refreshBoardFaces(state);
+      tokensCollected = collectOpenTokens(state);
+    } else {
+      removed = state.columns[colIdx].pop();
+      removed.faceUp = true;
+      state.trails[targetTrail].push(removed);
+      state.selectedTrail = targetTrail;
+      if (state.columns[colIdx].length > 0) {
+        uncovered = state.columns[colIdx][state.columns[colIdx].length - 1];
+        uncovered.faceUp = true;
+      }
     }
 
     var newStatus = checkEndStatus(state);
+    if (newStatus === 'won' && state.bigBoard && !state.bigBoardBonus) {
+      state.bigBoardBonus = 150;
+      state.score += 150;
+      state.winPayout = Math.round(calculateWinPayout(state.score, state.stock.length) * (state.payoutMultiplier || 1));
+    }
 
     return {
       ok: true,
@@ -398,6 +589,8 @@
       pointsEarned: pointsEarned,
       streak: state.streak,
       uncovered: uncovered,
+      tokensCollected: tokensCollected,
+      bigBoardBonus: state.bigBoardBonus || 0,
       status: newStatus,
       winPayout: state.winPayout
     };
@@ -407,13 +600,27 @@
     if (state.status !== 'playing') {
       return { ok: false, reason: 'Round is already over.' };
     }
+    // A drawn card waiting above the trails can be passed: it is discarded and the
+    // next Stock card flips up. With no Stock left, passing discards it and the
+    // round ends if nothing else can move.
+    var passed = null;
     if (state.drawnCard) {
-      return { ok: false, reason: 'place-drawn-first' };
-    }
-    if (state.stock.length === 0) {
+      if (state.stock.length === 0) {
+        state.undoStack.push(takeSnapshot(state));
+        passed = state.drawnCard;
+        state.drawnCard = null;
+        state.compassArmed = false;
+        state.passedCount = (state.passedCount || 0) + 1;
+        return { ok: true, passed: passed, card: null, stockLeft: 0, status: checkEndStatus(state) };
+      }
+      passed = state.drawnCard;
+      state.undoStack.push(takeSnapshot(state));
+      state.drawnCard = null;
+      state.passedCount = (state.passedCount || 0) + 1;
+    } else if (state.stock.length === 0) {
       return { ok: false, reason: 'Stock pile is empty.' };
     }
-    state.undoStack.push(takeSnapshot(state));
+    if (!passed) state.undoStack.push(takeSnapshot(state));
 
     var drawn = state.stock.pop();
     drawn.faceUp = true;
@@ -424,6 +631,7 @@
     return {
       ok: true,
       card: drawn,
+      passed: passed,
       stockLeft: state.stock.length,
       status: newStatus
     };
@@ -549,6 +757,32 @@
     if (!(state.reshufflesLeft > 0)) return { ok: false, reason: 'No reshuffles left this round.' };
     if (getCardsLeft(state) === 0) return { ok: false, reason: 'No cards left to reshuffle.' };
 
+    if (state.board) {
+      var bpool = [];
+      state.board.forEach(function (slot) {
+        if (!slot.removed && !slot.token && slot.card) bpool.push(cloneCard(slot.card));
+      });
+      if (!bpool.length) return { ok: false, reason: 'No cards left to reshuffle.' };
+      state.undoStack.push(takeSnapshot(state));
+      if (state.drawnCard) {
+        var foldedB = cloneCard(state.drawnCard);
+        foldedB.faceUp = false;
+        state.stock.push(foldedB);
+        state.drawnCard = null;
+      }
+      var shuffledB = shuffle(bpool, rng);
+      var bi = 0;
+      state.board.forEach(function (slot) {
+        if (!slot.removed && !slot.token) slot.card = shuffledB[bi++];
+      });
+      state.reshufflesLeft -= 1;
+      state.streak = 0;
+      state.compassArmed = false;
+      refreshBoardFaces(state);
+      collectOpenTokens(state);
+      checkEndStatus(state);
+      return { ok: true, reshufflesLeft: state.reshufflesLeft };
+    }
     var counts = state.columns.map(function (col) { return col.length; });
     if (nextLayout && nextLayout.counts) {
       var Layouts = (typeof module !== 'undefined' && module.exports)
@@ -609,6 +843,9 @@
     state.trails = snap.trails;
     state.selectedTrail = snap.selectedTrail;
     state.columns = snap.columns;
+    state.board = cloneBoard(snap.board);
+    state.tokensCollected = snap.tokensCollected || 0;
+    state.bigBoardBonus = snap.bigBoardBonus || 0;
     state.stock = snap.stock;
     state.drawnCard = snap.drawnCard ? cloneCard(snap.drawnCard) : null;
     state.score = snap.score;
@@ -771,6 +1008,9 @@
     createGuaranteedDeal: createGuaranteedDeal,
     generateSolvableDeal: createGuaranteedDeal,
     createGameState: createGameState,
+    createSculptedDeal: createSculptedDeal,
+    isSlotOpen: isSlotOpen,
+    collectOpenTokens: collectOpenTokens,
     getExposedCard: getExposedCard,
     getTrailTop: getTrailTop,
     getCardsLeft: getCardsLeft,

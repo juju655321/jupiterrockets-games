@@ -214,6 +214,7 @@
     var activeProf = getCurrentProfile();
     var wonder = Wonders.getWonderById(activeProf.selectedWonder);
     $('btn-play-label').textContent = 'Climb ' + wonder.name;
+    fillLevelSelects();
     $('dev-home-badge').classList.toggle('hidden', !devModeActive);
     $('btn-home-dev').classList.toggle('dev-on', devModeActive);
     $('btn-game-dev').classList.toggle('dev-on', devModeActive);
@@ -310,20 +311,45 @@
       lastLayoutId = 'classic';
     } else {
       trainingCtrl = null;
-      var layout = Layouts.pickLayout(lastLayoutId);
-      lastLayoutId = layout.id;
-      gameState = Rules.createGameState({
-        initialCompasses: prof.compasses + fx.bonusCompasses,
-        initialUndos: fx.undos,
-        initialReshuffles: fx.reshuffles,
-        suitBonus: fx.suitBonus,
-        streakBonus: fx.streakBonus,
-        payoutMultiplier: fx.payoutMultiplier,
-        layoutId: layout.id,
-        layoutCounts: layout.counts,
-        wonderId: wonderId,
-        isTraining: false
-      });
+      var stage = typeof options.tourStage === 'number' ? options.tourStage : (prof.tourStage || 0);
+      stage = Math.max(0, Math.min(20, stage | 0));
+      prof.tourStage = stage;
+      if (stage === 0) {
+        var layout = Layouts.getLayout('classic');
+        lastLayoutId = layout.id;
+        gameState = Rules.createGameState({
+          initialCompasses: prof.compasses + fx.bonusCompasses,
+          initialUndos: fx.undos,
+          initialReshuffles: fx.reshuffles,
+          suitBonus: fx.suitBonus,
+          streakBonus: fx.streakBonus,
+          payoutMultiplier: fx.payoutMultiplier,
+          layoutId: layout.id,
+          layoutCounts: layout.counts,
+          wonderId: wonderId,
+          isTraining: false
+        });
+      } else {
+        var sculpted = Layouts.getSculptedLevel(stage);
+        wonderId = sculpted.wonder || wonderId;
+        prof.selectedWonder = wonderId;
+        gameState = Rules.createGameState({
+          initialCompasses: prof.compasses + fx.bonusCompasses,
+          initialUndos: fx.undos,
+          initialReshuffles: fx.reshuffles,
+          suitBonus: fx.suitBonus,
+          streakBonus: fx.streakBonus,
+          payoutMultiplier: fx.payoutMultiplier,
+          layoutId: sculpted.id,
+          sculpted: sculpted,
+          sculptedLevel: sculpted.level,
+          sculptedName: sculpted.name,
+          bigBoard: sculpted.level >= 11,
+          wonderId: wonderId,
+          isTraining: false
+        });
+      }
+      persistStore();
     }
 
     dealAnimPending = false;
@@ -337,8 +363,8 @@
     if (trainingCtrl) {
       hideToast();
     } else {
-      var shown = Layouts.getLayout(gameState.layoutId);
-      setStatus('Layout: ' + shown.name);
+      var shownName = gameState.board ? ('Sculpted ' + gameState.sculptedLevel + ' · ' + gameState.sculptedName) : Layouts.getLayout(gameState.layoutId).name;
+      setStatus('Layout: ' + shownName);
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { hideToast(); toastTimer = null; }, 700);
     }
@@ -547,6 +573,20 @@
 
   /* ---------- Collect deal targets (tableau row-major, then compass trails) ---------- */
   function collectDealTargets(includeTrails) {
+    var sculptedCards = document.querySelectorAll('#tableau.sculpted-board > .card-el');
+    if (sculptedCards.length) {
+      var stargets = [];
+      sculptedCards.forEach(function (el) {
+        stargets.push({ el: el, flip: el.classList.contains('exposed') && !el.classList.contains('compass-token'), back: !el.classList.contains('exposed') });
+      });
+      if (includeTrails) {
+        ['north', 'east', 'south', 'west'].forEach(function (tk) {
+          var wrap = $('trail-' + tk + '-card');
+          if (wrap && wrap.firstElementChild) stargets.push({ el: wrap, flip: true, back: false });
+        });
+      }
+      return stargets;
+    }
     var cols = [];
     document.querySelectorAll('#tableau .tableau-col').forEach(function (col) {
       cols.push([].slice.call(col.querySelectorAll('.card-el')));
@@ -745,12 +785,12 @@
     var n = Math.max(0, gameState.compasses || 0);
     var upgrades = (prof && prof.upgrades) || {};
     var pouch = Math.max(0, Math.min(2, upgrades.compassPouch || 0));
-    var mini = $('compass-mini-badge');
+    var mini = $('dock-compass-count');
     if (mini) {
       mini.textContent = String(n);
       mini.classList.toggle('is-empty', n === 0);
     }
-    var pips = $('compass-mini-pips');
+    var pips = $('dock-compass-pips');
     if (pips) {
       var want = pouch;
       if (pips.childNodes.length !== want) {
@@ -771,23 +811,42 @@
   function spinCompassPowerUp() {
     compassSpinAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
     compassSpinAnims = [];
-    var miniBadge = $('compass-mini-badge');
-    if (miniBadge) {
-      miniBadge.classList.remove('bump');
-      void miniBadge.offsetWidth;
-      miniBadge.classList.add('bump');
+    var dockCount = $('dock-compass-count');
+    if (dockCount) {
+      dockCount.classList.remove('bump');
+      void dockCount.offsetWidth;
+      dockCount.classList.add('bump');
     }
     if (motionReduced() || !Element.prototype.animate) return;
     var ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
     var dirDeg = { north: 0, east: 90, south: 180, west: 270 };
-    var miniSvg = document.querySelector('#btn-compass .mini-compass');
-    // Mini compass (brass rose + needle together): two full turns with a tiny lift.
-    if (miniSvg) {
-      compassSpinAnims.push(miniSvg.animate([
-        { transform: 'rotate(0deg) scale(1)' },
-        { transform: 'rotate(360deg) scale(1.25)', offset: 0.5 },
-        { transform: 'rotate(720deg) scale(1)' }
+    var base = gameState ? (dirDeg[gameState.selectedTrail] || 0) : 0;
+    var needle = document.querySelector('#btn-compass .dock-compass-needle');
+    var face = document.querySelector('#btn-compass .dock-compass-face');
+    if (needle) needle.classList.add('compass-spin-lock');
+    // Needle: two full turns, landing exactly on the active direction.
+    if (needle) {
+      compassSpinAnims.push(needle.animate([
+        { transform: 'rotate(' + base + 'deg)' },
+        { transform: 'rotate(' + (base + 360) + 'deg)', offset: 0.48 },
+        { transform: 'rotate(' + (base + 720) + 'deg)' }
       ], { duration: 900, easing: ease }));
+    }
+    // Brass rose: one full turn with a tiny lift, landing upright.
+    if (face) {
+      compassSpinAnims.push(face.animate([
+        { transform: 'rotate(0deg) scale(1)' },
+        { transform: 'rotate(180deg) scale(1.08)', offset: 0.45 },
+        { transform: 'rotate(360deg) scale(1)' }
+      ], { duration: 900, easing: ease }));
+    }
+    if (needle) {
+      var spinToken = compassSpinAnims[0];
+      if (spinToken) spinToken.finished.then(function () {
+        requestAnimationFrame(function () {
+          if (compassSpinAnims[0] === spinToken) needle.classList.remove('compass-spin-lock');
+        });
+      }).catch(function () {});
     }
   }
 
@@ -904,6 +963,84 @@
   }
 
   /* ===================== GAME RENDERING ===================== */
+
+  function tokenSVG() {
+    return '<svg class="token-face" viewBox="0 0 100 140" aria-hidden="true">' +
+      '<defs><radialGradient id="tokg" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#fff6c8"/><stop offset="55%" stop-color="#f0c14b"/><stop offset="100%" stop-color="#b8860b"/></radialGradient></defs>' +
+      '<rect x="3" y="3" width="94" height="134" rx="10" fill="url(#tokg)" stroke="#8a5a10" stroke-width="3"/>' +
+      '<circle cx="50" cy="68" r="28" fill="#fff8dc" stroke="#8a5a10" stroke-width="2.5"/>' +
+      '<polygon points="50,44 56,68 50,92 44,68" fill="#c0392b"/>' +
+      '<polygon points="26,68 50,62 74,68 50,74" fill="#1f4e79"/>' +
+      '<circle cx="50" cy="68" r="4" fill="#fff"/>' +
+      '<text x="50" y="122" text-anchor="middle" font-size="11" font-family="Georgia, serif" fill="#6b4308">COMPASS</text>' +
+      '</svg>';
+  }
+
+  function renderSculptedBoard(tableau, deckId) {
+    tableau.classList.add('sculpted-board');
+    tableau.setAttribute('aria-label', 'Sculpted board ' + gameState.sculptedLevel + ' ' + gameState.sculptedName);
+    var order = gameState.board.map(function (_, i) { return i; }).sort(function (a, b) {
+      return (gameState.board[a].layer - gameState.board[b].layer) || (a - b);
+    });
+    order.forEach(function (idx) {
+      var slot = gameState.board[idx];
+      if (slot.removed) return;
+      var open = Rules.isSlotOpen(gameState, idx);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card-el sculpted-card' + (open ? ' exposed' : '') + (slot.token ? ' compass-token' : '') + (idx === gamepadFocusCol ? ' gamepad-focus' : '');
+      btn.style.left = slot.x + '%';
+      btn.style.top = (slot.token && !open ? (slot.y + 3.2) : slot.y) + '%';
+      btn.style.zIndex = String(10 + slot.layer * 10 + (idx % 9));
+      btn.style.transform = 'translate(-50%, -50%) rotate(' + slot.angle + 'deg)';
+      btn.dataset.col = String(idx);
+      btn.dataset.slot = String(idx);
+      if (slot.token) {
+        btn.innerHTML = tokenSVG();
+        btn.setAttribute('aria-label', open ? 'Golden Compass Token, unlocked' : 'Buried Golden Compass Token');
+        btn.disabled = true;
+        if (!open) btn.classList.add('token-buried');
+      } else if (slot.card && slot.card.faceUp) {
+        btn.innerHTML = Decks.renderCardFaceSVG(slot.card, deckId);
+        btn.setAttribute('aria-label', Rules.formatCard(slot.card) + (open ? ', open' : ', covered'));
+      } else {
+        btn.innerHTML = Decks.renderCardBackSVG(deckId);
+        btn.setAttribute('aria-label', 'Face-down covered card');
+        btn.disabled = true;
+      }
+      if (open && !slot.token && slot.card) {
+        if (Rules.canPlayCardOnTrail(gameState, idx, gameState.selectedTrail)) btn.classList.add('playable-hint');
+        if (activeHint && activeHint.type === 'play' && activeHint.colIdx === idx) btn.classList.add('hint-glow');
+        bindCardPointerEvents(btn, idx, slot.card);
+      } else if (!slot.token) {
+        btn.disabled = true;
+      }
+      tableau.appendChild(btn);
+    });
+  }
+
+  function fillLevelSelects() {
+    var prof = getCurrentProfile();
+    var stage = prof.tourStage || 0;
+    ['level-select', 'menu-level-select'].forEach(function (id) {
+      var sel = $(id);
+      if (!sel) return;
+      if (!sel.options.length) {
+        var classic = document.createElement('option');
+        classic.value = '0';
+        classic.textContent = 'Classic Columns';
+        sel.appendChild(classic);
+        Layouts.getSculptedLevels().forEach(function (lv) {
+          var opt = document.createElement('option');
+          opt.value = String(lv.level);
+          opt.textContent = 'Sculpted ' + lv.level + ' · ' + lv.name + (lv.tokens ? ' · tokens' : '');
+          sel.appendChild(opt);
+        });
+      }
+      sel.value = String(stage);
+    });
+  }
+
   function renderGame() {
     if (!gameState) return;
     // Any external re-render (play, draw, undo, wonder switch, training...) mid-animation
@@ -928,10 +1065,14 @@
     $('hud-compass-progress').textContent = prof.compassProgress + '/30';
     $('btn-game-dev').classList.toggle('dev-on', devModeActive);
 
-    // Tableau: 6 columns x 6, vertically fanned
+    // Tableau: classic columns, or a sculpted 2D board
     var tableau = $('tableau');
     tableau.innerHTML = '';
     var step = trainingCtrl && trainingCtrl.isActive() ? trainingCtrl.getCurrentStep() : null;
+    if (gameState.board) {
+      renderSculptedBoard(tableau, deckId);
+    } else {
+    tableau.classList.remove('sculpted-board');
 
     for (var colIdx = 0; colIdx < gameState.columns.length; colIdx++) {
       var colCards = gameState.columns[colIdx];
@@ -988,6 +1129,7 @@
 
       tableau.appendChild(colEl);
     }
+    }
 
     // Stock Pile
     var stockVisual = $('stock-card-visual');
@@ -1019,6 +1161,16 @@
 
     renderDrawnCard(deckId, step);
 
+    // Compass Wild dial needle points at the active trail
+    var dockCompass = $('btn-compass');
+    if (dockCompass) {
+      var needleDeg = { north: 0, east: 90, south: 180, west: 270 };
+      var needle = dockCompass.querySelector('.dock-compass-needle');
+      if (needle) needle.style.transform = 'rotate(' + (needleDeg[gameState.selectedTrail] || 0) + 'deg)';
+      dockCompass.setAttribute('data-dir', gameState.selectedTrail);
+      dockCompass.classList.toggle('has-wild', gameState.compasses > 0);
+    }
+
     // Action Buttons
     $('compass-count').textContent = String(gameState.compasses);
     updateCompassBadges(prof);
@@ -1042,7 +1194,7 @@
     renderTrainingUI();
     fitTableauFans();
     var layoutLabel = $('menu-layout-name');
-    if (layoutLabel) layoutLabel.textContent = 'Layout: ' + Layouts.getLayout(gameState.layoutId || 'classic').name;
+    if (layoutLabel) layoutLabel.textContent = 'Layout: ' + (gameState.board ? ('Sculpted ' + gameState.sculptedLevel + ' · ' + gameState.sculptedName) : Layouts.getLayout(gameState.layoutId || 'classic').name);
     var shopLabel = $('menu-shop-label');
     if (shopLabel) shopLabel.textContent = 'Shop · ' + prof.points + ' pts';
   }
@@ -1263,6 +1415,12 @@
     }
 
     spawnScorePopup(trailKey, '+' + res.pointsEarned + (res.sameSuit ? ' Suit!' : '') + (res.streak >= 3 ? ' ×' + res.streak : ''));
+    if (res.tokensCollected && res.tokensCollected.length) {
+      AudioFX.playCompass();
+      spinCompassPowerUp();
+      setStatus('Golden Compass Token collected! +' + res.tokensCollected.length + ' Compass Wild');
+      setStatus('Golden Compass Token unlocked! +' + res.tokensCollected.length + ' Compass Wild and +' + (50 * res.tokensCollected.length) + ' bonus.');
+    }
 
     var trailLabel = trailName(trailKey);
     var msg = 'Played ' + Rules.formatCard(res.card) + ' onto ' + trailLabel + ' (+' + res.pointsEarned + ' pts' + (res.sameSuit ? ', +5 suit match' : '') + ').';
@@ -1287,12 +1445,6 @@
   function handleStockDraw() {
     if (!gameState || gameState.status !== 'playing') return;
     if (drawnFlightBusy) return;
-    if (gameState.drawnCard) {
-      AudioFX.playInvalid();
-      pulseDrawnReminder();
-      setStatus('Place the drawn card onto a trail first.', 'alert');
-      return;
-    }
     var stockRect = $('stock-pile').getBoundingClientRect();
     var res = Rules.drawFromStock(gameState);
     if (!res.ok) {
@@ -1307,7 +1459,17 @@
     }
     activeHint = null;
     AudioFX.playStock();
-    setStatus('Drew ' + Rules.formatCard(res.card) + '. Tap or drag it onto a trail.');
+    if (!res.card) {
+      setStatus('Passed ' + Rules.formatCard(res.passed) + '. Stock is empty.' + (res.status === 'lost' ? '' : ' Keep playing from the board.'));
+      renderGame();
+      if (res.status === 'lost') handleRoundComplete('lost');
+      return;
+    }
+    if (res.passed) {
+      setStatus('Passed ' + Rules.formatCard(res.passed) + ' and drew ' + Rules.formatCard(res.card) + '. Tap or drag it onto a trail, or tap Stock again to pass.');
+    } else {
+      setStatus('Drew ' + Rules.formatCard(res.card) + '. Tap or drag it onto a trail, or tap Stock again to pass.');
+    }
 
     if (trainingCtrl && trainingCtrl.isActive()) {
       trainingCtrl.handleAction('stock', {});
@@ -1638,6 +1800,10 @@
           compassesRemaining: gameState.compasses
         });
       }
+      if (isWin) {
+        var cur = prof.tourStage || 0;
+        if (cur < 20) prof.tourStage = cur + 1;
+      }
       persistStore();
     }
 
@@ -1660,7 +1826,9 @@
     var stockBonus = gameState.stock.length * 5;
     $('result-breakdown').innerHTML =
       '<div class="result-row">Round Score<strong>' + gameState.score + '</strong></div>' +
-      '<div class="result-row">Cards Cleared<strong>' + gameState.cardsCleared + ' / 36</strong></div>' +
+      '<div class="result-row">Cards Cleared<strong>' + gameState.cardsCleared + ' / ' + (gameState.board ? gameState.board.filter(function (sl) { return !sl.token; }).length : 36) + '</strong></div>' +
+      (gameState.tokensCollected ? '<div class="result-row">Golden Compass Tokens<strong>+' + gameState.tokensCollected + ' Compass Wild</strong></div>' : '') +
+      (gameState.bigBoardBonus ? '<div class="result-row">Big Board Clear Bonus<strong>+' + gameState.bigBoardBonus + '</strong></div>' : '') +
       '<div class="result-row">Stock Bonus (' + gameState.stock.length + '×5)<strong>+' + (isWin ? stockBonus : 0) + '</strong></div>' +
       '<div class="result-row">Total Payout<strong>+' + (isWin && !gameState.isTraining ? gameState.winPayout : 0) + ' pts</strong></div>';
 
@@ -1677,9 +1845,9 @@
       unlockBanner.classList.add('hidden');
     }
 
-    $('btn-result-next').textContent = isWin
-      ? ('Climb ' + Wonders.getWonderById(prof.selectedWonder).name)
-      : 'Try Again';
+    var nextStage = prof.tourStage || 0;
+    var nextLabel = nextStage === 0 ? 'Classic Columns' : ('Sculpted ' + nextStage + ' · ' + Layouts.getSculptedLevel(nextStage).name);
+    $('btn-result-next').textContent = isWin ? ('Next: ' + nextLabel) : 'Try Again';
 
     openModal('modal-result');
   }
@@ -2124,13 +2292,13 @@
       } else if (k === 'u') {
         handleUndo();
       } else if (k === 'arrowleft') {
-        gamepadFocusCol = (gamepadFocusCol + 5) % 6;
+        gamepadFocusCol = (gamepadFocusCol + Math.max(1, gameState.columns.length) - 1) % Math.max(1, gameState.columns.length);
         renderGame();
       } else if (k === 'arrowright') {
-        gamepadFocusCol = (gamepadFocusCol + 1) % 6;
+        gamepadFocusCol = (gamepadFocusCol + 1) % Math.max(1, gameState.columns.length);
         renderGame();
       } else if (k === 'enter') {
-        var curBtn = document.querySelector('.tableau-col[data-col="' + gamepadFocusCol + '"] .card-el.exposed');
+        var curBtn = document.querySelector('.card-el.exposed[data-col="' + gamepadFocusCol + '"]');
         attemptPlayCard(gamepadFocusCol, gameState.selectedTrail, curBtn);
       }
     });
@@ -2150,7 +2318,7 @@
         var leftPressed = axisX < -0.5 || (pad.buttons[14] && pad.buttons[14].pressed);
         var rightPressed = axisX > 0.5 || (pad.buttons[15] && pad.buttons[15].pressed);
         if ((leftPressed || rightPressed) && now - lastMoveTime > 190) {
-          gamepadFocusCol = leftPressed ? (gamepadFocusCol + 5) % 6 : (gamepadFocusCol + 1) % 6;
+          gamepadFocusCol = leftPressed ? (gamepadFocusCol + Math.max(1, gameState.columns.length) - 1) % Math.max(1, gameState.columns.length) : (gamepadFocusCol + 1) % Math.max(1, gameState.columns.length);
           lastMoveTime = now;
           renderGame();
         }
@@ -2158,7 +2326,7 @@
           return pad.buttons[idx] && pad.buttons[idx].pressed && !prevButtons[idx];
         }
         if (justPressed(0)) {
-          var btn = document.querySelector('.tableau-col[data-col="' + gamepadFocusCol + '"] .card-el.exposed');
+          var btn = document.querySelector('.card-el.exposed[data-col="' + gamepadFocusCol + '"]');
           if (gameState.drawnCard && !Rules.canPlayCardOnTrail(gameState, gamepadFocusCol, gameState.selectedTrail)) {
             handlePlaceDrawn(gameState.selectedTrail);
           } else {
@@ -2194,7 +2362,7 @@
   }
 
   function bindEvents() {
-    $('btn-play-summit').addEventListener('click', function () { startRound({}); });
+    $('btn-play-summit').addEventListener('click', function () { startRound({ tourStage: getCurrentProfile().tourStage || 0 }); });
     $('btn-home-training').addEventListener('click', function () { startRound({ training: true }); });
     $('btn-home-collection').addEventListener('click', function () { openCollectionModal('tab-wonders'); });
     $('btn-home-rules').addEventListener('click', function () { openModal('modal-rules'); });
@@ -2261,7 +2429,22 @@
 
     $('btn-result-next').addEventListener('click', function () {
       closeModal('modal-result');
-      startRound({ wonderId: getCurrentProfile().selectedWonder });
+      startRound({ wonderId: getCurrentProfile().selectedWonder, tourStage: getCurrentProfile().tourStage || 0 });
+    });
+    ['level-select', 'menu-level-select'].forEach(function (id) {
+      var sel = $(id);
+      if (!sel) return;
+      sel.addEventListener('change', function () {
+        var stage = parseInt(sel.value, 10) || 0;
+        var prof = getCurrentProfile();
+        prof.tourStage = stage;
+        persistStore();
+        fillLevelSelects();
+        if (id === 'menu-level-select') {
+          closeGameMenu();
+          startRound({ tourStage: stage, wonderId: prof.selectedWonder });
+        }
+      });
     });
     $('btn-result-home').addEventListener('click', function () {
       closeModal('modal-result');
