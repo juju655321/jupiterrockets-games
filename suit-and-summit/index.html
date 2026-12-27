@@ -58,6 +58,7 @@
 
       <footer class="home-footer">
         <span>100% Free &amp; Offline · Desktop, iPad Touch &amp; Gamepad Ready</span>
+        <button id="btn-master-reset" class="btn-master-reset" type="button" title="Clear all saved progress and start over">⟲ Master Reset</button>
       </footer>
     </div>
   </main>
@@ -116,6 +117,7 @@
             <div id="stock-card-visual" class="pile-card-wrap"></div>
             <span id="stock-count-badge" class="pile-badge">12</span>
           </button>
+          <span id="stock-waste-badge" class="stock-waste-badge hidden" aria-live="polite">Discard 0 · ↺2</span>
         </div>
 
         <!-- Four Compass Trails -->
@@ -355,7 +357,7 @@
         <div class="rule-item"><strong>Golden Compass Tokens:</strong> Bigger sculpted boards (Sculpted 11–20) hide 1–2 gleaming Golden Compass Token cards under covering cards. Clear every card covering a token and it unlocks, is collected with a golden glow, adds <strong>+1 Compass Wild</strong> to the spinning compass ticker, and awards a bonus. Clearing one of those dense boards also awards a <strong>Big Board Clear Bonus</strong>. Small early boards have no buried tokens.</div>
         <div class="rule-item"><strong>2. Matching (±1 &amp; A–K Wrap):</strong> Play any exposed bottom card whose rank is <strong>1 higher or 1 lower</strong> than a trail's top card. Aces and Kings wrap around (A ↔ K).</div>
         <div class="rule-item"><strong>3. Suit Bonus &amp; Streaks:</strong> Suit never blocks a move, but matching the trail's suit awards a <strong>+5 Suit Bonus</strong>. Chaining board cards builds your streak: <code>10 + min(streak−1, 8)×2 + suit bonus</code>.</div>
-        <div class="rule-item"><strong>4. Stock:</strong> Tap the 12-card Stock pile to flip a card into the spot just above the trails, then tap or drag it onto any trail — North, East, South, or West (placing it resets your streak). Don't want that card? Tap <strong>Stock</strong> again (or press <code>Space</code>) to skip/pass it and flip the next Stock card. When Stock is empty and no board cards can move, the round is over.</div>
+        <div class="rule-item"><strong>4. Stock:</strong> Tap the 12-card Stock pile to flip a card into the spot just above the trails, then tap or drag it onto a trail only if it matches that trail by <strong>±1</strong> (or the Ace–King wrap) — the same rule as board cards (placing it resets your streak). Only matching trails glow. If it matches none of them, tap <strong>Stock</strong> again (or press <code>Space</code>) to pass it into the discard pile and flip the next Stock card. Don't want a card that does match? You can pass it the same way. When Stock runs out, tap the gold <strong>↺ Recycle</strong> badge to turn the passed cards back over — you get <strong>2 Stock recycles</strong> per round. After both recycles are used and nothing on the board or the drawn card can match, the round ends: <strong>Out of Moves — Round Lost</strong>.</div>
         <div class="rule-item"><strong>5. Compass Wild:</strong> Stuck? Tap the spinning <strong>Compass Wild</strong> compass on the right side of the dock to arm a wild play, then tap any open board card — it can go onto <strong>any trail</strong>, regardless of rank. The gold ticker on the top-right of the compass shows how many Compass Wild charges you have left, and the needle swings to point at whichever trail is active. Earn +1 every 30 cards cleared, or upgrade it in the World Tour Shop (Compass Pouch) for extra charges every round!</div>
         <div class="rule-item"><strong>6. Winning &amp; Progression:</strong> Clearing the board pays <code>100 + Round Score + (Stock Left × 5)</code> points and unlocks the next Wonder in sequence. Earn points to unlock all 8 card decks!</div>
         <div class="rule-item"><strong>7. Controls:</strong> Tap or drag-and-drop cards with mouse or iPad touch. Keyboard: <code>1–6</code> play column, <code>N/E/S/W</code> select a trail, <code>Space</code> draw Stock, <code>C</code> Compass Wild, <code>H</code> Hint, <code>U</code> Undo. PS5 / 8BitDo controllers also supported.</div>
@@ -445,8 +447,25 @@
       <div id="result-unlock-banner" class="result-unlock hidden"></div>
       <div class="modal-footer">
         <button id="btn-result-next" class="btn btn-primary" type="button">Next Summit</button>
+        <button id="btn-result-reshuffle" class="btn btn-secondary hidden" type="button">Reshuffle Board</button>
+        <button id="btn-result-compass" class="btn btn-secondary hidden" type="button">Use Compass Wild</button>
         <button id="btn-result-shop" class="btn btn-secondary" type="button">Visit Shop</button>
         <button id="btn-result-home" class="btn btn-secondary" type="button">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MASTER RESET CONFIRM -->
+  <div id="modal-master-reset" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="master-reset-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h2 id="master-reset-title" class="modal-title">Master Reset</h2>
+        <button class="btn btn-ghost btn-close-modal" data-close="modal-master-reset" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-copy">Reset all progress, profiles, unlocks, and levels back to a brand-new start?</p>
+      <div class="modal-footer">
+        <button id="btn-master-reset-yes" class="btn btn-danger" type="button">Yes, Reset Everything</button>
+        <button class="btn btn-secondary btn-close-modal" data-close="modal-master-reset" type="button">Cancel</button>
       </div>
     </div>
   </div>

@@ -286,6 +286,11 @@
   /* ===================== START ROUND & TRAINING ===================== */
   function startRound(opts) {
     var options = opts || {};
+    outOfMovesShown = false;
+    lossRecorded = false;
+    gameOverFromStore = false;
+    gameOverCompassGrace = false;
+    closeModal('modal-result');
     var prof = getCurrentProfile();
     var wonderId = options.wonderId || prof.selectedWonder || 'great-wall';
     prof.selectedWonder = wonderId;
@@ -893,7 +898,8 @@
       void btn.offsetWidth;
       btn.classList.add('pulse-place');
     }
-    TRAIL_KEYS.forEach(function (tk) {
+    var legalPulse = gameState ? Rules.getDrawnLegalTrails(gameState) : [];
+    legalPulse.forEach(function (tk) {
       var el = $('trail-' + tk);
       el.classList.remove('pulse-place');
       void el.offsetWidth;
@@ -1134,15 +1140,29 @@
     // Stock Pile
     var stockVisual = $('stock-card-visual');
     var stockBtn = $('stock-pile');
+    var recyclable = gameState.status === 'playing' && !gameState.drawnCard && Rules.canRecycleStock(gameState);
+    var recyclesLeft = typeof gameState.stockRecyclesLeft === 'number' ? gameState.stockRecyclesLeft : 2;
     if (gameState.stock.length > 0) {
       stockVisual.innerHTML = Decks.renderCardBackSVG(deckId);
       stockBtn.disabled = gameState.status !== 'playing';
+    } else if (recyclable) {
+      stockVisual.innerHTML = '<div class="stock-recycle-badge" aria-hidden="true"><span class="stock-recycle-icon">↺</span><span class="stock-recycle-num">' + recyclesLeft + '</span><span class="stock-recycle-text">Recycle</span></div>';
+      stockBtn.disabled = false;
     } else {
       stockVisual.innerHTML = '<div class="stock-empty-label">Empty</div>';
-      // Keep Stock tappable while a drawn card is waiting so the reminder pulse can fire.
+      // Keep Stock tappable while a drawn card is waiting so it can be passed to the discard pile.
       stockBtn.disabled = !(gameState.drawnCard && gameState.status === 'playing');
     }
+    stockBtn.classList.toggle('stock-recyclable', recyclable);
+    stockBtn.setAttribute('aria-label', recyclable ? ('Recycle Stock (' + recyclesLeft + ')') : (gameState.drawnCard ? 'Pass the drawn card and flip the next Stock card' : 'Draw from Stock Pile'));
+    stockBtn.title = recyclable ? ('Recycle Stock (' + recyclesLeft + ')') : '';
     $('stock-count-badge').textContent = String(gameState.stock.length);
+    var wasteBadge = $('stock-waste-badge');
+    if (wasteBadge) {
+      var wasteN = (gameState.stockWaste || []).length;
+      wasteBadge.textContent = 'Discard ' + wasteN + ' · ↺' + recyclesLeft;
+      wasteBadge.classList.toggle('hidden', wasteN === 0 && !recyclable);
+    }
     stockBtn.classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'stock'));
     stockBtn.classList.toggle('training-highlight', !!(step && step.highlightElement === '#stock-pile'));
 
@@ -1155,7 +1175,9 @@
       $('trail-' + tk).classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'play' && activeHint.trailKey === tk));
       var trainingPlace = !!(step && step.expectAction === 'stock' && step.drawn);
       $('trail-' + tk).classList.toggle('training-highlight', !!(step && step.highlightTrail === tk) || trainingPlace);
-      $('trail-' + tk).classList.toggle('drawn-target', !!gameState.drawnCard && gameState.status === 'playing');
+      var drawnLegal = !!gameState.drawnCard && gameState.status === 'playing' ? Rules.getDrawnLegalTrails(gameState) : [];
+      $('trail-' + tk).classList.toggle('drawn-target', drawnLegal.indexOf(tk) !== -1);
+      $('trail-' + tk).classList.toggle('drawn-nomatch', !!gameState.drawnCard && gameState.status === 'playing' && drawnLegal.indexOf(tk) === -1);
       $('trail-' + tk).classList.toggle('hint-glow', !!(activeHint && activeHint.type === 'place-drawn' && activeHint.trailKey === tk) || !!(activeHint && activeHint.type === 'play' && activeHint.trailKey === tk));
     });
 
@@ -1197,6 +1219,13 @@
     if (layoutLabel) layoutLabel.textContent = 'Layout: ' + (gameState.board ? ('Sculpted ' + gameState.sculptedLevel + ' · ' + gameState.sculptedName) : Layouts.getLayout(gameState.layoutId || 'classic').name);
     var shopLabel = $('menu-shop-label');
     if (shopLabel) shopLabel.textContent = 'Shop · ' + prof.points + ' pts';
+
+    // Out of Moves: pop the Game Over modal once the board settles (never mid-deal).
+    if (!dealSequenceActive && !drawnFlightBusy && typeof maybeShowOutOfMoves === 'function') {
+      setTimeout(function () {
+        if (!dealSequenceActive && !drawnFlightBusy) maybeShowOutOfMoves();
+      }, 60);
+    }
   }
 
   function fitTableauFans() {
@@ -1360,13 +1389,12 @@
         ghostEl.style.left = e.clientX + 'px';
         ghostEl.style.top = e.clientY + 'px';
         var hovered = hitTestTrail(e.clientX, e.clientY);
+        var legalDrag = Rules.getDrawnLegalTrails(gameState);
         TRAIL_KEYS.forEach(function (tk) {
           var el = $('trail-' + tk);
-          el.classList.remove('drop-invalid');
-          el.classList.add('drop-valid');
-          if (hovered && hovered !== tk) {
-            // keep all four glowing; hovered stays valid
-          }
+          var ok = legalDrag.indexOf(tk) !== -1;
+          el.classList.toggle('drop-valid', ok);
+          el.classList.toggle('drop-invalid', !ok && hovered === tk);
         });
       }
     });
@@ -1384,7 +1412,9 @@
         if (hitTrail) handlePlaceDrawn(hitTrail, ghostRect);
       } else {
         pulseDrawnReminder();
-        setStatus('Place the drawn card onto a trail first.', 'alert');
+        var legalTap = Rules.getDrawnLegalTrails(gameState);
+        if (legalTap.length === 0) setStatus("Doesn't match any trail — click Stock for the next card.", 'alert');
+        else setStatus('Tap or drag the drawn card onto a glowing trail (' + legalTap.map(trailName).join(', ') + '), or tap Stock to pass it.', 'alert');
       }
     }
     btn.addEventListener('pointerup', function (e) { endDrag(e, false); });
@@ -1407,6 +1437,7 @@
     }
 
     activeHint = null;
+    gameOverCompassGrace = false;
     if (res.usedCompass) {
       AudioFX.playCompass();
       spinCompassPowerUp();
@@ -1445,30 +1476,43 @@
   function handleStockDraw() {
     if (!gameState || gameState.status !== 'playing') return;
     if (drawnFlightBusy) return;
+    if (outOfMovesShown) return;
     var stockRect = $('stock-pile').getBoundingClientRect();
     var res = Rules.drawFromStock(gameState);
     if (!res.ok) {
       AudioFX.playInvalid();
-      if (res.reason === 'place-drawn-first') {
-        pulseDrawnReminder();
-        setStatus('Place the drawn card onto a trail first.', 'alert');
-      } else {
-        setStatus(res.reason, 'alert');
-      }
+      setStatus(res.reason, 'alert');
+      maybeShowOutOfMoves();
       return;
     }
     activeHint = null;
-    AudioFX.playStock();
-    if (!res.card) {
-      setStatus('Passed ' + Rules.formatCard(res.passed) + '. Stock is empty.' + (res.status === 'lost' ? '' : ' Keep playing from the board.'));
+    if (res.recycled) {
+      if (AudioFX.playRiffle) AudioFX.playRiffle();
+      else AudioFX.playStock();
+      setStatus('Stock recycled! ' + res.stockLeft + ' passed card' + (res.stockLeft === 1 ? '' : 's') + ' turned back over. Recycles left: ' + res.recyclesLeft + '. Tap Stock to flip the next card.');
       renderGame();
-      if (res.status === 'lost') handleRoundComplete('lost');
+      maybeShowOutOfMoves();
       return;
     }
+    AudioFX.playStock();
+    if (!res.card) {
+      var tail = res.canRecycle
+        ? ' Tap Stock to recycle your passed cards (' + res.recyclesLeft + ' left).'
+        : (res.status === 'lost' ? '' : ' Keep playing from the board.');
+      setStatus('Passed ' + Rules.formatCard(res.passed) + ' to the discard pile. Stock is empty.' + tail);
+      renderGame();
+      if (res.status === 'lost') handleRoundComplete('lost');
+      else maybeShowOutOfMoves();
+      return;
+    }
+    var drawnLegal = Rules.getDrawnLegalTrails(gameState);
+    var advice = drawnLegal.length
+      ? ' It matches ' + drawnLegal.map(trailName).join(', ') + '. Tap or drag it onto a glowing trail, or tap Stock again to pass.'
+      : " It doesn't match any trail — tap Stock again for the next card.";
     if (res.passed) {
-      setStatus('Passed ' + Rules.formatCard(res.passed) + ' and drew ' + Rules.formatCard(res.card) + '. Tap or drag it onto a trail, or tap Stock again to pass.');
+      setStatus('Passed ' + Rules.formatCard(res.passed) + ' to the discard pile and drew ' + Rules.formatCard(res.card) + '.' + advice);
     } else {
-      setStatus('Drew ' + Rules.formatCard(res.card) + '. Tap or drag it onto a trail, or tap Stock again to pass.');
+      setStatus('Drew ' + Rules.formatCard(res.card) + '.' + advice);
     }
 
     if (trainingCtrl && trainingCtrl.isActive()) {
@@ -1490,6 +1534,8 @@
     }
     if (res.status === 'lost') {
       handleRoundComplete('lost');
+    } else {
+      maybeShowOutOfMoves();
     }
   }
 
@@ -1520,11 +1566,25 @@
     if (!res.ok) {
       AudioFX.playInvalid();
       setStatus(res.reason, 'alert');
+      [drawnEl, $('trail-' + trailKey)].forEach(function (el) {
+        if (!el) return;
+        el.classList.remove('shake');
+        void el.offsetWidth;
+        el.classList.add('shake');
+        setTimeout(function () { el.classList.remove('shake'); }, 420);
+      });
+      maybeShowOutOfMoves();
       return false;
     }
     activeHint = null;
-    AudioFX.playStock();
-    setStatus('Placed ' + Rules.formatCard(res.card) + ' onto ' + trailName(trailKey) + ' Trail (streak reset).');
+    gameOverCompassGrace = false;
+    if (res.usedCompass) {
+      AudioFX.playCompass();
+      spinCompassPowerUp();
+    } else {
+      AudioFX.playStock();
+    }
+    setStatus('Placed ' + Rules.formatCard(res.card) + ' onto ' + trailName(trailKey) + ' Trail (streak reset)' + (res.usedCompass ? ' with a Compass Wild.' : '.'));
 
     if (trainingCtrl && trainingCtrl.isActive()) {
       trainingCtrl.handleAction('place-drawn', { trailKey: trailKey });
@@ -1779,6 +1839,40 @@
     renderGame();
   }
 
+  /* ---------- Out of Moves / Game Over ---------- */
+  var outOfMovesShown = false;
+  var lossRecorded = false;
+  var gameOverFromStore = false;
+  var gameOverCompassGrace = false;
+
+  function maybeShowOutOfMoves() {
+    if (!gameState || gameState.status !== 'playing') return false;
+    if (gameState.isTraining) return false;
+    if (!$('game-screen').classList.contains('active')) return false;
+    if (!Rules.isOutOfMoves(gameState)) return false;
+    if (gameOverCompassGrace && gameState.compasses > 0) return false;
+    if (outOfMovesShown) return true;
+    showGameOverModal();
+    return true;
+  }
+
+  function showGameOverModal() {
+    if (!gameState) return;
+    outOfMovesShown = true;
+    handleRoundComplete('stuck');
+  }
+
+  function recordLossOnce() {
+    if (!gameState || gameState.isTraining || lossRecorded) return;
+    lossRecorded = true;
+    var prof = getCurrentProfile();
+    Storage.applyRoundLoss(prof, {
+      cardsCleared: gameState.cardsCleared,
+      compassesRemaining: gameState.compasses
+    });
+    persistStore();
+  }
+
   function handleRoundComplete(outcome) {
     if (!gameState) return;
     var prof = getCurrentProfile();
@@ -1794,7 +1888,8 @@
           cardsCleared: gameState.cardsCleared,
           compassesRemaining: gameState.compasses
         });
-      } else {
+      } else if (outcome === 'abandoned' && !lossRecorded) {
+        lossRecorded = true;
         summary = Storage.applyRoundLoss(prof, {
           cardsCleared: gameState.cardsCleared,
           compassesRemaining: gameState.compasses
@@ -1817,11 +1912,15 @@
       narrate(grandWin ? 'grand-victory' : 'victory');
     }
 
-    $('result-emblem').textContent = isWin ? '⛰' : '🌙';
-    $('result-title').textContent = isWin ? 'Summit Reached!' : 'Trail Ended';
+    $('result-emblem').textContent = isWin ? '⛰' : '🚫';
+    $('result-title').textContent = isWin ? 'Summit Reached!' : (outcome === 'stuck' ? 'Out of Moves — Round Lost' : 'Game Over — Out of Moves');
+    if (outcome === 'abandoned') $('result-title').textContent = 'Round Ended';
     $('result-subtitle').textContent = isWin
       ? (gameState.isTraining ? 'Training board cleared!' : 'You conquered ' + Wonders.getWonderById(gameState.wonderId).name + '!')
-      : 'No legal moves, Stock cards, or Compass Wilds remain. Abandoned or lost rounds award 0 points.';
+      : (outcome === 'abandoned'
+        ? 'You ended this round early. Abandoned rounds award 0 points.'
+        : 'No trail matches are left, Stock is finished, and both Stock recycles are used. Lost rounds award 0 points — choose what to do next.');
+    $('modal-result').classList.toggle('is-gameover', !isWin);
 
     var stockBonus = gameState.stock.length * 5;
     $('result-breakdown').innerHTML =
@@ -1830,7 +1929,8 @@
       (gameState.tokensCollected ? '<div class="result-row">Golden Compass Tokens<strong>+' + gameState.tokensCollected + ' Compass Wild</strong></div>' : '') +
       (gameState.bigBoardBonus ? '<div class="result-row">Big Board Clear Bonus<strong>+' + gameState.bigBoardBonus + '</strong></div>' : '') +
       '<div class="result-row">Stock Bonus (' + gameState.stock.length + '×5)<strong>+' + (isWin ? stockBonus : 0) + '</strong></div>' +
-      '<div class="result-row">Total Payout<strong>+' + (isWin && !gameState.isTraining ? gameState.winPayout : 0) + ' pts</strong></div>';
+      '<div class="result-row">Total Payout<strong>+' + (isWin && !gameState.isTraining ? gameState.winPayout : 0) + ' pts</strong></div>' +
+      (isWin ? '' : '<div class="result-row result-banked">Total Banked Points<strong>' + (prof ? prof.points : 0) + ' pts</strong></div>');
 
     var unlockBanner = $('result-unlock-banner');
     if (isWin && summary && summary.newlyUnlockedWonder) {
@@ -1847,7 +1947,23 @@
 
     var nextStage = prof.tourStage || 0;
     var nextLabel = nextStage === 0 ? 'Classic Columns' : ('Sculpted ' + nextStage + ' · ' + Layouts.getSculptedLevel(nextStage).name);
-    $('btn-result-next').textContent = isWin ? ('Next: ' + nextLabel) : 'Try Again';
+    $('btn-result-next').textContent = isWin ? ('Next: ' + nextLabel) : 'Retry Level';
+    $('btn-result-shop').textContent = isWin ? 'Visit Shop' : 'Visit Store';
+    $('btn-result-home').textContent = isWin ? 'Home' : 'Main Menu';
+    var reshBtn = $('btn-result-reshuffle');
+    var compBtn = $('btn-result-compass');
+    if (reshBtn) {
+      reshBtn.classList.toggle('hidden', isWin);
+      var canResh = !isWin && gameState.status === 'playing' && gameState.reshufflesLeft > 0 && Rules.getCardsLeft(gameState) > 0;
+      reshBtn.disabled = !canResh;
+      reshBtn.textContent = 'Reshuffle Board (' + (gameState.reshufflesLeft || 0) + ')';
+    }
+    if (compBtn) {
+      var canComp = !isWin && gameState.status === 'playing' && gameState.compasses > 0;
+      compBtn.classList.toggle('hidden', !canComp);
+      compBtn.textContent = 'Use Compass Wild (' + (gameState.compasses || 0) + ')';
+    }
+    if (!isWin) outOfMovesShown = true;
 
     openModal('modal-result');
   }
@@ -2380,7 +2496,31 @@
     $('btn-game-training').addEventListener('click', function () { closeGameMenu(); startRound({ training: true }); });
     $('btn-game-collection').addEventListener('click', function () { closeGameMenu(); openCollectionModal('tab-decks'); });
     if ($('btn-game-shop')) $('btn-game-shop').addEventListener('click', openShop);
-    if ($('btn-result-shop')) $('btn-result-shop').addEventListener('click', function () { closeModal('modal-result'); openShop(); });
+    if ($('btn-result-shop')) $('btn-result-shop').addEventListener('click', function () {
+      gameOverFromStore = outOfMovesShown && gameState && gameState.status !== 'won';
+      closeModal('modal-result');
+      openShop();
+    });
+    document.querySelectorAll('#modal-shop [data-close="modal-shop"]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!gameOverFromStore) return;
+        gameOverFromStore = false;
+        setTimeout(function () {
+          if (!gameState || !$('game-screen').classList.contains('active')) return;
+          if (gameState.status === 'lost' && (gameState.compasses > 0 || gameState.reshufflesLeft > 0)) {
+            gameState.status = 'playing';
+          }
+          if (gameState.status !== 'playing') return;
+          if (Rules.isOutOfMoves(gameState)) {
+            outOfMovesShown = false;
+            maybeShowOutOfMoves();
+          } else {
+            outOfMovesShown = false;
+            renderGame();
+          }
+        }, 30);
+      });
+    });
     document.querySelectorAll('#modal-shop [data-shop-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         document.querySelectorAll('#modal-shop [data-shop-tab]').forEach(function (b) { b.classList.toggle('active', b === btn); });
@@ -2423,13 +2563,30 @@
       closeModal('modal-confirm-end');
       if (gameState && gameState.status === 'playing') {
         gameState.status = 'abandoned';
-        handleRoundComplete('lost');
+        handleRoundComplete('abandoned');
       }
     });
 
     $('btn-result-next').addEventListener('click', function () {
       closeModal('modal-result');
+      outOfMovesShown = false;
+      if (gameState && gameState.status !== 'won' && !gameState.isTraining) recordLossOnce();
       startRound({ wonderId: getCurrentProfile().selectedWonder, tourStage: getCurrentProfile().tourStage || 0 });
+    });
+    $('btn-result-reshuffle').addEventListener('click', function () {
+      if (!gameState || gameState.status !== 'playing' || !(gameState.reshufflesLeft > 0)) return;
+      closeModal('modal-result');
+      outOfMovesShown = false;
+      gameOverCompassGrace = false;
+      handleReshuffle();
+    });
+    $('btn-result-compass').addEventListener('click', function () {
+      if (!gameState || gameState.status !== 'playing' || !(gameState.compasses > 0)) return;
+      closeModal('modal-result');
+      outOfMovesShown = false;
+      gameOverCompassGrace = true;
+      if (!gameState.compassArmed) handleToggleCompass();
+      setStatus('Compass Wild ready: tap any open board card, or the drawn card then a trail, to keep playing.', 'compass-ready');
     });
     ['level-select', 'menu-level-select'].forEach(function (id) {
       var sel = $(id);
@@ -2448,8 +2605,30 @@
     });
     $('btn-result-home').addEventListener('click', function () {
       closeModal('modal-result');
+      if (gameState && gameState.status !== 'won' && outOfMovesShown && !gameState.isTraining) recordLossOnce();
+      outOfMovesShown = false;
       showScreen('home');
     });
+
+    if ($('btn-master-reset')) {
+      $('btn-master-reset').addEventListener('click', function () {
+        openModal('modal-master-reset');
+      });
+    }
+    if ($('btn-master-reset-yes')) {
+      $('btn-master-reset-yes').addEventListener('click', function () {
+        try {
+          var doomed = [];
+          for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            if (key && key.indexOf('suitSummit') === 0) doomed.push(key);
+          }
+          doomed.forEach(function (k) { localStorage.removeItem(k); });
+        } catch (e) {}
+        try { sessionStorage.clear(); } catch (e2) {}
+        window.location.reload();
+      });
+    }
 
     // Training buttons
     $('btn-training-exit').addEventListener('click', function () {
@@ -2654,6 +2833,8 @@
       renderGame();
       return gameState.columns.map(function (c) { return c.length; });
     },
+    render: function () { renderGame(); maybeShowOutOfMoves(); },
+    showOutOfMoves: maybeShowOutOfMoves,
     getProfile: getCurrentProfile,
     isDevMode: function () { return devModeActive; }
   };

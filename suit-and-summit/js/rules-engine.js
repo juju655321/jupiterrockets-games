@@ -33,6 +33,8 @@
     return (RANK_LABEL[c.rank] || c.rank) + (SUIT_SYMBOL[c.suit] || c.suit);
   }
 
+  var STOCK_RECYCLES = 2;
+
   function isLegalRankMatch(r1, r2) {
     var d = Math.abs(r1 - r2);
     return d === 1 || d === 12;
@@ -359,6 +361,8 @@
       bigBoardBonus: 0,
       stock: deal.stock.map(cloneCard),
       drawnCard: null,
+      stockWaste: [],
+      stockRecyclesLeft: typeof options.stockRecycles === 'number' ? options.stockRecycles : STOCK_RECYCLES,
       score: 0,
       streak: 0,
       maxStreak: 0,
@@ -401,6 +405,8 @@
       bigBoardBonus: state.bigBoardBonus || 0,
       stock: state.stock.map(cloneCard),
       drawnCard: state.drawnCard ? cloneCard(state.drawnCard) : null,
+      stockWaste: (state.stockWaste || []).map(cloneCard),
+      stockRecyclesLeft: typeof state.stockRecyclesLeft === 'number' ? state.stockRecyclesLeft : STOCK_RECYCLES,
       score: state.score,
       streak: state.streak,
       maxStreak: state.maxStreak,
@@ -481,7 +487,8 @@
       state.winPayout = Math.round(calculateWinPayout(state.score, state.stock.length) * (state.payoutMultiplier || 1));
       return 'won';
     }
-    if (!state.drawnCard && getLegalMoves(state).length === 0 && state.stock.length === 0 && state.compasses === 0 && !(state.reshufflesLeft > 0)) {
+    if (state.status === 'lost') return 'lost';
+    if (isOutOfMoves(state) && state.compasses === 0 && !(state.reshufflesLeft > 0)) {
       state.status = 'lost';
       state.winPayout = 0;
       return 'lost';
@@ -596,31 +603,67 @@
     };
   }
 
+  function ensureStockFields(state) {
+    if (!state.stockWaste) state.stockWaste = [];
+    if (typeof state.stockRecyclesLeft !== 'number') state.stockRecyclesLeft = STOCK_RECYCLES;
+  }
+
+  /** Empty Stock with passed cards in the discard pile and a recycle left. */
+  function canRecycleStock(state) {
+    ensureStockFields(state);
+    return state.stock.length === 0 && state.stockWaste.length > 0 && state.stockRecyclesLeft > 0;
+  }
+
+  /** Can the player still get another Stock card (draw, pass, or recycle)? */
+  function stockHasFuture(state) {
+    ensureStockFields(state);
+    if (state.stock.length > 0) return true;
+    if (state.stockRecyclesLeft > 0 && (state.stockWaste.length > 0 || state.drawnCard)) return true;
+    return false;
+  }
+
+  function recycleStock(state) {
+    ensureStockFields(state);
+    state.undoStack.push(takeSnapshot(state));
+    // Turn the discard pile back over like classic Solitaire: the first card
+    // passed becomes the next card drawn (stock draws from the end).
+    var pile = state.stockWaste.slice().reverse().map(function (c) {
+      var copy = cloneCard(c);
+      copy.faceUp = false;
+      return copy;
+    });
+    state.stock = pile;
+    state.stockWaste = [];
+    state.stockRecyclesLeft -= 1;
+    state.compassArmed = false;
+    return { ok: true, recycled: true, card: null, stockLeft: state.stock.length, recyclesLeft: state.stockRecyclesLeft, status: checkEndStatus(state) };
+  }
+
   function drawFromStock(state) {
     if (state.status !== 'playing') {
       return { ok: false, reason: 'Round is already over.' };
     }
-    // A drawn card waiting above the trails can be passed: it is discarded and the
-    // next Stock card flips up. With no Stock left, passing discards it and the
-    // round ends if nothing else can move.
+    ensureStockFields(state);
+    // A drawn card waiting above the trails can be passed: it goes to the Stock
+    // discard pile (stockWaste) and the next Stock card flips up.
     var passed = null;
     if (state.drawnCard) {
-      if (state.stock.length === 0) {
-        state.undoStack.push(takeSnapshot(state));
-        passed = state.drawnCard;
-        state.drawnCard = null;
-        state.compassArmed = false;
-        state.passedCount = (state.passedCount || 0) + 1;
-        return { ok: true, passed: passed, card: null, stockLeft: 0, status: checkEndStatus(state) };
-      }
-      passed = state.drawnCard;
       state.undoStack.push(takeSnapshot(state));
+      passed = state.drawnCard;
+      passed.faceUp = true;
+      state.stockWaste.push(passed);
       state.drawnCard = null;
+      state.compassArmed = false;
       state.passedCount = (state.passedCount || 0) + 1;
+      if (state.stock.length === 0) {
+        return { ok: true, passed: passed, card: null, stockLeft: 0, canRecycle: canRecycleStock(state), recyclesLeft: state.stockRecyclesLeft, status: checkEndStatus(state) };
+      }
     } else if (state.stock.length === 0) {
-      return { ok: false, reason: 'Stock pile is empty.' };
+      if (canRecycleStock(state)) return recycleStock(state);
+      return { ok: false, reason: 'Stock pile is empty.', status: checkEndStatus(state) };
+    } else {
+      state.undoStack.push(takeSnapshot(state));
     }
-    if (!passed) state.undoStack.push(takeSnapshot(state));
 
     var drawn = state.stock.pop();
     drawn.faceUp = true;
@@ -637,6 +680,22 @@
     };
   }
 
+  /** Trails the waiting drawn card may legally go onto (all four if Compass Wild is armed). */
+  function getDrawnLegalTrails(state) {
+    var out = [];
+    if (!state || !state.drawnCard || state.status !== 'playing') return out;
+    var wild = state.compassArmed && state.compasses > 0;
+    for (var t = 0; t < TRAIL_KEYS.length; t++) {
+      var top = getTrailTop(state, TRAIL_KEYS[t]);
+      if (top && (wild || isLegalRankMatch(state.drawnCard.rank, top.rank))) out.push(TRAIL_KEYS[t]);
+    }
+    return out;
+  }
+
+  function canPlaceDrawnOnTrail(state, trailKey) {
+    return getDrawnLegalTrails(state).indexOf(trailKey) !== -1;
+  }
+
   function placeDrawnCard(state, trailKey) {
     if (state.status !== 'playing') {
       return { ok: false, reason: 'Round is already over.' };
@@ -647,7 +706,31 @@
     if (TRAIL_KEYS.indexOf(trailKey) === -1) {
       return { ok: false, reason: 'Choose a trail: North, East, South, or West.' };
     }
+    // Drawn Stock cards obey the same ±1 / Ace–King wrap rule as board cards,
+    // unless a Compass Wild is armed (which is consumed by the placement).
+    var legalTrails = getDrawnLegalTrails(state);
+    var usedCompass = false;
+    if (legalTrails.indexOf(trailKey) === -1) {
+      var reason;
+      if (legalTrails.length === 0) {
+        reason = stockHasFuture(state)
+          ? "Doesn't match any trail — click Stock for the next card."
+          : "Doesn't match any trail.";
+      } else if (legalTrails.length === 1) {
+        reason = "That card doesn't match that trail. Try the " + trailLabel(legalTrails[0]) + " trail.";
+      } else {
+        reason = "That card doesn't match that trail. Try the " + legalTrails.map(trailLabel).join(" or ") + " trail.";
+      }
+      return { ok: false, legalTrails: legalTrails, noTrailMatches: legalTrails.length === 0, reason: reason };
+    }
+    if (state.compassArmed && state.compasses > 0 && !isLegalRankMatch(state.drawnCard.rank, getTrailTop(state, trailKey).rank)) {
+      usedCompass = true;
+    }
     state.undoStack.push(takeSnapshot(state));
+    if (usedCompass) {
+      state.compasses -= 1;
+      state.compassUsed = (state.compassUsed || 0) + 1;
+    }
 
     var placed = state.drawnCard;
     placed.faceUp = true;
@@ -662,8 +745,27 @@
       ok: true,
       card: placed,
       trailKey: trailKey,
+      usedCompass: usedCompass,
       status: newStatus
     };
+  }
+
+  /**
+   * Out of moves: no open board card matches any trail, the waiting drawn card
+   * (if any) matches no trail, and no Stock card or Stock recycle remains.
+   * Compass Wilds / Reshuffles are power-ups offered on the Game Over modal.
+   */
+  function isOutOfMoves(state) {
+    if (!state || state.status !== 'playing') return false;
+    if (getCardsLeft(state) === 0) return false;
+    if (state.compassArmed && state.compasses > 0) return false;
+    if (getLegalMoves(state).length > 0) return false;
+    if (state.drawnCard) {
+      if (state.compassArmed && state.compasses > 0) return false;
+      if (cardMatchesAnyTrail(state, state.drawnCard)) return false;
+    }
+    if (stockHasFuture(state)) return false;
+    return true;
   }
 
   /**
@@ -681,8 +783,10 @@
     }
     var bestKey = TRAIL_KEYS[0];
     var bestScore = -Infinity;
+    var legal = getDrawnLegalTrails(state);
     for (var t = 0; t < TRAIL_KEYS.length; t++) {
       var tk = TRAIL_KEYS[t];
+      if (legal.length && legal.indexOf(tk) === -1) continue;
       var top = getTrailTop(state, tk);
       var useful = 0;
       var buried = 0;
@@ -752,6 +856,23 @@
     return columns;
   }
 
+  /** Reshuffle: the waiting drawn card and passed Stock cards rejoin the Stock pile. */
+  function foldStockWaste(state) {
+    ensureStockFields(state);
+    state.stockWaste.forEach(function (c) {
+      var w = cloneCard(c);
+      w.faceUp = false;
+      state.stock.push(w);
+    });
+    state.stockWaste = [];
+    if (state.drawnCard) {
+      var folded = cloneCard(state.drawnCard);
+      folded.faceUp = false;
+      state.stock.push(folded);
+      state.drawnCard = null;
+    }
+  }
+
   function reshuffleTableau(state, rng, nextLayout) {
     if (!state || state.status !== 'playing') return { ok: false, reason: 'Round is not active.' };
     if (!(state.reshufflesLeft > 0)) return { ok: false, reason: 'No reshuffles left this round.' };
@@ -764,12 +885,7 @@
       });
       if (!bpool.length) return { ok: false, reason: 'No cards left to reshuffle.' };
       state.undoStack.push(takeSnapshot(state));
-      if (state.drawnCard) {
-        var foldedB = cloneCard(state.drawnCard);
-        foldedB.faceUp = false;
-        state.stock.push(foldedB);
-        state.drawnCard = null;
-      }
+      foldStockWaste(state);
       var shuffledB = shuffle(bpool, rng);
       var bi = 0;
       state.board.forEach(function (slot) {
@@ -815,12 +931,7 @@
     if (!chosen) chosen = fallback;
 
     state.undoStack.push(takeSnapshot(state));
-    if (state.drawnCard) {
-      var folded = cloneCard(state.drawnCard);
-      folded.faceUp = false;
-      state.stock.push(folded);
-      state.drawnCard = null;
-    }
+    foldStockWaste(state);
     state.columns = chosen;
     state.reshufflesLeft -= 1;
     state.streak = 0;
@@ -848,6 +959,8 @@
     state.bigBoardBonus = snap.bigBoardBonus || 0;
     state.stock = snap.stock;
     state.drawnCard = snap.drawnCard ? cloneCard(snap.drawnCard) : null;
+    state.stockWaste = (snap.stockWaste || []).map(cloneCard);
+    if (typeof snap.stockRecyclesLeft === 'number') state.stockRecyclesLeft = snap.stockRecyclesLeft;
     state.score = snap.score;
     state.streak = snap.streak;
     state.maxStreak = snap.maxStreak;
@@ -872,6 +985,34 @@
       return { type: 'none', reason: 'This round has ended.' };
     }
 
+    if (state.drawnCard && getDrawnLegalTrails(state).length === 0) {
+      var boardMoves = getLegalMoves(state);
+      if (boardMoves.length > 0) {
+        var bm = boardMoves[0];
+        return {
+          type: 'play',
+          colIdx: bm.colIdx,
+          trailKey: bm.trailKey,
+          card: bm.card,
+          targetCard: bm.targetCard,
+          reason: formatCard(state.drawnCard) + " doesn't match any trail — play " + formatCard(bm.card) + ' onto ' + trailLabel(bm.trailKey) + ' ' + formatCard(bm.targetCard) + ', or click Stock for the next card.'
+        };
+      }
+      if (state.stock.length > 0) {
+        return { type: 'stock', trailKey: state.selectedTrail, reason: formatCard(state.drawnCard) + " doesn't match any trail — click Stock for the next card." };
+      }
+      if (state.stockRecyclesLeft > 0 && (canRecycleStock(state) || state.stock.length === 0)) {
+        return { type: 'stock', trailKey: state.selectedTrail, reason: formatCard(state.drawnCard) + " doesn't match any trail — click Stock to pass it; passed cards can be recycled (" + state.stockRecyclesLeft + " left)." };
+      }
+      if (state.compasses > 0) {
+        return { type: 'compass', trailKey: state.selectedTrail, reason: formatCard(state.drawnCard) + " doesn't match any trail and Stock is finished — arm a Compass Wild to place it anywhere." };
+      }
+      if (state.reshufflesLeft > 0) {
+        return { type: 'reshuffle', reason: 'No matches left — use Reshuffle to keep going.' };
+      }
+      return { type: 'none', reason: 'No legal moves remain.' };
+    }
+
     if (state.drawnCard) {
       var drawnTrail = chooseDrawnTrail(state);
       var drawnTop = getTrailTop(state, drawnTrail);
@@ -890,8 +1031,11 @@
         return {
           type: 'stock',
           trailKey: state.selectedTrail,
-          reason: 'No direct tableau matches — draw a card from Stock, then place it on the trail you choose.'
+          reason: 'No direct tableau matches — draw a card from Stock. It must match a trail by ±1 (or Ace–King wrap).'
         };
+      }
+      if (canRecycleStock(state)) {
+        return { type: 'stock', trailKey: state.selectedTrail, reason: 'No direct tableau matches — click Stock to recycle your passed cards (' + state.stockRecyclesLeft + ' left).' };
       }
       if (state.compasses > 0) {
         var deepestCol = 0;
@@ -998,6 +1142,7 @@
     trailLabel: trailLabel,
     TABLEAU_TOTAL: TABLEAU_TOTAL,
     STOCK_SIZE: STOCK_SIZE,
+    STOCK_RECYCLES: STOCK_RECYCLES,
     SUIT_SYMBOL: SUIT_SYMBOL,
     RANK_LABEL: RANK_LABEL,
     createStandardDeck: createStandardDeck,
@@ -1019,6 +1164,11 @@
     playCard: playCard,
     drawFromStock: drawFromStock,
     placeDrawnCard: placeDrawnCard,
+    getDrawnLegalTrails: getDrawnLegalTrails,
+    canPlaceDrawnOnTrail: canPlaceDrawnOnTrail,
+    canRecycleStock: canRecycleStock,
+    stockHasFuture: stockHasFuture,
+    isOutOfMoves: isOutOfMoves,
     toggleCompass: toggleCompass,
     undoMove: undoMove,
     reshuffleTableau: reshuffleTableau,

@@ -28,9 +28,9 @@
         [c(9, 'H', false), c(7, 'H', false), c(13, 'S', false), c(10, 'H', false), c(1, 'C', false), c(8, 'H', true)]
       ],
       stock: [
-        c(2, 'D', false), c(3, 'C', false), c(4, 'S', false), c(5, 'H', false),
+        c(2, 'D', false), c(3, 'C', false), c(4, 'S', false), c(2, 'H', false),
         c(6, 'S', false), c(8, 'D', false), c(9, 'C', false), c(10, 'S', false),
-        c(11, 'D', false), c(12, 'H', false), c(13, 'C', false), c(2, 'H', false)
+        c(11, 'D', false), c(12, 'H', false), c(13, 'C', false), c(5, 'H', false)
       ],
       solutionMoves: []
     };
@@ -80,13 +80,13 @@
       id: 'draw-stock',
       stepNum: 4,
       title: 'Draw from the Stock Pile',
-      instruction: 'Tap the Stock pile. The card pops up just above the trails, then tap or drag it onto any trail (North, East, South, or West). Placing it resets your streak, so clear board chains first whenever possible.',
+      instruction: 'Tap the Stock pile. The card pops up just above the trails, then tap or drag it onto a trail it matches by ±1 or the Ace–King wrap (only matching trails glow). Placing it resets your streak, so clear board chains first whenever possible.',
       highlightElement: '#stock-pile',
       pointerFrom: { type: 'selector', selector: '#stock-pile' },
       pointerTo: { type: 'selector', selector: '#stock-pile' },
       expectAction: 'stock',
       drawn: false,
-      placeInstruction: 'The drawn card is waiting just above the trails. Tap or drag it onto any trail — North, East, South, or West.',
+      placeInstruction: 'The drawn card is waiting just above the trails. Tap or drag it onto a glowing trail it matches by ±1 (here, the West Trail). No match? Tap Stock for the next card.',
       placePointerFrom: { type: 'selector', selector: '#drawn-card' },
       placePointerTo: { type: 'trail', trailKey: 'west' }
     },

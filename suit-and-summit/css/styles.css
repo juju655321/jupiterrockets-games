@@ -2176,3 +2176,94 @@ body.reduced-motion .dock-compass.btn-compass.armed { animation: none; }
 @media (max-width: 720px) {
   .tableau.sculpted-board { width: 100%; }
 }
+
+/* ===== Stock rules pass: strict drawn matching, Stock recycle, Game Over, Master Reset ===== */
+.trail-pile.drawn-nomatch {
+  box-shadow: none;
+  opacity: 0.82;
+}
+.drawn-card.shake, .trail-pile.shake {
+  animation: cardShake 0.36s ease;
+}
+.stock-pile.stock-recyclable .pile-card-wrap {
+  border: 2px dashed rgba(246, 214, 130, 0.9);
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 40%, rgba(229, 186, 112, 0.28), rgba(13, 38, 28, 0.85));
+  box-shadow: 0 0 14px rgba(232, 184, 84, 0.55);
+}
+.stock-recycle-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffe6a3;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+}
+.stock-recycle-icon { font-size: 1.7em; }
+.stock-recycle-num {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.8em;
+  background: #e0b15a;
+  color: #2a1a05;
+  border-radius: 999px;
+  padding: 1px 5px;
+}
+.stock-recycle-text {
+  font-size: 0.62em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.stock-slot { position: relative; }
+.stock-waste-badge {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: #f3d48a;
+  white-space: nowrap;
+  text-align: center;
+}
+.stock-waste-badge.hidden { display: none; }
+#modal-result.is-gameover .result-card {
+  border-color: rgba(239, 120, 90, 0.75);
+  box-shadow: 0 0 0 1px rgba(239, 120, 90, 0.35), 0 18px 50px rgba(0,0,0,0.6);
+}
+#modal-result.is-gameover #result-title {
+  color: #ffb199;
+}
+#modal-result.is-gameover .modal-footer {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.result-banked strong { color: #ffe6a3; }
+.home-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.btn-master-reset {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(229, 186, 112, 0.45);
+  color: rgba(243, 212, 138, 0.85);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.btn-master-reset:hover, .btn-master-reset:focus-visible {
+  border-color: #e5ba70;
+  color: #ffe6a3;
+  background: rgba(229, 186, 112, 0.1);
+}
