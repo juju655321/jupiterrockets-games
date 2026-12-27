@@ -74,15 +74,29 @@
         <span aria-hidden="true">🔥</span>
         <span>×<span id="hud-streak">0</span></span>
       </div>
+      <!-- Center HUD feedback slot: score popups + status toast live here, never over the cards -->
+      <div id="hud-feedback" class="hud-feedback" aria-hidden="false">
+        <div id="status-banner" class="status-banner toast hidden" role="status" aria-live="polite">
+          <span id="status-text"></span>
+        </div>
+      </div>
+      <!-- In-game music mini-player: prev / next track + live volume -->
+      <div class="hud-music" id="hud-music" role="group" aria-label="Music controls">
+        <div class="hud-now-playing" id="hud-now-playing" title="Now playing: World Tour 80s" aria-live="off">
+          <div class="hud-now-track" id="hud-now-track">
+            <span class="hud-now-text" id="hud-now-text">♪ World Tour 80s</span>
+            <span class="hud-now-text hud-now-clone" aria-hidden="true">♪ World Tour 80s</span>
+          </div>
+        </div>
+        <button id="btn-hud-prev-track" class="hud-music-btn" type="button" aria-label="Previous track" title="Previous track">⏮</button>
+        <button id="btn-hud-next-track" class="hud-music-btn" type="button" aria-label="Next track" title="Next track">⏭</button>
+        <button id="btn-hud-music-mute" class="hud-music-btn hud-music-mute" type="button" aria-label="Mute music" aria-pressed="false" title="Music volume">🔊</button>
+        <input id="hud-music-volume" class="hud-music-volume" type="range" min="0" max="100" step="1" value="35" aria-label="Music volume" title="Music volume: 35%" />
+      </div>
       <button id="btn-menu" class="btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="game-menu">
         <span aria-hidden="true">☰</span>
       </button>
     </header>
-
-    <!-- Floating feedback toast (only shown briefly for real feedback) -->
-    <div id="status-banner" class="status-banner toast hidden" role="status" aria-live="polite">
-      <span id="status-text"></span>
-    </div>
 
     <!-- Interactive Training Banner -->
     <div id="training-banner" class="training-banner hidden" role="region" aria-label="Interactive Training">

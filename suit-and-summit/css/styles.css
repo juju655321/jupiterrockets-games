@@ -2267,3 +2267,304 @@ body.reduced-motion .dock-compass.btn-compass.armed { animation: none; }
   color: #ffe6a3;
   background: rgba(229, 186, 112, 0.1);
 }
+
+/* ===== Top-bar HUD feedback slot: score popups + status toast live in the empty
+   center of the top bar (between SCORE and the menu), never over the cards. ===== */
+.top-bar.clean-hud {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  position: relative;
+}
+.top-bar.clean-hud > .menu-btn { margin-left: 0; }
+/* Pin columns so a hidden streak chip never shifts the feedback slot or menu. */
+.top-bar.clean-hud > .score-pill { grid-column: 1; }
+.top-bar.clean-hud > .streak-chip { grid-column: 2; }
+.top-bar.clean-hud > .hud-feedback { grid-column: 3; }
+.top-bar.clean-hud > .hud-music { grid-column: 4; }
+.top-bar.clean-hud > .menu-btn { grid-column: 5; }
+.hud-feedback {
+  position: relative;
+  min-width: 0;
+  align-self: stretch;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hud-feedback .status-banner.toast {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: hudToastIn 0.22s ease-out;
+}
+.hud-feedback .status-banner.toast #status-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@keyframes hudToastIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+/* While a score pill is popping, tuck the toast away so the two never collide. */
+.hud-feedback.score-showing .status-banner.toast { opacity: 0; transition: opacity 0.15s ease; }
+.hud-feedback .score-pop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  padding: 5px 16px;
+  border-radius: 999px;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #2a1c04;
+  background: linear-gradient(180deg, #ffe9a8 0%, #f3c75a 55%, #d9a437 100%);
+  border: 1px solid #fff1c2;
+  box-shadow: 0 0 0 2px rgba(243, 199, 90, 0.25), 0 6px 16px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  animation: hudScorePop 1.15s ease-out forwards;
+}
+@keyframes hudScorePop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  32% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+}
+@media (max-width: 720px) {
+  .top-bar.clean-hud { gap: 6px; }
+  .hud-feedback .status-banner.toast { padding: 5px 10px; font-size: 0.76rem; }
+  .hud-feedback .score-pop { padding: 4px 12px; font-size: 1rem; }
+}
+@media (max-width: 420px) {
+  .hud-feedback .status-banner.toast { font-size: 0.7rem; padding: 4px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-feedback .score-pop { animation-duration: 1.15s; }
+}
+
+/* ===== In-game music mini-player (top HUD bar, left of the menu button) ===== */
+.hud-music {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  background: rgba(7, 19, 14, 0.72);
+  border: 1px solid rgba(229, 186, 112, 0.35);
+  flex: 0 0 auto;
+}
+.hud-music-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold-bright, #f6e2a4);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+.hud-music-btn:hover, .hud-music-btn:focus-visible { background: rgba(229, 186, 112, 0.18); outline: none; }
+.hud-music-btn:active { transform: scale(0.92); }
+.hud-music-mute { font-size: 0.95rem; }
+.hud-music-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 84px;
+  height: 22px;
+  margin: 0 2px 0 2px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.hud-music-volume::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f3c75a 0%, #f3c75a var(--vol, 35%), rgba(255, 255, 255, 0.18) var(--vol, 35%));
+}
+.hud-music-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  border: 1px solid #b8862b;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.hud-music-volume::-moz-range-track { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); }
+.hud-music-volume::-moz-range-progress { height: 5px; border-radius: 999px; background: #f3c75a; }
+.hud-music-volume::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #ffe9a8; border: 1px solid #b8862b; }
+.hud-music-volume:focus-visible { outline: 2px solid var(--gold-bright, #f6e2a4); outline-offset: 2px; border-radius: 999px; }
+.hud-music.muted .hud-music-volume { opacity: 0.55; }
+@media (max-width: 720px) {
+  .hud-music { height: 38px; padding: 2px 6px 2px 2px; gap: 0; }
+  .hud-music-btn { width: 32px; height: 32px; min-width: 32px; font-size: 0.92rem; }
+  .hud-music-volume { width: 60px; }
+}
+@media (max-width: 420px) {
+  .top-bar.clean-hud { gap: 4px; }
+  .hud-music { height: 36px; padding: 1px 5px 1px 1px; }
+  .hud-music-btn { width: 28px; height: 30px; min-width: 28px; font-size: 0.85rem; }
+  .hud-music-mute { font-size: 0.8rem; }
+  .hud-music-volume { width: 56px; }
+  .hud-music-volume::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -4.5px; }
+  .score-pill { padding: 6px 10px; gap: 6px; }
+}
+
+/* ===== Now Playing ticker inside the music pill ===== */
+.hud-now-playing {
+  position: relative;
+  width: 150px;
+  height: 28px;
+  margin: 0 4px 0 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+  pointer-events: none;
+}
+.hud-now-playing.fits { -webkit-mask-image: none; mask-image: none; justify-content: center; }
+.hud-now-track {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+}
+.hud-now-playing.fits .hud-now-track { justify-content: center; width: 100%; }
+.hud-now-text {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--gold-bright, #f6e2a4);
+  padding: 0 10px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.hud-now-clone { display: none; }
+.hud-now-track.scrolling .hud-now-clone { display: inline-block; }
+.hud-now-playing:not(.fits) .hud-now-text { padding-left: 12px; padding-right: 28px; }
+.hud-now-track.scrolling { animation: hudMarquee 16s linear infinite; }
+.hud-now-track.scrolling.paused { animation-play-state: paused; }
+/* Hold at the start so the title is readable, scroll through, hold, then loop seamlessly. */
+@keyframes hudMarquee {
+  0%, 22% { transform: translateX(0); }
+  78%, 100% { transform: translateX(-50%); }
+}
+.hud-music.muted .hud-now-text { opacity: 0.6; }
+/* Easier-to-grab volume thumb */
+.hud-music-volume { height: 30px; }
+.hud-music-volume::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -6.5px; }
+.hud-music-volume::-moz-range-thumb { width: 18px; height: 18px; }
+@media (max-width: 900px) {
+  .hud-now-playing { width: 118px; }
+}
+@media (max-width: 720px) {
+  .hud-now-playing { width: 96px; margin: 0 2px 0 4px; }
+  .hud-now-text { font-size: 0.76rem; }
+}
+@media (max-width: 420px) {
+  .hud-now-playing { width: 58px; margin: 0 1px 0 3px; height: 26px; }
+  .hud-now-text { font-size: 0.7rem; padding: 0 6px; }
+  .hud-now-playing:not(.fits) .hud-now-text { padding-left: 8px; padding-right: 18px; }
+  .hud-music-volume { height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-now-track.scrolling { animation-duration: 14s; }
+}
+
+/* ===== Narrow phones: compact music pill; score/toast cross-fade over the center + ticker area ===== */
+@media (max-width: 560px) {
+  .top-bar.clean-hud { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .score-pill { padding: 6px 9px; gap: 5px; }
+  .score-pill .stat-val { font-size: 1.1rem; }
+  .streak-chip { min-width: 0; padding: 4px 7px; }
+  .hud-music { height: 36px; padding: 1px 4px 1px 1px; gap: 0; }
+  .hud-music-btn { width: 26px; height: 30px; min-width: 26px; font-size: 0.82rem; }
+  .hud-music-volume { width: 50px; height: 30px; }
+  .hud-now-playing { width: 64px; margin: 0 1px 0 3px; height: 26px; }
+  .hud-now-text { font-size: 0.7rem; }
+  .menu-btn { width: 44px; min-width: 44px; }
+
+  .top-bar.clean-hud > .hud-feedback { position: static; }
+  .hud-feedback .status-banner.toast,
+  .hud-feedback .score-pop {
+    position: absolute;
+    left: calc(var(--fb-left, 92px));
+    right: calc(var(--fb-right, 150px));
+    top: 50%;
+    width: auto;
+    max-width: none;
+    margin: 0 auto;
+    z-index: 3;
+  }
+  .hud-feedback .status-banner.toast {
+    left: calc(var(--fb-left, 92px));
+    right: calc(var(--fb-right, 150px));
+    transform: translateY(-50%);
+    text-align: center;
+    font-size: 0.7rem;
+    padding: 4px 8px;
+  }
+  .hud-feedback .score-pop {
+    left: calc((var(--fb-left, 92px) + (100% - var(--fb-right, 150px))) / 2);
+    right: auto;
+    transform: translate(-50%, -50%);
+  }
+  @keyframes hudToastIn {
+    from { opacity: 0; transform: translateY(-50%) scale(0.94); }
+    to { opacity: 1; transform: translateY(-50%) scale(1); }
+  }
+  @keyframes hudScorePop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    32% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+  }
+  /* Hide the ticker while a toast/score callout is showing over it. */
+  .top-bar.clean-hud:has(#status-banner:not(.hidden)) .hud-now-playing,
+  .top-bar.clean-hud:has(.score-pop) .hud-now-playing { opacity: 0; transition: opacity 0.15s ease; }
+}
+@media (max-width: 560px) {
+  .top-bar.clean-hud > .streak-chip { flex-shrink: 0; min-width: max-content; }
+  /* Streak chip visible: compact the music pill so the single row never pushes the menu out. */
+  .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) { gap: 3px; }
+  .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) .hud-now-playing { width: 40px; }
+  .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) .hud-music-btn { width: 23px; min-width: 23px; }
+  .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) .hud-music-volume { width: 44px; }
+  .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) .score-pill .stat-label { display: none; }
+}

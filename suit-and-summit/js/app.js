@@ -72,6 +72,7 @@
     if (trackBtn && AudioFX.getMusicTrack) {
       trackBtn.textContent = musicTrackLabel(AudioFX.getMusicTrack());
     }
+    syncHudMusic(musicOn, vol);
     var narrationOn = prefs.narrationEnabled !== false;
     if (AudioFX.setNarrationEnabled) AudioFX.setNarrationEnabled(narrationOn);
     var narrationPill = $('btn-narration-toggle');
@@ -83,6 +84,120 @@
   }
 
   /* ===================== NARRATION CUES (ElevenLabs voice lines) ===================== */
+  /* Top-bar music mini-player mirrors the saved music prefs (volume, mute, track). */
+  var hudLastAudibleVolume = 0.35;
+  function syncHudMusic(musicOn, vol) {
+    var pct = Math.round(Math.max(0, Math.min(1, vol)) * 100);
+    var slider = $('hud-music-volume');
+    if (slider) {
+      slider.value = String(pct);
+      slider.style.setProperty('--vol', pct + '%');
+      slider.title = 'Music volume: ' + pct + '%';
+      slider.setAttribute('aria-valuetext', pct + '%');
+    }
+    var muted = !musicOn || pct === 0;
+    var muteBtn = $('btn-hud-music-mute');
+    if (muteBtn) {
+      muteBtn.textContent = muted ? '🔇' : (pct < 50 ? '🔉' : '🔊');
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.setAttribute('aria-label', muted ? 'Unmute music' : 'Mute music');
+      muteBtn.title = (muted ? 'Unmute music' : 'Mute music') + ' · Volume ' + pct + '%';
+    }
+    var pill = $('hud-music');
+    if (pill) pill.classList.toggle('muted', muted);
+    if (AudioFX.getMusicTrack) {
+      var t = AudioFX.getMusicTrack();
+      var label = t.name + ' (' + (t.index + 1) + '/' + (t.count || 7) + ')';
+      var prev = $('btn-hud-prev-track');
+      var next = $('btn-hud-next-track');
+      if (prev) prev.title = 'Previous track · Now: ' + label;
+      if (next) next.title = 'Next track · Now: ' + label;
+      updateNowPlayingTicker(t, !muted);
+    }
+  }
+
+  /* Narrow phones: score/toast callouts span from beside SCORE (and streak chip) to just before ⏮. */
+  function updateHudFeedbackBounds() {
+    var bar = document.querySelector('.top-bar.clean-hud');
+    var prev = $('btn-hud-prev-track');
+    if (!bar || !prev) return;
+    var b = bar.getBoundingClientRect();
+    if (!b.width) return;
+    var leftEdge = $('hud-score') ? $('hud-score').closest('.score-pill').getBoundingClientRect().right : b.left;
+    var streak = $('hud-streak-pill');
+    if (streak && !streak.classList.contains('hidden')) leftEdge = Math.max(leftEdge, streak.getBoundingClientRect().right);
+    bar.style.setProperty('--fb-left', Math.round(leftEdge - b.left + 4) + 'px');
+    bar.style.setProperty('--fb-right', Math.round(b.right - prev.getBoundingClientRect().left + 4) + 'px');
+  }
+  window.addEventListener('resize', updateHudFeedbackBounds);
+
+  /* Spotify-style Now Playing ticker: scrolls only when the title is wider than its masked viewport. */
+  var nowPlayingKey = null;
+  function updateNowPlayingTicker(t, playing) {
+    var vp = $('hud-now-playing');
+    var track = $('hud-now-track');
+    var text = $('hud-now-text');
+    if (!vp || !track || !text || !t) return;
+    var label = '♪ ' + t.name;
+    var key = t.index + '|' + t.name;
+    if (key !== nowPlayingKey) {
+      nowPlayingKey = key;
+      text.textContent = label;
+      var clone = track.querySelector('.hud-now-clone');
+      if (clone) clone.textContent = label;
+      vp.title = 'Now playing: ' + t.name + ' (' + (t.index + 1) + '/' + (t.count || 7) + ')';
+      vp.setAttribute('aria-label', 'Now playing: ' + t.name);
+      track.classList.remove('scrolling');
+      void track.offsetWidth;
+    }
+    var fits = text.scrollWidth <= vp.clientWidth + 1;
+    vp.classList.toggle('fits', fits);
+    track.classList.toggle('scrolling', !fits);
+    track.classList.toggle('paused', !playing);
+  }
+  if (typeof ResizeObserver !== 'undefined' && $('hud-now-playing')) {
+    var nowPlayingRO = new ResizeObserver(function () {
+      if (!AudioFX.getMusicTrack) return;
+      var prefs = getCurrentProfile().prefs;
+      var vol = typeof prefs.musicVolume === 'number' ? prefs.musicVolume : 0.35;
+      updateNowPlayingTicker(AudioFX.getMusicTrack(), prefs.musicEnabled !== false && vol > 0);
+    });
+    nowPlayingRO.observe($('hud-now-playing'));
+  }
+  window.addEventListener('resize', function () {
+    if (AudioFX.getMusicTrack) {
+      var prefs = getCurrentProfile().prefs;
+      var vol = typeof prefs.musicVolume === 'number' ? prefs.musicVolume : 0.35;
+      updateNowPlayingTicker(AudioFX.getMusicTrack(), prefs.musicEnabled !== false && vol > 0);
+    }
+  });
+
+  function hudSkipTrack(dir) {
+    var prefs = getCurrentProfile().prefs;
+    var cur = AudioFX.getMusicTrack ? AudioFX.getMusicTrack().index : (Number(prefs.musicTrack) || 0);
+    var next = AudioFX.setMusicTrack(cur + dir, prefs.musicEnabled !== false);
+    prefs.musicTrack = next;
+    applyPreferences();
+    if (prefs.musicEnabled !== false) AudioFX.tryPlayMusic();
+    persistStore();
+    var t = AudioFX.getMusicTrack();
+    setStatus('♪ ' + t.name + ' (' + (t.index + 1) + '/' + (t.count || 7) + ')');
+  }
+
+  function hudSetMusicVolume(pct, persist) {
+    var prefs = getCurrentProfile().prefs;
+    var v = Math.max(0, Math.min(100, pct)) / 100;
+    prefs.musicVolume = v;
+    if (v > 0) {
+      hudLastAudibleVolume = v;
+      if (prefs.musicEnabled === false) prefs.musicEnabled = true;
+    }
+    AudioFX.setMusicVolume(v);
+    applyPreferences();
+    if (v > 0 && prefs.musicEnabled !== false) AudioFX.tryPlayMusic();
+    if (persist) persistStore();
+  }
+
   function musicTrackLabel(t) {
     if (!t) return 'Track: World Tour 80s (1/7)';
     var count = t.count || 7;
@@ -1066,6 +1181,7 @@
     $('hud-streak').textContent = String(gameState.streak);
     $('hud-streak-pill').classList.toggle('hot', gameState.streak >= 2);
     $('hud-streak-pill').classList.toggle('hidden', gameState.streak < 2);
+    updateHudFeedbackBounds();
     $('hud-cards-left').textContent = String(Rules.getCardsLeft(gameState));
     $('hud-points').textContent = String(prof.points);
     $('hud-compass-progress').textContent = prof.compassProgress + '/30';
@@ -1968,17 +2084,21 @@
     openModal('modal-result');
   }
 
+  /* Score popups render inside the center slot of the top HUD bar (never over the tableau). */
   function spawnScorePopup(trailKey, text) {
-    var trailEl = $('trail-' + trailKey);
-    if (!trailEl) return;
-    var rect = trailEl.getBoundingClientRect();
+    var slot = $('hud-feedback') || $('fx-layer');
+    if (!slot) return;
+    var prev = slot.querySelectorAll('.score-pop');
+    for (var i = 0; i < prev.length; i++) prev[i].remove();
     var pop = document.createElement('div');
     pop.className = 'score-pop';
     pop.textContent = text;
-    pop.style.left = (rect.left + rect.width / 2) + 'px';
-    pop.style.top = (rect.top + 12) + 'px';
-    $('fx-layer').appendChild(pop);
-    setTimeout(function () { pop.remove(); }, 1000);
+    slot.appendChild(pop);
+    slot.classList.add('score-showing');
+    setTimeout(function () {
+      pop.remove();
+      if (!slot.querySelector('.score-pop')) slot.classList.remove('score-showing');
+    }, 1150);
   }
 
   /* ===================== TRAINING UI & ANIMATED FINGER POINTER ===================== */
@@ -2700,6 +2820,39 @@
         persistStore();
       });
     }
+    if ($('btn-hud-prev-track')) $('btn-hud-prev-track').addEventListener('click', function () { hudSkipTrack(-1); });
+    if ($('btn-hud-next-track')) $('btn-hud-next-track').addEventListener('click', function () { hudSkipTrack(1); });
+    if ($('hud-music-volume')) {
+      $('hud-music-volume').addEventListener('input', function (e) {
+        hudSetMusicVolume(parseInt(e.target.value, 10) || 0, false);
+      });
+      $('hud-music-volume').addEventListener('change', function (e) {
+        hudSetMusicVolume(parseInt(e.target.value, 10) || 0, true);
+      });
+    }
+    if ($('btn-hud-music-mute')) {
+      $('btn-hud-music-mute').addEventListener('click', function () {
+        var prefs = getCurrentProfile().prefs;
+        var vol = typeof prefs.musicVolume === 'number' ? prefs.musicVolume : 0.35;
+        var muted = prefs.musicEnabled === false || vol === 0;
+        if (muted) {
+          prefs.musicEnabled = true;
+          if (vol === 0) prefs.musicVolume = hudLastAudibleVolume > 0 ? hudLastAudibleVolume : 0.35;
+          applyPreferences();
+          AudioFX.tryPlayMusic();
+        } else {
+          hudLastAudibleVolume = vol;
+          prefs.musicEnabled = false;
+          applyPreferences();
+        }
+        persistStore();
+      });
+    }
+    document.addEventListener('suit-summit-track', function () {
+      var prefs = getCurrentProfile().prefs;
+      syncHudMusic(prefs.musicEnabled !== false, typeof prefs.musicVolume === 'number' ? prefs.musicVolume : 0.35);
+    });
+
     if ($('pref-music')) {
       $('pref-music').addEventListener('change', function (e) {
         getCurrentProfile().prefs.musicEnabled = e.target.checked;
