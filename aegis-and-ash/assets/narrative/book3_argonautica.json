@@ -1,0 +1,4588 @@
+{
+  "metadata": {
+    "title": "AEGIS & ASH: Chronicles of the Demigods — Book III: The Argonautica",
+    "author_credit": "Jupiter Rockets LLC / Joshua Ott",
+    "lane": "narrative/books_3_4",
+    "book": 3,
+    "book_label": "Book III: The Argonautica",
+    "roadmap_source": "/workspace/tactics-game/docs/saga_roadmap_4books.md (read-only)",
+    "roadmap_note": "The roadmap lists Book III as Chapters A-I–A-V+ with six set pieces: Bear Mountain (Gegenees), Phineus & the Harpies, The Clashing Rocks (Symplegades), Field of Ares (Bronze Bulls & Spartoi), Sacred Grove of the Golden Fleece (Sleepless Dragon), Crete (Talos). It gives no exact titles or map sizes, so chapters are coded A-I to A-VI and boards are sized within 12x12 to 16x16.",
+    "mythology_source": "/workspace/tactics-game/docs/greek_mythology_glossary_source.md (Theoi.com as factual glossary; all prose original)",
+    "schema_sources": [
+      "narrative/aegis_ash_campaign_script.json",
+      "narrative/aegis_ash_job_and_ability_bible.json",
+      "narrative/aegis_ash_errands_and_relics.json",
+      "/workspace/tactics-game tactical systems module job_and_equipment.ts (read-only)"
+    ],
+    "continuity_note": "Book III is told as its own chronicle of the voyage of the Argo. Orpheus and Atalanta return from Books I-II; Heracles is a guest in A-I and is left in Mysia before A-II. Medea speaks as an ally in A-IV and joins after that battle.",
+    "cue_id_scheme": "Chapters AA_B3_A{n}; lines AA_B3_A{n}_{PRE|MID|POST}_{nn}; heroes AA_B3_HERO_*; barks AA_B3_BARK_*; chronicles AA_B3_CHRON_nn; errands AA_B3_ERRAND_nn; relics AA_B3_EQ_nn; abilities AA_B3_AB_*",
+    "trigger_types": {
+      "boss_opening": "Boss opening taunt / turn-1 proclamation",
+      "enemy_opening": "Supporting enemy opening line",
+      "phase_shift_50": "Phase shift at 50% HP",
+      "hero_clash": "Hero-specific clash exchange",
+      "boss_defeat": "Boss defeat last words"
+    },
+    "subtitle_rule": "Lines over 22 words carry subtitle_split_flag = true.",
+    "counts": {
+      "chapters": 6,
+      "pre_battle_lines": 48,
+      "mid_battle_lines": 48,
+      "post_battle_lines": 42,
+      "total_dialogue_lines": 138,
+      "narrator_lines": 21,
+      "spoken_lines_excluding_narrator": 117,
+      "subtitle_split_flagged": 16,
+      "hero_profiles": 7,
+      "battle_barks": 117,
+      "hero_barks": 82,
+      "boss_barks": 35,
+      "chronicle_entries": 8,
+      "agora_errands": 6,
+      "relics_and_equipment": 13
+    }
+  },
+  "chapters": [
+    {
+      "chapter_key": "AA_B3_A1",
+      "book": 3,
+      "book_label": "Book III: The Argonautica",
+      "label": "A-I",
+      "title": "Bear Mountain",
+      "subtitle": "The Six-Armed Gegenees of Cyzicus",
+      "location": "The forested slopes of Bear Mountain (Arktos) above the isthmus of Cyzicus, on the Propontis",
+      "map": {
+        "width": 14,
+        "height": 14,
+        "screens": "Multi-screen isometric board, 14x14 tiles",
+        "terrain": [
+          "Forested slopes with pine cover (light concealment, ranged penalty)",
+          "Rocky ledges at height 3-5 overlooking the isthmus",
+          "The Argo beached on the lower shore (deployment zone)",
+          "Narrow goat paths connecting the lower shore to the summit"
+        ],
+        "hazards": [
+          "Boulder drops: Gegenees hurl rocks from ledges onto tiles below (telegraphed one turn ahead)",
+          "Loose scree tiles slide units 1 tile downhill when crossed",
+          "Falling timber from uprooted pines blocks paths after the boss phase shift"
+        ]
+      },
+      "objective": "Climb Bear Mountain, break the Gegenees ambush on the slopes, and defeat the Gegenees Chieftain before the giants seal the isthmus with boulders.",
+      "victory_note": "The six-armed giants lie broken among the pines, and the harbor of Cyzicus is open again. The Argo sails on toward the Thracian shore.",
+      "boss": {
+        "name": "Gegenees Chieftain",
+        "title": "Six-Armed Lord of Bear Mountain",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Jason",
+        "Heracles",
+        "Castor",
+        "Pollux",
+        "Orpheus",
+        "Atalanta"
+      ],
+      "default_squad": [
+        "Jason",
+        "Heracles",
+        "Atalanta",
+        "Orpheus"
+      ],
+      "joins": [
+        "Jason",
+        "Heracles (guest)",
+        "Castor",
+        "Pollux"
+      ],
+      "enemies": [
+        "Gegenees (Six-Armed Giant)",
+        "Gegenees Rock-Hurler (Ledge Giant)",
+        "Bear Mountain Wolf (Forest Beast)",
+        "Gegenees Chieftain (Six-Armed Lord of Bear Mountain)"
+      ],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B3_A1_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Title card: dawn over the Propontis; the Argo's oars rise and fall.",
+          "text": "Pelias, who stole the throne of Iolcus, sent Jason across the sea for the Golden Fleece, hoping the voyage would swallow him.",
+          "word_count": 22
+        },
+        {
+          "cue_id": "AA_B3_A1_PRE_02",
+          "order": 2,
+          "speaker": "Jason",
+          "direction": "Jason stands at the prow, one sandal on, the other lost in the river Anaurus.",
+          "text": "Pelias asked for a fleece. I will bring him a kingdom's worth of witnesses.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B3_A1_PRE_03",
+          "order": 3,
+          "speaker": "Orpheus",
+          "direction": "Orpheus tunes the lyre against the mast.",
+          "text": "The oak of Dodona speaks in the prow, Jason. Listen before you answer kings.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B3_A1_PRE_04",
+          "order": 4,
+          "speaker": "Castor",
+          "direction": "Castor checks the horses' harness stowed below deck.",
+          "text": "Cyzicus lies ahead. The Doliones there are a kindly people, and their king keeps a good table.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B3_A1_PRE_05",
+          "order": 5,
+          "speaker": "Pollux",
+          "direction": "Pollux wraps his fists in leather.",
+          "text": "And a mountain of giants above it. Six arms each, the shepherds say.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B3_A1_PRE_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta studies tracks in the wet sand.",
+          "text": "Six arms leave heavy prints. These are fresh, and they lead uphill.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B3_A1_PRE_07",
+          "order": 7,
+          "speaker": "Heracles",
+          "direction": "Heracles shoulders his club and the lion skin.",
+          "text": "Then we go uphill. Giants are only men who forgot when to stop growing.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B3_A1_PRE_08",
+          "order": 8,
+          "speaker": "Narrator",
+          "direction": "Boulders begin to roll down the slope; the Gegenees rise from the trees.",
+          "text": "From the heights of Bear Mountain the earth-born Gegenees tear up pines and stones to seal the harbor mouth.",
+          "word_count": 19
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B3_A1_MID_01",
+          "order": 1,
+          "speaker": "Gegenees Chieftain",
+          "direction": "The Chieftain beats three shields together with six arms.",
+          "text": "Little sailors! The mountain eats ships. Climb, and be eaten with yours!",
+          "word_count": 12,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B3_A1_MID_02",
+          "order": 2,
+          "speaker": "Gegenees Rock-Hurler",
+          "direction": "A Rock-Hurler hefts a boulder on the ledge.",
+          "text": "Down, down to the sea with you!",
+          "word_count": 7,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B3_A1_MID_03",
+          "order": 3,
+          "speaker": "Gegenees Chieftain",
+          "direction": "Phase shift at 50% HP: the Chieftain uproots a pine in each pair of hands.",
+          "text": "Six arms, six deaths! The earth bore me, and the earth will bury you!",
+          "word_count": 14,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B3_A1_MID_04",
+          "order": 4,
+          "speaker": "Heracles",
+          "direction": "Heracles plants his feet against a rolling boulder.",
+          "text": "I have wrestled the Nemean lion. You are only loud.",
+          "word_count": 10,
+          "trigger": "hero_clash",
+          "hero": "Heracles"
+        },
+        {
+          "cue_id": "AA_B3_A1_MID_05",
+          "order": 5,
+          "speaker": "Jason",
+          "direction": "Jason raises his spear and calls the line forward.",
+          "text": "Argonauts, hold the path! No giant closes this harbor while I lead!",
+          "word_count": 12,
+          "trigger": "hero_clash",
+          "hero": "Jason"
+        },
+        {
+          "cue_id": "AA_B3_A1_MID_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta looses an arrow at a giant's exposed flank.",
+          "text": "Six arms, and not one of them holds a shield.",
+          "word_count": 10,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B3_A1_MID_07",
+          "order": 7,
+          "speaker": "Pollux",
+          "direction": "Pollux ducks under a swinging pine and strikes.",
+          "text": "Swing wide, mountain. I have boxed better men in smaller rings.",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Pollux"
+        },
+        {
+          "cue_id": "AA_B3_A1_MID_08",
+          "order": 8,
+          "speaker": "Gegenees Chieftain",
+          "direction": "The Chieftain falls among the broken pines.",
+          "text": "The earth... will remember... her sons...",
+          "word_count": 6,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B3_A1_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The slopes fall quiet; gulls return to the harbor.",
+          "text": "The Gegenees lie still among the pines they tore up. Below, the Doliones of Cyzicus open their gates to the crew.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B3_A1_POST_02",
+          "order": 2,
+          "speaker": "Castor",
+          "direction": "Castor looks down at the isthmus.",
+          "text": "The harbor is clear. We can water the ship and rest.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B3_A1_POST_03",
+          "order": 3,
+          "speaker": "Heracles",
+          "direction": "Heracles leans on his club.",
+          "text": "Rest, then. Even a giant's mountain grows quiet after a fight.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B3_A1_POST_04",
+          "order": 4,
+          "speaker": "Orpheus",
+          "direction": "Orpheus looks back toward the dark slope.",
+          "text": "Rest lightly. The wind is turning. A storm tonight could drive us back to this shore in the dark.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B3_A1_POST_05",
+          "order": 5,
+          "speaker": "Jason",
+          "direction": "Jason lowers his head.",
+          "text": "Then we keep watch. I will not raise a spear on this shore unless I know who stands before it.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B3_A1_POST_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta sets a stone on the king's mound.",
+          "text": "Then keep that watch, captain. A leader who cannot name his friends will one day bury them.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B3_A1_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "The Argo puts out to sea, eastward.",
+          "text": "The Argonauts are welcomed by King Cyzicus and sail on toward Mysia, where Heracles will be left searching for Hylas, and then to Thrace, where a blind prophet waits among stolen feasts.",
+          "word_count": 32,
+          "subtitle_split_flag": true
+        }
+      ]
+    },
+    {
+      "chapter_key": "AA_B3_A2",
+      "book": 3,
+      "book_label": "Book III: The Argonautica",
+      "label": "A-II",
+      "title": "Phineus's Cliffside Banquet",
+      "subtitle": "The Harpies Aello, Ocypete, and Celaeno",
+      "location": "The wind-scoured cliffs of Salmydessus in Thrace, where the blind seer Phineus keeps his table",
+      "map": {
+        "width": 13,
+        "height": 13,
+        "screens": "Multi-screen isometric board, 13x13 tiles",
+        "terrain": [
+          "Cliff-top terraces at height 2-6",
+          "Phineus's banquet table at the center terrace (objective tile)",
+          "Sheer cliff edges (falling hazard)",
+          "Narrow stair-cut paths between terraces"
+        ],
+        "hazards": [
+          "Harpy swoops: flying Harpies ignore elevation and strike from above",
+          "Gust lanes push units 1-2 tiles toward cliff edges",
+          "Fouled feast tiles inflict Poison when crossed until cleansed"
+        ]
+      },
+      "objective": "Defend Phineus's banquet table from the Harpies, drive off Aello and Ocypete, and defeat Celaeno, eldest of the storm sisters.",
+      "victory_note": "The Harpies are driven beyond the Strophades, and Phineus, fed at last, tells the Argonauts how to pass the Clashing Rocks.",
+      "boss": {
+        "name": "Celaeno",
+        "title": "Eldest of the Harpies",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Jason",
+        "Castor",
+        "Pollux",
+        "Orpheus",
+        "Atalanta"
+      ],
+      "default_squad": [
+        "Jason",
+        "Pollux",
+        "Atalanta",
+        "Orpheus"
+      ],
+      "joins": [],
+      "enemies": [
+        "Harpy (Storm Sister)",
+        "Harpy Snatcher (Feast Thief)",
+        "Aello (Storm-Swift Harpy)",
+        "Ocypete (Swift-Wing Harpy)",
+        "Celaeno (Eldest of the Harpies)"
+      ],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B3_A2_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Title card: a gaunt old man sits before a feast he cannot eat.",
+          "text": "Phineus, blind seer of Thrace, was punished for revealing the will of Zeus. Each day the Harpies snatched his food and fouled what they left.",
+          "word_count": 25,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A2_PRE_02",
+          "order": 2,
+          "speaker": "Phineus",
+          "direction": "Phineus lifts his face toward the sound of footsteps.",
+          "text": "I hear many feet, and one that limps with a lost sandal. You are the son of Aeson.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B3_A2_PRE_03",
+          "order": 3,
+          "speaker": "Jason",
+          "direction": "Jason kneels beside the old seer.",
+          "text": "I am. We seek the way to Colchis. They say you know every road of the sea.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B3_A2_PRE_04",
+          "order": 4,
+          "speaker": "Phineus",
+          "direction": "Phineus grips Jason's wrist.",
+          "text": "I will tell you. But first, drive off the sisters who starve me. Hear them coming?",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B3_A2_PRE_05",
+          "order": 5,
+          "speaker": "Atalanta",
+          "direction": "Atalanta shades her eyes toward the sky.",
+          "text": "Wings. Three great ones, and a flock behind them.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B3_A2_PRE_06",
+          "order": 6,
+          "speaker": "Castor",
+          "direction": "Castor looks to the cliff edge.",
+          "text": "Let them come down. I will teach birds to fear the ground.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B3_A2_PRE_07",
+          "order": 7,
+          "speaker": "Orpheus",
+          "direction": "Orpheus hears a high, thin cry on the wind.",
+          "text": "They sing like hunger itself. My lyre will have to sing louder.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B3_A2_PRE_08",
+          "order": 8,
+          "speaker": "Celaeno",
+          "direction": "Celaeno circles above the banquet table.",
+          "text": "Set the table again, old man! We will eat, and you will watch with empty eyes!",
+          "word_count": 16
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B3_A2_MID_01",
+          "order": 1,
+          "speaker": "Celaeno",
+          "direction": "Celaeno lands on the banquet table and scatters the dishes.",
+          "text": "Sons of the north wind are not here to save you. This feast is ours!",
+          "word_count": 15,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B3_A2_MID_02",
+          "order": 2,
+          "speaker": "Aello",
+          "direction": "Aello dives at the terrace.",
+          "text": "Swift as the storm, I take what I please!",
+          "word_count": 9,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B3_A2_MID_03",
+          "order": 3,
+          "speaker": "Celaeno",
+          "direction": "Phase shift at 50% HP: Celaeno shrieks and the gust lanes strengthen.",
+          "text": "Sisters, rise! Let the wind throw these strangers into the sea!",
+          "word_count": 11,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B3_A2_MID_04",
+          "order": 4,
+          "speaker": "Pollux",
+          "direction": "Pollux leaps to the table and swings.",
+          "text": "Come down and fight on the stone, bird. The sky is a coward's ground.",
+          "word_count": 14,
+          "trigger": "hero_clash",
+          "hero": "Pollux"
+        },
+        {
+          "cue_id": "AA_B3_A2_MID_05",
+          "order": 5,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays a steadying measure.",
+          "text": "Your shrieking is only noise. Listen to a song that holds men together.",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B3_A2_MID_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta tracks Celaeno's dive with her bow.",
+          "text": "I hunted the Calydonian boar. You are only faster, not harder to kill.",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B3_A2_MID_07",
+          "order": 7,
+          "speaker": "Jason",
+          "direction": "Jason shields Phineus with his body.",
+          "text": "No one starves at a table I guard. Not even a prophet who frightened the gods.",
+          "word_count": 16,
+          "trigger": "hero_clash",
+          "hero": "Jason"
+        },
+        {
+          "cue_id": "AA_B3_A2_MID_08",
+          "order": 8,
+          "speaker": "Celaeno",
+          "direction": "Celaeno wheels away, wounded, toward the southern islands.",
+          "text": "The Strophades... we will nest there... and hunger still...",
+          "word_count": 9,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B3_A2_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The wind drops; servants bring fresh bread to the table.",
+          "text": "The Harpies flee south to the islands called the Strophades. For the first time in years, Phineus eats in peace.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B3_A2_POST_02",
+          "order": 2,
+          "speaker": "Phineus",
+          "direction": "Phineus breaks bread with trembling hands.",
+          "text": "Sweet. I had forgotten that bread could be sweet.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B3_A2_POST_03",
+          "order": 3,
+          "speaker": "Jason",
+          "direction": "Jason sits across from him.",
+          "text": "Then keep your promise, seer. How do we reach Colchis?",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B3_A2_POST_04",
+          "order": 4,
+          "speaker": "Phineus",
+          "direction": "Phineus turns his blind eyes east.",
+          "text": "Two rocks stand in the strait, and they clash together like jaws. Release a dove before your prow. If she passes, row with all your strength. If she is crushed, turn back.",
+          "word_count": 32,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A2_POST_05",
+          "order": 5,
+          "speaker": "Castor",
+          "direction": "Castor frowns.",
+          "text": "And if the dove loses only a feather?",
+          "word_count": 8
+        },
+        {
+          "cue_id": "AA_B3_A2_POST_06",
+          "order": 6,
+          "speaker": "Phineus",
+          "direction": "Phineus smiles faintly.",
+          "text": "Then you will lose only a little of your stern, and gain the sea beyond.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B3_A2_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "The Argo leaves the Thracian cliffs.",
+          "text": "With the seer's counsel, the Argonauts sail for the mouth of the Black Sea, where the Clashing Rocks wait.",
+          "word_count": 19
+        }
+      ]
+    },
+    {
+      "chapter_key": "AA_B3_A3",
+      "book": 3,
+      "book_label": "Book III: The Argonautica",
+      "label": "A-III",
+      "title": "The Clashing Rocks",
+      "subtitle": "The Symplegades and the Deck of the Argo",
+      "location": "The deck of the Argo in the narrow strait of the Symplegades, at the mouth of the Black Sea",
+      "map": {
+        "width": 12,
+        "height": 16,
+        "screens": "Multi-screen isometric board, 12x16 tiles (the Argo deck lengthwise, flanked by sea)",
+        "terrain": [
+          "The Argo deck: central lane of planks from stern to prow",
+          "Rowing benches on both sides (half cover)",
+          "Mast and rigging at midship (height 4 vantage)",
+          "Sea tiles along both rails (impassable except to leaping foes)"
+        ],
+        "hazards": [
+          "Clashing walls: the rock faces close in from both sides on a timer, crushing units on edge tiles",
+          "Spray surges wash units 1 tile toward the stern",
+          "Falling stone shards from the grinding cliffs strike random deck tiles"
+        ]
+      },
+      "objective": "Hold the deck of the Argo against the sea-spirits and cliff-beasts stirred by the Symplegades, and keep the ship moving until it clears the strait.",
+      "victory_note": "The dove passes and the Argo follows, losing only the tip of her stern ornament. The Clashing Rocks root fast forever, and the Black Sea opens ahead.",
+      "boss": {
+        "name": "Symplegades Sentinel",
+        "title": "Stone Warden of the Clashing Rocks",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Jason",
+        "Castor",
+        "Pollux",
+        "Orpheus",
+        "Atalanta",
+        "Medea (not yet joined; boards at Colchis)"
+      ],
+      "default_squad": [
+        "Jason",
+        "Castor",
+        "Pollux",
+        "Orpheus"
+      ],
+      "joins": [],
+      "enemies": [
+        "Strait Siren (Cliff Singer)",
+        "Cliff Crab (Rock Crawler)",
+        "Spray Wraith (Sea Spirit)",
+        "Symplegades Sentinel (Stone Warden of the Clashing Rocks)"
+      ],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B3_A3_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Title card: two vast cliffs grind together ahead of the prow.",
+          "text": "At the mouth of the Black Sea stood the Symplegades, rocks that rushed together and crushed whatever passed between them.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B3_A3_PRE_02",
+          "order": 2,
+          "speaker": "Jason",
+          "direction": "Jason holds a white dove in cupped hands.",
+          "text": "Phineus said to trust a dove. I have trusted stranger things.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B3_A3_PRE_03",
+          "order": 3,
+          "speaker": "Orpheus",
+          "direction": "Orpheus rests a hand on the speaking oak in the prow.",
+          "text": "The Dodona timber is uneasy. It hears the rocks grinding.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B3_A3_PRE_04",
+          "order": 4,
+          "speaker": "Castor",
+          "direction": "Castor takes an oar.",
+          "text": "Then let it hear us row.",
+          "word_count": 6
+        },
+        {
+          "cue_id": "AA_B3_A3_PRE_05",
+          "order": 5,
+          "speaker": "Pollux",
+          "direction": "Pollux takes the oar beside his brother.",
+          "text": "Together, brother. As always.",
+          "word_count": 4
+        },
+        {
+          "cue_id": "AA_B3_A3_PRE_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta watches shapes moving on the cliff faces.",
+          "text": "Something lives on those rocks. It is climbing down toward us.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B3_A3_PRE_07",
+          "order": 7,
+          "speaker": "Jason",
+          "direction": "Jason releases the dove.",
+          "text": "Fly, little one. Show us the way.",
+          "word_count": 7
+        },
+        {
+          "cue_id": "AA_B3_A3_PRE_08",
+          "order": 8,
+          "speaker": "Narrator",
+          "direction": "The dove darts into the gap; the rocks slam shut behind her, taking only her tail feathers.",
+          "text": "The dove passes. The cliffs draw apart again, and the Argo surges forward into the narrowing strait.",
+          "word_count": 17
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B3_A3_MID_01",
+          "order": 1,
+          "speaker": "Symplegades Sentinel",
+          "direction": "A stone figure rises from the cliff face and steps onto the deck.",
+          "text": "No keel passes the jaws of the strait. Turn, or be ground to splinters.",
+          "word_count": 14,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B3_A3_MID_02",
+          "order": 2,
+          "speaker": "Strait Siren",
+          "direction": "A Siren sings from the cliff ledge.",
+          "text": "Row slower, sailors. Rest here forever.",
+          "word_count": 6,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B3_A3_MID_03",
+          "order": 3,
+          "speaker": "Symplegades Sentinel",
+          "direction": "Phase shift at 50% HP: the Sentinel slams both fists into the deck and the rocks close faster.",
+          "text": "Close, brothers of stone! Close and grind!",
+          "word_count": 7,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B3_A3_MID_04",
+          "order": 4,
+          "speaker": "Jason",
+          "direction": "Jason braces at the prow.",
+          "text": "Row! The dove showed us the gap. We will not waste her courage!",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Jason"
+        },
+        {
+          "cue_id": "AA_B3_A3_MID_05",
+          "order": 5,
+          "speaker": "Castor",
+          "direction": "Castor drives his oar like a spear.",
+          "text": "You are stone, warden. Stone breaks.",
+          "word_count": 6,
+          "trigger": "hero_clash",
+          "hero": "Castor"
+        },
+        {
+          "cue_id": "AA_B3_A3_MID_06",
+          "order": 6,
+          "speaker": "Pollux",
+          "direction": "Pollux strikes the Sentinel's knee.",
+          "text": "And my brother and I break it together.",
+          "word_count": 8,
+          "trigger": "hero_clash",
+          "hero": "Pollux"
+        },
+        {
+          "cue_id": "AA_B3_A3_MID_07",
+          "order": 7,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays over the Siren's song.",
+          "text": "Sing all you like. My strings carried the Argo past louder voices.",
+          "word_count": 12,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B3_A3_MID_08",
+          "order": 8,
+          "speaker": "Symplegades Sentinel",
+          "direction": "The Sentinel cracks apart as the ship bursts through.",
+          "text": "The strait... stands... still...",
+          "word_count": 4,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B3_A3_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The Argo shoots into open water; the stern ornament is sheared away.",
+          "text": "The ship clears the strait with only the tip of her stern ornament lost. Behind her, the Clashing Rocks grind to a halt and stand rooted forever.",
+          "word_count": 27,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A3_POST_02",
+          "order": 2,
+          "speaker": "Atalanta",
+          "direction": "Atalanta holds up a white tail feather.",
+          "text": "The dove lost a feather. We lost a little wood. Phineus counted well.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B3_A3_POST_03",
+          "order": 3,
+          "speaker": "Jason",
+          "direction": "Jason looks back at the motionless rocks.",
+          "text": "No ship after us will fear this strait.",
+          "word_count": 8
+        },
+        {
+          "cue_id": "AA_B3_A3_POST_04",
+          "order": 4,
+          "speaker": "Castor",
+          "direction": "Castor rubs his blistered palms.",
+          "text": "Then we rowed for more than ourselves.",
+          "word_count": 7
+        },
+        {
+          "cue_id": "AA_B3_A3_POST_05",
+          "order": 5,
+          "speaker": "Orpheus",
+          "direction": "Orpheus looks east along the coast.",
+          "text": "The Black Sea is wide, and Colchis waits at its far end.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B3_A3_POST_06",
+          "order": 6,
+          "speaker": "Pollux",
+          "direction": "Pollux grins.",
+          "text": "I wish Heracles had been at the oars with us.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B3_A3_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "A quiet beat; the bench where Heracles rowed is empty.",
+          "text": "Heracles was left behind in Mysia, searching the woods for his lost companion Hylas. The Argo sails on without him, toward the river Phasis.",
+          "word_count": 24,
+          "subtitle_split_flag": true
+        }
+      ]
+    },
+    {
+      "chapter_key": "AA_B3_A4",
+      "book": 3,
+      "book_label": "Book III: The Argonautica",
+      "label": "A-IV",
+      "title": "The Field of Ares",
+      "subtitle": "The Khalkotauroi and the Spartoi",
+      "location": "The plowed Field of Ares outside the city of Aea in Colchis, beside the river Phasis",
+      "map": {
+        "width": 16,
+        "height": 16,
+        "screens": "Multi-screen isometric board, 16x16 tiles",
+        "terrain": [
+          "Furrowed plow-field (difficult terrain)",
+          "Bronze yoke-posts at the field's center",
+          "Colchian palace terraces at the north edge (spectator height)",
+          "Riverbank of the Phasis along the west edge"
+        ],
+        "hazards": [
+          "Fire breath: the Khalkotauroi breathe fire in a cone, leaving burning ground for 2 turns",
+          "Seeded furrows erupt with Spartoi on a timer",
+          "Bronze hooves trample and knock back units in a straight line"
+        ]
+      },
+      "objective": "Protect Jason as he yokes the two Khalkotauroi fire-bulls, plows the Field of Ares, and survives the Spartoi who spring from the sown dragon's teeth.",
+      "victory_note": "The bulls are yoked, the field is sown, and the Spartoi cut one another down. Aeetes refuses to honor his word, and Medea chooses Jason.",
+      "boss": {
+        "name": "Khalkotauros Prime",
+        "title": "Elder Fire-Bull of Hephaestus",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Jason",
+        "Castor",
+        "Pollux",
+        "Orpheus",
+        "Atalanta",
+        "Medea (ally, joins after battle)"
+      ],
+      "default_squad": [
+        "Jason",
+        "Atalanta",
+        "Castor",
+        "Orpheus"
+      ],
+      "joins": [
+        "Medea (after battle)"
+      ],
+      "enemies": [
+        "Khalkotauros (Bronze Fire-Bull)",
+        "Spartoi (Sown Warrior)",
+        "Colchian Spearman (Aeetes's Guard)",
+        "Khalkotauros Prime (Elder Fire-Bull of Hephaestus)"
+      ],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B3_A4_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Title card: bronze bulls stamp in a bronze stall; smoke curls from their nostrils.",
+          "text": "Aeetes, son of Helios and king of Colchis, promised Jason the Fleece if he could yoke the bronze fire-bulls, plow the Field of Ares, and sow the teeth of the dragon.",
+          "word_count": 31,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A4_PRE_02",
+          "order": 2,
+          "speaker": "Aeetes",
+          "direction": "Aeetes speaks from the palace terrace.",
+          "text": "Yoke my bulls, stranger. Plow my field. Sow the teeth. Then we will speak of fleeces.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B3_A4_PRE_03",
+          "order": 3,
+          "speaker": "Jason",
+          "direction": "Jason looks at the bulls.",
+          "text": "Bronze hides, and fire for breath. Hephaestus made these.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B3_A4_PRE_04",
+          "order": 4,
+          "speaker": "Medea",
+          "direction": "Medea, veiled, steps from the shadow of the terrace and speaks low.",
+          "text": "And Hecate taught me to tame fire. Take this salve, son of Aeson. Anoint your body and your shield, and the flames will not bite.",
+          "word_count": 25,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A4_PRE_05",
+          "order": 5,
+          "speaker": "Jason",
+          "direction": "Jason hesitates, then accepts the phial.",
+          "text": "Why would the king's daughter help a stranger?",
+          "word_count": 8
+        },
+        {
+          "cue_id": "AA_B3_A4_PRE_06",
+          "order": 6,
+          "speaker": "Medea",
+          "direction": "Medea looks away.",
+          "text": "Because my aunt Circe's blood knows a doomed man when it sees one. And because I choose to.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B3_A4_PRE_07",
+          "order": 7,
+          "speaker": "Atalanta",
+          "direction": "Atalanta watches Medea go.",
+          "text": "Trust her salve, captain. Watch her eyes.",
+          "word_count": 7
+        },
+        {
+          "cue_id": "AA_B3_A4_PRE_08",
+          "order": 8,
+          "speaker": "Orpheus",
+          "direction": "Orpheus murmurs.",
+          "text": "Eros has loosed an arrow in this palace. I can hear it in her voice.",
+          "word_count": 15
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B3_A4_MID_01",
+          "order": 1,
+          "speaker": "Khalkotauros Prime",
+          "direction": "The Elder Bull paws the furrows and breathes a gout of flame.",
+          "text": "Mortal hands on my horns? I will burn them to the bone.",
+          "word_count": 12,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B3_A4_MID_02",
+          "order": 2,
+          "speaker": "Colchian Spearman",
+          "direction": "A Colchian guard laughs from the terrace.",
+          "text": "Watch the stranger roast, brothers!",
+          "word_count": 5,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B3_A4_MID_03",
+          "order": 3,
+          "speaker": "Khalkotauros Prime",
+          "direction": "Phase shift at 50% HP: the Elder Bull bellows and the furrows split open with Spartoi.",
+          "text": "Rise, sown men! Rise from the teeth of the dragon!",
+          "word_count": 10,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B3_A4_MID_04",
+          "order": 4,
+          "speaker": "Jason",
+          "direction": "Jason, gleaming with the salve, seizes the yoke.",
+          "text": "Your fire is loud, bull. It does not burn me.",
+          "word_count": 10,
+          "trigger": "hero_clash",
+          "hero": "Jason"
+        },
+        {
+          "cue_id": "AA_B3_A4_MID_05",
+          "order": 5,
+          "speaker": "Atalanta",
+          "direction": "Atalanta shoots a Spartos through a gap in its bronze.",
+          "text": "They come out of the ground already armed. Then they can die armed.",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B3_A4_MID_06",
+          "order": 6,
+          "speaker": "Castor",
+          "direction": "Castor rides down a line of Spartoi.",
+          "text": "Throw a stone among them, Jason! Let them blame each other!",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Castor"
+        },
+        {
+          "cue_id": "AA_B3_A4_MID_07",
+          "order": 7,
+          "speaker": "Medea",
+          "direction": "Medea whispers a charm from the terrace.",
+          "text": "Turn on one another, sons of the teeth. The earth that bore you will take you back.",
+          "word_count": 17,
+          "trigger": "hero_clash",
+          "hero": "Medea"
+        },
+        {
+          "cue_id": "AA_B3_A4_MID_08",
+          "order": 8,
+          "speaker": "Khalkotauros Prime",
+          "direction": "The Elder Bull collapses in the furrows, smoke dying in its nostrils.",
+          "text": "Yoked... by a mortal... Helios... see...",
+          "word_count": 6,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B3_A4_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The Spartoi turn their spears on each other and fall.",
+          "text": "Jason hurls a stone among the Spartoi. Each believes his neighbor threw it, and the sown warriors cut one another down in the furrows.",
+          "word_count": 24,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A4_POST_02",
+          "order": 2,
+          "speaker": "Aeetes",
+          "direction": "Aeetes rises, cold with anger.",
+          "text": "You had help. No stranger tames my bulls alone.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B3_A4_POST_03",
+          "order": 3,
+          "speaker": "Jason",
+          "direction": "Jason stands in the plowed field.",
+          "text": "I did what you asked, king. Give me the Fleece.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B3_A4_POST_04",
+          "order": 4,
+          "speaker": "Aeetes",
+          "direction": "Aeetes turns away.",
+          "text": "Come to my hall tomorrow. We will speak of it.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B3_A4_POST_05",
+          "order": 5,
+          "speaker": "Medea",
+          "direction": "Medea comes to Jason by night at the riverbank.",
+          "text": "He will not give it. He means to burn the Argo and kill you all. Take me with you, and I will lead you to the Fleece.",
+          "word_count": 27,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A4_POST_06",
+          "order": 6,
+          "speaker": "Pollux",
+          "direction": "Pollux looks between them.",
+          "text": "A king's daughter, betraying her father. This will cost blood.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B3_A4_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "Torches move in the palace.",
+          "text": "Medea chooses Jason, and the Argonauts slip toward the sacred grove, where the Fleece hangs on an oak and a sleepless dragon keeps watch.",
+          "word_count": 24,
+          "subtitle_split_flag": true
+        }
+      ]
+    },
+    {
+      "chapter_key": "AA_B3_A5",
+      "book": 3,
+      "book_label": "Book III: The Argonautica",
+      "label": "A-V",
+      "title": "Sacred Grove of the Golden Fleece",
+      "subtitle": "The Colchian Sleepless Dragon",
+      "location": "The sacred grove of Ares in Colchis, where the Golden Fleece hangs on a great oak",
+      "map": {
+        "width": 15,
+        "height": 15,
+        "screens": "Multi-screen isometric board, 15x15 tiles",
+        "terrain": [
+          "Dense sacred oaks (heavy cover, blocks line of sight)",
+          "The great oak at the grove's heart, the Fleece gleaming on its branch (objective tile)",
+          "Mossy altar stones of Ares (height 2)",
+          "Grove paths winding between roots"
+        ],
+        "hazards": [
+          "Dragon coils sweep a 3-tile arc and knock units back",
+          "Venom clouds linger on tiles for 2 turns (Poison)",
+          "Root snares hold units in place for 1 turn"
+        ]
+      },
+      "objective": "Reach the great oak, lull or overcome the sleepless dragon with Orpheus's music and Medea's herbs, and take the Golden Fleece.",
+      "victory_note": "The dragon sleeps at last, and Jason lifts the Golden Fleece from the oak. The Argonauts flee down the Phasis with the Colchian fleet behind them.",
+      "boss": {
+        "name": "Colchian Sleepless Dragon",
+        "title": "Guardian of the Golden Fleece",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Jason",
+        "Medea",
+        "Castor",
+        "Pollux",
+        "Orpheus",
+        "Atalanta"
+      ],
+      "default_squad": [
+        "Jason",
+        "Medea",
+        "Orpheus",
+        "Atalanta"
+      ],
+      "joins": [],
+      "enemies": [
+        "Grove Serpent (Dragon Brood)",
+        "Colchian Spearman (Aeetes's Guard)",
+        "Colchian Archer (Grove Watch)",
+        "Colchian Sleepless Dragon (Guardian of the Golden Fleece)"
+      ],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B3_A5_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Title card: moonlight on a golden fleece hanging from an oak.",
+          "text": "The Golden Fleece was the hide of the ram that carried Phrixus to Colchis. It hung in the grove of Ares, guarded by a dragon that never slept.",
+          "word_count": 28,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A5_PRE_02",
+          "order": 2,
+          "speaker": "Medea",
+          "direction": "Medea leads the way with a torch shaded by her cloak.",
+          "text": "Step where I step. The roots here remember trespassers.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B3_A5_PRE_03",
+          "order": 3,
+          "speaker": "Jason",
+          "direction": "Jason sees the gleam through the trees.",
+          "text": "There. Gold, like a piece of the sun caught in the branches.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B3_A5_PRE_04",
+          "order": 4,
+          "speaker": "Orpheus",
+          "direction": "Orpheus hears a slow, vast breathing.",
+          "text": "And something coiled beneath it that has never closed its eyes.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B3_A5_PRE_05",
+          "order": 5,
+          "speaker": "Medea",
+          "direction": "Medea opens a pouch of dark herbs.",
+          "text": "Then we will close them. I gathered these under the moon, with Hecate's name on my lips. Sing, Orpheus, and I will scatter them.",
+          "word_count": 24,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A5_PRE_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta nocks an arrow.",
+          "text": "And if it does not sleep?",
+          "word_count": 6
+        },
+        {
+          "cue_id": "AA_B3_A5_PRE_07",
+          "order": 7,
+          "speaker": "Pollux",
+          "direction": "Pollux cracks his knuckles.",
+          "text": "Then it learns what waking costs.",
+          "word_count": 6
+        },
+        {
+          "cue_id": "AA_B3_A5_PRE_08",
+          "order": 8,
+          "speaker": "Narrator",
+          "direction": "Golden eyes open in the dark, one after another along a vast coil.",
+          "text": "The dragon lifts its head above the oak, and its hiss rolls through the grove like wind through reeds.",
+          "word_count": 19
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B3_A5_MID_01",
+          "order": 1,
+          "speaker": "Colchian Sleepless Dragon",
+          "direction": "The dragon's voice is a long hiss shaped into words.",
+          "text": "I have watched this gold since before your grandfathers were born. I will watch it after you.",
+          "word_count": 17,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B3_A5_MID_02",
+          "order": 2,
+          "speaker": "Grove Serpent",
+          "direction": "A smaller serpent slides from the roots.",
+          "text": "Ssst... thieves in the grove...",
+          "word_count": 5,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B3_A5_MID_03",
+          "order": 3,
+          "speaker": "Colchian Sleepless Dragon",
+          "direction": "Phase shift at 50% HP: the dragon rears and spreads its coils across the grove.",
+          "text": "Sleep? I do not sleep! I will coil the whole grove in my hunger!",
+          "word_count": 14,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B3_A5_MID_04",
+          "order": 4,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays a slow, deep lullaby.",
+          "text": "Everything sleeps, guardian. Even the stars close their eyes at dawn.",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B3_A5_MID_05",
+          "order": 5,
+          "speaker": "Medea",
+          "direction": "Medea scatters the herbs into the dragon's breath.",
+          "text": "Breathe deep, ancient one. Hecate sends you dreams.",
+          "word_count": 8,
+          "trigger": "hero_clash",
+          "hero": "Medea"
+        },
+        {
+          "cue_id": "AA_B3_A5_MID_06",
+          "order": 6,
+          "speaker": "Jason",
+          "direction": "Jason climbs toward the oak.",
+          "text": "Watch over the gold all you like. I came for it across every sea.",
+          "word_count": 14,
+          "trigger": "hero_clash",
+          "hero": "Jason"
+        },
+        {
+          "cue_id": "AA_B3_A5_MID_07",
+          "order": 7,
+          "speaker": "Atalanta",
+          "direction": "Atalanta aims for the dragon's eye.",
+          "text": "Never slept? Then you have never dreamed of losing.",
+          "word_count": 9,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B3_A5_MID_08",
+          "order": 8,
+          "speaker": "Colchian Sleepless Dragon",
+          "direction": "The dragon's eyes slowly close and its head sinks into the roots.",
+          "text": "So this... is sleep...",
+          "word_count": 4,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B3_A5_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The grove is silent; the Fleece glows in Jason's arms.",
+          "text": "Jason lifts the Golden Fleece from the oak. It shines like a cloud lit by lightning, and the sleeping dragon does not stir.",
+          "word_count": 23,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A5_POST_02",
+          "order": 2,
+          "speaker": "Jason",
+          "direction": "Jason turns to Medea.",
+          "text": "You gave up your home for this.",
+          "word_count": 7
+        },
+        {
+          "cue_id": "AA_B3_A5_POST_03",
+          "order": 3,
+          "speaker": "Medea",
+          "direction": "Medea looks back toward the palace.",
+          "text": "I gave up my home for you. Do not confuse the two.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B3_A5_POST_04",
+          "order": 4,
+          "speaker": "Orpheus",
+          "direction": "Orpheus lowers the lyre.",
+          "text": "To the ship. Quickly. The palace torches are moving.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B3_A5_POST_05",
+          "order": 5,
+          "speaker": "Castor",
+          "direction": "Castor points downriver.",
+          "text": "Colchian sails on the Phasis. Aeetes has launched his fleet.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B3_A5_POST_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta runs for the bank.",
+          "text": "Then we run faster than a king's anger.",
+          "word_count": 8
+        },
+        {
+          "cue_id": "AA_B3_A5_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "The Argo slips downriver into the Black Sea.",
+          "text": "With the Fleece aboard and Medea beside Jason, the Argo flees Colchis, beginning the long and wandering voyage home.",
+          "word_count": 19
+        }
+      ]
+    },
+    {
+      "chapter_key": "AA_B3_A6",
+      "book": 3,
+      "book_label": "Book III: The Argonautica",
+      "label": "A-VI",
+      "title": "Shores of Crete",
+      "subtitle": "Talos, the Bronze Colossus",
+      "location": "The rocky southern shore of Crete, where the bronze giant Talos guards the island",
+      "map": {
+        "width": 16,
+        "height": 14,
+        "screens": "Multi-screen isometric board, 16x14 tiles",
+        "terrain": [
+          "Rocky beach and tidal shelves",
+          "Cliff paths rising to height 3-5",
+          "The Argo anchored offshore (deployment zone)",
+          "Ruined Minoan watch-stones scattered along the shore"
+        ],
+        "hazards": [
+          "Hurled boulders: Talos throws rocks from the cliffs (telegraphed one turn ahead)",
+          "Talos's circuit: the giant strides along a fixed path, trampling units in his way",
+          "Heated bronze: tiles near Talos burn when his ichor boils (after phase shift)"
+        ]
+      },
+      "objective": "Land on Crete, survive Talos's bombardment, and open the bronze pin at his ankle so the ichor drains and the colossus falls.",
+      "victory_note": "Talos falls like a felled pine, and the Argonauts water the ship on Crete before turning home toward Iolcus.",
+      "boss": {
+        "name": "Talos",
+        "title": "Bronze Colossus of Crete",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Jason",
+        "Medea",
+        "Castor",
+        "Pollux",
+        "Orpheus",
+        "Atalanta"
+      ],
+      "default_squad": [
+        "Jason",
+        "Medea",
+        "Pollux",
+        "Orpheus"
+      ],
+      "joins": [],
+      "enemies": [
+        "Bronze Sentinel (Talos's Lesser Kin)",
+        "Cretan Slinger (Shore Guard)",
+        "Shore Crab (Giant Crawler)",
+        "Talos (Bronze Colossus of Crete)"
+      ],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B3_A6_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Title card: a bronze giant strides along the cliffs of Crete.",
+          "text": "Talos, the bronze giant, was the last of the bronze race. He circled Crete three times a day and drove off strangers with hurled stones.",
+          "word_count": 25,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A6_PRE_02",
+          "order": 2,
+          "speaker": "Jason",
+          "direction": "Jason watches boulders splash near the hull.",
+          "text": "He means to sink us before we touch the shore.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B3_A6_PRE_03",
+          "order": 3,
+          "speaker": "Medea",
+          "direction": "Medea studies the giant's stride.",
+          "text": "He is bronze, but he lives by a single vein. It runs from his neck to his ankle, closed by a bronze pin.",
+          "word_count": 23,
+          "subtitle_split_flag": true
+        },
+        {
+          "cue_id": "AA_B3_A6_PRE_04",
+          "order": 4,
+          "speaker": "Pollux",
+          "direction": "Pollux squints at the giant's feet.",
+          "text": "A pin. Then we aim low.",
+          "word_count": 6
+        },
+        {
+          "cue_id": "AA_B3_A6_PRE_05",
+          "order": 5,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays a quiet note.",
+          "text": "Hephaestus made him for Zeus, and Zeus gave him to Europa. He is a gift that never stopped guarding.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B3_A6_PRE_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta checks her quiver.",
+          "text": "Gifts can be returned.",
+          "word_count": 4
+        },
+        {
+          "cue_id": "AA_B3_A6_PRE_07",
+          "order": 7,
+          "speaker": "Castor",
+          "direction": "Castor steadies the ship.",
+          "text": "Bring us close, brother. Close enough to land.",
+          "word_count": 8
+        },
+        {
+          "cue_id": "AA_B3_A6_PRE_08",
+          "order": 8,
+          "speaker": "Talos",
+          "direction": "Talos lifts a boulder above his head.",
+          "text": "Strangers! Crete is closed to you!",
+          "word_count": 6
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B3_A6_MID_01",
+          "order": 1,
+          "speaker": "Talos",
+          "direction": "Talos hurls the boulder into the surf.",
+          "text": "Turn your ship, or I will make a reef of it!",
+          "word_count": 11,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B3_A6_MID_02",
+          "order": 2,
+          "speaker": "Bronze Sentinel",
+          "direction": "A lesser bronze figure clanks forward.",
+          "text": "The island is closed.",
+          "word_count": 4,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B3_A6_MID_03",
+          "order": 3,
+          "speaker": "Talos",
+          "direction": "Phase shift at 50% HP: Talos's bronze glows red and the ground near him burns.",
+          "text": "I am the last of bronze! I will not fall to flesh!",
+          "word_count": 12,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B3_A6_MID_04",
+          "order": 4,
+          "speaker": "Medea",
+          "direction": "Medea raises her hands and fixes her gaze on the giant.",
+          "text": "Look at me, Talos. Look, and forget your pin.",
+          "word_count": 9,
+          "trigger": "hero_clash",
+          "hero": "Medea"
+        },
+        {
+          "cue_id": "AA_B3_A6_MID_05",
+          "order": 5,
+          "speaker": "Jason",
+          "direction": "Jason runs along the shore toward the giant's ankle.",
+          "text": "Keep him looking up! I will go low!",
+          "word_count": 8,
+          "trigger": "hero_clash",
+          "hero": "Jason"
+        },
+        {
+          "cue_id": "AA_B3_A6_MID_06",
+          "order": 6,
+          "speaker": "Pollux",
+          "direction": "Pollux strikes the bronze shin.",
+          "text": "Last of bronze? Then be the last to fall.",
+          "word_count": 9,
+          "trigger": "hero_clash",
+          "hero": "Pollux"
+        },
+        {
+          "cue_id": "AA_B3_A6_MID_07",
+          "order": 7,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays a ringing strain that shivers the bronze.",
+          "text": "Even bronze hears music. Listen, and slow your stride.",
+          "word_count": 9,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B3_A6_MID_08",
+          "order": 8,
+          "speaker": "Talos",
+          "direction": "The pin falls; molten ichor pours from the ankle and the giant topples.",
+          "text": "Europa's... shore... I kept it...",
+          "word_count": 5,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B3_A6_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Talos crashes onto the rocks like a felled pine.",
+          "text": "The bronze pin falls away, the ichor drains like molten lead, and Talos falls. The shore of Crete is open.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B3_A6_POST_02",
+          "order": 2,
+          "speaker": "Medea",
+          "direction": "Medea lowers her hands, pale.",
+          "text": "He was only doing what he was made for.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B3_A6_POST_03",
+          "order": 3,
+          "speaker": "Jason",
+          "direction": "Jason sets the bronze pin in her palm.",
+          "text": "So are we. Keep it. A reminder of what guarding costs.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B3_A6_POST_04",
+          "order": 4,
+          "speaker": "Atalanta",
+          "direction": "Atalanta looks west across the sea.",
+          "text": "Iolcus lies that way, beyond many waters.",
+          "word_count": 7
+        },
+        {
+          "cue_id": "AA_B3_A6_POST_05",
+          "order": 5,
+          "speaker": "Orpheus",
+          "direction": "Orpheus looks at the Fleece, folded at the prow.",
+          "text": "And Pelias waits there, who never meant for us to return.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B3_A6_POST_06",
+          "order": 6,
+          "speaker": "Jason",
+          "direction": "Jason grips the rail.",
+          "text": "Then let him see the Fleece, and see who brought it.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B3_A6_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "The Argo turns toward home; fade to gold.",
+          "text": "The Argonauts water the ship on Crete and sail for Iolcus. So ends the voyage of the Fleece, and the chronicle turns toward the next song of heroes.",
+          "word_count": 28,
+          "subtitle_split_flag": true
+        }
+      ]
+    }
+  ],
+  "hero_profiles": [
+    {
+      "hero_id": "AA_B3_HERO_JASON",
+      "name": "Jason",
+      "epithet": "Captain of the Argo",
+      "status": "playable",
+      "joins_chapter": "AA_B3_A1",
+      "available_chapters": [
+        "AA_B3_A1",
+        "AA_B3_A2",
+        "AA_B3_A3",
+        "AA_B3_A4",
+        "AA_B3_A5",
+        "AA_B3_A6"
+      ],
+      "parentage": "Son of Aeson, rightful king of Iolcus; raised by the centaur Chiron on Mount Pelion",
+      "lore": "Pelias, who had taken the throne of Iolcus, sent Jason to bring back the Golden Fleece. Jason gathered the greatest heroes of Greece and sailed in the Argo.",
+      "canonical_job": {
+        "job_id": "hoplite",
+        "name": "Hoplite"
+      },
+      "signature_job_path": [
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B3_SK_JASON",
+        "name": "Command of the Argo",
+        "abilities": [
+          {
+            "ability_id": "AA_B3_AB_JASON_01",
+            "name": "Captain's Spear",
+            "pneuma_cost": 0,
+            "range": 2,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.10",
+            "effect": "Two-tile spear thrust.",
+            "flavor": "A captain strikes first.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_JASON_02",
+            "name": "Rally the Argonauts",
+            "pneuma_cost": 14,
+            "range": 3,
+            "aoe": "radius 1",
+            "charge_ct": 0,
+            "formula": "Buff",
+            "effect": "Allies in range gain +10 battle-temp Kleos and +10% PAtk for 2 turns.",
+            "flavor": "One crew, one oar-beat.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_JASON_03",
+            "name": "Yoke the Fire-Bull",
+            "pneuma_cost": 18,
+            "range": 1,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.45",
+            "effect": "Heavy strike; ignores fire resistance and burning ground.",
+            "flavor": "Learned in the Field of Ares.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_JASON_04",
+            "name": "Cast the Stone",
+            "pneuma_cost": 16,
+            "range": 4,
+            "aoe": "radius 1",
+            "charge_ct": 0,
+            "formula": "Debuff",
+            "effect": "Enemies in range have a 40% chance to attack the nearest unit, friend or foe, on their next turn.",
+            "flavor": "The trick that turned the Spartoi.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_JASON_05",
+            "name": "Claim of Iolcus",
+            "pneuma_cost": 24,
+            "range": 0,
+            "aoe": "self",
+            "charge_ct": 0,
+            "formula": "Buff",
+            "effect": "+20% PAtk and +2 Def for 3 turns; immune to Shaken.",
+            "flavor": "The throne is owed, not given.",
+            "in_engine": false
+          }
+        ]
+      },
+      "kleos": 78,
+      "eusebeia": 66,
+      "constellation": {
+        "sign_id": "aries",
+        "name": "Aries",
+        "patron_house": "Ares' Ram",
+        "note": "The ram whose fleece became the Golden Fleece."
+      },
+      "equipment_hint": [
+        "AA_B3_EQ_02",
+        "AA_B3_EQ_10"
+      ]
+    },
+    {
+      "hero_id": "AA_B3_HERO_MEDEA",
+      "name": "Medea",
+      "epithet": "Princess of Colchis, Keeper of Hecate's Herbs",
+      "status": "playable (joins mid-book)",
+      "joins_chapter": "AA_B3_A4",
+      "join_note": "Appears as a speaking ally in A-IV; joins the playable roster after the Field of Ares.",
+      "available_chapters": [
+        "AA_B3_A5",
+        "AA_B3_A6"
+      ],
+      "parentage": "Daughter of Aeetes, king of Colchis, and the Oceanid Idyia; niece of Circe; priestess of Hecate",
+      "lore": "Medea fell in love with Jason when Eros struck her at Aphrodite's request. She gave him the fire-proofing salve, helped win the Fleece, and sailed away with the Argonauts.",
+      "canonical_job": {
+        "job_id": "oracle",
+        "name": "Oracle"
+      },
+      "signature_job_path": [
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B3_SK_MEDEA",
+        "name": "Colchian Pharmaka",
+        "abilities": [
+          {
+            "ability_id": "AA_B3_AB_MEDEA_01",
+            "name": "Hecate's Ember",
+            "pneuma_cost": 10,
+            "range": 4,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "MAtk x 1.20",
+            "effect": "Shadow-fire bolt.",
+            "flavor": "The torch of the crossroads.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_MEDEA_02",
+            "name": "Salve of Prometheus",
+            "pneuma_cost": 16,
+            "range": 3,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "Buff",
+            "effect": "Target gains fire immunity and +3 Def for 3 turns.",
+            "flavor": "Drawn from the flower that sprang from Prometheus's ichor.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_MEDEA_03",
+            "name": "Phial of Sleep",
+            "pneuma_cost": 20,
+            "range": 4,
+            "aoe": "radius 1",
+            "charge_ct": 0,
+            "formula": "Debuff",
+            "effect": "Enemies in range have a 50% chance to Sleep for 2 turns.",
+            "flavor": "The herbs that closed the dragon's eyes.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_MEDEA_04",
+            "name": "Venomous Brew",
+            "pneuma_cost": 18,
+            "range": 4,
+            "aoe": "cross (5 tiles)",
+            "charge_ct": 0,
+            "formula": "MAtk x 1.10",
+            "effect": "Damage and Poison for 3 turns.",
+            "flavor": "A cure in small measure, a poison in large.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_MEDEA_05",
+            "name": "Evil-Eye of the Colchian",
+            "pneuma_cost": 22,
+            "range": 5,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "MAtk x 1.35",
+            "effect": "Shadow damage; lowers target Eusebeia by 10 (battle-temp).",
+            "flavor": "The gaze that stilled a bronze giant.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_MEDEA_06",
+            "name": "Rejuvenating Cauldron",
+            "pneuma_cost": 26,
+            "range": 3,
+            "aoe": "radius 1",
+            "charge_ct": 0,
+            "formula": "Heal MAtk x 1.50",
+            "effect": "Heals allies and removes Poison.",
+            "flavor": "The cauldron that made old things young.",
+            "in_engine": false
+          }
+        ]
+      },
+      "kleos": 58,
+      "eusebeia": 90,
+      "constellation": {
+        "sign_id": "scorpio",
+        "name": "Scorpio",
+        "patron_house": "Orion's Bane",
+        "note": "Venom, hidden power, and the turning of fate."
+      },
+      "equipment_hint": [
+        "AA_B3_EQ_06",
+        "AA_B3_EQ_07"
+      ]
+    },
+    {
+      "hero_id": "AA_B3_HERO_HERACLES",
+      "name": "Heracles",
+      "epithet": "Son of Zeus, Bearer of the Lion Skin",
+      "status": "guest",
+      "joins_chapter": "AA_B3_A1",
+      "available_chapters": [
+        "AA_B3_A1"
+      ],
+      "departure_note": "Left behind in Mysia while searching for Hylas, after Bear Mountain (A-I) and before Phineus (A-II).",
+      "parentage": "Son of Zeus and Alcmene; greatest of the Greek heroes",
+      "lore": "Heracles joined the Argonauts and rowed with such strength that his oar broke. He was left in Mysia searching for Hylas, whom the nymphs of a spring had carried off.",
+      "canonical_job": {
+        "job_id": "demigod_champion",
+        "name": "Demigod Champion"
+      },
+      "signature_job_path": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B3_SK_HERACLES",
+        "name": "Labors of Heracles",
+        "abilities": [
+          {
+            "ability_id": "AA_B3_AB_HERACLES_01",
+            "name": "Olive-Wood Club",
+            "pneuma_cost": 0,
+            "range": 1,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.30",
+            "effect": "Crushing blow; 20% chance to knock the target back 1 tile.",
+            "flavor": "Cut on Helicon.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_HERACLES_02",
+            "name": "Nemean Hide",
+            "pneuma_cost": 12,
+            "range": 0,
+            "aoe": "self",
+            "charge_ct": 0,
+            "formula": "Buff",
+            "effect": "+4 Def and resist physical damage 25% for 3 turns.",
+            "flavor": "The lion's skin no blade could pierce.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_HERACLES_03",
+            "name": "Giant-Feller",
+            "pneuma_cost": 18,
+            "range": 1,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.60",
+            "effect": "Bonus +30% damage against large or giant enemies.",
+            "flavor": "Six arms are only six targets.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_HERACLES_04",
+            "name": "Boulder Catch",
+            "pneuma_cost": 14,
+            "range": 0,
+            "aoe": "self",
+            "charge_ct": 0,
+            "formula": "Reaction-buff",
+            "effect": "Catches the next boulder or thrown attack and hurls it back for PAtk x 1.20.",
+            "flavor": "The mountain throws; he returns.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_HERACLES_05",
+            "name": "Wrath of Alcmene's Son",
+            "pneuma_cost": 28,
+            "range": 1,
+            "aoe": "3-tile arc",
+            "charge_ct": 2,
+            "formula": "PAtk x 1.50",
+            "effect": "Sweeping club arc; cannot be reacted to.",
+            "flavor": "The strength of Zeus in mortal arms.",
+            "in_engine": false
+          }
+        ]
+      },
+      "kleos": 96,
+      "eusebeia": 62,
+      "constellation": {
+        "sign_id": "leo",
+        "name": "Leo",
+        "patron_house": "Nemean Lion",
+        "note": "The Nemean lion, his first labor."
+      },
+      "equipment_hint": [
+        "AA_B3_EQ_01",
+        "AA_B3_EQ_11"
+      ]
+    },
+    {
+      "hero_id": "AA_B3_HERO_CASTOR",
+      "name": "Castor",
+      "epithet": "The Horseman of the Dioscuri",
+      "status": "playable",
+      "joins_chapter": "AA_B3_A1",
+      "available_chapters": [
+        "AA_B3_A1",
+        "AA_B3_A2",
+        "AA_B3_A3",
+        "AA_B3_A4",
+        "AA_B3_A5",
+        "AA_B3_A6"
+      ],
+      "parentage": "Son of Leda and Tyndareus of Sparta; mortal twin brother of Polydeuces",
+      "lore": "Castor, famed for horsemanship, sailed with the Argonauts beside his brother Polydeuces. The twins were later placed in the sky as the Gemini.",
+      "canonical_job": {
+        "job_id": "hunter",
+        "name": "Hunter"
+      },
+      "signature_job_path": [
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B3_SK_CASTOR",
+        "name": "Spartan Horsemanship",
+        "abilities": [
+          {
+            "ability_id": "AA_B3_AB_CASTOR_01",
+            "name": "Rider's Spear",
+            "pneuma_cost": 0,
+            "range": 2,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.10",
+            "effect": "Two-tile spear thrust.",
+            "flavor": "From the saddle, a longer reach.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_CASTOR_02",
+            "name": "Cavalry Sweep",
+            "pneuma_cost": 14,
+            "range": 1,
+            "aoe": "line 3",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.15",
+            "effect": "Charges through a line of up to 3 tiles, striking each foe.",
+            "flavor": "Ride through the line.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_CASTOR_03",
+            "name": "Twin Star Guard",
+            "pneuma_cost": 12,
+            "range": 1,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "Buff",
+            "effect": "Castor and Pollux each gain +2 Def and +10% evade while within 3 tiles of each other, for 3 turns.",
+            "flavor": "Two stars, one light.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_CASTOR_04",
+            "name": "Outrider's Feint",
+            "pneuma_cost": 10,
+            "range": 3,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 0.90",
+            "effect": "Strike and move 2 tiles away; cannot be reacted to.",
+            "flavor": "Strike and ride clear.",
+            "in_engine": false
+          }
+        ]
+      },
+      "kleos": 80,
+      "eusebeia": 70,
+      "constellation": {
+        "sign_id": "gemini",
+        "name": "Gemini",
+        "patron_house": "Dioscuri",
+        "note": "The twin brothers who share immortality."
+      },
+      "twin_bond": {
+        "partner": "Pollux",
+        "effect": "While Castor and Pollux are both on the field and within 3 tiles, both gain +1 Mov and +5% critical chance."
+      },
+      "equipment_hint": [
+        "AA_B3_EQ_04"
+      ]
+    },
+    {
+      "hero_id": "AA_B3_HERO_POLLUX",
+      "name": "Pollux",
+      "epithet": "Polydeuces, the Boxer of the Dioscuri",
+      "status": "playable",
+      "joins_chapter": "AA_B3_A1",
+      "available_chapters": [
+        "AA_B3_A1",
+        "AA_B3_A2",
+        "AA_B3_A3",
+        "AA_B3_A4",
+        "AA_B3_A5",
+        "AA_B3_A6"
+      ],
+      "parentage": "Son of Zeus and Leda; immortal twin brother of Castor",
+      "lore": "Polydeuces, called Pollux, was famed as a boxer. On the voyage he defeated Amycus, king of the Bebryces, in a boxing match. He shared his immortality with his mortal brother.",
+      "canonical_job": {
+        "job_id": "myrmidon",
+        "name": "Myrmidon"
+      },
+      "signature_job_path": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B3_SK_POLLUX",
+        "name": "Fists of Polydeuces",
+        "abilities": [
+          {
+            "ability_id": "AA_B3_AB_POLLUX_01",
+            "name": "Boxer's Jab",
+            "pneuma_cost": 0,
+            "range": 1,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.05",
+            "effect": "Quick unarmed strike; +10% critical chance.",
+            "flavor": "The first blow of the match.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_POLLUX_02",
+            "name": "Amycus Counter",
+            "pneuma_cost": 12,
+            "range": 1,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.40",
+            "effect": "Counter-style strike; bonus damage if Pollux was hit last turn.",
+            "flavor": "The king of the Bebryces learned this too late.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_POLLUX_03",
+            "name": "Twin Star Rush",
+            "pneuma_cost": 18,
+            "range": 3,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.35",
+            "effect": "Rush to a foe within 3; if Castor is within 3 tiles of the target, Castor adds a follow-up strike for 50% damage.",
+            "flavor": "Where one twin strikes, the other follows.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_POLLUX_04",
+            "name": "Shared Immortality",
+            "pneuma_cost": 24,
+            "range": 1,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "Heal 50% max HP",
+            "effect": "Revives a KO'd ally, or heals an ally for 50% max HP; if the target is Castor, also cleanses all statuses.",
+            "flavor": "Half my life for my brother.",
+            "in_engine": false
+          }
+        ]
+      },
+      "kleos": 84,
+      "eusebeia": 72,
+      "constellation": {
+        "sign_id": "gemini",
+        "name": "Gemini",
+        "patron_house": "Dioscuri",
+        "note": "The twin brothers who share immortality."
+      },
+      "twin_bond": {
+        "partner": "Castor",
+        "effect": "While Castor and Pollux are both on the field and within 3 tiles, both gain +1 Mov and +5% critical chance."
+      },
+      "equipment_hint": [
+        "AA_B3_EQ_04"
+      ]
+    },
+    {
+      "hero_id": "AA_B3_HERO_ORPHEUS",
+      "name": "Orpheus",
+      "epithet": "Singer of the Argo",
+      "status": "returning playable (Books I-II)",
+      "joins_chapter": "AA_B3_A1",
+      "available_chapters": [
+        "AA_B3_A1",
+        "AA_B3_A2",
+        "AA_B3_A3",
+        "AA_B3_A4",
+        "AA_B3_A5",
+        "AA_B3_A6"
+      ],
+      "parentage": "Son of the Muse Calliope; the greatest singer of Thrace",
+      "lore": "Orpheus sailed with the Argonauts. His music kept the oars in time, outsang the Sirens, and helped lull the dragon that guarded the Fleece.",
+      "canonical_job": {
+        "job_id": "lyre_bard",
+        "name": "Lyre-Bard"
+      },
+      "signature_job_path": [
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B3_SK_ORPHEUS",
+        "name": "Songs of the Argo",
+        "abilities": [
+          {
+            "ability_id": "AA_B3_AB_ORPHEUS_01",
+            "name": "Oar-Beat Measure",
+            "pneuma_cost": 10,
+            "range": 3,
+            "aoe": "radius 2",
+            "charge_ct": 0,
+            "formula": "Buff",
+            "effect": "Allies in range gain +10 CT.",
+            "flavor": "One song, fifty oars.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_ORPHEUS_02",
+            "name": "Lullaby of the Grove",
+            "pneuma_cost": 22,
+            "range": 4,
+            "aoe": "radius 1",
+            "charge_ct": 0,
+            "formula": "Debuff",
+            "effect": "Enemies in range have a 45% chance to Sleep for 2 turns; +20% against dragons and serpents.",
+            "flavor": "The song that helped close the sleepless eyes.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_ORPHEUS_03",
+            "name": "Voice of Dodona",
+            "pneuma_cost": 16,
+            "range": 0,
+            "aoe": "radius 3",
+            "charge_ct": 0,
+            "formula": "Buff",
+            "effect": "Allies in range gain +10 battle-temp Eusebeia and cleanse Silence.",
+            "flavor": "The oak in the prow speaks through the lyre.",
+            "in_engine": false
+          }
+        ]
+      },
+      "kleos": 68,
+      "eusebeia": 86,
+      "constellation": {
+        "sign_id": "libra",
+        "name": "Libra",
+        "patron_house": "Themis' Scales",
+        "note": "Harmony and measure."
+      },
+      "equipment_hint": [
+        "AA_B3_EQ_12"
+      ]
+    },
+    {
+      "hero_id": "AA_B3_HERO_ATALANTA",
+      "name": "Atalanta",
+      "epithet": "Huntress of Arcadia",
+      "status": "returning playable (Books I-II)",
+      "joins_chapter": "AA_B3_A1",
+      "available_chapters": [
+        "AA_B3_A1",
+        "AA_B3_A2",
+        "AA_B3_A3",
+        "AA_B3_A4",
+        "AA_B3_A5",
+        "AA_B3_A6"
+      ],
+      "parentage": "Daughter of Iasus (or Schoeneus) of Arcadia; exposed on a mountain and suckled by a bear; devotee of Artemis",
+      "lore": "Atalanta, the swift huntress, is counted among the Argonauts in some tellings. She drew first blood at the hunt of the Calydonian boar.",
+      "canonical_job": {
+        "job_id": "hunter",
+        "name": "Hunter"
+      },
+      "signature_job_path": [
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B3_SK_ATALANTA",
+        "name": "Arcadia's Hunt",
+        "abilities": [
+          {
+            "ability_id": "AA_B3_AB_ATALANTA_01",
+            "name": "Bear-Cub's Sprint",
+            "pneuma_cost": 8,
+            "range": 0,
+            "aoe": "self",
+            "charge_ct": 0,
+            "formula": "Buff",
+            "effect": "+2 Mov and +1 Jmp for 2 turns.",
+            "flavor": "Raised by the bear, swift as the deer.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_ATALANTA_02",
+            "name": "Wing-Clipper",
+            "pneuma_cost": 12,
+            "range": 5,
+            "aoe": "single",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.25",
+            "effect": "Bonus +30% damage against flying enemies; grounds them for 1 turn.",
+            "flavor": "Even Harpies must land.",
+            "in_engine": false
+          },
+          {
+            "ability_id": "AA_B3_AB_ATALANTA_03",
+            "name": "Calydonian Draw",
+            "pneuma_cost": 20,
+            "range": 6,
+            "aoe": "line 4",
+            "charge_ct": 0,
+            "formula": "PAtk x 1.40",
+            "effect": "Piercing arrow through a line.",
+            "flavor": "The shot that drew first blood.",
+            "in_engine": false
+          }
+        ]
+      },
+      "kleos": 82,
+      "eusebeia": 74,
+      "constellation": {
+        "sign_id": "sagittarius",
+        "name": "Sagittarius",
+        "patron_house": "Chiron's Bow",
+        "note": "The bow and the hunt."
+      },
+      "equipment_hint": [
+        "AA_B3_EQ_05"
+      ]
+    }
+  ],
+  "battle_barks": [
+    {
+      "bark_id": "AA_B3_BARK_JASON_ATTACK_01",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "For Iolcus!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_ATTACK_02",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Hold the line!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_ATTACK_03",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "The Argo sails on!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_ABILITY_01",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Argonauts, with me!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_ABILITY_02",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "By Hera's favor!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_ABILITY_03",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Now, together!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_LOW_HP_01",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "Not before the Fleece...",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_LOW_HP_02",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "I have crossed too many seas to fall here.",
+      "word_count": 9
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_ALLY_KO_01",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "No! Stand up, friend!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_ALLY_KO_02",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "Argonauts do not leave their own!",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_VICTORY_01",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "The Fleece is ours to carry.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B3_BARK_JASON_VICTORY_02",
+      "speaker": "Jason",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "Let Pelias hear of this.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_ATTACK_01",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Hecate sees you.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_ATTACK_02",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Burn, then.",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_ATTACK_03",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "A small dose.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_ABILITY_01",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "By the crossroads torch!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_ABILITY_02",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Sleep, and dream.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_ABILITY_03",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Herbs of Colchis, answer me.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_LOW_HP_01",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "I did not leave Colchis to die here.",
+      "word_count": 8
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_LOW_HP_02",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "Not yet... not yet.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_ALLY_KO_01",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "I warned you...",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_ALLY_KO_02",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "Hold on. I have a draught for this.",
+      "word_count": 8
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_VICTORY_01",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "It is done, as I foresaw.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B3_BARK_MEDEA_VICTORY_02",
+      "speaker": "Medea",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "The gods of Colchis are far away now.",
+      "word_count": 8
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_ATTACK_01",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Down!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_ATTACK_02",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Feel the club!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_ATTACK_03",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Move!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_ABILITY_01",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "For Zeus!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_ABILITY_02",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Like the lion!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_ABILITY_03",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "The mountain falls!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_LOW_HP_01",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "I have wrestled Death himself.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_LOW_HP_02",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "Is that all?",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_ALLY_KO_01",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "Up, friend! I'll carry you!",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_ALLY_KO_02",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "Who did this?",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_VICTORY_01",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "Another labor done.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_HERACLES_VICTORY_02",
+      "speaker": "Heracles",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "Ha! Giants.",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_ATTACK_01",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Ride through!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_ATTACK_02",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "For Sparta!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_ATTACK_03",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Hyah!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_ABILITY_01",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Brother, flank them!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_ABILITY_02",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Clear the path!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_LOW_HP_01",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "Pollux... stay close.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_LOW_HP_02",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "I can still ride.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_ALLY_KO_01",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "Brother!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_ALLY_KO_02",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "We lost a rider!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_VICTORY_01",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "A clean ride.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_CASTOR_VICTORY_02",
+      "speaker": "Castor",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "The twins ride home.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_ATTACK_01",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Guard up!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_ATTACK_02",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Take this!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_ATTACK_03",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "On your feet!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_ABILITY_01",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Brother, now!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_ABILITY_02",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Fists of Sparta!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_LOW_HP_01",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "I've taken harder hits.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_LOW_HP_02",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "Still standing.",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_ALLY_KO_01",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "Castor! No!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_ALLY_KO_02",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "Get up, friend!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_VICTORY_01",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "Good match.",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_POLLUX_VICTORY_02",
+      "speaker": "Pollux",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "The Dioscuri stand.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_ATTACK_01",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Hear this.",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_ATTACK_02",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "A sharp note.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_ATTACK_03",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Listen.",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_ABILITY_01",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Let the lyre speak.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_ABILITY_02",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "In time, in time.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_ABILITY_03",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Sleep, if you can.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_LOW_HP_01",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "The song is not finished.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_LOW_HP_02",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "Strings... hold...",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_ALLY_KO_01",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "I will sing for you.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_ALLY_KO_02",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "Not another Eurydice...",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_VICTORY_01",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "A song worth keeping.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_ORPHEUS_VICTORY_02",
+      "speaker": "Orpheus",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "The music carried us.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_ATTACK_01",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Marked.",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_ATTACK_02",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Swift and sure.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_ATTACK_03",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "attack",
+      "text": "Artemis guide it.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_ABILITY_01",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Run with me!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_ABILITY_02",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "Clip its wings!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_ABILITY_03",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "ability",
+      "text": "First blood!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_LOW_HP_01",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "I've outrun worse.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_LOW_HP_02",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "low_hp",
+      "text": "Not caught yet.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_ALLY_KO_01",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "Stay down, I'll cover you!",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_ALLY_KO_02",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "ally_ko",
+      "text": "No!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_VICTORY_01",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "The hunt is over.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_ATALANTA_VICTORY_02",
+      "speaker": "Atalanta",
+      "speaker_type": "hero",
+      "category": "victory",
+      "text": "Swift as ever.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A1_BOSS_ATTACK_01",
+      "speaker": "Gegenees Chieftain",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A1",
+      "category": "attack",
+      "text": "Crush!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_A1_BOSS_ATTACK_02",
+      "speaker": "Gegenees Chieftain",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A1",
+      "category": "attack",
+      "text": "Six fists!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_A1_BOSS_ABILITY_01",
+      "speaker": "Gegenees Chieftain",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A1",
+      "category": "ability",
+      "text": "Rocks from the mountain!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_A1_BOSS_LOW_HP_01",
+      "speaker": "Gegenees Chieftain",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A1",
+      "category": "low_hp",
+      "text": "The earth... shakes...",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A1_BOSS_ALLY_KO_01",
+      "speaker": "Gegenees Chieftain",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A1",
+      "category": "ally_ko",
+      "text": "Brothers, rise!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_A1_BOSS_VICTORY_01",
+      "speaker": "Gegenees Chieftain",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A1",
+      "category": "victory",
+      "text": "The harbor is sealed!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_A2_BOSS_ATTACK_01",
+      "speaker": "Celaeno",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A2",
+      "category": "attack",
+      "text": "Mine!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_A2_BOSS_ATTACK_02",
+      "speaker": "Celaeno",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A2",
+      "category": "attack",
+      "text": "Hunger!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_A2_BOSS_ABILITY_01",
+      "speaker": "Celaeno",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A2",
+      "category": "ability",
+      "text": "Storm, take them!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A2_BOSS_LOW_HP_01",
+      "speaker": "Celaeno",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A2",
+      "category": "low_hp",
+      "text": "My wings...",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_A2_BOSS_ALLY_KO_01",
+      "speaker": "Celaeno",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A2",
+      "category": "ally_ko",
+      "text": "Sisters!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_A2_BOSS_VICTORY_01",
+      "speaker": "Celaeno",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A2",
+      "category": "victory",
+      "text": "The feast is ours!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_A3_BOSS_ATTACK_01",
+      "speaker": "Symplegades Sentinel",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A3",
+      "category": "attack",
+      "text": "Grind!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_A3_BOSS_ATTACK_02",
+      "speaker": "Symplegades Sentinel",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A3",
+      "category": "attack",
+      "text": "Stone on wood!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A3_BOSS_ABILITY_01",
+      "speaker": "Symplegades Sentinel",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A3",
+      "category": "ability",
+      "text": "Close, jaws!",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_A3_BOSS_LOW_HP_01",
+      "speaker": "Symplegades Sentinel",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A3",
+      "category": "low_hp",
+      "text": "Cracking...",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_A3_BOSS_ALLY_KO_01",
+      "speaker": "Symplegades Sentinel",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A3",
+      "category": "ally_ko",
+      "text": "The strait endures.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A3_BOSS_VICTORY_01",
+      "speaker": "Symplegades Sentinel",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A3",
+      "category": "victory",
+      "text": "Splinters and foam!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A4_BOSS_ATTACK_01",
+      "speaker": "Khalkotauros Prime",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A4",
+      "category": "attack",
+      "text": "Burn!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_A4_BOSS_ABILITY_01",
+      "speaker": "Khalkotauros Prime",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A4",
+      "category": "ability",
+      "text": "Fire of the forge!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_A4_BOSS_LOW_HP_01",
+      "speaker": "Khalkotauros Prime",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A4",
+      "category": "low_hp",
+      "text": "My bronze... cracks...",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A4_BOSS_ALLY_KO_01",
+      "speaker": "Khalkotauros Prime",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A4",
+      "category": "ally_ko",
+      "text": "Rise, sown men!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A4_BOSS_VICTORY_01",
+      "speaker": "Khalkotauros Prime",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A4",
+      "category": "victory",
+      "text": "Ashes in the furrows!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_A5_BOSS_ATTACK_01",
+      "speaker": "Colchian Sleepless Dragon",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A5",
+      "category": "attack",
+      "text": "Hsss!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_A5_BOSS_ATTACK_02",
+      "speaker": "Colchian Sleepless Dragon",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A5",
+      "category": "attack",
+      "text": "Coil and crush!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A5_BOSS_ABILITY_01",
+      "speaker": "Colchian Sleepless Dragon",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A5",
+      "category": "ability",
+      "text": "Venom of ages!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A5_BOSS_LOW_HP_01",
+      "speaker": "Colchian Sleepless Dragon",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A5",
+      "category": "low_hp",
+      "text": "My eyes... grow heavy...",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_A5_BOSS_ALLY_KO_01",
+      "speaker": "Colchian Sleepless Dragon",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A5",
+      "category": "ally_ko",
+      "text": "The grove remembers.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A5_BOSS_VICTORY_01",
+      "speaker": "Colchian Sleepless Dragon",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A5",
+      "category": "victory",
+      "text": "The gold stays.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A6_BOSS_ATTACK_01",
+      "speaker": "Talos",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A6",
+      "category": "attack",
+      "text": "Begone!",
+      "word_count": 1
+    },
+    {
+      "bark_id": "AA_B3_BARK_A6_BOSS_ATTACK_02",
+      "speaker": "Talos",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A6",
+      "category": "attack",
+      "text": "Stone and bronze!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B3_BARK_A6_BOSS_ABILITY_01",
+      "speaker": "Talos",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A6",
+      "category": "ability",
+      "text": "Boulders from the cliff!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B3_BARK_A6_BOSS_LOW_HP_01",
+      "speaker": "Talos",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A6",
+      "category": "low_hp",
+      "text": "My vein...",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_A6_BOSS_ALLY_KO_01",
+      "speaker": "Talos",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A6",
+      "category": "ally_ko",
+      "text": "Crete stands.",
+      "word_count": 2
+    },
+    {
+      "bark_id": "AA_B3_BARK_A6_BOSS_VICTORY_01",
+      "speaker": "Talos",
+      "speaker_type": "boss",
+      "chapter_key": "AA_B3_A6",
+      "category": "victory",
+      "text": "The shore is closed!",
+      "word_count": 4
+    }
+  ],
+  "chronicle_codex": [
+    {
+      "chronicle_id": "AA_B3_CHRON_01",
+      "title": "The Voyage for the Golden Fleece",
+      "category": "Mythic History",
+      "book": 3,
+      "text": "Pelias held the throne of Iolcus, which belonged to his half-brother Aeson. When Aeson's son Jason came to claim it, Pelias promised to give up the throne if Jason brought back the Golden Fleece from Colchis. Jason had a ship built, the Argo, and gathered heroes from across Greece to sail with him.",
+      "source_note": "Grounded in Theoi.com factual references; prose is original."
+    },
+    {
+      "chronicle_id": "AA_B3_CHRON_02",
+      "title": "The Argo and the Oak of Dodona",
+      "category": "Relics & Ships",
+      "book": 3,
+      "text": "The Argo was built by Argus with the help of Athena. In its prow was set a piece of oak from the sacred grove of Dodona, and that timber could speak and give counsel. The ship gave its name to the crew, the Argonauts.",
+      "source_note": "Grounded in Theoi.com factual references; prose is original."
+    },
+    {
+      "chronicle_id": "AA_B3_CHRON_03",
+      "title": "The Gegenees of Bear Mountain",
+      "category": "Creatures",
+      "book": 3,
+      "text": "The Gegenees were earth-born giants who lived around Bear Mountain near Cyzicus. Each had six arms, two at the shoulders and four along the sides. They tried to block the harbor by throwing rocks, and the Argonauts, led by Heracles, defeated them.",
+      "source_note": "Grounded in Theoi.com factual references; prose is original."
+    },
+    {
+      "chronicle_id": "AA_B3_CHRON_04",
+      "title": "Phineus and the Harpies",
+      "category": "Mythic History",
+      "book": 3,
+      "text": "Phineus, a blind seer of Thrace, was punished for telling mortals too much of the will of the gods. The Harpies, winged daughters of Thaumas and Electra, snatched away his food and fouled what remained. The Boreads, Zetes and Calais, sons of the north wind, chased the Harpies away, and Phineus told the Argonauts how to pass the Clashing Rocks.",
+      "source_note": "Grounded in Theoi.com factual references; prose is original."
+    },
+    {
+      "chronicle_id": "AA_B3_CHRON_05",
+      "title": "The Symplegades",
+      "category": "Places",
+      "book": 3,
+      "text": "The Symplegades were two rocks at the mouth of the Black Sea that clashed together and crushed ships passing between them. On Phineus's advice the Argonauts released a dove first. It passed with only its tail feathers lost, and the Argo followed, losing only the tip of its stern. Afterward the rocks stood fixed.",
+      "source_note": "Grounded in Theoi.com factual references; prose is original."
+    },
+    {
+      "chronicle_id": "AA_B3_CHRON_06",
+      "title": "The Tasks of Aeetes",
+      "category": "Mythic History",
+      "book": 3,
+      "text": "Aeetes, son of Helios and king of Colchis, promised the Fleece only if Jason yoked the bronze-footed, fire-breathing bulls made by Hephaestus, plowed the Field of Ares, and sowed the teeth of the dragon. Medea, who loved Jason, gave him a salve that protected him from fire and iron. When the sown warriors rose, Jason threw a stone among them, and they fought one another.",
+      "source_note": "Grounded in Theoi.com factual references; prose is original."
+    },
+    {
+      "chronicle_id": "AA_B3_CHRON_07",
+      "title": "The Sleepless Dragon of the Grove",
+      "category": "Creatures",
+      "book": 3,
+      "text": "The Golden Fleece hung on an oak in the grove of Ares in Colchis, guarded by a dragon that never slept. Medea used herbs and charms to put the dragon to sleep, and in some tellings Orpheus helped with his music. Jason then took the Fleece.",
+      "source_note": "Grounded in Theoi.com factual references; prose is original."
+    },
+    {
+      "chronicle_id": "AA_B3_CHRON_08",
+      "title": "Talos, the Bronze Guardian of Crete",
+      "category": "Creatures",
+      "book": 3,
+      "text": "Talos was a giant of bronze, the last of the bronze race, made by Hephaestus and given by Zeus to Europa to guard Crete. He circled the island three times each day and threw rocks at strangers. A single vein ran from his neck to his ankle, closed by a bronze nail. When the nail was removed, the ichor flowed out and Talos fell.",
+      "source_note": "Grounded in Theoi.com factual references; prose is original."
+    }
+  ],
+  "agora_errands": [
+    {
+      "id": "AA_B3_ERRAND_01",
+      "title": "The Speaking Oak of Dodona",
+      "agora_hub": "Agora of Iolcus",
+      "destination": "Dodona, oracle of Zeus in Epirus",
+      "region": "Epirus",
+      "unlock_chapter": {
+        "book": "Book III: The Argonautica",
+        "chapter": "Ch. A-I",
+        "chapter_title": "Bear Mountain",
+        "chapter_key": "AA_B3_A1"
+      },
+      "duration_days": 4,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 200,
+      "recommended_jobs": [
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        }
+      ],
+      "patron": "The priests of Dodona",
+      "briefing_text": "The priests of Dodona ask for a branch of the sacred oak to be carried to the shipwrights of Iolcus, so the Argo's counsel may be renewed.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 700,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Dodona Speaking-Oak Lyre",
+            "lore_blurb": "A lyre of sacred oak whose strings whisper advice in the wind.",
+            "linked_equipment_id": "AA_B3_EQ_12"
+          }
+        },
+        "success": {
+          "drachmae": 350,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Branch of Dodona",
+            "lore_blurb": "A small branch of the sacred oak, kept for luck at sea.",
+            "linked_equipment_id": null
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The envoys returned with a branch that hummed in the wind, and the shipwrights shaped it into the Dodona Speaking-Oak Lyre.",
+      "success_report": "The branch reached Iolcus safely. The priests sent a smaller cutting as a token of Zeus's favor.",
+      "failure_report": "Storms closed the mountain roads of Epirus. The envoys came back with wet cloaks and no branch."
+    },
+    {
+      "id": "AA_B3_ERRAND_02",
+      "title": "Herbs of the Lemnian Women",
+      "agora_hub": "Agora of Iolcus",
+      "destination": "Lemnos, island of Hephaestus in the northern Aegean",
+      "region": "Lemnos",
+      "unlock_chapter": {
+        "book": "Book III: The Argonautica",
+        "chapter": "Ch. A-I",
+        "chapter_title": "Bear Mountain",
+        "chapter_key": "AA_B3_A1"
+      },
+      "duration_days": 3,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 150,
+      "recommended_jobs": [
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        }
+      ],
+      "patron": "Hypsipyle, queen of Lemnos",
+      "briefing_text": "Queen Hypsipyle asks healers to gather the island's herbs and trade news of the Argo, which once sheltered in her harbor.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 550,
+          "mastery_points": 90,
+          "discoverable_wonder_or_relic": {
+            "title": "Lemnian Healing Salve",
+            "lore_blurb": "A jar of salve made from Lemnian herbs, prized by Asclepiads.",
+            "linked_equipment_id": null
+          }
+        },
+        "success": {
+          "drachmae": 280,
+          "mastery_points": 45,
+          "discoverable_wonder_or_relic": {
+            "title": "Bundle of Lemnian Herbs",
+            "lore_blurb": "Dried herbs from the slopes above the forge.",
+            "linked_equipment_id": null
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The healers returned with full baskets and a letter from Hypsipyle wishing the crew fair winds. The Lemnian Healing Salve is theirs.",
+      "success_report": "The herbs were gathered and traded. The healers brought back a modest bundle.",
+      "failure_report": "The islanders were wary of strangers and closed their gates. The healers returned empty-handed."
+    },
+    {
+      "id": "AA_B3_ERRAND_03",
+      "title": "Feathers on the Thracian Wind",
+      "agora_hub": "Harbor of Salmydessus",
+      "destination": "The coast of Thrace and the Strophades islands",
+      "region": "Thrace",
+      "unlock_chapter": {
+        "book": "Book III: The Argonautica",
+        "chapter": "Ch. A-II",
+        "chapter_title": "Phineus's Cliffside Banquet",
+        "chapter_key": "AA_B3_A2"
+      },
+      "duration_days": 5,
+      "party_size": "2",
+      "entry_cost_drachmae": 250,
+      "recommended_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        }
+      ],
+      "patron": "Phineus, the blind seer",
+      "briefing_text": "Phineus asks hunters to follow the Harpies' flight south and gather the north-wind feathers the Boreads shed in the chase.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 850,
+          "mastery_points": 120,
+          "discoverable_wonder_or_relic": {
+            "title": "Boread Feather Bow",
+            "lore_blurb": "A light bow fletched with north-wind feathers.",
+            "linked_equipment_id": "AA_B3_EQ_05"
+          }
+        },
+        "success": {
+          "drachmae": 420,
+          "mastery_points": 60,
+          "discoverable_wonder_or_relic": {
+            "title": "Boread Feather",
+            "lore_blurb": "A single north-wind feather, light as breath.",
+            "linked_equipment_id": null
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 20,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The hunters tracked the flight to the Strophades and gathered a bundle of Boread feathers, which a Thracian bowyer made into the Boread Feather Bow.",
+      "success_report": "The hunters found a few feathers along the coast and returned safely.",
+      "failure_report": "Harpy flocks harried the hunters along the cliffs, and they came back with torn cloaks."
+    },
+    {
+      "id": "AA_B3_ERRAND_04",
+      "title": "Torches at the Colchian Crossroads",
+      "agora_hub": "Harbor of Aea",
+      "destination": "The crossroads shrines of Hecate near Aea, Colchis",
+      "region": "Colchis",
+      "unlock_chapter": {
+        "book": "Book III: The Argonautica",
+        "chapter": "Ch. A-IV",
+        "chapter_title": "The Field of Ares",
+        "chapter_key": "AA_B3_A4"
+      },
+      "duration_days": 6,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 300,
+      "recommended_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        }
+      ],
+      "patron": "A priestess of Hecate",
+      "briefing_text": "A priestess of Hecate asks for offerings to be carried to the crossroads shrines by night, when the goddess walks with her hounds.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 950,
+          "mastery_points": 130,
+          "discoverable_wonder_or_relic": {
+            "title": "Hecate's Crossroads Torch",
+            "lore_blurb": "A torch that burns with a pale flame and never gutters.",
+            "linked_equipment_id": "AA_B3_EQ_07"
+          }
+        },
+        "success": {
+          "drachmae": 480,
+          "mastery_points": 65,
+          "discoverable_wonder_or_relic": {
+            "title": "Crossroads Offering Bowl",
+            "lore_blurb": "A small bronze bowl left at a shrine of Hecate.",
+            "linked_equipment_id": null
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 20,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The offerings were laid at every shrine, and the hounds of Hecate passed quietly. The priestess gave the company Hecate's Crossroads Torch.",
+      "success_report": "Most offerings reached the shrines. The priestess sent back a bronze offering bowl.",
+      "failure_report": "Colchian patrols watched the roads, and the offerings were abandoned at the river."
+    },
+    {
+      "id": "AA_B3_ERRAND_05",
+      "title": "Teeth in the Furrows",
+      "agora_hub": "Harbor of Aea",
+      "destination": "The Field of Ares beside the river Phasis",
+      "region": "Colchis",
+      "unlock_chapter": {
+        "book": "Book III: The Argonautica",
+        "chapter": "Ch. A-V",
+        "chapter_title": "Sacred Grove of the Golden Fleece",
+        "chapter_key": "AA_B3_A5"
+      },
+      "duration_days": 5,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 280,
+      "recommended_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        }
+      ],
+      "patron": "A Colchian farmer",
+      "briefing_text": "A farmer asks for help clearing the Field of Ares of the dragon's teeth left in the furrows, before more sown warriors rise.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 900,
+          "mastery_points": 120,
+          "discoverable_wonder_or_relic": {
+            "title": "Spartoi Tooth Blade",
+            "lore_blurb": "A short blade shaped from a dragon's tooth.",
+            "linked_equipment_id": "AA_B3_EQ_09"
+          }
+        },
+        "success": {
+          "drachmae": 450,
+          "mastery_points": 60,
+          "discoverable_wonder_or_relic": {
+            "title": "Sown Warrior's Tooth",
+            "lore_blurb": "A single dragon's tooth, kept as a curiosity.",
+            "linked_equipment_id": null
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 20,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "Every tooth was gathered before dawn, and the farmer had one shaped into the Spartoi Tooth Blade.",
+      "success_report": "Most of the teeth were cleared. The field is quiet, for now.",
+      "failure_report": "A furrow split open at dusk and the workers fled. The teeth remain in the soil."
+    },
+    {
+      "id": "AA_B3_ERRAND_06",
+      "title": "Bronze on the Cretan Shore",
+      "agora_hub": "Harbor of Crete",
+      "destination": "The southern shore of Crete, where Talos fell",
+      "region": "Crete",
+      "unlock_chapter": {
+        "book": "Book III: The Argonautica",
+        "chapter": "Ch. A-VI",
+        "chapter_title": "Shores of Crete",
+        "chapter_key": "AA_B3_A6"
+      },
+      "duration_days": 8,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 350,
+      "recommended_jobs": [
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        }
+      ],
+      "patron": "The elders of a Cretan harbor town",
+      "briefing_text": "The elders ask for the fallen bronze of Talos to be gathered and carried inland, so no scavenger reforges the guardian.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 1200,
+          "mastery_points": 150,
+          "discoverable_wonder_or_relic": {
+            "title": "Shard of Talos",
+            "lore_blurb": "A shard of warm bronze from the fallen giant.",
+            "linked_equipment_id": null
+          }
+        },
+        "success": {
+          "drachmae": 600,
+          "mastery_points": 75,
+          "discoverable_wonder_or_relic": {
+            "title": "Bronze Rivet of Crete",
+            "lore_blurb": "A rivet from the giant's plating.",
+            "linked_equipment_id": null
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 25,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The bronze was gathered and buried inland with honors. The elders gave the company a Shard of Talos in thanks.",
+      "success_report": "Most of the bronze was recovered. The elders sent a rivet as a token.",
+      "failure_report": "Scavengers reached the shore first, and the workers found only footprints."
+    }
+  ],
+  "relics_and_equipment": [
+    {
+      "id": "AA_B3_EQ_01",
+      "name": "Club of Heracles",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "club",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 2400,
+      "stats": {
+        "atk": 10,
+        "hp": 10
+      },
+      "passive_tags": [
+        "two_handed",
+        "giant_bonus_lore"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_01",
+        "name": "Club of Heracles",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 2400,
+        "stats": {
+          "atk": 10,
+          "hp": 10
+        },
+        "weaponCategory": "blade",
+        "twoHanded": true
+      },
+      "greek_provenance": "Cut by Heracles from a wild olive tree on Mount Helicon",
+      "flavor_text": "A rough olive-wood club, heavy enough to fell giants. It still smells faintly of the Nemean hills.",
+      "acquisition_hint": "Guest reward: Heracles, Book III A-I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B3_EQ_02",
+      "name": "Argo Oar-Spear",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "spear",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 820,
+      "stats": {
+        "atk": 6,
+        "spd": 1
+      },
+      "passive_tags": [
+        "oar_balanced"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_02",
+        "name": "Argo Oar-Spear",
+        "slot": "weapon",
+        "tier": "iron",
+        "price": 820,
+        "stats": {
+          "atk": 6,
+          "spd": 1
+        },
+        "weaponCategory": "spear"
+      },
+      "greek_provenance": "Carved from a spare oar of the Argo by the shipwright Argus",
+      "flavor_text": "An oar shaft tipped with iron, balanced for rowing and for thrusting. Argonauts carried them ashore when spears ran short.",
+      "acquisition_hint": "Agora shop, Book III A-I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B3_EQ_03",
+      "name": "Phineus's Laurel Staff",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "staff",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 2150,
+      "stats": {
+        "atk": 4,
+        "mag": 7,
+        "mp": 10
+      },
+      "passive_tags": [
+        "resist_shadow_0.75"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_03",
+        "name": "Phineus's Laurel Staff",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 2150,
+        "stats": {
+          "atk": 4,
+          "mag": 7,
+          "mp": 10
+        },
+        "weaponCategory": "staff",
+        "twoHanded": true,
+        "resist": {
+          "shadow": 0.75
+        }
+      },
+      "greek_provenance": "Gift of the blind seer Phineus of Salmydessus",
+      "flavor_text": "A staff of laurel worn smooth by a blind prophet's hands. It seems to lean toward the safest road.",
+      "acquisition_hint": "Story reward: Book III A-II",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B3_EQ_04",
+      "name": "Twin Star Cestus of the Dioscuri",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "twin_blades",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        }
+      ],
+      "cost_drachmae": 2300,
+      "stats": {
+        "atk": 8,
+        "spd": 2
+      },
+      "passive_tags": [
+        "twin_bond_lore"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_04",
+        "name": "Twin Star Cestus of the Dioscuri",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 2300,
+        "stats": {
+          "atk": 8,
+          "spd": 2
+        },
+        "weaponCategory": "twin_blades"
+      },
+      "greek_provenance": "Boxing thongs of Polydeuces, blessed by the twin stars",
+      "flavor_text": "Leather boxing thongs studded with bronze, marked with two small stars. They strike faster when a brother fights nearby.",
+      "acquisition_hint": "Story reward: Book III A-III",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B3_EQ_05",
+      "name": "Boread Feather Bow",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "bow",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        }
+      ],
+      "cost_drachmae": 2250,
+      "stats": {
+        "atk": 8,
+        "spd": 1,
+        "jmp": 1
+      },
+      "passive_tags": [
+        "two_handed",
+        "flying_bonus_lore"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_05",
+        "name": "Boread Feather Bow",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 2250,
+        "stats": {
+          "atk": 8,
+          "spd": 1,
+          "jmp": 1
+        },
+        "weaponCategory": "bow",
+        "twoHanded": true
+      },
+      "greek_provenance": "Strung with feathers shed by the Boreads in pursuit of the Harpies",
+      "flavor_text": "A light bow fletched with north-wind feathers. Its arrows fly true even against wings.",
+      "acquisition_hint": "Discoverable on errand AA_B3_ERRAND_03",
+      "linked_errand_id": "AA_B3_ERRAND_03"
+    },
+    {
+      "id": "AA_B3_EQ_06",
+      "name": "Medea's Colchian Phial",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "charm",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 2100,
+      "stats": {
+        "mag": 3,
+        "mp": 12
+      },
+      "passive_tags": [
+        "resist_fire_0.5"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_06",
+        "name": "Medea's Colchian Phial",
+        "slot": "accessory",
+        "tier": "orichalcum",
+        "price": 2100,
+        "stats": {
+          "mag": 3,
+          "mp": 12
+        },
+        "resist": {
+          "fire": 0.5
+        }
+      },
+      "greek_provenance": "Prepared by Medea, priestess of Hecate, in Colchis",
+      "flavor_text": "A small dark phial of the salve that kept Jason safe from the fire-bulls. It stays cool against the skin.",
+      "acquisition_hint": "Story reward: Book III A-IV",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B3_EQ_07",
+      "name": "Hecate's Crossroads Torch",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "staff",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 2200,
+      "stats": {
+        "atk": 3,
+        "mag": 8
+      },
+      "passive_tags": [
+        "element_fire"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_07",
+        "name": "Hecate's Crossroads Torch",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 2200,
+        "stats": {
+          "atk": 3,
+          "mag": 8
+        },
+        "weaponCategory": "staff",
+        "twoHanded": true,
+        "element": "fire"
+      },
+      "greek_provenance": "Votive torch from a shrine of Hecate at a Colchian crossroads",
+      "flavor_text": "A torch that burns with a pale flame and never gutters in wind. Priestesses carried it where three roads meet.",
+      "acquisition_hint": "Discoverable on errand AA_B3_ERRAND_04",
+      "linked_errand_id": "AA_B3_ERRAND_04"
+    },
+    {
+      "id": "AA_B3_EQ_08",
+      "name": "Bronze Yoke of the Khalkotauroi",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "charm",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 760,
+      "stats": {
+        "def": 2,
+        "hp": 8
+      },
+      "passive_tags": [
+        "resist_fire_0.75"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_08",
+        "name": "Bronze Yoke of the Khalkotauroi",
+        "slot": "accessory",
+        "tier": "iron",
+        "price": 760,
+        "stats": {
+          "def": 2,
+          "hp": 8
+        },
+        "resist": {
+          "fire": 0.75
+        }
+      },
+      "greek_provenance": "Broken from the yoke Jason forced onto the bronze bulls",
+      "flavor_text": "A bent link of the bronze yoke. Those who wear it say fire feels a little farther away.",
+      "acquisition_hint": "Story reward: Book III A-IV",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B3_EQ_09",
+      "name": "Spartoi Tooth Blade",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "blade",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 700,
+      "stats": {
+        "atk": 5,
+        "evade": 6
+      },
+      "passive_tags": [
+        "weapon_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_09",
+        "name": "Spartoi Tooth Blade",
+        "slot": "weapon",
+        "tier": "iron",
+        "price": 700,
+        "stats": {
+          "atk": 5,
+          "evade": 6
+        },
+        "weaponCategory": "blade"
+      },
+      "greek_provenance": "Forged in Aea from a tooth of the sown warriors",
+      "flavor_text": "A short blade shaped from a dragon's tooth. It is light, sharp, and eager.",
+      "acquisition_hint": "Discoverable on errand AA_B3_ERRAND_05",
+      "linked_errand_id": "AA_B3_ERRAND_05"
+    },
+    {
+      "id": "AA_B3_EQ_10",
+      "name": "Golden Fleece of the Sacred Oak",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "mantle",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "hp": 36,
+        "def": 6,
+        "spd": 1
+      },
+      "passive_tags": [
+        "resist_shadow_0.5",
+        "resist_fire_0.75",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_10",
+        "name": "Golden Fleece of the Sacred Oak",
+        "slot": "armor",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "hp": 36,
+          "def": 6,
+          "spd": 1
+        },
+        "armorWeight": "light",
+        "resist": {
+          "shadow": 0.5,
+          "fire": 0.75
+        }
+      },
+      "greek_provenance": "Taken by Jason from the oak in the grove of Ares, Colchis",
+      "flavor_text": "The true Fleece, lifted from the oak where the sleepless dragon coiled. It gleams like a cloud lit by lightning.",
+      "acquisition_hint": "Boss reward: Colchian Sleepless Dragon, Book III A-V",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B3_EQ_11",
+      "name": "Nemean Lion-Skin Mantle",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "mantle",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "hp": 40,
+        "def": 7
+      },
+      "passive_tags": [
+        "resist_earth_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_11",
+        "name": "Nemean Lion-Skin Mantle",
+        "slot": "armor",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "hp": 40,
+          "def": 7
+        },
+        "armorWeight": "light",
+        "resist": {
+          "earth": 0.5
+        }
+      },
+      "greek_provenance": "Worn by Heracles after his first labor",
+      "flavor_text": "The hide of the Nemean lion, which no blade could cut. Heracles wore it over his shoulders on the voyage.",
+      "acquisition_hint": "Guest reward: Heracles, Book III A-I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B3_EQ_12",
+      "name": "Dodona Speaking-Oak Lyre",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "lyre",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "mag": 9,
+        "spd": 1,
+        "mp": 10
+      },
+      "passive_tags": [
+        "resist_storm_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_12",
+        "name": "Dodona Speaking-Oak Lyre",
+        "slot": "weapon",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "mag": 9,
+          "spd": 1,
+          "mp": 10
+        },
+        "weaponCategory": "lyre",
+        "resist": {
+          "storm": 0.5
+        }
+      },
+      "greek_provenance": "Made from a fallen branch of the Dodona oak set in the prow of the Argo",
+      "flavor_text": "A lyre of sacred oak. When the wind crosses its strings, sailors swear it whispers advice.",
+      "acquisition_hint": "Discoverable on errand AA_B3_ERRAND_01",
+      "linked_errand_id": "AA_B3_ERRAND_01"
+    },
+    {
+      "id": "AA_B3_EQ_13",
+      "name": "Talos Bronze Ichor-Pin",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "charm",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "def": 3,
+        "hp": 16
+      },
+      "passive_tags": [
+        "resist_fire_0.5",
+        "resist_storm_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B3_EQ_13",
+        "name": "Talos Bronze Ichor-Pin",
+        "slot": "accessory",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "def": 3,
+          "hp": 16
+        },
+        "resist": {
+          "fire": 0.5,
+          "storm": 0.5
+        }
+      },
+      "greek_provenance": "Drawn from the ankle of Talos on the shore of Crete",
+      "flavor_text": "The bronze pin that sealed the single vein of Talos. It is warm, as if the giant's ichor still runs through it.",
+      "acquisition_hint": "Boss reward: Talos, Book III A-VI",
+      "linked_errand_id": null
+    }
+  ]
+}

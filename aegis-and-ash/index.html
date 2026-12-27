@@ -1,14 +1,236 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AEGIS &amp; ASH: Chronicles of the Demigods</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%238c5a2b'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23faf7f0' font-family='Georgia,serif'>A</text></svg>" />
-  <style>html, body { margin: 0; padding: 0; background: #faf7f0; color: #2b2118; }</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AEGIS &amp; ASH: Chronicles of the Demigods — 3D Isometric Tactics Engine</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="root"></div>
-  <script src="./bundle.js"></script>
+  <div id="app">
+    <div id="viewport" aria-label="3D Isometric Tactical Battlefield"></div>
+
+    <!-- Compact Tablet-First Top Strip -->
+    <header class="hud-bar" aria-label="Battlefield Controls">
+      <div class="brand">
+        <h1>AEGIS &amp; ASH</h1>
+        <small id="chapter-subtitle">Book I · Demigods &amp; Underworld</small>
+      </div>
+
+      <div class="controls-row">
+        <select id="chapter-select" class="touch-target" aria-label="Select Chapter"></select>
+        <button id="btn-tactical-view" class="touch-target" title="Bird's-Eye Tactical View (T / R2)">Tactical (T)</button>
+        <button id="btn-speed" class="touch-target" title="Battle Animation Speed">1×</button>
+        <button id="btn-markers" class="touch-target" title="Place/Remove up to 10 Tile Markers (M)">Markers 0/10</button>
+        <button id="btn-clear-markers" class="touch-target hidden">Clear</button>
+        <button id="btn-formation" class="touch-target">Formation</button>
+        <button id="btn-parley-open" class="touch-target">Parley</button>
+        <button id="btn-mute" class="touch-target">Audio: On</button>
+        <button id="btn-return-title" class="touch-target" title="Return to Opening Title Screen">Title</button>
+        <span id="autosave-badge" class="badge">Auto-Save</span>
+        <span id="gamepad-badge" class="badge hide-compact">Gamepad</span>
+        <span id="asset-badge" class="badge hide-compact">Loading…</span>
+      </div>
+    </header>
+
+    <!-- Non-blocking Tablet Battle Bark Toast -->
+    <div id="bark-toast" class="bark-toast hidden" role="status" aria-live="polite">
+      <strong id="bark-speaker">Orpheus</strong>
+      <span id="bark-text"></span>
+    </div>
+
+    <!-- 1. Collapsible Side-Rail Combat Timeline (Units + Pending Charged Spells) -->
+    <div id="timeline-wrap" class="timeline-wrap">
+      <button id="btn-timeline-toggle" class="timeline-tab touch-target" aria-label="Toggle Combat Timeline" aria-expanded="true" title="Expand / Collapse Combat Timeline">
+        <span class="tab-arrow">▸</span>
+        <span class="tab-label">TIMELINE</span>
+      </button>
+      <aside id="timeline-rail" class="panel timeline-rail" aria-label="Combat Timeline">
+        <div class="rail-head">
+          <span>COMBAT TIMELINE</span>
+          <button id="btn-queue-chant" class="mini-btn" title="Queue a charged spell on the timeline">+ Chant</button>
+        </div>
+        <div id="timeline-list" class="timeline-list"></div>
+        <div id="timeline-whatif" class="timeline-whatif" aria-label="Recovery CT What-If Preview"></div>
+      </aside>
+    </div>
+
+    <!-- 4. Pre-Battle Terrain Inspection & Formation Shortcuts Drawer -->
+    <section id="formation-drawer" class="panel formation-drawer hidden" aria-label="Pre-Battle Formation">
+      <div class="drawer-head">
+        <strong>FORMATION, RELICS &amp; 4-BOOK SAGA CODEX</strong>
+        <button id="btn-launch-battle" class="primary touch-target">Launch Battle</button>
+      </div>
+      <div id="overworld-preview-card" class="overworld-preview-card" aria-label="Campaign Overworld 3D Landmark Token">
+        <div class="overworld-canvas-wrap">
+          <canvas id="overworld-token-canvas" width="210" height="140" aria-label="3D Overworld Landmark Token"></canvas>
+          <span id="overworld-token-badge" class="overworld-token-badge">5/5 3D Tokens</span>
+        </div>
+        <div class="overworld-meta">
+          <div class="overworld-book-pills" role="group" aria-label="Campaign Books">
+            <button class="book-pill touch-target active" data-book="book1">Book I</button>
+            <button class="book-pill touch-target" data-book="book2">Book II</button>
+            <button class="book-pill touch-target" data-book="book3">Book III</button>
+            <button class="book-pill touch-target" data-book="book4">Book IV</button>
+            <button class="book-pill touch-target" data-book="underworld">Trials</button>
+          </div>
+          <strong id="overworld-token-title">Book I — Olympus Marble Sanctuary</strong>
+          <div id="overworld-token-sub" class="overworld-token-sub">Chronicles of the Demigods · Calibrated Wave 6 Balance (70%–80% Win-Rate)</div>
+          <div class="overworld-actions">
+            <span id="balance-tuning-pill" class="codex-tag">Tuned: 6 Bosses · 6 Jobs · 9 Relics</span>
+            <button id="btn-jump-book-chapter" class="primary touch-target">Play Book</button>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-tabs" role="tablist" aria-label="Formation and Saga Codex Tabs">
+        <button class="drawer-tab touch-target active" data-tab="squad" role="tab" aria-selected="true">Squad</button>
+        <button class="drawer-tab touch-target" data-tab="heroes" role="tab" aria-selected="false">Heroes (12)</button>
+        <button class="drawer-tab touch-target" data-tab="relics" role="tab" aria-selected="false">Relics (25)</button>
+        <button class="drawer-tab touch-target" data-tab="errands" role="tab" aria-selected="false">Agora (12)</button>
+        <button class="drawer-tab touch-target" data-tab="chronicles" role="tab" aria-selected="false">4 Books</button>
+      </div>
+      <div id="formation-sub" class="drawer-sub">Drag to pan &amp; pinch to zoom the 3D diorama. Swap hero positions, primary jobs, and weapons before battle begins.</div>
+      <div id="formation-rows" class="formation-rows"></div>
+    </section>
+
+    <!-- 6. Crisp Action Prediction Overlay -->
+    <section id="forecast-panel" class="panel forecast-panel hidden" aria-label="Action Prediction Forecast">
+      <div class="forecast-head">
+        <strong id="fc-title">STRIKE FORECAST</strong>
+        <span id="fc-meta" class="fc-meta"></span>
+      </div>
+      <div class="forecast-body">
+        <img id="fc-portrait" alt="Target portrait" />
+        <div class="fc-stats">
+          <div id="fc-target-name" class="fc-target-name"></div>
+          <div class="fc-hp-text" id="fc-hp-text"></div>
+          <div class="fc-bar">
+            <i id="fc-hp-after" class="hp-after"></i>
+            <i id="fc-hp-loss" class="hp-loss"></i>
+          </div>
+          <div id="fc-mods" class="fc-mods"></div>
+        </div>
+      </div>
+      <div class="forecast-actions">
+        <button id="btn-fc-confirm" class="danger touch-target">Confirm Strike</button>
+        <button id="btn-fc-cancel" class="touch-target">Cancel</button>
+      </div>
+    </section>
+
+    <section id="parley-box" class="panel parley-box hidden" aria-label="Pre-Battle Parley">
+      <img id="parley-portrait" alt="Speaker portrait" />
+      <div class="parley-body">
+        <div class="parley-head">
+          <span id="parley-speaker">Narrator</span>
+          <span id="parley-progress">1 / 8</span>
+        </div>
+        <p id="parley-text"></p>
+        <div class="parley-actions">
+          <button id="btn-parley-next" class="primary touch-target">Next</button>
+          <button id="btn-parley-close" class="touch-target">Begin Battle</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thumb-Friendly Bottom-Left & Bottom-Right Floating Clusters -->
+
+    <!-- Wave 7: Character Inspect & Stats Pop-Up Window -->
+    <div id="inspect-overlay" class="inspect-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="inspect-name">
+      <div id="inspect-backdrop" class="inspect-backdrop" aria-hidden="true"></div>
+      <aside id="inspect-modal" class="panel inspect-modal">
+        <header class="inspect-head">
+          <img id="inspect-portrait" class="inspect-portrait" alt="Inspected character portrait" />
+          <div class="inspect-identity">
+            <div class="inspect-name-row">
+              <h2 id="inspect-name">Achilles</h2>
+              <span id="inspect-faction-badge" class="inspect-badge hero">Hero</span>
+            </div>
+            <div id="inspect-subtitle" class="inspect-subtitle">Myrmidon Spear · Sign of Orion's Bane</div>
+            <div class="inspect-meta-row">
+              <span id="inspect-tier-badge" class="inspect-tier">Ultra-Real 3D</span>
+              <span id="inspect-tile-badge" class="inspect-tile-badge">Tile (0, 0) · Elev 1</span>
+            </div>
+          </div>
+          <div class="inspect-nav-btns">
+            <button id="btn-inspect-prev" class="touch-target inspect-nav-btn" title="Previous Unit (◀)" aria-label="Previous Unit">◀</button>
+            <button id="btn-inspect-next" class="touch-target inspect-nav-btn" title="Next Unit (▶)" aria-label="Next Unit">▶</button>
+            <button id="btn-inspect-close" class="touch-target inspect-close-btn" title="Close Inspect (Esc)" aria-label="Close Inspect">✕</button>
+          </div>
+        </header>
+
+        <div class="inspect-body">
+          <section class="inspect-section" aria-label="Vitals">
+            <div id="inspect-vitals" class="inspect-vitals"></div>
+          </section>
+
+          <section class="inspect-section" aria-label="Combat Stats">
+            <h3 class="inspect-sec-title">Combat Attributes</h3>
+            <div id="inspect-stats-grid" class="inspect-stats-grid"></div>
+          </section>
+
+          <section class="inspect-section" aria-label="Equipped Gear and Relics">
+            <h3 class="inspect-sec-title">Equipped Gear &amp; Mythic Relics</h3>
+            <div id="inspect-gear-list" class="inspect-gear-list"></div>
+          </section>
+
+          <section class="inspect-section" aria-label="Active Status Effects">
+            <h3 class="inspect-sec-title">Active Status Effects &amp; Buffs</h3>
+            <div id="inspect-buffs" class="inspect-buffs"></div>
+          </section>
+
+          <section class="inspect-section" aria-label="Skills and Abilities">
+            <h3 class="inspect-sec-title">Skills &amp; Abilities</h3>
+            <div id="inspect-skills-list" class="inspect-skills-list"></div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="bottom-dock">
+      <div class="left-cluster">
+        <section class="panel cam-cluster" aria-label="Camera Controls">
+          <button id="btn-rot-left" class="touch-target" title="Rotate Camera Left (Q / L1)">⟲</button>
+          <button id="btn-rot-right" class="touch-target" title="Rotate Camera Right (E / R1)">⟳</button>
+          <button id="btn-zoom-in" class="touch-target" title="Zoom In">+</button>
+          <button id="btn-zoom-out" class="touch-target" title="Zoom Out">−</button>
+          <button id="btn-free-orbit" class="touch-target" title="Toggle Free Orbit">Orbit: OFF</button>
+          <button id="btn-reset-cam" class="touch-target" title="Reset Camera Snap">Reset</button>
+        </section>
+
+        <section id="unit-card" class="panel unit-card" aria-label="Active Unit" title="Tap to Inspect Character (I)">
+          <img id="unit-portrait" alt="Active unit portrait" />
+          <div class="unit-meta">
+            <h2 id="unit-name">Orpheus</h2>
+            <div id="unit-title" class="sub">Apollo Oracle</div>
+            <div id="unit-bars"></div>
+            <div id="unit-stats" class="unit-stats"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel command-wheel" aria-label="Turn Command Wheel">
+        <div class="cmd-buttons">
+          <button id="btn-cmd-move" class="primary touch-target">Move</button>
+          <button id="btn-cmd-act" class="danger touch-target">Act</button>
+          <button id="btn-cmd-wait" class="touch-target">Wait / Face</button>
+          <button id="btn-cmd-undo" class="touch-target">Undo</button>
+          <button id="btn-cmd-status" class="touch-target" title="Inspect Character &amp; Zoom In (I)">Inspect</button>
+        </div>
+        <div id="facing-bar" class="facing-bar hidden">
+          <span>Facing:</span>
+          <button id="btn-face-0" class="touch-target">N (↑)</button>
+          <button id="btn-face-1" class="touch-target">E (→)</button>
+          <button id="btn-face-2" class="touch-target">S (↓)</button>
+          <button id="btn-face-3" class="touch-target">W (←)</button>
+        </div>
+        <div id="cmd-status" class="cmd-status">Ready.</div>
+        <div class="readouts">
+          <span id="cam-readout">Az 45° · Pitch 35° · Zoom 1x</span>
+          <span id="tile-readout">Hover tile: —</span>
+        </div>
+      </section>
+    </footer>
+  </div>
+  <script type="module" src="bundle.js"></script>
 </body>
 </html>

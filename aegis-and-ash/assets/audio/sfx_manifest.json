@@ -1,0 +1,4004 @@
+{
+  "project": "AEGIS & ASH: Chronicles of the Demigods",
+  "pack": "Unified SFX Kit: Wave 1 Battle & UI + Wave 2 Epic Books I-IV + Wave 3 Tactical Fanfare Stingers & Ambient Beds",
+  "ip": "100% original Greek mythology IP",
+  "copyrighted_franchise_names": "none",
+  "generator": {
+    "provider": "ElevenLabs",
+    "endpoint": "/v1/sound-generation",
+    "model_id": "eleven_text_to_sound_v3",
+    "attempts_per_clip": 1,
+    "calls": 52,
+    "fal_used": false,
+    "wave3_loop_param": "Not sent: ElevenLabs documents loop as supported only on eleven_text_to_sound_v2; seamless loops were built in mastering with a 2.0 s equal-power crossfade."
+  },
+  "elevenlabs_credits": {
+    "wave1": {
+      "remaining_before": 163983,
+      "remaining_after": 163546,
+      "credits_used": 437,
+      "note": "Subscription balance was unchanged immediately after generation and updated later to 163546 remaining."
+    },
+    "wave2": {
+      "remaining_before": 163546,
+      "remaining_after": 163204,
+      "credits_used": 342,
+      "note": "Balance read immediately before generation was 163546; immediately after generation it still read 163546 (delayed accounting) and later read 163204."
+    },
+    "wave3": {
+      "remaining_before": 163204,
+      "remaining_after": 161974,
+      "credits_used": 1230,
+      "note": "Balance read immediately before generation was 163204; immediately after generation it still read 163204 (delayed accounting) and later read 161974."
+    },
+    "total_credits_used": 2009
+  },
+  "mastering": {
+    "sample_rate_hz": 48000,
+    "target_lufs": -14.0,
+    "lufs_tolerance": [
+      -14.4,
+      -13.6
+    ],
+    "true_peak_ceiling_dbtp": -1.0,
+    "short_transient_rule": "Clips under 0.4 s (Wave 1: ui_cursor_tick, ui_cancel_thud; Wave 2: ui_prediction_lock_tick) have undefined integrated EBU R128 loudness and were peak-normalized to about -3.0 dBFS sample peak with true peak <= -1.0 dBTP.",
+    "ogg": "OGG Vorbis, 48 kHz, 96 kbps mono / 128 kbps stereo",
+    "mp3": "MP3, 48 kHz, 128 kbps mono / 160 kbps stereo",
+    "wav": "48 kHz 16-bit signed PCM (pcm_s16le)",
+    "channels": "Wave 1: UI, movement, and combat/magic mono, stingers stereo. Wave 2: mono except stereo underworld_judgement_bell, naval_siren_harmonic_pulse, naval_golden_fleece_shimmer, aeneid_latium_war_horn, ui_boss_phase_gong. Wave 3: all stereo.",
+    "verified_audio_files": 156,
+    "decode_errors": 0,
+    "clipped_samples": 0,
+    "listening_check": "Automated measurement only; not reviewed by ear.",
+    "wave1": {
+      "sample_rate_hz": 48000,
+      "target_lufs": -14.0,
+      "lufs_tolerance": [
+        -14.4,
+        -13.6
+      ],
+      "true_peak_ceiling_dbtp": -1.0,
+      "short_transient_rule": "Clips under 0.4 s (ui_cursor_tick, ui_cancel_thud) have undefined integrated EBU R128 loudness and were peak-normalized to about -3.0 dBFS sample peak with true peak <= -1.0 dBTP.",
+      "ogg": "OGG Vorbis, 48 kHz, 96 kbps mono / 128 kbps stereo",
+      "mp3": "MP3, 48 kHz, 128 kbps mono / 160 kbps stereo",
+      "wav": "48 kHz 16-bit signed PCM (pcm_s16le)",
+      "channels": "UI, movement, and combat/magic are mono; stingers are stereo",
+      "verified_audio_files": 72,
+      "decode_errors": 0,
+      "clipped_samples": 0,
+      "integrated_lufs_range_defined_clips": [
+        -14.4,
+        -13.9
+      ],
+      "true_peak_range_dbtp": [
+        -4.7,
+        -1.1
+      ],
+      "listening_check": "Automated measurement only; not reviewed by ear."
+    },
+    "wave2": {
+      "verified_audio_files": 54,
+      "decode_errors": 0,
+      "clipped_samples": 0,
+      "integrated_lufs_range_defined_clips": [
+        -14.4,
+        -13.9
+      ],
+      "true_peak_range_dbtp": [
+        -5.5,
+        -1.0
+      ],
+      "lead_in": "5-15 ms clean lead-in on WAV masters; 9 ms silence prepended to underworld_curse_cast, underworld_judgement_bell, naval_aegean_storm_gust, naval_bronze_ram_impact, ui_tactical_zoom_whoosh.",
+      "notes": "underworld_styx_surge master +0.1 dB and ui_timeline_shift master +0.3 dB so OGG landed in the LUFS window; small MP3 gain trims applied where the MP3 encoder shifted loudness below -14.4 LUFS. ui_prediction_lock_tick isolates the main lock click from the raw generation.",
+      "listening_check": "Automated measurement only; not reviewed by ear."
+    },
+    "wave3": {
+      "verified_audio_files": 30,
+      "decode_errors": 0,
+      "clipped_samples": 0,
+      "channels": "stereo",
+      "stingers": {
+        "count": 6,
+        "target_lufs": -14.0,
+        "lufs_tolerance": [
+          -14.4,
+          -13.6
+        ],
+        "integrated_lufs_range": [
+          -14.4,
+          -14.0
+        ],
+        "lead_in": "8-12 ms target clean lead-in (10 ms nominal); measured 9.0-12.0 ms",
+        "fade_out": "smooth cosine fade-out on the tail"
+      },
+      "ambience": {
+        "count": 4,
+        "target_lufs": -18.0,
+        "lufs_tolerance": [
+          -18.4,
+          -17.6
+        ],
+        "integrated_lufs_range": [
+          -18.4,
+          -18.0
+        ],
+        "loop": "18.000 s exact (864000 samples) on WAV and OGG; 2.0 s equal-power crossfade of the tail into the head; MP3 carries standard encoder padding"
+      },
+      "true_peak_range_dbtp": [
+        -6.7,
+        -1.2
+      ],
+      "notes": "MP3 gain trims: stinger_mythic_relic +0.5 dB, stinger_boss_phase2_sting +0.5 dB, ambience_underworld_styx_loop +0.4 dB, ambience_war_camp_loop +0.4 dB. ambience_war_camp_loop peak limiting was applied on a circularly extended signal with latency compensation so the limiter's 13-sample delay did not shift the loop, and limited to leave headroom for OGG true-peak overshoot.",
+      "listening_check": "Automated measurement only; not reviewed by ear."
+    }
+  },
+  "counts": {
+    "assets": 52,
+    "wave1": {
+      "assets": 24,
+      "ui": 6,
+      "movement": 4,
+      "combat_magic": 10,
+      "stingers": 4,
+      "audio_files": 72
+    },
+    "wave2": {
+      "assets": 18,
+      "underworld": 6,
+      "naval": 5,
+      "aeneid": 2,
+      "ui_enhanced": 5,
+      "audio_files": 54
+    },
+    "wave3": {
+      "assets": 10,
+      "stingers_wave3": 6,
+      "ambience": 4,
+      "audio_files": 30
+    },
+    "audio_files": 156,
+    "manifest": 1
+  },
+  "assets": [
+    {
+      "id": "ui_cursor_tick",
+      "category": "ui",
+      "wave": 1,
+      "filename": "ogg/ui_cursor_tick.ogg",
+      "duration_ms": 138,
+      "bytes": 5432,
+      "sha256": "5fca88fe4a9c0ede10332fd3be4e41490d5dbc7b6c08f21f775cccad1c7914c6",
+      "channels": 1,
+      "target_duration_s": [
+        0.12,
+        0.22
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_cursor_tick.ogg",
+          "duration_ms": 138,
+          "bytes": 5432,
+          "sha256": "5fca88fe4a9c0ede10332fd3be4e41490d5dbc7b6c08f21f775cccad1c7914c6",
+          "lufs": -70.0,
+          "true_peak_dbtp": -3.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.59,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "peak_normalized_short_transient_integrated_undefined",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_cursor_tick.mp3",
+          "duration_ms": 168,
+          "bytes": 3116,
+          "sha256": "70308b34380065d581699c7807802e5408deb6897ca58cac87e4ec012f35a169",
+          "lufs": -70.0,
+          "true_peak_dbtp": -3.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.4,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "peak_normalized_short_transient_integrated_undefined",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_cursor_tick.wav",
+          "duration_ms": 138,
+          "bytes": 13326,
+          "sha256": "f21bafb8128f9119e81df85566f9a738c16df1188006371fcd87938218544a7c",
+          "lufs": -70.0,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.0,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "peak_normalized_short_transient_integrated_undefined",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_confirm_chime",
+      "category": "ui",
+      "wave": 1,
+      "filename": "ogg/ui_confirm_chime.ogg",
+      "duration_ms": 550,
+      "bytes": 9832,
+      "sha256": "2bb3adc14e4e14b173921e934e655b3198912cba6f6a622cd190da1520373d2d",
+      "channels": 1,
+      "target_duration_s": [
+        0.35,
+        0.55
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_confirm_chime.ogg",
+          "duration_ms": 550,
+          "bytes": 9832,
+          "sha256": "2bb3adc14e4e14b173921e934e655b3198912cba6f6a622cd190da1520373d2d",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.69,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_confirm_chime.mp3",
+          "duration_ms": 576,
+          "bytes": 9644,
+          "sha256": "fb0041506a74936b72957007946504c1ef5d48017b53dfa4c629f7ed39f1bc38",
+          "lufs": -14.1,
+          "true_peak_dbtp": -3.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.4,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_confirm_chime.wav",
+          "duration_ms": 550,
+          "bytes": 52878,
+          "sha256": "be2f7c40b5e7bf0b579ae311f153c371618e5a8b9544a8df7c14ba101e634e3c",
+          "lufs": -14.0,
+          "true_peak_dbtp": -3.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.12,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_cancel_thud",
+      "category": "ui",
+      "wave": 1,
+      "filename": "ogg/ui_cancel_thud.ogg",
+      "duration_ms": 292,
+      "bytes": 7088,
+      "sha256": "17bb66b2958fff5071c53d278819de092933253c12ba7dcc00ea5010b760b33e",
+      "channels": 1,
+      "target_duration_s": [
+        0.25,
+        0.4
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_cancel_thud.ogg",
+          "duration_ms": 292,
+          "bytes": 7088,
+          "sha256": "17bb66b2958fff5071c53d278819de092933253c12ba7dcc00ea5010b760b33e",
+          "lufs": -70.0,
+          "true_peak_dbtp": -3.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.17,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "peak_normalized_short_transient_integrated_undefined",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_cancel_thud.mp3",
+          "duration_ms": 336,
+          "bytes": 5804,
+          "sha256": "8e7ced9d74c3716c29f0e0c1acff91314e52bcd3ee7aa424754b8ff81af213d1",
+          "lufs": -70.0,
+          "true_peak_dbtp": -3.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.45,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "peak_normalized_short_transient_integrated_undefined",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_cancel_thud.wav",
+          "duration_ms": 292,
+          "bytes": 28120,
+          "sha256": "f9a6b8c621f00ee944a0165c8138fafb9fbf81608f89cf9ea23f71f192b2f602",
+          "lufs": -70.0,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.0,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "peak_normalized_short_transient_integrated_undefined",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_jp_unlock_flourish",
+      "category": "ui",
+      "wave": 1,
+      "filename": "ogg/ui_jp_unlock_flourish.ogg",
+      "duration_ms": 1400,
+      "bytes": 20066,
+      "sha256": "8749b0e017fb9389334295937548ee9f08ee56d2e196432bf1e357975bef178f",
+      "channels": 1,
+      "target_duration_s": [
+        0.9,
+        1.4
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_jp_unlock_flourish.ogg",
+          "duration_ms": 1400,
+          "bytes": 20066,
+          "sha256": "8749b0e017fb9389334295937548ee9f08ee56d2e196432bf1e357975bef178f",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.38,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_jp_unlock_flourish.mp3",
+          "duration_ms": 1440,
+          "bytes": 23468,
+          "sha256": "48242c67163fbe530c3cd9ead0b6bb27811c478a2e1591675dcd6992fc02aaf6",
+          "lufs": -14.1,
+          "true_peak_dbtp": -2.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.48,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_jp_unlock_flourish.wav",
+          "duration_ms": 1400,
+          "bytes": 134478,
+          "sha256": "fa41e39661ca53bb378d419a804c27eb78c34cba5b9cf1dad8d0759c66a3a6d9",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.53,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_turn_start_bell",
+      "category": "ui",
+      "wave": 1,
+      "filename": "ogg/ui_turn_start_bell.ogg",
+      "duration_ms": 1000,
+      "bytes": 13673,
+      "sha256": "63cbea8e7b367bab123697d68093eba7298aff3f851a9ab9b1d00875bdb93aed",
+      "channels": 1,
+      "target_duration_s": [
+        0.6,
+        1.0
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_turn_start_bell.ogg",
+          "duration_ms": 1000,
+          "bytes": 13673,
+          "sha256": "63cbea8e7b367bab123697d68093eba7298aff3f851a9ab9b1d00875bdb93aed",
+          "lufs": -14.3,
+          "true_peak_dbtp": -2.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.21,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_turn_start_bell.mp3",
+          "duration_ms": 1032,
+          "bytes": 16940,
+          "sha256": "544066db1c1690876486f0ca4030f7a139a7fc859e0758f57dea5e314c9be798",
+          "lufs": -14.1,
+          "true_peak_dbtp": -3.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.96,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_turn_start_bell.wav",
+          "duration_ms": 1000,
+          "bytes": 96078,
+          "sha256": "3ef6421e8e757547b8779c9939426d36a5905d91e7dbd0344f5d95113a75dadc",
+          "lufs": -14.2,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.0,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_equip_clink",
+      "category": "ui",
+      "wave": 1,
+      "filename": "ogg/ui_equip_clink.ogg",
+      "duration_ms": 600,
+      "bytes": 10393,
+      "sha256": "8ba852c5d6725f977c70b12d0137ee204f2a0557d245d86d21042c8c1e6b677b",
+      "channels": 1,
+      "target_duration_s": [
+        0.35,
+        0.6
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_equip_clink.ogg",
+          "duration_ms": 600,
+          "bytes": 10393,
+          "sha256": "8ba852c5d6725f977c70b12d0137ee204f2a0557d245d86d21042c8c1e6b677b",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.45,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_equip_clink.mp3",
+          "duration_ms": 624,
+          "bytes": 10412,
+          "sha256": "6babde501a0a1de52101df335cab24ad82bdefddea7f4b0bb7526cd802698f0b",
+          "lufs": -14.4,
+          "true_peak_dbtp": -2.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.29,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_equip_clink.wav",
+          "duration_ms": 600,
+          "bytes": 57678,
+          "sha256": "eb988007f2ad95f5918337b59c21919de86d58614ad93856af359ee31f8015ac",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.85,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "move_footstep_stone",
+      "category": "movement",
+      "wave": 1,
+      "filename": "ogg/move_footstep_stone.ogg",
+      "duration_ms": 450,
+      "bytes": 8805,
+      "sha256": "fd21aef2d57e7d7adbb520143adca9fae92a3ddeb69167f51954488e5a7a6bc7",
+      "channels": 1,
+      "target_duration_s": [
+        0.25,
+        0.45
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/move_footstep_stone.ogg",
+          "duration_ms": 450,
+          "bytes": 8805,
+          "sha256": "fd21aef2d57e7d7adbb520143adca9fae92a3ddeb69167f51954488e5a7a6bc7",
+          "lufs": -14.3,
+          "true_peak_dbtp": -2.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.75,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/move_footstep_stone.mp3",
+          "duration_ms": 480,
+          "bytes": 8108,
+          "sha256": "850d6a4a4a1627e2f0b2a71494d92e0e067df3f7b8292ed3cb13f47ad618a26b",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.94,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/move_footstep_stone.wav",
+          "duration_ms": 450,
+          "bytes": 43278,
+          "sha256": "47733891ba3122075099f1e274b91d3b02bc1d0e71d46315ae6e0fc1257f561f",
+          "lufs": -14.0,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.03,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "move_footstep_grass",
+      "category": "movement",
+      "wave": 1,
+      "filename": "ogg/move_footstep_grass.ogg",
+      "duration_ms": 450,
+      "bytes": 9485,
+      "sha256": "54c77989a824f15b478916593ce358f2fef7b5beb5915defa77577cdf3eaed5f",
+      "channels": 1,
+      "target_duration_s": [
+        0.25,
+        0.45
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/move_footstep_grass.ogg",
+          "duration_ms": 450,
+          "bytes": 9485,
+          "sha256": "54c77989a824f15b478916593ce358f2fef7b5beb5915defa77577cdf3eaed5f",
+          "lufs": -14.4,
+          "true_peak_dbtp": -1.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.35,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/move_footstep_grass.mp3",
+          "duration_ms": 480,
+          "bytes": 8108,
+          "sha256": "35c852db5d180a1a4a99f9cb592984f72dc96c4fa807d2a6ab0562e506a11530",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.66,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/move_footstep_grass.wav",
+          "duration_ms": 450,
+          "bytes": 43278,
+          "sha256": "572c63863052a03f0234044bcdfc607e30267f0fbcd4e2991ad914e54bf8265f",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "move_footstep_water",
+      "category": "movement",
+      "wave": 1,
+      "filename": "ogg/move_footstep_water.ogg",
+      "duration_ms": 550,
+      "bytes": 10523,
+      "sha256": "0247bf83ad7a807071f22e71ad9f7ac97965f4dd495e8b8240fd3fce56881323",
+      "channels": 1,
+      "target_duration_s": [
+        0.35,
+        0.55
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/move_footstep_water.ogg",
+          "duration_ms": 550,
+          "bytes": 10523,
+          "sha256": "0247bf83ad7a807071f22e71ad9f7ac97965f4dd495e8b8240fd3fce56881323",
+          "lufs": -14.4,
+          "true_peak_dbtp": -4.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.61,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/move_footstep_water.mp3",
+          "duration_ms": 576,
+          "bytes": 9644,
+          "sha256": "0b6edc021cf98cc6586d73a357e2d35f05b607a10d16e423a504315be1a415e1",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.4,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/move_footstep_water.wav",
+          "duration_ms": 550,
+          "bytes": 52878,
+          "sha256": "2862b2f1d1754a9e6beb34218c7916502d419f830ad77f732a0d0398775a3af8",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.19,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "move_heavy_boss_stomp",
+      "category": "movement",
+      "wave": 1,
+      "filename": "ogg/move_heavy_boss_stomp.ogg",
+      "duration_ms": 914,
+      "bytes": 11893,
+      "sha256": "3b0209c286460b03f8323a92ee5a5b8b7b12532a43d709cfd28142eb2af692d9",
+      "channels": 1,
+      "target_duration_s": [
+        0.65,
+        0.95
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/move_heavy_boss_stomp.ogg",
+          "duration_ms": 914,
+          "bytes": 11893,
+          "sha256": "3b0209c286460b03f8323a92ee5a5b8b7b12532a43d709cfd28142eb2af692d9",
+          "lufs": -13.9,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.98,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/move_heavy_boss_stomp.mp3",
+          "duration_ms": 960,
+          "bytes": 15788,
+          "sha256": "3f9dfe72bfaa8aa9b2758ca5776b818c18a95af791e642eca4249c62eb66c1ec",
+          "lufs": -14.4,
+          "true_peak_dbtp": -3.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.48,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/move_heavy_boss_stomp.wav",
+          "duration_ms": 914,
+          "bytes": 87822,
+          "sha256": "e345d407c8f43333d8f06878648c1aa404961a977acad7fec1bb6cf6687652e4",
+          "lufs": -13.9,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.03,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "combat_bronze_sword_slash",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/combat_bronze_sword_slash.ogg",
+      "duration_ms": 650,
+      "bytes": 10525,
+      "sha256": "c29eb2d9f713fbb17bf8f94b568a758a40fcdd491da0b0a03cce0f5b4957a8ce",
+      "channels": 1,
+      "target_duration_s": [
+        0.4,
+        0.65
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/combat_bronze_sword_slash.ogg",
+          "duration_ms": 650,
+          "bytes": 10525,
+          "sha256": "c29eb2d9f713fbb17bf8f94b568a758a40fcdd491da0b0a03cce0f5b4957a8ce",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.24,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/combat_bronze_sword_slash.mp3",
+          "duration_ms": 696,
+          "bytes": 11564,
+          "sha256": "e48576823da49d7aa9995cb5f091bf89249950754097e89f6ad302d855946a91",
+          "lufs": -14.3,
+          "true_peak_dbtp": -2.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.36,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/combat_bronze_sword_slash.wav",
+          "duration_ms": 650,
+          "bytes": 62478,
+          "sha256": "c636b3750bf357a909a81d266d24f2a98d5d6ffd2e2fb3e376e7c02d4cfc3160",
+          "lufs": -13.9,
+          "true_peak_dbtp": -1.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.98,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "combat_spear_thrust",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/combat_spear_thrust.ogg",
+      "duration_ms": 650,
+      "bytes": 10195,
+      "sha256": "441cdf800c6eabb0912ae3fd96a6b20f0c05b0ba10a4d13db69e5a7f4fd672e7",
+      "channels": 1,
+      "target_duration_s": [
+        0.4,
+        0.65
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/combat_spear_thrust.ogg",
+          "duration_ms": 650,
+          "bytes": 10195,
+          "sha256": "441cdf800c6eabb0912ae3fd96a6b20f0c05b0ba10a4d13db69e5a7f4fd672e7",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.6,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/combat_spear_thrust.mp3",
+          "duration_ms": 696,
+          "bytes": 11564,
+          "sha256": "2febe9717a2544f2ad9035ec86080e4835d0dd70849f5bcc00fbd8c47d9ed9ef",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.88,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/combat_spear_thrust.wav",
+          "duration_ms": 650,
+          "bytes": 62478,
+          "sha256": "7963ec725c8ac419ef4568e06aa0781a617be81dfc75e3d0c013f4b139c8793d",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.86,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "combat_bow_release_arrow",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/combat_bow_release_arrow.ogg",
+      "duration_ms": 550,
+      "bytes": 9939,
+      "sha256": "51e951f002e45c222c2402d74afe09b08a1b93c70bbeaba31385c96adc6a024e",
+      "channels": 1,
+      "target_duration_s": [
+        0.55,
+        0.85
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/combat_bow_release_arrow.ogg",
+          "duration_ms": 550,
+          "bytes": 9939,
+          "sha256": "51e951f002e45c222c2402d74afe09b08a1b93c70bbeaba31385c96adc6a024e",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.28,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/combat_bow_release_arrow.mp3",
+          "duration_ms": 576,
+          "bytes": 9644,
+          "sha256": "990f52e2382b1c1129b0085e92a2494dbbc7b16cbdf7ebf08ee975528ada77d4",
+          "lufs": -14.3,
+          "true_peak_dbtp": -2.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.96,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/combat_bow_release_arrow.wav",
+          "duration_ms": 550,
+          "bytes": 52878,
+          "sha256": "fffe54011ec7eb0258652c95593ec84083aaae07c997b33cd1d70ca098b2ed50",
+          "lufs": -13.9,
+          "true_peak_dbtp": -2.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.51,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "combat_shield_block",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/combat_shield_block.ogg",
+      "duration_ms": 700,
+      "bytes": 10937,
+      "sha256": "aa5bc0ed23cb3c712c901a2bfb88ffbe04a2b68a9096df9431107c7b95309261",
+      "channels": 1,
+      "target_duration_s": [
+        0.45,
+        0.75
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/combat_shield_block.ogg",
+          "duration_ms": 700,
+          "bytes": 10937,
+          "sha256": "aa5bc0ed23cb3c712c901a2bfb88ffbe04a2b68a9096df9431107c7b95309261",
+          "lufs": -14.2,
+          "true_peak_dbtp": -2.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.38,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/combat_shield_block.mp3",
+          "duration_ms": 744,
+          "bytes": 12332,
+          "sha256": "6a72462e6b0133df96f8b7eeaba6dedf95e919f4cc1eda63002a7f39fa9cefdf",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.32,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/combat_shield_block.wav",
+          "duration_ms": 700,
+          "bytes": 67278,
+          "sha256": "1ec34cd1bfd42f262aaa5ec94e2f40e7d2802219c8930671e0b029d1af1a1b2d",
+          "lufs": -14.2,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.0,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "combat_heavy_hit",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/combat_heavy_hit.ogg",
+      "duration_ms": 780,
+      "bytes": 12315,
+      "sha256": "48c50c4161cca7a14290f6cb6186d657e0a26e1f81dbea31bff993ff3047a7fd",
+      "channels": 1,
+      "target_duration_s": [
+        0.5,
+        0.8
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/combat_heavy_hit.ogg",
+          "duration_ms": 780,
+          "bytes": 12315,
+          "sha256": "48c50c4161cca7a14290f6cb6186d657e0a26e1f81dbea31bff993ff3047a7fd",
+          "lufs": -14.3,
+          "true_peak_dbtp": -1.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.36,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/combat_heavy_hit.mp3",
+          "duration_ms": 816,
+          "bytes": 13484,
+          "sha256": "5024bbc00b4dc278992e9c1685297259fd8dbbcc1ac44aaa24f06cf334174685",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.37,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/combat_heavy_hit.wav",
+          "duration_ms": 780,
+          "bytes": 74958,
+          "sha256": "7dd1e991f746ca01ebb0d3347f3968d1b6e26e935fd99a3a33d81e33bf819cab",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "combat_critical_hit",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/combat_critical_hit.ogg",
+      "duration_ms": 1050,
+      "bytes": 14233,
+      "sha256": "2b059b98550610571b22c0e4888940db5954c1798627f6b0f82f2e7e0a588bac",
+      "channels": 1,
+      "target_duration_s": [
+        0.7,
+        1.05
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/combat_critical_hit.ogg",
+          "duration_ms": 1050,
+          "bytes": 14233,
+          "sha256": "2b059b98550610571b22c0e4888940db5954c1798627f6b0f82f2e7e0a588bac",
+          "lufs": -14.1,
+          "true_peak_dbtp": -2.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.98,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/combat_critical_hit.mp3",
+          "duration_ms": 1080,
+          "bytes": 17708,
+          "sha256": "79c5f8b15fd9caa5a6427340de12e2b89e1371636fe8883e9722de67990cdb97",
+          "lufs": -14.1,
+          "true_peak_dbtp": -2.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.5,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/combat_critical_hit.wav",
+          "duration_ms": 1050,
+          "bytes": 100878,
+          "sha256": "b91e121cad1d47a1c696b0b7729e93e3f7d6f4d33d2fcf27b1942b58919c1e63",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.63,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "magic_divine_spell_charge",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/magic_divine_spell_charge.ogg",
+      "duration_ms": 1450,
+      "bytes": 20145,
+      "sha256": "d0c07bd6226d57113e34324813b3438d3a029af04c3307ee69d99ac837d3ba39",
+      "channels": 1,
+      "target_duration_s": [
+        1.0,
+        1.45
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/magic_divine_spell_charge.ogg",
+          "duration_ms": 1450,
+          "bytes": 20145,
+          "sha256": "d0c07bd6226d57113e34324813b3438d3a029af04c3307ee69d99ac837d3ba39",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.02,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/magic_divine_spell_charge.mp3",
+          "duration_ms": 1488,
+          "bytes": 24236,
+          "sha256": "21b07ddf0931bdf384c3ec2bd5316a0479a838787af7582033c78b3b307070e6",
+          "lufs": -14.1,
+          "true_peak_dbtp": -2.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.14,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/magic_divine_spell_charge.wav",
+          "duration_ms": 1450,
+          "bytes": 139278,
+          "sha256": "6c7ad707b7316272c6a0384daecafc7a50554d865912262a32646f7cd4e06e77",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.03,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "magic_lightning_fire_burst",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/magic_lightning_fire_burst.ogg",
+      "duration_ms": 1300,
+      "bytes": 17766,
+      "sha256": "fdbf4359961327f120d758d487aae2cf6859220612c9584cfb13b58055d09f83",
+      "channels": 1,
+      "target_duration_s": [
+        0.85,
+        1.3
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/magic_lightning_fire_burst.ogg",
+          "duration_ms": 1300,
+          "bytes": 17766,
+          "sha256": "fdbf4359961327f120d758d487aae2cf6859220612c9584cfb13b58055d09f83",
+          "lufs": -14.2,
+          "true_peak_dbtp": -1.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.32,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/magic_lightning_fire_burst.mp3",
+          "duration_ms": 1344,
+          "bytes": 21932,
+          "sha256": "664d0920247309a6bbc7b633c5e9830ac6e4e256036c1c6bc984a8301051d65e",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.63,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/magic_lightning_fire_burst.wav",
+          "duration_ms": 1300,
+          "bytes": 124878,
+          "sha256": "bd1da10b7e51c5c73729cf8152fdb9e0e8b97e8511b156f0888c3699f328fdca",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.9,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "magic_heal_blessing_chime",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/magic_heal_blessing_chime.ogg",
+      "duration_ms": 1400,
+      "bytes": 17479,
+      "sha256": "b74a6615af1bfc671db42a4d11c980783197fc6d9e0c3c8569d2ebbdcb52ec9d",
+      "channels": 1,
+      "target_duration_s": [
+        0.95,
+        1.4
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/magic_heal_blessing_chime.ogg",
+          "duration_ms": 1400,
+          "bytes": 17479,
+          "sha256": "b74a6615af1bfc671db42a4d11c980783197fc6d9e0c3c8569d2ebbdcb52ec9d",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.7,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/magic_heal_blessing_chime.mp3",
+          "duration_ms": 1440,
+          "bytes": 23468,
+          "sha256": "9a99c011af99fab578cae930f6dc18e44011fe96e3a2c563167ec6a23f65a249",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.78,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/magic_heal_blessing_chime.wav",
+          "duration_ms": 1400,
+          "bytes": 134478,
+          "sha256": "031e094d757290fc2051e4bf1eb9e62048f83f3d2f797f40f2734d4174ee60ff",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "combat_unit_ko_collapse",
+      "category": "combat_magic",
+      "wave": 1,
+      "filename": "ogg/combat_unit_ko_collapse.ogg",
+      "duration_ms": 982,
+      "bytes": 14052,
+      "sha256": "28cb2a961c7c47f235b0f7dd0bda4a38864bf9ad6829e006468ddec220476054",
+      "channels": 1,
+      "target_duration_s": [
+        0.75,
+        1.15
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/combat_unit_ko_collapse.ogg",
+          "duration_ms": 982,
+          "bytes": 14052,
+          "sha256": "28cb2a961c7c47f235b0f7dd0bda4a38864bf9ad6829e006468ddec220476054",
+          "lufs": -14.4,
+          "true_peak_dbtp": -1.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.11,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/combat_unit_ko_collapse.mp3",
+          "duration_ms": 1008,
+          "bytes": 16556,
+          "sha256": "67c4908df25e2b837ba9032568e3d3e1334fb06cecd56ed856bd228117e9137c",
+          "lufs": -14.2,
+          "true_peak_dbtp": -1.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.72,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/combat_unit_ko_collapse.wav",
+          "duration_ms": 982,
+          "bytes": 94350,
+          "sha256": "c0c262db2dcfd085e72353931fe927a785487bb95b6a544f2def2f7e27df22a2",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "stinger_battle_start_horn",
+      "category": "stingers",
+      "wave": 1,
+      "filename": "ogg/stinger_battle_start_horn.ogg",
+      "duration_ms": 3000,
+      "bytes": 42000,
+      "sha256": "a19248b822b9ee68954418cffdb9789e58d481ac06eb5acd4fd2f67c00b685b6",
+      "channels": 2,
+      "target_duration_s": [
+        2.0,
+        3.0
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_battle_start_horn.ogg",
+          "duration_ms": 3000,
+          "bytes": 42000,
+          "sha256": "a19248b822b9ee68954418cffdb9789e58d481ac06eb5acd4fd2f67c00b685b6",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.86,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/stinger_battle_start_horn.mp3",
+          "duration_ms": 3024,
+          "bytes": 61004,
+          "sha256": "5825fb58aa9ed0a0d8c7cb0142386839b730d3f35b5ca0ce646c59d4a389997c",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.64,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/stinger_battle_start_horn.wav",
+          "duration_ms": 3000,
+          "bytes": 576078,
+          "sha256": "64bb1895ab94ef17592a3d97c3342d8a41acf038a7d640777d1d360120b127b0",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "stinger_level_up_fanfare",
+      "category": "stingers",
+      "wave": 1,
+      "filename": "ogg/stinger_level_up_fanfare.ogg",
+      "duration_ms": 3230,
+      "bytes": 51721,
+      "sha256": "bb16c6a616d53e7d3e28d9e1e6c627d7804c1a1220235a68dec31f305f939d7f",
+      "channels": 2,
+      "target_duration_s": [
+        2.5,
+        3.8
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_level_up_fanfare.ogg",
+          "duration_ms": 3230,
+          "bytes": 51721,
+          "sha256": "bb16c6a616d53e7d3e28d9e1e6c627d7804c1a1220235a68dec31f305f939d7f",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.91,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/stinger_level_up_fanfare.mp3",
+          "duration_ms": 3264,
+          "bytes": 65804,
+          "sha256": "2270a72883ad342eaceb6d71859d27bd0cebe1439bbabb7d4fe0a1f2c3b99753",
+          "lufs": -14.1,
+          "true_peak_dbtp": -2.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.23,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/stinger_level_up_fanfare.wav",
+          "duration_ms": 3230,
+          "bytes": 620238,
+          "sha256": "546b276d70d2b1299f2e3879a6308d00252af9d5091a02acf3768b349f730d47",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.75,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "stinger_victory",
+      "category": "stingers",
+      "wave": 1,
+      "filename": "ogg/stinger_victory.ogg",
+      "duration_ms": 5566,
+      "bytes": 81192,
+      "sha256": "94390d6082502191a09371cd8fe96d03020a7db7fa8f2188e8e369170788cff8",
+      "channels": 2,
+      "target_duration_s": [
+        4.5,
+        6.0
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_victory.ogg",
+          "duration_ms": 5566,
+          "bytes": 81192,
+          "sha256": "94390d6082502191a09371cd8fe96d03020a7db7fa8f2188e8e369170788cff8",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.64,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/stinger_victory.mp3",
+          "duration_ms": 5592,
+          "bytes": 112364,
+          "sha256": "b72205142fb01a20af9cb033d4e9b2aaa81962ed09251e7e87e1d67cea1e2bc5",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.58,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/stinger_victory.wav",
+          "duration_ms": 5566,
+          "bytes": 1068750,
+          "sha256": "fdae46626411480aa40e6b9c29841275ff6ecea3c459b8143c024401f333a226",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.86,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "stinger_defeat",
+      "category": "stingers",
+      "wave": 1,
+      "filename": "ogg/stinger_defeat.ogg",
+      "duration_ms": 5220,
+      "bytes": 66114,
+      "sha256": "1165777e7ea97b08fa4fe8ede82b7a0fe1c525d76ea639639f8a666c7f5d3798",
+      "channels": 2,
+      "target_duration_s": [
+        4.0,
+        5.5
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_defeat.ogg",
+          "duration_ms": 5220,
+          "bytes": 66114,
+          "sha256": "1165777e7ea97b08fa4fe8ede82b7a0fe1c525d76ea639639f8a666c7f5d3798",
+          "lufs": -14.2,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.6,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/stinger_defeat.mp3",
+          "duration_ms": 5256,
+          "bytes": 105644,
+          "sha256": "01efed13b153a14c5a0d2e48b9d29d7af83297918fa99a3f4eef0eacafac5d57",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.61,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/stinger_defeat.wav",
+          "duration_ms": 5220,
+          "bytes": 1002318,
+          "sha256": "30ca814d3041faf99ed9d8996d04838af488bc7255345bf26dfd1546099da375",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "underworld_styx_surge",
+      "category": "underworld",
+      "wave": 2,
+      "filename": "ogg/underworld_styx_surge.ogg",
+      "duration_ms": 2192,
+      "bytes": 25715,
+      "sha256": "76902a8a26b0c3e51833a4dd914c5cac618ef3e763c7479a99e65deb813e18b8",
+      "channels": 1,
+      "target_duration_s": [
+        1.5,
+        2.2
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/underworld_styx_surge.ogg",
+          "duration_ms": 2192,
+          "bytes": 25715,
+          "sha256": "76902a8a26b0c3e51833a4dd914c5cac618ef3e763c7479a99e65deb813e18b8",
+          "lufs": -14.4,
+          "true_peak_dbtp": -1.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.17,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/underworld_styx_surge.mp3",
+          "duration_ms": 2232,
+          "bytes": 36140,
+          "sha256": "5af8adf5cc0e5dfca8d7d9e68c6c8a270e34b305db62070ac8872064fe9705ab",
+          "lufs": -13.9,
+          "true_peak_dbtp": -1.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.41,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/underworld_styx_surge.wav",
+          "duration_ms": 2192,
+          "bytes": 210510,
+          "sha256": "c724cd950f0347d1bc5a15fa03e13fb759f0da135c3f85be2a3472d5b9ef8833",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "underworld_tartarus_gate",
+      "category": "underworld",
+      "wave": 2,
+      "filename": "ogg/underworld_tartarus_gate.ogg",
+      "duration_ms": 2440,
+      "bytes": 24090,
+      "sha256": "f092641c08a21020ee56d0162946bee538af1740db279e8f3baff413a4b33cae",
+      "channels": 1,
+      "target_duration_s": [
+        1.8,
+        2.5
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/underworld_tartarus_gate.ogg",
+          "duration_ms": 2440,
+          "bytes": 24090,
+          "sha256": "f092641c08a21020ee56d0162946bee538af1740db279e8f3baff413a4b33cae",
+          "lufs": -14.1,
+          "true_peak_dbtp": -3.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.33,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/underworld_tartarus_gate.mp3",
+          "duration_ms": 2472,
+          "bytes": 39980,
+          "sha256": "5f087b468dde56903e0b843103a8449b1aaf9edc1db8ef193196b5660c582234",
+          "lufs": -14.0,
+          "true_peak_dbtp": -3.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.45,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/underworld_tartarus_gate.wav",
+          "duration_ms": 2440,
+          "bytes": 234318,
+          "sha256": "8a765847329d94eff86cbc04922639577ab881dd18c884ad77a0cd53873db21d",
+          "lufs": -14.0,
+          "true_peak_dbtp": -3.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.47,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "underworld_cerberus_roar",
+      "category": "underworld",
+      "wave": 2,
+      "filename": "ogg/underworld_cerberus_roar.ogg",
+      "duration_ms": 2000,
+      "bytes": 20402,
+      "sha256": "8c56ae5f6786f9ba33b8664b800651659dd12fbd300dc562c9a90ff1dccdacd0",
+      "channels": 1,
+      "target_duration_s": [
+        1.4,
+        2.0
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/underworld_cerberus_roar.ogg",
+          "duration_ms": 2000,
+          "bytes": 20402,
+          "sha256": "8c56ae5f6786f9ba33b8664b800651659dd12fbd300dc562c9a90ff1dccdacd0",
+          "lufs": -14.2,
+          "true_peak_dbtp": -1.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.5,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/underworld_cerberus_roar.mp3",
+          "duration_ms": 2040,
+          "bytes": 33068,
+          "sha256": "43b942e089b5d9237fa33164987e7b067f77a1e2869eaccc0cf1242588e64c99",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.77,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/underworld_cerberus_roar.wav",
+          "duration_ms": 2000,
+          "bytes": 192078,
+          "sha256": "640bd0c362002fad212385d2905832f5ecef045ec3c1cafe526f36a2d2136b83",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "underworld_shade_wail",
+      "category": "underworld",
+      "wave": 2,
+      "filename": "ogg/underworld_shade_wail.ogg",
+      "duration_ms": 1642,
+      "bytes": 19151,
+      "sha256": "22db50af535b6c4f196727ed735654c6984d62a6b6adf80ff3835295aae514df",
+      "channels": 1,
+      "target_duration_s": [
+        1.2,
+        1.8
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/underworld_shade_wail.ogg",
+          "duration_ms": 1642,
+          "bytes": 19151,
+          "sha256": "22db50af535b6c4f196727ed735654c6984d62a6b6adf80ff3835295aae514df",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.58,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/underworld_shade_wail.mp3",
+          "duration_ms": 1680,
+          "bytes": 27308,
+          "sha256": "b395c30b6e160853de8e046f2ea32bc952086a08f075e791e1e9f23fb9453327",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.78,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/underworld_shade_wail.wav",
+          "duration_ms": 1642,
+          "bytes": 157710,
+          "sha256": "8519d842d420cb02519db3e17bf31a5961f7fc376a7b76d77a12eb3747925207",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "underworld_curse_cast",
+      "category": "underworld",
+      "wave": 2,
+      "filename": "ogg/underworld_curse_cast.ogg",
+      "duration_ms": 1349,
+      "bytes": 18526,
+      "sha256": "039afd1ca5ee318bb945fdddeace79281577c48360ee6dd80ef0bfa1d480355a",
+      "channels": 1,
+      "target_duration_s": [
+        1.0,
+        1.5
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/underworld_curse_cast.ogg",
+          "duration_ms": 1349,
+          "bytes": 18526,
+          "sha256": "039afd1ca5ee318bb945fdddeace79281577c48360ee6dd80ef0bfa1d480355a",
+          "lufs": -14.1,
+          "true_peak_dbtp": -2.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.69,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/underworld_curse_cast.mp3",
+          "duration_ms": 1392,
+          "bytes": 22700,
+          "sha256": "3f0ff80df406fe14caa889f65e4e5d300db6352e06a4192903c43eae58fb8b6a",
+          "lufs": -14.4,
+          "true_peak_dbtp": -3.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.18,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/underworld_curse_cast.wav",
+          "duration_ms": 1349,
+          "bytes": 129582,
+          "sha256": "4cab1b7919a0bf81b2c4a4288bc8ef4a23ed5940b1bbe20a4a6cc84b5dde864b",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.74,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "underworld_judgement_bell",
+      "category": "underworld",
+      "wave": 2,
+      "filename": "ogg/underworld_judgement_bell.ogg",
+      "duration_ms": 2331,
+      "bytes": 30855,
+      "sha256": "3deac8a05787937c17439159b7c73b21bf530a4069280fb77956bae9e47c96ed",
+      "channels": 2,
+      "target_duration_s": [
+        1.8,
+        2.6
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/underworld_judgement_bell.ogg",
+          "duration_ms": 2331,
+          "bytes": 30855,
+          "sha256": "3deac8a05787937c17439159b7c73b21bf530a4069280fb77956bae9e47c96ed",
+          "lufs": -13.9,
+          "true_peak_dbtp": -3.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.21,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/underworld_judgement_bell.mp3",
+          "duration_ms": 2376,
+          "bytes": 48044,
+          "sha256": "cd8343f13e21f9906c54cc6447dfd407572cb3257cd8579e2d9b907022710f45",
+          "lufs": -14.3,
+          "true_peak_dbtp": -3.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.83,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/underworld_judgement_bell.wav",
+          "duration_ms": 2331,
+          "bytes": 447630,
+          "sha256": "b2e271f060637c6f016a6b56b1daea642b7608379b3139a2aebe992cc69445bf",
+          "lufs": -13.9,
+          "true_peak_dbtp": -3.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.38,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "naval_trireme_oar_splash",
+      "category": "naval",
+      "wave": 2,
+      "filename": "ogg/naval_trireme_oar_splash.ogg",
+      "duration_ms": 1200,
+      "bytes": 16649,
+      "sha256": "817299b1b215f35f51883dd55626da03db38b8cee89e4d7cee183f42ffb04064",
+      "channels": 1,
+      "target_duration_s": [
+        0.8,
+        1.3
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/naval_trireme_oar_splash.ogg",
+          "duration_ms": 1200,
+          "bytes": 16649,
+          "sha256": "817299b1b215f35f51883dd55626da03db38b8cee89e4d7cee183f42ffb04064",
+          "lufs": -14.4,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.22,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/naval_trireme_oar_splash.mp3",
+          "duration_ms": 1224,
+          "bytes": 20012,
+          "sha256": "0ef9d872ccfd11035e1019242530cc2feffc38a9572105114f743f91b15bf234",
+          "lufs": -14.4,
+          "true_peak_dbtp": -2.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.58,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/naval_trireme_oar_splash.wav",
+          "duration_ms": 1200,
+          "bytes": 115278,
+          "sha256": "e325ec82a360a4893958e6dd921d1354109bdc131e8992a769ee9b6acfe389af",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.92,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "naval_aegean_storm_gust",
+      "category": "naval",
+      "wave": 2,
+      "filename": "ogg/naval_aegean_storm_gust.ogg",
+      "duration_ms": 2165,
+      "bytes": 24405,
+      "sha256": "b8728a07fb4dae96c9e07d340a909cb6f773496b2874cca258f5be0d234ab109",
+      "channels": 1,
+      "target_duration_s": [
+        1.4,
+        2.2
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/naval_aegean_storm_gust.ogg",
+          "duration_ms": 2165,
+          "bytes": 24405,
+          "sha256": "b8728a07fb4dae96c9e07d340a909cb6f773496b2874cca258f5be0d234ab109",
+          "lufs": -14.2,
+          "true_peak_dbtp": -2.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.2,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/naval_aegean_storm_gust.mp3",
+          "duration_ms": 2208,
+          "bytes": 35756,
+          "sha256": "a1d1ce97a8675a3efec9d0be353729cc3db19dd9d4b295f86f277f43f56a1fd2",
+          "lufs": -14.4,
+          "true_peak_dbtp": -2.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.85,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/naval_aegean_storm_gust.wav",
+          "duration_ms": 2165,
+          "bytes": 207918,
+          "sha256": "e901b46b12cab8554a79c9d57a7eaf0d772bc2c76079c0e923eedfdf8e2437f6",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.42,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "naval_siren_harmonic_pulse",
+      "category": "naval",
+      "wave": 2,
+      "filename": "ogg/naval_siren_harmonic_pulse.ogg",
+      "duration_ms": 1896,
+      "bytes": 31980,
+      "sha256": "6f040e5d557bd4e7f4b70f82a4ce6b2a8495b77c46e670070da96540849fea06",
+      "channels": 2,
+      "target_duration_s": [
+        1.4,
+        2.0
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/naval_siren_harmonic_pulse.ogg",
+          "duration_ms": 1896,
+          "bytes": 31980,
+          "sha256": "6f040e5d557bd4e7f4b70f82a4ce6b2a8495b77c46e670070da96540849fea06",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.67,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/naval_siren_harmonic_pulse.mp3",
+          "duration_ms": 1920,
+          "bytes": 38924,
+          "sha256": "1f088a2d3d06180e5ba713770e22f2354d0b4a7afb96564256fc4d66100b991e",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.72,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/naval_siren_harmonic_pulse.wav",
+          "duration_ms": 1896,
+          "bytes": 364110,
+          "sha256": "057f1d80c81c3b60a1ef100d5262ae33927dd103a217097cee3df3998c71dfe7",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "naval_golden_fleece_shimmer",
+      "category": "naval",
+      "wave": 2,
+      "filename": "ogg/naval_golden_fleece_shimmer.ogg",
+      "duration_ms": 1686,
+      "bytes": 33893,
+      "sha256": "b37545633432cfbffa922ddc6c2d2af73c97943a50415c8bbd0bc42be1463321",
+      "channels": 2,
+      "target_duration_s": [
+        1.2,
+        1.8
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/naval_golden_fleece_shimmer.ogg",
+          "duration_ms": 1686,
+          "bytes": 33893,
+          "sha256": "b37545633432cfbffa922ddc6c2d2af73c97943a50415c8bbd0bc42be1463321",
+          "lufs": -14.4,
+          "true_peak_dbtp": -5.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -6.31,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/naval_golden_fleece_shimmer.mp3",
+          "duration_ms": 1728,
+          "bytes": 35084,
+          "sha256": "dff5762f60ca3c5f4dd992198ca452b881b7811ac29abe4971314ad9e92e3567",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.35,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/naval_golden_fleece_shimmer.wav",
+          "duration_ms": 1686,
+          "bytes": 323790,
+          "sha256": "b3c8cca0f2d719272178ea6e26525f04864100bc0184c3cd2cb33f7beef8836f",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.18,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "naval_bronze_ram_impact",
+      "category": "naval",
+      "wave": 2,
+      "filename": "ogg/naval_bronze_ram_impact.ogg",
+      "duration_ms": 1325,
+      "bytes": 15894,
+      "sha256": "7342f8cb78859598f97e4671fd722b7b66133ff3c8a8fe3c602e8cdccdc67d28",
+      "channels": 1,
+      "target_duration_s": [
+        1.0,
+        1.6
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/naval_bronze_ram_impact.ogg",
+          "duration_ms": 1325,
+          "bytes": 15894,
+          "sha256": "7342f8cb78859598f97e4671fd722b7b66133ff3c8a8fe3c602e8cdccdc67d28",
+          "lufs": -14.2,
+          "true_peak_dbtp": -2.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.36,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/naval_bronze_ram_impact.mp3",
+          "duration_ms": 1368,
+          "bytes": 22316,
+          "sha256": "9772c35791cf99dba8ad96ffe2c1e3f6c1f9d7d91d8bb7f7ac55d340cefaebd1",
+          "lufs": -14.4,
+          "true_peak_dbtp": -2.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.72,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/naval_bronze_ram_impact.wav",
+          "duration_ms": 1325,
+          "bytes": 127278,
+          "sha256": "23bc12a3230e128d61dc6cc6be863304200a8ab46b2aa84fb605c4878900fa58",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.31,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "aeneid_trojan_firebrand",
+      "category": "aeneid",
+      "wave": 2,
+      "filename": "ogg/aeneid_trojan_firebrand.ogg",
+      "duration_ms": 1440,
+      "bytes": 17716,
+      "sha256": "3ce07380454c8accc6bacbcb328715a0ca30eb957d18c96e345ef34958a652bf",
+      "channels": 1,
+      "target_duration_s": [
+        0.9,
+        1.5
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/aeneid_trojan_firebrand.ogg",
+          "duration_ms": 1440,
+          "bytes": 17716,
+          "sha256": "3ce07380454c8accc6bacbcb328715a0ca30eb957d18c96e345ef34958a652bf",
+          "lufs": -14.1,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.85,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/aeneid_trojan_firebrand.mp3",
+          "duration_ms": 1464,
+          "bytes": 23852,
+          "sha256": "011101b14a49f284420e2cc722c691121fc302adcb2c7139fd88916b0352f873",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.47,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/aeneid_trojan_firebrand.wav",
+          "duration_ms": 1440,
+          "bytes": 138318,
+          "sha256": "4d93071ea4cb6cfc838ccb74968dfc0cb4b07587dfff506f72c7597fd33d6196",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.64,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "aeneid_latium_war_horn",
+      "category": "aeneid",
+      "wave": 2,
+      "filename": "ogg/aeneid_latium_war_horn.ogg",
+      "duration_ms": 2240,
+      "bytes": 29479,
+      "sha256": "c729db2e46efc6663fc47ac514c6d7ed76580ef84bdec9723e275e04ca7c8cee",
+      "channels": 2,
+      "target_duration_s": [
+        1.6,
+        2.4
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/aeneid_latium_war_horn.ogg",
+          "duration_ms": 2240,
+          "bytes": 29479,
+          "sha256": "c729db2e46efc6663fc47ac514c6d7ed76580ef84bdec9723e275e04ca7c8cee",
+          "lufs": -14.0,
+          "true_peak_dbtp": -3.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.94,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/aeneid_latium_war_horn.mp3",
+          "duration_ms": 2280,
+          "bytes": 46124,
+          "sha256": "0b44b6e0a33b7679f25aeeed1ff45e704ad159461685a7be2d7aecff6061b34b",
+          "lufs": -14.4,
+          "true_peak_dbtp": -4.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.49,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/aeneid_latium_war_horn.wav",
+          "duration_ms": 2240,
+          "bytes": 430158,
+          "sha256": "c07ba020cc2168c8d4112b0086c474ba9952a7af1541699b5a273df1b9421bdc",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.06,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_tactical_zoom_whoosh",
+      "category": "ui_enhanced",
+      "wave": 2,
+      "filename": "ogg/ui_tactical_zoom_whoosh.ogg",
+      "duration_ms": 715,
+      "bytes": 11813,
+      "sha256": "c318b875500fd2276866fe39c0381f23a7b3cfae05d9e41abefce12aad0a2f97",
+      "channels": 1,
+      "target_duration_s": [
+        0.45,
+        0.75
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_tactical_zoom_whoosh.ogg",
+          "duration_ms": 715,
+          "bytes": 11813,
+          "sha256": "c318b875500fd2276866fe39c0381f23a7b3cfae05d9e41abefce12aad0a2f97",
+          "lufs": -14.3,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.07,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_tactical_zoom_whoosh.mp3",
+          "duration_ms": 744,
+          "bytes": 12332,
+          "sha256": "53686969a4d05f853374e70db936dffeb5396d21a8a31b62108e3b073b790ef6",
+          "lufs": -14.2,
+          "true_peak_dbtp": -3.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.11,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_tactical_zoom_whoosh.wav",
+          "duration_ms": 715,
+          "bytes": 68718,
+          "sha256": "ac1dc09dffe855681d93b7cec043db0d3238cf3fe57168fe0abf06eb7c4fecfd",
+          "lufs": -13.9,
+          "true_peak_dbtp": -3.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.37,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_undo_move_rewind",
+      "category": "ui_enhanced",
+      "wave": 2,
+      "filename": "ogg/ui_undo_move_rewind.ogg",
+      "duration_ms": 728,
+      "bytes": 11905,
+      "sha256": "4883f530af7f9fb9190ecfde3a0df1d8fab1e4f7f177ad1fcebd4a1b1b18605b",
+      "channels": 1,
+      "target_duration_s": [
+        0.45,
+        0.75
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_undo_move_rewind.ogg",
+          "duration_ms": 728,
+          "bytes": 11905,
+          "sha256": "4883f530af7f9fb9190ecfde3a0df1d8fab1e4f7f177ad1fcebd4a1b1b18605b",
+          "lufs": -14.3,
+          "true_peak_dbtp": -3.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.76,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_undo_move_rewind.mp3",
+          "duration_ms": 768,
+          "bytes": 12716,
+          "sha256": "dc949e543c7c7759c2b479df21e99b37b8f894bf3211eb49455fd2579015b0bc",
+          "lufs": -14.4,
+          "true_peak_dbtp": -4.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.27,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_undo_move_rewind.wav",
+          "duration_ms": 728,
+          "bytes": 69966,
+          "sha256": "3c2da826614bf5c739c882e764901f9da3b662a1dcc2ff6cf3d100f4f3b45648",
+          "lufs": -14.0,
+          "true_peak_dbtp": -3.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.96,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_prediction_lock_tick",
+      "category": "ui_enhanced",
+      "wave": 2,
+      "filename": "ogg/ui_prediction_lock_tick.ogg",
+      "duration_ms": 150,
+      "bytes": 5351,
+      "sha256": "965cfd03c672650565e58da7ceb2de3fe05d292e241daf73441ef4c086ceb80d",
+      "channels": 1,
+      "target_duration_s": [
+        0.15,
+        0.3
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_prediction_lock_tick.ogg",
+          "duration_ms": 150,
+          "bytes": 5351,
+          "sha256": "965cfd03c672650565e58da7ceb2de3fe05d292e241daf73441ef4c086ceb80d",
+          "lufs": -70.0,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.1,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "peak_normalized_short_transient_integrated_undefined",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_prediction_lock_tick.mp3",
+          "duration_ms": 192,
+          "bytes": 3500,
+          "sha256": "bf5fc8ace10296f8b8a4825f2e5940d169f1329dfcbaaa97e08d0e9d5017d2d3",
+          "lufs": -70.0,
+          "true_peak_dbtp": -3.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.21,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "peak_normalized_short_transient_integrated_undefined",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_prediction_lock_tick.wav",
+          "duration_ms": 150,
+          "bytes": 14478,
+          "sha256": "f69d0aef7637ad59358e5fd7a0793f2ff26c0ec9945a76a3de4d5d737745489f",
+          "lufs": -70.0,
+          "true_peak_dbtp": -2.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.0,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "peak_normalized_short_transient_integrated_undefined",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_timeline_shift",
+      "category": "ui_enhanced",
+      "wave": 2,
+      "filename": "ogg/ui_timeline_shift.ogg",
+      "duration_ms": 588,
+      "bytes": 10738,
+      "sha256": "4c4480ab614255c70cc2443810820eeea233b2d27f5b7a2f625b2f19f5ec609c",
+      "channels": 1,
+      "target_duration_s": [
+        0.45,
+        0.7
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_timeline_shift.ogg",
+          "duration_ms": 588,
+          "bytes": 10738,
+          "sha256": "4c4480ab614255c70cc2443810820eeea233b2d27f5b7a2f625b2f19f5ec609c",
+          "lufs": -14.2,
+          "true_peak_dbtp": -2.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.79,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 96,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_timeline_shift.mp3",
+          "duration_ms": 624,
+          "bytes": 10412,
+          "sha256": "c0b09d32b751246a2731b2ae21bf3247348e9a06f7e4eb1c6ba65543d0b4f62a",
+          "lufs": -14.3,
+          "true_peak_dbtp": -3.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.91,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_timeline_shift.wav",
+          "duration_ms": 588,
+          "bytes": 56526,
+          "sha256": "dee8da121282e461ad4ead46d40e0bbf5060334b3368e93b87f927e47cc6c19f",
+          "lufs": -13.9,
+          "true_peak_dbtp": -1.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.71,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 1,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "ui_boss_phase_gong",
+      "category": "ui_enhanced",
+      "wave": 2,
+      "filename": "ogg/ui_boss_phase_gong.ogg",
+      "duration_ms": 2708,
+      "bytes": 34463,
+      "sha256": "3d75b881d4e75200928b0f75571a3032f5f9e144b1b0c7a9c031b261288b9324",
+      "channels": 2,
+      "target_duration_s": [
+        2.0,
+        2.8
+      ],
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ui_boss_phase_gong.ogg",
+          "duration_ms": 2708,
+          "bytes": 34463,
+          "sha256": "3d75b881d4e75200928b0f75571a3032f5f9e144b1b0c7a9c031b261288b9324",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.84,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "mp3": {
+          "filename": "mp3/ui_boss_phase_gong.mp3",
+          "duration_ms": 2736,
+          "bytes": 55244,
+          "sha256": "10d73bd07ddf5c5b1f8558a349f8af853880732433e26536d3da8d1711538e5b",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.91,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        },
+        "wav": {
+          "filename": "wav/ui_boss_phase_gong.wav",
+          "duration_ms": 2708,
+          "bytes": 520014,
+          "sha256": "bfe8cd34543f8c98d23d1cad577c35fd831b40e1bc4504d0d6cdf4ff893d0d8c",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.8,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true
+        }
+      }
+    },
+    {
+      "id": "stinger_chapter_intro",
+      "category": "stingers_wave3",
+      "wave": 3,
+      "loopable": false,
+      "filename": "ogg/stinger_chapter_intro.ogg",
+      "duration_ms": 4580,
+      "bytes": 54946,
+      "sha256": "8b24b18cdb30f7fb08de734d1e3503f4b48c0b46d1a0402cbb9534d90b9a1d6a",
+      "channels": 2,
+      "target_duration_s": [
+        3.5,
+        5.0
+      ],
+      "lead_in_ms": {
+        "ogg": 11.0,
+        "mp3": 11.0,
+        "wav": 11.0
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_chapter_intro.ogg",
+          "duration_ms": 4580,
+          "bytes": 54946,
+          "sha256": "8b24b18cdb30f7fb08de734d1e3503f4b48c0b46d1a0402cbb9534d90b9a1d6a",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.53,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 219840
+        },
+        "mp3": {
+          "filename": "mp3/stinger_chapter_intro.mp3",
+          "duration_ms": 4608,
+          "bytes": 92684,
+          "sha256": "949c1e4807b87c8a043b5431a3a3cc5401f5889d12b6ff9bc5b173950fdd5282",
+          "lufs": -14.4,
+          "true_peak_dbtp": -5.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.01,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 219840
+        },
+        "wav": {
+          "filename": "wav/stinger_chapter_intro.wav",
+          "duration_ms": 4580,
+          "bytes": 879438,
+          "sha256": "57292c9f0884c1d8eb7f747416b5e03e498c1849b561e6f8828bd24c5d2c812b",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.59,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 219840
+        }
+      }
+    },
+    {
+      "id": "stinger_victory_fanfare_w3",
+      "category": "stingers_wave3",
+      "wave": 3,
+      "loopable": false,
+      "filename": "ogg/stinger_victory_fanfare_w3.ogg",
+      "duration_ms": 4228,
+      "bytes": 66592,
+      "sha256": "680c247815ccee9f5e73f15f0a9bc4c3a949a5fcf35033e289de96eb1fbb1bcf",
+      "channels": 2,
+      "target_duration_s": [
+        3.5,
+        5.0
+      ],
+      "lead_in_ms": {
+        "ogg": 12.0,
+        "mp3": 12.0,
+        "wav": 12.0
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_victory_fanfare_w3.ogg",
+          "duration_ms": 4228,
+          "bytes": 66592,
+          "sha256": "680c247815ccee9f5e73f15f0a9bc4c3a949a5fcf35033e289de96eb1fbb1bcf",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.91,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 202944
+        },
+        "mp3": {
+          "filename": "mp3/stinger_victory_fanfare_w3.mp3",
+          "duration_ms": 4272,
+          "bytes": 85964,
+          "sha256": "daaf5cb4d229d568acc92a4d5be7b8675751dbeab5258a36ccb52d24ce9ff90d",
+          "lufs": -14.4,
+          "true_peak_dbtp": -3.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.56,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 202944
+        },
+        "wav": {
+          "filename": "wav/stinger_victory_fanfare_w3.wav",
+          "duration_ms": 4228,
+          "bytes": 811854,
+          "sha256": "57cf6a81fb4f1e11eedf2ddcbc916ae8d6c6363c8cebfed62d183c559fc2025b",
+          "lufs": -14.0,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.01,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 202944
+        }
+      }
+    },
+    {
+      "id": "stinger_defeat_dirge",
+      "category": "stingers_wave3",
+      "wave": 3,
+      "loopable": false,
+      "filename": "ogg/stinger_defeat_dirge.ogg",
+      "duration_ms": 4700,
+      "bytes": 56696,
+      "sha256": "5d13b37deb589e4d9435b49ff02147733f0f99a3834c7009120b0f80bdd20055",
+      "channels": 2,
+      "target_duration_s": [
+        3.5,
+        5.0
+      ],
+      "lead_in_ms": {
+        "ogg": 10.0,
+        "mp3": 10.0,
+        "wav": 10.0
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_defeat_dirge.ogg",
+          "duration_ms": 4700,
+          "bytes": 56696,
+          "sha256": "5d13b37deb589e4d9435b49ff02147733f0f99a3834c7009120b0f80bdd20055",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.21,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 225600
+        },
+        "mp3": {
+          "filename": "mp3/stinger_defeat_dirge.mp3",
+          "duration_ms": 4728,
+          "bytes": 95084,
+          "sha256": "8f6e95dce4d3e286c4448c2350653644aa544e3ccd672527e2d1aa58420abe4e",
+          "lufs": -14.4,
+          "true_peak_dbtp": -4.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.6,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 225600
+        },
+        "wav": {
+          "filename": "wav/stinger_defeat_dirge.wav",
+          "duration_ms": 4700,
+          "bytes": 902478,
+          "sha256": "894d62cac0bec97effe297e1298f2fc845a78e1178e5b3268621e6320ca6b6a4",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.16,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 225600
+        }
+      }
+    },
+    {
+      "id": "stinger_job_mastery",
+      "category": "stingers_wave3",
+      "wave": 3,
+      "loopable": false,
+      "filename": "ogg/stinger_job_mastery.ogg",
+      "duration_ms": 2700,
+      "bytes": 40574,
+      "sha256": "336a0741ef9a3d26a55e3ac4e6d22afb308bbfdb418d74816a3bb05e975e2853",
+      "channels": 2,
+      "target_duration_s": [
+        2.0,
+        3.2
+      ],
+      "lead_in_ms": {
+        "ogg": 9.0,
+        "mp3": 10.0,
+        "wav": 10.0
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_job_mastery.ogg",
+          "duration_ms": 2700,
+          "bytes": 40574,
+          "sha256": "336a0741ef9a3d26a55e3ac4e6d22afb308bbfdb418d74816a3bb05e975e2853",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.95,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 129600
+        },
+        "mp3": {
+          "filename": "mp3/stinger_job_mastery.mp3",
+          "duration_ms": 2736,
+          "bytes": 55244,
+          "sha256": "e0714000175ee9e6b343ad394285a278db3bf18a7f9f56a4a614c5cb5752afa7",
+          "lufs": -14.4,
+          "true_peak_dbtp": -5.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.28,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 129600
+        },
+        "wav": {
+          "filename": "wav/stinger_job_mastery.wav",
+          "duration_ms": 2700,
+          "bytes": 518478,
+          "sha256": "e965bf634dffdd49d0470e860bfee406bb997edc9fc2969638476c04e3457b76",
+          "lufs": -14.0,
+          "true_peak_dbtp": -4.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -4.88,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 129600
+        }
+      }
+    },
+    {
+      "id": "stinger_mythic_relic",
+      "category": "stingers_wave3",
+      "wave": 3,
+      "loopable": false,
+      "filename": "ogg/stinger_mythic_relic.ogg",
+      "duration_ms": 3066,
+      "bytes": 49228,
+      "sha256": "12d367585f5367e81d4bd29af6924b722e0be3d839fd5e0895f924aaed5b361d",
+      "channels": 2,
+      "target_duration_s": [
+        2.2,
+        3.5
+      ],
+      "lead_in_ms": {
+        "ogg": 10.0,
+        "mp3": 10.0,
+        "wav": 10.0
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_mythic_relic.ogg",
+          "duration_ms": 3066,
+          "bytes": 49228,
+          "sha256": "12d367585f5367e81d4bd29af6924b722e0be3d839fd5e0895f924aaed5b361d",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.87,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 147168
+        },
+        "mp3": {
+          "filename": "mp3/stinger_mythic_relic.mp3",
+          "duration_ms": 3096,
+          "bytes": 62444,
+          "sha256": "b121fc22771866da954fefa00f5b9f13436d58e9c333efbec814987992c6451c",
+          "lufs": -14.0,
+          "true_peak_dbtp": -2.8,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.81,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 147168
+        },
+        "wav": {
+          "filename": "wav/stinger_mythic_relic.wav",
+          "duration_ms": 3066,
+          "bytes": 588750,
+          "sha256": "56852dce1806cb8c125179fc7b31db82d3432f8229b22bde04da7a5bd1572fd5",
+          "lufs": -14.0,
+          "true_peak_dbtp": -3.0,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.97,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 147168
+        }
+      }
+    },
+    {
+      "id": "stinger_boss_phase2_sting",
+      "category": "stingers_wave3",
+      "wave": 3,
+      "loopable": false,
+      "filename": "ogg/stinger_boss_phase2_sting.ogg",
+      "duration_ms": 2950,
+      "bytes": 39867,
+      "sha256": "033e22470f9dfa2590309ce8dbd95542286376125162a48f7d3caf3848dc0b01",
+      "channels": 2,
+      "target_duration_s": [
+        2.2,
+        3.5
+      ],
+      "lead_in_ms": {
+        "ogg": 11.0,
+        "mp3": 11.0,
+        "wav": 11.0
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/stinger_boss_phase2_sting.ogg",
+          "duration_ms": 2950,
+          "bytes": 39867,
+          "sha256": "033e22470f9dfa2590309ce8dbd95542286376125162a48f7d3caf3848dc0b01",
+          "lufs": -14.1,
+          "true_peak_dbtp": -1.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.17,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 141600
+        },
+        "mp3": {
+          "filename": "mp3/stinger_boss_phase2_sting.mp3",
+          "duration_ms": 2976,
+          "bytes": 60044,
+          "sha256": "2978ede02b7672bafae0fd24552499f40a73bad4d91b12b943a124a6dd2ee140",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.4,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 141600
+        },
+        "wav": {
+          "filename": "wav/stinger_boss_phase2_sting.wav",
+          "duration_ms": 2950,
+          "bytes": 566478,
+          "sha256": "f47e779d7b4357dc6a2d61a3ce397cd570cbb69250705ef3e75c750e82620e69",
+          "lufs": -14.0,
+          "true_peak_dbtp": -1.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -1.6,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 141600
+        }
+      }
+    },
+    {
+      "id": "ambience_underworld_styx_loop",
+      "category": "ambience",
+      "wave": 3,
+      "loopable": true,
+      "filename": "ogg/ambience_underworld_styx_loop.ogg",
+      "duration_ms": 18000,
+      "bytes": 244833,
+      "sha256": "aaf0e70edf5b754fb9a7366f64668f75ffb25efcde4b0eaee548e6899bdea52b",
+      "channels": 2,
+      "target_duration_s": [
+        16.0,
+        18.0
+      ],
+      "loop": {
+        "loop_duration_ms": 18000,
+        "loop_samples": 864000,
+        "crossfade_ms": 2000,
+        "crossfade": "equal_power (cos/sin)",
+        "seamless_formats": [
+          "wav",
+          "ogg"
+        ],
+        "mp3_encoder_padding": true,
+        "seam_check": {
+          "wav": {
+            "wrap_jump": [
+              0.012421,
+              0.00647
+            ],
+            "interior_jump_p999": [
+              0.026947,
+              0.026062
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              -0.66,
+              0.5
+            ],
+            "exact_18s_decoded": true
+          },
+          "ogg": {
+            "wrap_jump": [
+              0.011886,
+              0.008487
+            ],
+            "interior_jump_p999": [
+              0.026259,
+              0.025147
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              -0.64,
+              0.63
+            ],
+            "exact_18s_decoded": true
+          },
+          "mp3": {
+            "wrap_jump": [
+              0.015045,
+              0.00868
+            ],
+            "interior_jump_p999": [
+              0.026868,
+              0.025968
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              -0.65,
+              0.55
+            ],
+            "exact_18s_decoded": true
+          }
+        }
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ambience_underworld_styx_loop.ogg",
+          "duration_ms": 18000,
+          "bytes": 244833,
+          "sha256": "aaf0e70edf5b754fb9a7366f64668f75ffb25efcde4b0eaee548e6899bdea52b",
+          "lufs": -18.2,
+          "true_peak_dbtp": -5.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.61,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": true
+        },
+        "mp3": {
+          "filename": "mp3/ambience_underworld_styx_loop.mp3",
+          "duration_ms": 18024,
+          "bytes": 361004,
+          "sha256": "f7322dd5d4fc1b02146e3371cb77224e2a1e803f70971dd49e780cece06c3ba9",
+          "lufs": -18.1,
+          "true_peak_dbtp": -5.5,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.53,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": false,
+          "note": "Standard MP3 encoder delay/padding: container duration 18024 ms; decoded audio is 864000 samples (18.000 s) with gapless decoding."
+        },
+        "wav": {
+          "filename": "wav/ambience_underworld_styx_loop.wav",
+          "duration_ms": 18000,
+          "bytes": 3456078,
+          "sha256": "7da1bfa863f5f5ec76e06a6f7baebab002a12a21f28abbd87d922ae36971726d",
+          "lufs": -18.0,
+          "true_peak_dbtp": -5.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -5.43,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": true
+        }
+      }
+    },
+    {
+      "id": "ambience_aegean_coast_loop",
+      "category": "ambience",
+      "wave": 3,
+      "loopable": true,
+      "filename": "ogg/ambience_aegean_coast_loop.ogg",
+      "duration_ms": 18000,
+      "bytes": 266060,
+      "sha256": "1002555e116cd40f9079799a53032fe962d3cc08f6ec89cf2761dc4406835930",
+      "channels": 2,
+      "target_duration_s": [
+        16.0,
+        18.0
+      ],
+      "loop": {
+        "loop_duration_ms": 18000,
+        "loop_samples": 864000,
+        "crossfade_ms": 2000,
+        "crossfade": "equal_power (cos/sin)",
+        "seamless_formats": [
+          "wav",
+          "ogg"
+        ],
+        "mp3_encoder_padding": true,
+        "seam_check": {
+          "wav": {
+            "wrap_jump": [
+              0.012573,
+              0.002167
+            ],
+            "interior_jump_p999": [
+              0.074951,
+              0.078522
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              1.62,
+              0.28
+            ],
+            "exact_18s_decoded": true
+          },
+          "ogg": {
+            "wrap_jump": [
+              0.0099,
+              0.006496
+            ],
+            "interior_jump_p999": [
+              0.073135,
+              0.076535
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              1.63,
+              0.2
+            ],
+            "exact_18s_decoded": true
+          },
+          "mp3": {
+            "wrap_jump": [
+              0.011536,
+              0.003198
+            ],
+            "interior_jump_p999": [
+              0.072624,
+              0.077029
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              1.61,
+              0.27
+            ],
+            "exact_18s_decoded": true
+          }
+        }
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ambience_aegean_coast_loop.ogg",
+          "duration_ms": 18000,
+          "bytes": 266060,
+          "sha256": "1002555e116cd40f9079799a53032fe962d3cc08f6ec89cf2761dc4406835930",
+          "lufs": -18.3,
+          "true_peak_dbtp": -3.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.19,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": true
+        },
+        "mp3": {
+          "filename": "mp3/ambience_aegean_coast_loop.mp3",
+          "duration_ms": 18024,
+          "bytes": 361004,
+          "sha256": "5c942e19e547e881a9d74498346350ccaa0225629fe6c7369e66929f76e3711c",
+          "lufs": -18.4,
+          "true_peak_dbtp": -2.9,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.96,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": false,
+          "note": "Standard MP3 encoder delay/padding: container duration 18024 ms; decoded audio is 864000 samples (18.000 s) with gapless decoding."
+        },
+        "wav": {
+          "filename": "wav/ambience_aegean_coast_loop.wav",
+          "duration_ms": 18000,
+          "bytes": 3456078,
+          "sha256": "45a4b220e7bd2818d2982fac8456abe125f07d0fd2291a13260adf0db562c35f",
+          "lufs": -18.0,
+          "true_peak_dbtp": -2.6,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.56,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": true
+        }
+      }
+    },
+    {
+      "id": "ambience_olympian_temple_loop",
+      "category": "ambience",
+      "wave": 3,
+      "loopable": true,
+      "filename": "ogg/ambience_olympian_temple_loop.ogg",
+      "duration_ms": 18000,
+      "bytes": 286945,
+      "sha256": "52460877702380486646c203fc7d738ce71080ef4eabc0b3331ce4398d973c05",
+      "channels": 2,
+      "target_duration_s": [
+        16.0,
+        18.0
+      ],
+      "loop": {
+        "loop_duration_ms": 18000,
+        "loop_samples": 864000,
+        "crossfade_ms": 2000,
+        "crossfade": "equal_power (cos/sin)",
+        "seamless_formats": [
+          "wav",
+          "ogg"
+        ],
+        "mp3_encoder_padding": true,
+        "seam_check": {
+          "wav": {
+            "wrap_jump": [
+              0.005219,
+              0.000244
+            ],
+            "interior_jump_p999": [
+              0.041351,
+              0.043793
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              -0.82,
+              0.1
+            ],
+            "exact_18s_decoded": true
+          },
+          "ogg": {
+            "wrap_jump": [
+              0.002999,
+              0.007126
+            ],
+            "interior_jump_p999": [
+              0.040756,
+              0.042934
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              -0.76,
+              0.16
+            ],
+            "exact_18s_decoded": true
+          },
+          "mp3": {
+            "wrap_jump": [
+              0.003734,
+              0.00753
+            ],
+            "interior_jump_p999": [
+              0.03919,
+              0.041381
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              -0.83,
+              0.14
+            ],
+            "exact_18s_decoded": true
+          }
+        }
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ambience_olympian_temple_loop.ogg",
+          "duration_ms": 18000,
+          "bytes": 286945,
+          "sha256": "52460877702380486646c203fc7d738ce71080ef4eabc0b3331ce4398d973c05",
+          "lufs": -18.2,
+          "true_peak_dbtp": -6.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -6.75,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": true
+        },
+        "mp3": {
+          "filename": "mp3/ambience_olympian_temple_loop.mp3",
+          "duration_ms": 18024,
+          "bytes": 361004,
+          "sha256": "e62b977d850c0bd0fe2bef2ac412b74b76fe6cb3b2b464da6d3074df6c524d10",
+          "lufs": -18.4,
+          "true_peak_dbtp": -6.7,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -6.74,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": false,
+          "note": "Standard MP3 encoder delay/padding: container duration 18024 ms; decoded audio is 864000 samples (18.000 s) with gapless decoding."
+        },
+        "wav": {
+          "filename": "wav/ambience_olympian_temple_loop.wav",
+          "duration_ms": 18000,
+          "bytes": 3456078,
+          "sha256": "d989139bca8822c6a58d66974f62c590b83714e28da0946114617ace711c7cfa",
+          "lufs": -18.0,
+          "true_peak_dbtp": -6.1,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -6.2,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": true
+        }
+      }
+    },
+    {
+      "id": "ambience_war_camp_loop",
+      "category": "ambience",
+      "wave": 3,
+      "loopable": true,
+      "filename": "ogg/ambience_war_camp_loop.ogg",
+      "duration_ms": 18000,
+      "bytes": 307728,
+      "sha256": "c420413c0cacc9f352f2a3d1ec8f42d1d8d7cfb6295fc0d080871a2a7a9e8110",
+      "channels": 2,
+      "target_duration_s": [
+        16.0,
+        18.0
+      ],
+      "loop": {
+        "loop_duration_ms": 18000,
+        "loop_samples": 864000,
+        "crossfade_ms": 2000,
+        "crossfade": "equal_power (cos/sin)",
+        "seamless_formats": [
+          "wav",
+          "ogg"
+        ],
+        "mp3_encoder_padding": true,
+        "seam_check": {
+          "wav": {
+            "wrap_jump": [
+              0.001831,
+              0.01181
+            ],
+            "interior_jump_p999": [
+              0.156799,
+              0.139069
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              -3.17,
+              -0.71
+            ],
+            "exact_18s_decoded": true
+          },
+          "ogg": {
+            "wrap_jump": [
+              0.005883,
+              0.011834
+            ],
+            "interior_jump_p999": [
+              0.14882,
+              0.137283
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              -3.01,
+              -0.81
+            ],
+            "exact_18s_decoded": true
+          },
+          "mp3": {
+            "wrap_jump": [
+              0.001283,
+              0.018835
+            ],
+            "interior_jump_p999": [
+              0.154311,
+              0.140644
+            ],
+            "wrap_within_interior_max": true,
+            "rms_delta_head_vs_tail_50ms_db": [
+              -3.03,
+              -0.55
+            ],
+            "exact_18s_decoded": true
+          }
+        }
+      },
+      "formats": {
+        "ogg": {
+          "filename": "ogg/ambience_war_camp_loop.ogg",
+          "duration_ms": 18000,
+          "bytes": 307728,
+          "sha256": "c420413c0cacc9f352f2a3d1ec8f42d1d8d7cfb6295fc0d080871a2a7a9e8110",
+          "lufs": -18.2,
+          "true_peak_dbtp": -1.2,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.06,
+          "codec": "vorbis",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 128,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": true
+        },
+        "mp3": {
+          "filename": "mp3/ambience_war_camp_loop.mp3",
+          "duration_ms": 18024,
+          "bytes": 361004,
+          "sha256": "43d2c49def5f18ee07ea1b63034f502d6f39987280d9930b48fa7d36179564c6",
+          "lufs": -18.1,
+          "true_peak_dbtp": -2.4,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -2.43,
+          "codec": "mp3",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": null,
+          "bitrate_kbps": 160,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": false,
+          "note": "Standard MP3 encoder delay/padding: container duration 18024 ms; decoded audio is 864000 samples (18.000 s) with gapless decoding."
+        },
+        "wav": {
+          "filename": "wav/ambience_war_camp_loop.wav",
+          "duration_ms": 18000,
+          "bytes": 3456078,
+          "sha256": "e4c1a22ea31911c428c47e86c3dc9c22d8c5fba255369df46580db7918243756",
+          "lufs": -18.0,
+          "true_peak_dbtp": -2.3,
+          "clipped_samples": 0,
+          "sample_peak_dbfs": -3.0,
+          "codec": "pcm_s16le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "bits_per_sample": 16,
+          "bitrate_kbps": null,
+          "loudness_method": "ebur128_integrated",
+          "decode_ok": true,
+          "decoded_samples": 864000,
+          "loop_samples": 864000,
+          "sample_exact_loop": true
+        }
+      }
+    }
+  ],
+  "waves": {
+    "1": {
+      "name": "Wave 1 Battle & UI SFX Kit",
+      "assets": 24
+    },
+    "2": {
+      "name": "Wave 2 Epic Books I-IV SFX Kit (Underworld, Naval/Odyssey & Argonautica, Aeneid, Enhanced Mode UI)",
+      "assets": 18
+    },
+    "3": {
+      "name": "Wave 3 Tactical Fanfare Stingers & Ambient Beds",
+      "assets": 10
+    }
+  }
+}

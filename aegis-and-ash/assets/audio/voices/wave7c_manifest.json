@@ -1,0 +1,1312 @@
+{
+  "status": "PASS",
+  "project": "AEGIS & ASH: Chronicles of the Demigods",
+  "wave": "7C",
+  "pack_name": "AEGIS_ASH_Audio_Wave7C_Monster_Vocals",
+  "cue_count": 36,
+  "creature_count": 12,
+  "owner": "Joshua Ott (private)",
+  "shared": false,
+  "fal_used": false,
+  "published": false,
+  "generator": {
+    "provider": "ElevenLabs Sound Effects",
+    "model_id": "eleven_text_to_sound_v3",
+    "flow_id": "MeqRl5taptjS0JuXG1P0",
+    "generations_count_per_cue": 1
+  },
+  "elevenlabs_credits": {
+    "starting_character_count": 11686,
+    "ending_character_count": 13444,
+    "character_limit": 171340,
+    "starting_credits_remaining": 159654,
+    "ending_credits_remaining": 157896,
+    "credits_used": 1758,
+    "reported_generation_credit_sum": 155
+  },
+  "mastering_spec": {
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "target_lufs": -16,
+    "true_peak_ceiling_dbtp": -1.5,
+    "formats": [
+      "wav (16-bit PCM)",
+      "ogg (Vorbis q6)",
+      "mp3 (192 kbps)"
+    ],
+    "verified_all_48khz": true,
+    "measured_lufs_range": [
+      -16.1,
+      -16
+    ],
+    "measured_true_peak_max_dbtp": -1.5,
+    "duration_range_sec": [
+      1.102,
+      3.165
+    ]
+  },
+  "acoustic_research_notes": {
+    "harpy": "Hesiod's Theogony & Virgil's Aeneid III depict Harpies as storm-wind bird-women with bronze-sharp talons and jarring avian cries. Acoustic profile: high-register falcon/eagle raptor screech layered with leathery wing-whoosh and metallic talon air-slash.",
+    "archer": "Classical Greek shadowed peltasts and skirmishers rely on taut breath control and curt physical exertion. Acoustic profile: dry, non-verbal guttural vocal effort grunts, sharp controlled exhales, and subtle bowstring/leather foley \u2014 zero spoken dialogue.",
+    "shade": "Homer's Odyssey XI describes Asphodel shades with the verb trizo (eerie, bloodless whispering/twittering). Acoustic profile: airy breathy formant whispers, hollow cavern resonance, icy wind hiss, and spectral wails \u2014 non-verbal.",
+    "gorgon": "Hesiod & Ovid describe Gorgons with writhing venomous serpents for hair and bronze-hard scales. Acoustic profile: layered cobra/viper sibilant hisses, dry rattlesnake scale-rasping, and explosive strike-spit transients.",
+    "automaton": "Apollonius's Argonautica portrays Talos as Hephaestus's cast-bronze automaton powered by internal ichor and forge-heat. Acoustic profile: hollow resonant hammered bronze clanks, heavy piston/gear groans, low forge-furnace hum, and steam vents.",
+    "cyclops": "Hesiod & Homer depict Cyclopes as towering one-eyed brutes with booming, crude physical power. Acoustic profile: deep sub-baritone guttural chest rumbles, heavy nasal snorts, and raw primal giant bellows \u2014 non-verbal.",
+    "minotaur": "Apollodorus & Ovid place the Minotaur in Knossos's echoing stone Labyrinth, half man and half bull. Acoustic profile: massive bovine bull-bellow fused with aggressive wet nasal snorts, stone hoof-scrapes, and dark cavern reverb.",
+    "cerberus": "Hesiod's Theogony calls Cerberus chalkeophonos (bronze-voiced) guard hound of Hades. Acoustic profile: layered triple-head canine snarls and snapping jaws across staggered registers (bass mastiff, mid wolf, raspy hound) plus triple baying howl.",
+    "cetus": "Poseidon's mythic sea monster (ketos) is a colossal abyssal sea-serpent. Acoustic profile: infrasonic sub-bass whale/alligator bellow, pressurized water-breach hiss, crashing spray, and deep oceanic plunge resonance.",
+    "scylla": "Homer's Odyssey XII describes Scylla's voice as eerie echoing dog-like yelps/shrieks from a coastal sea-cave, paired with six serpent necks. Acoustic profile: overlapping wet cave-reverberant sea-hound shrieks and multi-serpent hisses.",
+    "polyphemus": "Homer's Odyssey IX recounts Polyphemus's earth-shaking booming voice in his boulder-sealed cave and his blinding-rage roar. Acoustic profile: colossal cavernous titan sub-bass bellow, gravel-shifting rumble, and raw vocal grit \u2014 non-verbal creature layer.",
+    "typhon": "Hesiod's Theogony (820-835) describes Typhon as roaring with a cacophony of bull, lion, vipers, and mountain-shattering storm thunder. Acoustic profile: cataclysmic thunderclap explosions fused with abyssal layered dragon-lion-bull roars and tempest wind."
+  },
+  "drive_backup": {
+    "parent_folder_id": "1zP8q_vlLppLYdPlcVNERqYnhoT8lw1pk",
+    "subfolder_id": "1bcbryvnqnVc7_fga1F-f_X3607Jxm_3T",
+    "subfolder_name": "AEGIS_ASH_Audio_Wave7C_Monster_Vocals",
+    "subfolder_url": "https://drive.google.com/drive/folders/1bcbryvnqnVc7_fga1F-f_X3607Jxm_3T",
+    "shared": false,
+    "owner": "Joshua Ott (private)",
+    "files": {
+      "zip": {
+        "name": "AEGIS_ASH_Audio_Wave7C_Monster_Vocals.zip",
+        "id": "1ogfErjMELJy3j8aa7yisRDq5-qbCrxxU",
+        "url": "https://drive.google.com/file/d/1ogfErjMELJy3j8aa7yisRDq5-qbCrxxU/view?usp=drivesdk",
+        "bytes": 16119137,
+        "sha256": "842c0b283a7b54c3b173f2f6d299467daf0d5cf96be0b59ccd3515e399ae9f88",
+        "shared": false
+      },
+      "manifest": {
+        "name": "manifest.json",
+        "id": "1bchmM5E6EBpgPRJkIDU7pXk9Xe_Wc-iO",
+        "url": "https://drive.google.com/file/d/1bchmM5E6EBpgPRJkIDU7pXk9Xe_Wc-iO/view?usp=drivesdk",
+        "shared": false
+      }
+    }
+  },
+  "cues": [
+    {
+      "cue_id": "harpy_idle_alert",
+      "creature": "harpy",
+      "category": "enemy",
+      "cue_type": "idle_alert",
+      "prompt": "Fierce mythological harpy alert screech, sharp high-pitched raptor hawk shriek layered with sudden leathery wing flap and rushing wind gust, predatory avian monster vocalization, clean studio game SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "6CbdKhMn4ZFqy3rGgxCj",
+      "duration_sec": 1.759,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -8.9,
+      "files": {
+        "wav": {
+          "path": "wav/harpy_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 337782,
+          "sha256": "9f60ab4ac274fbf177a48e45118186d747e08d9965270c34656908eebf16ee73"
+        },
+        "ogg": {
+          "path": "ogg/harpy_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 33616,
+          "sha256": "90317d8d0c567753249a3d05e360fa95901c74d1204045d8c3a76ea54b760067"
+        },
+        "mp3": {
+          "path": "mp3/harpy_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 43820,
+          "sha256": "6282756e5705ae69b5ea4b65aa3b0d969d00c2e98e35408cd1b1a485fe95d4a8"
+        }
+      }
+    },
+    {
+      "cue_id": "harpy_attack_roar",
+      "creature": "harpy",
+      "category": "enemy",
+      "cue_type": "attack_roar",
+      "prompt": "Aggressive diving harpy attack shriek, piercing tearing avian raptor scream with rapid heavy wingbeats and metallic talon slash through air, fierce mythological creature combat vocalization, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "gLa3Nk2xclabpuuYul4R",
+      "duration_sec": 2.085,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -7.2,
+      "files": {
+        "wav": {
+          "path": "wav/harpy_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 400322,
+          "sha256": "c2cfda0d1217cdc06bef499af408bdb9819518f15683e32e0d969f1b8b5f36b8"
+        },
+        "ogg": {
+          "path": "ogg/harpy_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 42606,
+          "sha256": "1211748976c26a665cb3c5e0489ca474ece44b8acf62e213a4eb1e528cbd75a9"
+        },
+        "mp3": {
+          "path": "mp3/harpy_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 51308,
+          "sha256": "138e7f0ef7d7a55a9db4558abcbaaf8bd614195c1b3f48bdd86ac2c379c9f341"
+        }
+      }
+    },
+    {
+      "cue_id": "harpy_hit_death",
+      "creature": "harpy",
+      "category": "enemy",
+      "cue_type": "hit_death",
+      "prompt": "Wounded mythological harpy death cry, descending strangled raptor squawk breaking into ragged feathered wing flutter and collapsing thud, creature hit defeat vocalization, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "qckxGXu2cAZiMfQNJmkN",
+      "duration_sec": 1.314,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16.1,
+      "true_peak_dbtp": -1.9,
+      "files": {
+        "wav": {
+          "path": "wav/harpy_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 252326,
+          "sha256": "4708aa7c7947c260b909db22b699f331e11d9a5ee77a8611834dba3e13022807"
+        },
+        "ogg": {
+          "path": "ogg/harpy_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 32563,
+          "sha256": "4477c045b94fd7572efd570f8a273d01611578c79e41bf1275560ac82284276c"
+        },
+        "mp3": {
+          "path": "mp3/harpy_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 32876,
+          "sha256": "b58f8f546d42fc0297913d42201f1aaca7871c16ffb2b3fff98428dfc1ffe529"
+        }
+      }
+    },
+    {
+      "cue_id": "archer_idle_alert",
+      "creature": "archer",
+      "category": "enemy",
+      "cue_type": "idle_alert",
+      "prompt": "Terse shadowed ancient warrior archer combat alert sound, sharp restrained intake of breath, low focused non-verbal throat grunt, subtle wooden bowstring creak, no speech, no words, dry game SFX",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "tvT6cEPuhYyHkRzsx2HS",
+      "duration_sec": 1.102,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -6.5,
+      "files": {
+        "wav": {
+          "path": "wav/archer_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 211646,
+          "sha256": "e521a94d0d57782bed6d32a08939dc44487aaa47368c94d82b25b5f44550e63f"
+        },
+        "ogg": {
+          "path": "ogg/archer_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 23355,
+          "sha256": "4160675005dc3ecee49be0f70aca388daefda99cb86277356aa7b03b4d00811b"
+        },
+        "mp3": {
+          "path": "mp3/archer_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 27692,
+          "sha256": "b0be9e7a2cbcb760ed395584a564590c5226be763ac38c45d9755ae757f9ff24"
+        }
+      }
+    },
+    {
+      "cue_id": "archer_attack_roar",
+      "creature": "archer",
+      "category": "enemy",
+      "cue_type": "attack_roar",
+      "prompt": "Fierce shadowed archer combat effort grunt while loosing an arrow, sharp aggressive non-verbal martial exhale and strained guttural shout with crisp bowstring twang, no spoken words, clean game SFX",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "GMaX52VEglPsuKwjkCIS",
+      "duration_sec": 2,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16.1,
+      "true_peak_dbtp": -1.9,
+      "files": {
+        "wav": {
+          "path": "wav/archer_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 384078,
+          "sha256": "d16de4770042380cdaf17b782ab880eac77d4528c16dabc4b34a30c5c1a25534"
+        },
+        "ogg": {
+          "path": "ogg/archer_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 43556,
+          "sha256": "9afbeafb6fe21334b35e62b069db124014c4b5730dc4905e9091d3ba9f1af818"
+        },
+        "mp3": {
+          "path": "mp3/archer_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 49580,
+          "sha256": "165e7c50a270a58e98ed8d82df4750344662064ffdbcc901fcf0b28cf01473ad"
+        }
+      }
+    },
+    {
+      "cue_id": "archer_hit_death",
+      "creature": "archer",
+      "category": "enemy",
+      "cue_type": "hit_death",
+      "prompt": "Wounded shadowed archer hit and defeat grunt, sudden winded gut-impact groan collapsing into a harsh fading exhale and leather armor slump, non-verbal combat vocalization, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "ayqEl0kDlz9xvkqWZ2re",
+      "duration_sec": 1.76,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16.1,
+      "true_peak_dbtp": -1.9,
+      "files": {
+        "wav": {
+          "path": "wav/archer_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 337998,
+          "sha256": "d94880de0870bc745b288e26c17229be7670f47fea582100d242e89ea41f8086"
+        },
+        "ogg": {
+          "path": "ogg/archer_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 27670,
+          "sha256": "beebe93e855dc44d7d3664fe08c3385bf8241d46f83ff384cc831f8aa521bbdd"
+        },
+        "mp3": {
+          "path": "mp3/archer_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 43820,
+          "sha256": "1ed346339d047b6843ab23defdca17713f53b598c0b68cbf5f1a6eeb466c1c2a"
+        }
+      }
+    },
+    {
+      "cue_id": "shade_idle_alert",
+      "creature": "shade",
+      "category": "enemy",
+      "cue_type": "idle_alert",
+      "prompt": "Hollow spectral underworld shade alert sound, cold ghostly Asphodel whisper with airy whistling breath, distant hollow cavern resonance and eerie phantom sigh, non-verbal spirit vocalization, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "qMJTtuNBxZwibms6Dpay",
+      "duration_sec": 1.875,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -6.9,
+      "files": {
+        "wav": {
+          "path": "wav/shade_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 359994,
+          "sha256": "5adda84bd1a88b8973f9ae586a141e69dc44d8575899aad4871d78c47aa69e77"
+        },
+        "ogg": {
+          "path": "ogg/shade_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 32168,
+          "sha256": "3febb2ce8afb924879935306f942a0bb48b813a8a29be515426bbc0c70e2673a"
+        },
+        "mp3": {
+          "path": "mp3/shade_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 46700,
+          "sha256": "bb59c3eefcebd0e1e7c8d142fbedebbb432b43feb3b9c130a4a1d06874a7dd34"
+        }
+      }
+    },
+    {
+      "cue_id": "shade_attack_roar",
+      "creature": "shade",
+      "category": "enemy",
+      "cue_type": "attack_roar",
+      "prompt": "Chilling spectral shade attack wail, rising hollow ghostly shriek layered with freezing wind hiss and shimmering ethereal distortion, haunting underworld phantom combat sound, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "piC3ex8fK4baqWG2KlKu",
+      "duration_sec": 2.097,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -6.1,
+      "files": {
+        "wav": {
+          "path": "wav/shade_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 402650,
+          "sha256": "cc16e076507dc2c625afd32ed64ad600a04deb12f1908d3242233faaf3af7183"
+        },
+        "ogg": {
+          "path": "ogg/shade_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 40165,
+          "sha256": "775f05eaebe47beacda87b1a318fb2da7e5f10967cfc93d4a05042b787252346"
+        },
+        "mp3": {
+          "path": "mp3/shade_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 51884,
+          "sha256": "9030132e849ffacf57f5511c479eed8cde87e7959072ca08f6c3ab9cbd4775b6"
+        }
+      }
+    },
+    {
+      "cue_id": "shade_hit_death",
+      "creature": "shade",
+      "category": "enemy",
+      "cue_type": "hit_death",
+      "prompt": "Dissipating underworld shade defeat cry, fading hollow spectral moan dissolving into cold rushing mist and brittle echoing breath, ghostly creature death SFX, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "wqMNH6g1zdyST1TAa8aG",
+      "duration_sec": 1.554,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -4.1,
+      "files": {
+        "wav": {
+          "path": "wav/shade_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 298366,
+          "sha256": "dc111d115395bb0f13a8e56f92317f0ef06887bdd1266028ca92077633ad564f"
+        },
+        "ogg": {
+          "path": "ogg/shade_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 37269,
+          "sha256": "30cfd7c0a1e4c894d49eae3885d325288d9f8df5ec7b175dd1c9f96b4553ca9b"
+        },
+        "mp3": {
+          "path": "mp3/shade_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 38636,
+          "sha256": "8eaa8fa26f02a2a2b19e42722b11f3261fdab87265a9684fb4e36f218b79ddea"
+        }
+      }
+    },
+    {
+      "cue_id": "gorgon_idle_alert",
+      "creature": "gorgon",
+      "category": "enemy",
+      "cue_type": "idle_alert",
+      "prompt": "Venomous mythological gorgon alert sound, layered multi-serpent sibilant cobra hisses with dry scaly rattle and menacing low reptilian throat rasp, monster creature vocalization, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "QsaHlsQvHW1SDOzgEGDB",
+      "duration_sec": 1.795,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -4.8,
+      "files": {
+        "wav": {
+          "path": "wav/gorgon_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 344666,
+          "sha256": "4d628abdfc3fe910853b5b5ef3e9fd667a113909f53be49ae21ac8d32011288b"
+        },
+        "ogg": {
+          "path": "ogg/gorgon_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 35630,
+          "sha256": "386bedf3a5b0f960017942f5322be45d33c6a3817d29d1d7b4443ef35d206995"
+        },
+        "mp3": {
+          "path": "mp3/gorgon_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 44396,
+          "sha256": "a730318ebad27268562358fe2bbc1f441b334cb81dc0f9226fe6dbf2b1184557"
+        }
+      }
+    },
+    {
+      "cue_id": "gorgon_attack_roar",
+      "creature": "gorgon",
+      "category": "enemy",
+      "cue_type": "attack_roar",
+      "prompt": "Vicious gorgon strike hiss, sudden explosive venomous viper fang-spit layered with furious writhing snake choir shrieking and sharp scale scrape, fierce mythological reptile combat SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "qzyFE3JQokV5EaU9H0g7",
+      "duration_sec": 2.122,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -3.9,
+      "files": {
+        "wav": {
+          "path": "wav/gorgon_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 407426,
+          "sha256": "f229e63cf90beb1b62227c6b9ab4f393e7d8409b5c73073746bc395fcb77b96e"
+        },
+        "ogg": {
+          "path": "ogg/gorgon_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 40111,
+          "sha256": "572e8a86ba2dac980267a08c43c7624681f5bce4cee3255fd78a6f673cecf3cd"
+        },
+        "mp3": {
+          "path": "mp3/gorgon_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 52460,
+          "sha256": "83567b6551db3e5f0ef6054576d5c7b582021b0e75b28428fd25b78a03179337"
+        }
+      }
+    },
+    {
+      "cue_id": "gorgon_hit_death",
+      "creature": "gorgon",
+      "category": "enemy",
+      "cue_type": "hit_death",
+      "prompt": "Wounded gorgon death sound, sharp pained reptilian screech-hiss collapsing into frantic dying serpent rattles and wet scaly slither, monster defeat vocalization, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "TE1m3oDYzWOrhKKFU8iX",
+      "duration_sec": 1.905,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -5.8,
+      "files": {
+        "wav": {
+          "path": "wav/gorgon_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 365890,
+          "sha256": "c659d8d2bb8db46d610724e1572b3e36957039c2f827e42cf6b8774b9081e817"
+        },
+        "ogg": {
+          "path": "ogg/gorgon_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 36118,
+          "sha256": "d550c6b1da48d3c56c7bc1cb7b7435879a27d180f67650c70f8ace4ca1a848f3"
+        },
+        "mp3": {
+          "path": "mp3/gorgon_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 47276,
+          "sha256": "08b04999217a38af6b6c7c6065b4e9396a6ac345eb9ad5e374da230f090d4089"
+        }
+      }
+    },
+    {
+      "cue_id": "automaton_idle_alert",
+      "creature": "automaton",
+      "category": "enemy",
+      "cue_type": "idle_alert",
+      "prompt": "Ancient Greek bronze automaton Talos activation sound, hollow resonant hammered bronze clank followed by deep mechanical gear lock and low internal forge furnace hum, heavy construct SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "6RM9Oj6h5J4DeT6sbtUo",
+      "duration_sec": 2.005,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -1.5,
+      "files": {
+        "wav": {
+          "path": "wav/automaton_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 385046,
+          "sha256": "105c1ffa4936fa7c5d18d558fa5b9704ed43d06f26a06315b4b4ab093d53dc7c"
+        },
+        "ogg": {
+          "path": "ogg/automaton_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 45291,
+          "sha256": "d1484f65c1ee2be5d24682ed7311a0db012f6a0d5a82235f8f21b1242c789997"
+        },
+        "mp3": {
+          "path": "mp3/automaton_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 49580,
+          "sha256": "2f9a9dc8137a1c23c46839f2d3568a40b11d307411c5a21f3ac48d1c334850aa"
+        }
+      }
+    },
+    {
+      "cue_id": "automaton_attack_roar",
+      "creature": "automaton",
+      "category": "enemy",
+      "cue_type": "attack_roar",
+      "prompt": "Towering bronze automaton attack roar, roaring internal forge furnace groan with screeching metallic bronze joints, heavy piston slam and pressurized steam blast, giant mechanical construct combat SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "2RqTjtXk7Uz7TpqMQ1sx",
+      "duration_sec": 2.396,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -4.5,
+      "files": {
+        "wav": {
+          "path": "wav/automaton_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 460162,
+          "sha256": "0c0a29f955f44fe41ee3fd5d31919641421972c2eecc847d3263681dbd6cad6e"
+        },
+        "ogg": {
+          "path": "ogg/automaton_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 48332,
+          "sha256": "fc10c306ddcaa1199676c90a66a76a2691c4a2ab5459432adcbc0a99628521f0"
+        },
+        "mp3": {
+          "path": "mp3/automaton_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 58796,
+          "sha256": "0acb2e6a65742420f701042de2af52b6ffbedbb18b9985f1ce61a31bc8cb306d"
+        }
+      }
+    },
+    {
+      "cue_id": "automaton_hit_death",
+      "creature": "automaton",
+      "category": "enemy",
+      "cue_type": "hit_death",
+      "prompt": "Damaged bronze automaton defeat sound, jarring resonant metallic bronze impact dent, sputtering grinding gears winding down and dying furnace hiss, heavy construct collapse SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "v4P5JN84bZR8ggvSizdh",
+      "duration_sec": 1.824,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16.1,
+      "true_peak_dbtp": -1.8,
+      "files": {
+        "wav": {
+          "path": "wav/automaton_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 350218,
+          "sha256": "a72d4ee3eed3916d5ba7b30bc1d2457215ecc9d88bca9ca6a96509f1b6f5246a"
+        },
+        "ogg": {
+          "path": "ogg/automaton_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 43056,
+          "sha256": "227e9cf929a20c53d63e914c353ee31af72cce78d8b1895116c264207ade6224"
+        },
+        "mp3": {
+          "path": "mp3/automaton_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 44972,
+          "sha256": "5f2f13b6bfec8dd1078a49cc5c1271a7c8542c3f984f0a9fb80cbf93db09141c"
+        }
+      }
+    },
+    {
+      "cue_id": "cyclops_idle_alert",
+      "creature": "cyclops",
+      "category": "enemy",
+      "cue_type": "idle_alert",
+      "prompt": "Heavy towering cyclops brute alert growl, deep guttural chest rumble with rough snorting inhale and menacing low giant grunt, massive primal monster vocalization, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "87iKcwLePsfswXQNq7xn",
+      "duration_sec": 2.121,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -6.8,
+      "files": {
+        "wav": {
+          "path": "wav/cyclops_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 407298,
+          "sha256": "aca6748e2fcbd292e216f6e3fe899047cbbafd1041ad874314ad2881ab27789d"
+        },
+        "ogg": {
+          "path": "ogg/cyclops_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 38173,
+          "sha256": "9ae48a44e3495834caa658780798ca0911486f8971bdd665737a80a4a4feea7c"
+        },
+        "mp3": {
+          "path": "mp3/cyclops_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 52460,
+          "sha256": "f157aac355d80a51542b6346e72ac42ce437caeff940eee56fe674514eb90eea"
+        }
+      }
+    },
+    {
+      "cue_id": "cyclops_attack_roar",
+      "creature": "cyclops",
+      "category": "enemy",
+      "cue_type": "attack_roar",
+      "prompt": "Ferocious towering cyclops attack roar, booming deep guttural giant bellow bursting from a massive chest with raw beastly distortion and heavy air-shaking resonance, monster combat SFX, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "HdUvXbceeTZ8oy3MSvpA",
+      "duration_sec": 2.898,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -5.8,
+      "files": {
+        "wav": {
+          "path": "wav/cyclops_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 556410,
+          "sha256": "9a9bf306029f97b44dd3e91e2cdbefabd40e1398c113b637355a3b71db8ef707"
+        },
+        "ogg": {
+          "path": "ogg/cyclops_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 50767,
+          "sha256": "304672330330f12f68706c93f8f6d76a2a40e21e9f3beb6b19be9b156185ebe3"
+        },
+        "mp3": {
+          "path": "mp3/cyclops_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 70892,
+          "sha256": "699f7f3c13d2d5f1e8b92e040af718da2f764e6dcc0dd62d5db9ffe4d1d51363"
+        }
+      }
+    },
+    {
+      "cue_id": "cyclops_hit_death",
+      "creature": "cyclops",
+      "category": "enemy",
+      "cue_type": "hit_death",
+      "prompt": "Wounded cyclops brute defeat groan, heavy jarring impact grunt turning into a deep gravelly descending giant bellow and thunderous body collapse, monster hit death SFX, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "TifAIigY9bv7Gs9vigXa",
+      "duration_sec": 2.279,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -7.2,
+      "files": {
+        "wav": {
+          "path": "wav/cyclops_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 437566,
+          "sha256": "6e880071b9031e3f6fc5da3d8787193b3acd8dde41afca11b07c75b53d8e66de"
+        },
+        "ogg": {
+          "path": "ogg/cyclops_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 38636,
+          "sha256": "5bb4d4fa32e62d85d93ac3def61c44f8819d26546fe1b6e5a4722ef243732b15"
+        },
+        "mp3": {
+          "path": "mp3/cyclops_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 55916,
+          "sha256": "ba98f8d0a387e9cc8a764d07443e99e1a36baed15e88eaff88c890f7a1eae988"
+        }
+      }
+    },
+    {
+      "cue_id": "minotaur_idle_alert",
+      "creature": "minotaur",
+      "category": "boss_beast",
+      "cue_type": "idle_alert",
+      "prompt": "Cavernous labyrinth minotaur boss alert sound, aggressive wet bull nasal snort followed by a low echoing bovine throat rumble and heavy hoof scrape on stone, massive beast vocalization, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "eEsEQx4EyR2ehAi44LIs",
+      "duration_sec": 2.076,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -5.5,
+      "files": {
+        "wav": {
+          "path": "wav/minotaur_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 398614,
+          "sha256": "2c2245aa63296e09575a5de1e9472890f95d5b6e4ccfc3a845ad04ddcf2942f4"
+        },
+        "ogg": {
+          "path": "ogg/minotaur_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 38580,
+          "sha256": "5327bb74f7355284b141fae814d530f1e911d9e362ba0493cb4ee5f4933bb5d9"
+        },
+        "mp3": {
+          "path": "mp3/minotaur_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 51308,
+          "sha256": "8683f03f1edf2c822d5689bffaa9787d205fdd2a60b28a47f20a8db4cf6e6e77"
+        }
+      }
+    },
+    {
+      "cue_id": "minotaur_attack_roar",
+      "creature": "minotaur",
+      "category": "boss_beast",
+      "cue_type": "attack_roar",
+      "prompt": "Terrifying minotaur boss attack roar, thunderous echoing bull-monster bellow with primal beastly rasp, cavernous stone labyrinth reverb and furious snorting exhale, epic boss combat SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "Aq2Knddwy2Gp3IF9LbWE",
+      "duration_sec": 2.743,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -5.4,
+      "files": {
+        "wav": {
+          "path": "wav/minotaur_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 526738,
+          "sha256": "58536051125c8a1a16098d55dd658b29038eb5e2f94737acbb009e6946da4b8b"
+        },
+        "ogg": {
+          "path": "ogg/minotaur_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 48104,
+          "sha256": "bdf927a430bab10410dde1db5b1dbc9748d7c720a3f107aa9111ad365b9a253c"
+        },
+        "mp3": {
+          "path": "mp3/minotaur_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 67436,
+          "sha256": "9319e4cde93cfcd9dfebd9d1c51417d7ea32de209ef0d4929d807b5643cd88f4"
+        }
+      }
+    },
+    {
+      "cue_id": "minotaur_hit_death",
+      "creature": "minotaur",
+      "category": "boss_beast",
+      "cue_type": "hit_death",
+      "prompt": "Dying minotaur boss bellow, agonized descending deep bull-beast groan breaking into heavy labored snort and massive collapsing thud in a stone cavern, monster defeat vocalization, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "D8VMKItBzuOWGW9HYXrE",
+      "duration_sec": 1.713,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -5.2,
+      "files": {
+        "wav": {
+          "path": "wav/minotaur_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 328934,
+          "sha256": "c9e10ed2bd618ea07228c0bb811b9e59b37a74eee47584bbcb2d4933061d0e4e"
+        },
+        "ogg": {
+          "path": "ogg/minotaur_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 36301,
+          "sha256": "5f68bccbe0a676726971b75d69ce3c955983cf6f9317508362e2ea75e1832516"
+        },
+        "mp3": {
+          "path": "mp3/minotaur_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 42668,
+          "sha256": "a2b37202f96ab4de0c4cf493cd2b09846abea8f9980dc4432c3a732de7734264"
+        }
+      }
+    },
+    {
+      "cue_id": "cerberus_idle_alert",
+      "creature": "cerberus",
+      "category": "boss_beast",
+      "cue_type": "idle_alert",
+      "prompt": "Layered three-headed Cerberus hellhound alert snarl, three staggered vicious monstrous dog growls and wet snapping jaws resonating in a dark underworld cavern, terrifying beast boss SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "e6TmRdc32Y0fnOdk1NXr",
+      "duration_sec": 2.44,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -6.3,
+      "files": {
+        "wav": {
+          "path": "wav/cerberus_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 468558,
+          "sha256": "e86481bd459cc77481cba33cd1f1930d075cb48e55249cba88aee62b9293bd95"
+        },
+        "ogg": {
+          "path": "ogg/cerberus_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 50240,
+          "sha256": "1a6bdc388b6b6184ddd0a40ba769d5c6aa23a4f81948ec4c31ec12b8d73ff558"
+        },
+        "mp3": {
+          "path": "mp3/cerberus_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 59948,
+          "sha256": "b1fdff2b5a3ee276c2452fb55d44be8ed12539a9febddb9419949ecc9f80dd13"
+        }
+      }
+    },
+    {
+      "cue_id": "cerberus_attack_roar",
+      "creature": "cerberus",
+      "category": "boss_beast",
+      "cue_type": "attack_roar",
+      "prompt": "Terrifying Cerberus boss attack roar, layered triple-headed monstrous hound baying howl and ferocious overlapping bass mastiff snarls echoing across the underworld, epic creature vocalization, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "StPcTsZIH8NNfRK9Ascl",
+      "duration_sec": 2.736,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -2.5,
+      "files": {
+        "wav": {
+          "path": "wav/cerberus_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 525430,
+          "sha256": "a4aa5555a446c6c3f40c2a07c463d7e4ad37021538aea359563aa309e37617f9"
+        },
+        "ogg": {
+          "path": "ogg/cerberus_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 51180,
+          "sha256": "35505c971786978f879d32b7b1b257525a775cf6ca2b8daa26def41cb482cc17"
+        },
+        "mp3": {
+          "path": "mp3/cerberus_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 67436,
+          "sha256": "149ee0f6ee62969a5b247c68459d17522eb9716e1c25edc1e0b6a9947456487c"
+        }
+      }
+    },
+    {
+      "cue_id": "cerberus_hit_death",
+      "creature": "cerberus",
+      "category": "boss_beast",
+      "cue_type": "hit_death",
+      "prompt": "Defeated three-headed Cerberus boss growl, staggered pained monstrous hound yelps subsiding into deep rattling underworld canine whimpers and heavy collapse, beast defeat SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "jrNhC6lrl55IuA005Ujo",
+      "duration_sec": 1.981,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -5.6,
+      "files": {
+        "wav": {
+          "path": "wav/cerberus_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 380398,
+          "sha256": "021f20c9a3eb60e5d5e1b50306b4919c08900b86f0da680520f4cc78c7c2b68c"
+        },
+        "ogg": {
+          "path": "ogg/cerberus_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 36970,
+          "sha256": "5d76a295376548517c2e73b1ac32b8fd07a1bf93ac7b83f0b6db30774e955933"
+        },
+        "mp3": {
+          "path": "mp3/cerberus_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 49004,
+          "sha256": "32fef0e4cd437b852713dd61f16ffec2adb0a700895019c69d658877b8c7eddc"
+        }
+      }
+    },
+    {
+      "cue_id": "cetus_idle_alert",
+      "creature": "cetus",
+      "category": "boss_beast",
+      "cue_type": "idle_alert",
+      "prompt": "Abyssal sea-serpent Cetus boss alert sound, deep sub-bass oceanic sea-serpent rumble rising into a pressurized water-breach hiss and wet reptilian throat groan, colossal sea monster SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "99vXVugpOdR7k5x1l2w4",
+      "duration_sec": 2.512,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -2,
+      "files": {
+        "wav": {
+          "path": "wav/cetus_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 482454,
+          "sha256": "b1b88a8c4ef2c5f1ed2b39dc7de3260db50e4d0013fa8cc641b9e9c4e2db737b"
+        },
+        "ogg": {
+          "path": "ogg/cetus_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 39327,
+          "sha256": "6a88e4918cba951747d3bafea585e501d7249ad2a141bee139a8d8c831e914fa"
+        },
+        "mp3": {
+          "path": "mp3/cetus_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 61676,
+          "sha256": "1e56ea6cd5f633f71fc2937d55d9413622c141dbd8bad01565a94039a2b2640d"
+        }
+      }
+    },
+    {
+      "cue_id": "cetus_attack_roar",
+      "creature": "cetus",
+      "category": "boss_beast",
+      "cue_type": "attack_roar",
+      "prompt": "Colossal Cetus sea-serpent boss attack roar, earth-shaking sub-bass abyssal sea-serpent bellow layered with crashing wave spray and fierce resonant marine dragon shriek, epic boss SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "YWpgzZU31LkWibKEmsqV",
+      "duration_sec": 2.66,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -6,
+      "files": {
+        "wav": {
+          "path": "wav/cetus_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 510754,
+          "sha256": "24881b51881ef55a823dbae45e4692e54b6531f362178d29c4dc06e7a029743f"
+        },
+        "ogg": {
+          "path": "ogg/cetus_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 45545,
+          "sha256": "e115a871f0965a93eb5a1f59b3b9669cf3c2adb962df9b686d7c03f4a820a238"
+        },
+        "mp3": {
+          "path": "mp3/cetus_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 65132,
+          "sha256": "29490e750e6d5c6a979a9ce8005acd9fcea601add2fd763bcffcd30afb4e8f10"
+        }
+      }
+    },
+    {
+      "cue_id": "cetus_hit_death",
+      "creature": "cetus",
+      "category": "boss_beast",
+      "cue_type": "hit_death",
+      "prompt": "Defeated Cetus sea monster death cry, descending hollow whale-like abyssal groan plunging beneath turbulent rushing ocean water and fading sub-bass rumble, sea-serpent defeat SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "tIu8zXQ8VTl2YDnents0",
+      "duration_sec": 2.364,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -5.5,
+      "files": {
+        "wav": {
+          "path": "wav/cetus_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 453870,
+          "sha256": "d4394f8924773d239ff1e4575085792169864fe0e4e08547baeee210e6be3d5b"
+        },
+        "ogg": {
+          "path": "ogg/cetus_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 39694,
+          "sha256": "c868c45d0a72816a34845218049e75af97b8834b2b09a33f4ada57fc50c46fd7"
+        },
+        "mp3": {
+          "path": "mp3/cetus_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 58220,
+          "sha256": "70840629451568c25820adb734deef376704ebf9db22b0e52e886137d269e761"
+        }
+      }
+    },
+    {
+      "cue_id": "scylla_idle_alert",
+      "creature": "scylla",
+      "category": "boss_hybrid_layer",
+      "cue_type": "idle_alert",
+      "prompt": "Echoing Scylla sea-monster boss alert layer, overlapping multi-serpent hisses and eerie yelping sea-hound snarls reverberating inside a wet coastal sea cave, mythological creature SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "nUX4W7xLH4PVvQaoozz0",
+      "duration_sec": 2.075,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -4.4,
+      "files": {
+        "wav": {
+          "path": "wav/scylla_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 398474,
+          "sha256": "7b52d07fb57026d2ebdc7222c0bf86ec47c86d1b1768a474157f48aac7973feb"
+        },
+        "ogg": {
+          "path": "ogg/scylla_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 41675,
+          "sha256": "cb148a078f83084600ffcd864563c113dbe77ef66c2cd4806a476a98788aaa7c"
+        },
+        "mp3": {
+          "path": "mp3/scylla_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 51308,
+          "sha256": "3277f9fa6fe38b4057d13a84e41f015457bdcfc46eeb47898bcf069d0b2b05c3"
+        }
+      }
+    },
+    {
+      "cue_id": "scylla_attack_roar",
+      "creature": "scylla",
+      "category": "boss_hybrid_layer",
+      "cue_type": "attack_roar",
+      "prompt": "Furious Scylla boss attack shriek layer, chaotic chorus of six snapping sea-serpent heads and piercing echoing sea-hound shrieks with splashing cavern surge, mythological monster combat SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "R3vNKgwl912CnTAZ9shV",
+      "duration_sec": 2.619,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -4.8,
+      "files": {
+        "wav": {
+          "path": "wav/scylla_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 502962,
+          "sha256": "b31fb296f431f3fd5e5319e3362445015153e432b6b7fe7b58fde366cdb4ed02"
+        },
+        "ogg": {
+          "path": "ogg/scylla_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 53528,
+          "sha256": "f6548019134dab8b6f74e76496614d826ac2b910e4cd0ce36cb3e2295a648f29"
+        },
+        "mp3": {
+          "path": "mp3/scylla_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 64556,
+          "sha256": "8c816910de7e852bbc4e9eca5dffa5e4ee7f2205f4b33d626bf500ae0075b213"
+        }
+      }
+    },
+    {
+      "cue_id": "scylla_hit_death",
+      "creature": "scylla",
+      "category": "boss_hybrid_layer",
+      "cue_type": "hit_death",
+      "prompt": "Wounded Scylla boss recoil cry, discordant chorus of pained screeching sea-serpents and retreating cavern hound yelps echoing into dark ocean surf, creature defeat layer SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "29CPcK1zPSvY6BTARegs",
+      "duration_sec": 1.933,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -5.4,
+      "files": {
+        "wav": {
+          "path": "wav/scylla_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 371198,
+          "sha256": "bbc575b7df6e5a3bf8d380c98577b1fd31a848a5daa6e01fa2f77e0c815c43d8"
+        },
+        "ogg": {
+          "path": "ogg/scylla_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 41048,
+          "sha256": "5cf508eef375cbeac907e3c7d1972759584a9691021553138a0dc86daf73aa34"
+        },
+        "mp3": {
+          "path": "mp3/scylla_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 47852,
+          "sha256": "c0d82c8bb28904fafe99c32ead63db7296be4c3f0e5aa3b185e6e2d275930031"
+        }
+      }
+    },
+    {
+      "cue_id": "polyphemus_idle_alert",
+      "creature": "polyphemus",
+      "category": "boss_hybrid_layer",
+      "cue_type": "idle_alert",
+      "prompt": "Colossal Polyphemus giant boss alert layer, deep earth-shaking cavernous sub-bass rumble and heavy guttural titan inhale with loose cave gravel shifting, non-verbal monster SFX, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "9GKa2oJ5wIjMLXFOQzRJ",
+      "duration_sec": 2.301,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -4.2,
+      "files": {
+        "wav": {
+          "path": "wav/polyphemus_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 441854,
+          "sha256": "b8d992fc877402e6328c2ee2fc80dde540b87609955e8f10174a26eaff654638"
+        },
+        "ogg": {
+          "path": "ogg/polyphemus_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 43225,
+          "sha256": "2a6bc208aa4eb78a33a470ac1fd3faf93065a47a7d5e93fc7d3696ac34283f81"
+        },
+        "mp3": {
+          "path": "mp3/polyphemus_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 56492,
+          "sha256": "f04dea3a0b05e28d43fe884a5bdc5a80e4c9b333ec6c99efefc592f1c257029b"
+        }
+      }
+    },
+    {
+      "cue_id": "polyphemus_attack_roar",
+      "creature": "polyphemus",
+      "category": "boss_hybrid_layer",
+      "cue_type": "attack_roar",
+      "prompt": "Earth-shaking Polyphemus giant boss roar, cataclysmic deep cavernous titan bellow with overwhelming chest sub-bass, brutal vocal grit and echoing mountain-cave reverb, non-verbal monster SFX, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "Lr9kbgI9fR7nFbjJlQNp",
+      "duration_sec": 2.898,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -4.4,
+      "files": {
+        "wav": {
+          "path": "wav/polyphemus_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 556422,
+          "sha256": "95fd486e90762aade53c26f25cf6d82b0060202645dc5ab8d56e97bf0d20cbed"
+        },
+        "ogg": {
+          "path": "ogg/polyphemus_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 59795,
+          "sha256": "85277ab251d3f171e8718a5cc7e14f4a5203179bc46131845b5d3e69a8bdfb97"
+        },
+        "mp3": {
+          "path": "mp3/polyphemus_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 70892,
+          "sha256": "80f59b7306e00267872dca84eb71433f219908023bb71dae92ef2f07f004f494"
+        }
+      }
+    },
+    {
+      "cue_id": "polyphemus_hit_death",
+      "creature": "polyphemus",
+      "category": "boss_hybrid_layer",
+      "cue_type": "hit_death",
+      "prompt": "Wounded Polyphemus giant boss agony bellow, thunderous pained bass roar descending into a colossal rattling groan and heavy earth-trembling collapse, non-verbal creature defeat SFX, no words, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "igA87Iin9sI222lmpWOk",
+      "duration_sec": 2.392,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -7.3,
+      "files": {
+        "wav": {
+          "path": "wav/polyphemus_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 459346,
+          "sha256": "9067afbd45e38926e4ecdb54f241610a5ea1fe66d3fe2fbf65dad9468f89c8f3"
+        },
+        "ogg": {
+          "path": "ogg/polyphemus_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 41633,
+          "sha256": "1f1d19edc18e69856fb24b1c261355ab3236dff978871f3c7139bda1a7d22b69"
+        },
+        "mp3": {
+          "path": "mp3/polyphemus_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 58796,
+          "sha256": "0892eacc4d3f7b09d2b3900d8d8a6ce9728b91aa89db75440fa10e24f9267ba6"
+        }
+      }
+    },
+    {
+      "cue_id": "typhon_idle_alert",
+      "creature": "typhon",
+      "category": "boss_hybrid_layer",
+      "cue_type": "idle_alert",
+      "prompt": "Cataclysmic storm-titan Typhon boss alert layer, rolling sub-bass volcanic thunder rumble fused with menacing layered dragon-serpent hiss and crackling storm-wind pressure, primordial monster SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "nK4g3nc00uCHISSeoe2g",
+      "duration_sec": 2.52,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -3.4,
+      "files": {
+        "wav": {
+          "path": "wav/typhon_idle_alert.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 483918,
+          "sha256": "a761d23c9827ecffc9d4932e8681b315c51055459079c4bf1c274c7f89144a97"
+        },
+        "ogg": {
+          "path": "ogg/typhon_idle_alert.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 40657,
+          "sha256": "3fa8073e62338588ab9b5906f7e857596912498c9d8286cb379a2a6fd84a8324"
+        },
+        "mp3": {
+          "path": "mp3/typhon_idle_alert.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 61676,
+          "sha256": "8861c7eea1db2f9d03f8da281e962e9058abd2781e9387858e75253a6dd7c7b3"
+        }
+      }
+    },
+    {
+      "cue_id": "typhon_attack_roar",
+      "creature": "typhon",
+      "category": "boss_hybrid_layer",
+      "cue_type": "attack_roar",
+      "prompt": "Apocalyptic Typhon storm-titan boss attack roar, shattering thunderclap explosion fused with a colossal layered dragon-lion-bull abyssal roar and howling tempest wind, supreme mythological boss SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "krsMV1kXjUaOWo9mbfTq",
+      "duration_sec": 3.165,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -5.3,
+      "files": {
+        "wav": {
+          "path": "wav/typhon_attack_roar.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 607798,
+          "sha256": "f4df954f7b44a161e0a291fcb710735014a16bdb5035115b0aab76dce6cd8ee8"
+        },
+        "ogg": {
+          "path": "ogg/typhon_attack_roar.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 57466,
+          "sha256": "36ed14439e0a1620f55053e017b2811e12deed4064efb8091a091ab4d58069c4"
+        },
+        "mp3": {
+          "path": "mp3/typhon_attack_roar.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 77228,
+          "sha256": "5828b7c37f5b3a8a06bc579c27c1ccc47b101a2fbf8e780da3d493cd6d5e4c0f"
+        }
+      }
+    },
+    {
+      "cue_id": "typhon_hit_death",
+      "creature": "typhon",
+      "category": "boss_hybrid_layer",
+      "cue_type": "hit_death",
+      "prompt": "Wounded Typhon storm-titan recoil roar, seismic volcanic crack and descending cataclysmic titan bellow fading into echoing thunder and hissing storm ash, primordial boss defeat SFX, no music",
+      "model_id": "eleven_text_to_sound_v3",
+      "generation_id": "vHrHCJJgzWJO5yrkyn2P",
+      "duration_sec": 2.637,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "lufs": -16,
+      "true_peak_dbtp": -7.5,
+      "files": {
+        "wav": {
+          "path": "wav/typhon_hit_death.wav",
+          "sample_rate_hz": 48000,
+          "bytes": 506374,
+          "sha256": "385d38434fcca59355a05212bebfc0dfd05d5170e3009b8eadf5f569f547a3d5"
+        },
+        "ogg": {
+          "path": "ogg/typhon_hit_death.ogg",
+          "sample_rate_hz": 48000,
+          "bytes": 43208,
+          "sha256": "579895e833159aea56608fda2956d330233fa87b4c39e310ecfaab91b697aca5"
+        },
+        "mp3": {
+          "path": "mp3/typhon_hit_death.mp3",
+          "sample_rate_hz": 48000,
+          "bytes": 64556,
+          "sha256": "9b6cfa46d36b5019ad327eb32835df9a4c2e6b72724d3a3c8e3eddf2bf4232d4"
+        }
+      }
+    }
+  ]
+}

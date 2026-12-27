@@ -1,0 +1,2804 @@
+{
+  "metadata": {
+    "title": "AEGIS & ASH: Chronicles of the Demigods — Campaign Script (Wave 1)",
+    "author_credit": "Jupiter Rockets LLC / Joshua Ott",
+    "lane": "narrative",
+    "source_of_truth": "/workspace/tactics-game/page.tsx (read-only): CHAPTERS_BASE + EXPANSION_CHAPTERS, HERO_DEFS, rosterFor, defaultSquad, JOBS",
+    "chapter_order_note": "Engine order is CHAPTERS = [...CHAPTERS_BASE (ids 0-3), ...EXPANSION_CHAPTERS (ids 4-10)]. Book I = engine ids 0-6 (Ch. I-VII); Book II: The Odyssey = engine ids 7-10 (O-I to O-IV). The in-game banner labels ids 0-2 'Orpheus & Eurydice', id 3 'Perseus & Andromeda', and ids 4-6 'Book I: Chronicles of the Demigods'.",
+    "continuity_note": "The engine victory note for Ch. IV (The Cliffs of Joppa) says 'the chronicle of Aegis & Ash closes under a bright night sky', but chapters V-VII follow it in engine order. The Ch. IV resolution here keeps Andromeda's rescue and the stars, then bridges to the Labyrinth of Knossos.",
+    "objective_note": "page.tsx has no explicit objective field; objectives here are derived from each chapter's chronicle, enemies, and victory note.",
+    "cue_id_scheme": "AA_B{book}_{C#|O#}_{PRE|MID|POST}_{nn}; rumors AA_RUMOR_nn; chronicles AA_CHRON_nn",
+    "trigger_types": {
+      "boss_opening": "Boss opening taunt / turn-1 proclamation",
+      "enemy_opening": "Supporting enemy opening line",
+      "phase_shift_50": "Phase shift at 50% HP",
+      "hero_clash": "Hero-specific clash exchange",
+      "boss_defeat": "Boss defeat last words"
+    },
+    "counts": {
+      "chapters": 11,
+      "pre_battle_lines": 85,
+      "mid_battle_lines": 80,
+      "post_battle_lines": 75,
+      "total_dialogue_lines": 240,
+      "spoken_lines_excluding_narrator": 204,
+      "narrator_lines": 36,
+      "tavern_rumors": 22,
+      "chronicle_entries": 14
+    }
+  },
+  "chapters": [
+    {
+      "engine_id": 0,
+      "book": 1,
+      "book_label": "Book I: Chronicles of the Demigods",
+      "label": "I",
+      "title": "Crossing of the Styx",
+      "subtitle": "The Olive Banks & Mycenaean Bridge",
+      "location": "The misty stone bridge spanning the River Styx, between the olive banks",
+      "objective": "Break the Bronze Shades holding the Mycenaean bridge and open the road down to the Gates of Cerberus.",
+      "boss": {
+        "name": "Bronze Shade — Bridge Guard",
+        "title": "Keeper of the Mycenaean Bridge",
+        "engine_boss_flag": false,
+        "note": "Chapter I has no unit flagged boss in the engine; the Bridge Guard Bronze Shade leads the crossing and carries the boss lines."
+      },
+      "roster_available": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles"
+      ],
+      "default_squad": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles"
+      ],
+      "joins": [],
+      "enemies": [
+        "Bronze Shade (Bridge Guard)",
+        "Bronze Shade (Spear Wraith)",
+        "Stygian Archer (Ledge Marksman)",
+        "Harpy Scout (Winged Sentinel)"
+      ],
+      "chapter_key": "AA_B1_C1",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B1_C1_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Title card over mist and olive trees; low lyre drone.",
+          "text": "On her wedding meadow a serpent's venom took Eurydice. Orpheus vowed to walk where no living mortal treads, and three companions walked with him.",
+          "word_count": 24
+        },
+        {
+          "cue_id": "AA_B1_C1_PRE_02",
+          "order": 2,
+          "speaker": "Orpheus",
+          "direction": "Orpheus kneels at the riverbank, lyre across his knees.",
+          "text": "The meadow still smells of the serpent. I will not leave her below.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B1_C1_PRE_03",
+          "order": 3,
+          "speaker": "Perseus",
+          "direction": "Perseus checks the rim of the mirrored shield.",
+          "text": "Then we cross. The Bronze Shades hold the bridge, and the dead do not bargain.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B1_C1_PRE_04",
+          "order": 4,
+          "speaker": "Atalanta",
+          "direction": "Atalanta nocks an arrow and studies the high ground.",
+          "text": "Two shades on the span, a marksman on the ledge, and a harpy circling the olives. The ledge is mine.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B1_C1_PRE_05",
+          "order": 5,
+          "speaker": "Achilles",
+          "direction": "Achilles plants the butt of his spear in the mud.",
+          "text": "Let them keep the bridge. A spear does not ask the dead for leave.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C1_PRE_06",
+          "order": 6,
+          "speaker": "Orpheus",
+          "direction": "He rises; the lyre strings hum without being touched.",
+          "text": "Eurydice walked this bank once inside my song. Tonight I walk it in my own body.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C1_PRE_07",
+          "order": 7,
+          "speaker": "Bronze Shade (Bridge Guard)",
+          "direction": "The Bridge Guard lowers its spear across the span.",
+          "text": "Living feet on the Mycenaean stones. The Styx takes the living as readily as the dead.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C1_PRE_08",
+          "order": 8,
+          "speaker": "Perseus",
+          "direction": "Perseus steps onto the first stone of the bridge.",
+          "text": "Then come and collect us, shade. We have paid no fare, and we will pay none.",
+          "word_count": 16
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B1_C1_MID_01",
+          "order": 1,
+          "speaker": "Bronze Shade (Bridge Guard)",
+          "direction": "Opening proclamation as the shades advance.",
+          "text": "Turn back, singer. Every soul that crossed this bridge paid Charon, and none paid twice.",
+          "word_count": 15,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B1_C1_MID_02",
+          "order": 2,
+          "speaker": "Stygian Archer (Ledge Marksman)",
+          "direction": "The marksman draws from the high ledge.",
+          "text": "The ledge sees all of you. Sing to the river, and the river will keep you.",
+          "word_count": 16,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B1_C1_MID_03",
+          "order": 3,
+          "speaker": "Bronze Shade (Bridge Guard)",
+          "direction": "The Bridge Guard staggers as its breastplate cracks.",
+          "text": "Bronze does not bleed, and yet you have split my guard. The river will remember your names.",
+          "word_count": 17,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B1_C1_MID_04",
+          "order": 4,
+          "speaker": "Orpheus",
+          "direction": "Orpheus answers across the span.",
+          "text": "Remember them, then. Write Eurydice beside them, and tell your lord I am coming for her.",
+          "word_count": 16,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B1_C1_MID_05",
+          "order": 5,
+          "speaker": "Achilles",
+          "direction": "Achilles drives forward along the bridge.",
+          "text": "Stand aside, ash. I have crossed worse water than this with a spear in my hand.",
+          "word_count": 16,
+          "trigger": "hero_clash",
+          "hero": "Achilles"
+        },
+        {
+          "cue_id": "AA_B1_C1_MID_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta takes the ledge.",
+          "text": "Your ledge was a fine perch, marksman. It is a better one for me.",
+          "word_count": 14,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B1_C1_MID_07",
+          "order": 7,
+          "speaker": "Perseus",
+          "direction": "Perseus raises the mirrored Aegis.",
+          "text": "Look into the shield, shade. Even the dead should see what comes for them.",
+          "word_count": 14,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B1_C1_MID_08",
+          "order": 8,
+          "speaker": "Bronze Shade (Bridge Guard)",
+          "direction": "Last words as the shade dissolves into silver mist.",
+          "text": "The bridge... is only stone. Go down, singer. The gate below is not so kind.",
+          "word_count": 15,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B1_C1_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Mist clears; the skiff's lantern appears.",
+          "text": "The Shades dissolve into silver mist. From the reeds, Charon's skiff glides silently toward the bank.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C1_POST_02",
+          "order": 2,
+          "speaker": "Charon",
+          "direction": "Charon holds out a grey hand.",
+          "text": "Coin or song, mortal. The skiff takes both, and forgets neither.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B1_C1_POST_03",
+          "order": 3,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays a single low phrase.",
+          "text": "Take the song. Keep the coin for those who still have graves.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B1_C1_POST_04",
+          "order": 4,
+          "speaker": "Atalanta",
+          "direction": "Atalanta watches the ferryman's hood.",
+          "text": "He did not ask our names. I think he already knew them.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B1_C1_POST_05",
+          "order": 5,
+          "speaker": "Perseus",
+          "direction": "Perseus looks downriver.",
+          "text": "The gate is ahead. Three heads, the stories say, and none of them sleeps.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C1_POST_06",
+          "order": 6,
+          "speaker": "Achilles",
+          "direction": "Achilles steps into the skiff.",
+          "text": "Then we will wake all three.",
+          "word_count": 6
+        },
+        {
+          "cue_id": "AA_B1_C1_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "Fade to the sunken temple.",
+          "text": "The skiff bears Orpheus and his companions down toward the Gates of Cerberus.",
+          "word_count": 13
+        }
+      ]
+    },
+    {
+      "engine_id": 1,
+      "book": 1,
+      "book_label": "Book I: Chronicles of the Demigods",
+      "label": "II",
+      "title": "The Gates of Cerberus",
+      "subtitle": "Sunken Temple & Stygian Pools",
+      "location": "The mossy Doric tiers of the Underworld Gate above the flooded steps",
+      "objective": "Clear the Gorgon Acolytes and the Bronze Automaton from the flooded steps and overcome Cerberus, the three-headed hound who bars the gate.",
+      "boss": {
+        "name": "Cerberus",
+        "title": "Hound of the Gate",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles"
+      ],
+      "default_squad": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles"
+      ],
+      "joins": [],
+      "enemies": [
+        "Gorgon Acolyte (Stone-Seer)",
+        "Gorgon Acolyte (Serpent Priestess)",
+        "Bronze Automaton (Forge Sentinel)",
+        "Cerberus (Hound of the Gate)"
+      ],
+      "chapter_key": "AA_B1_C2",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B1_C2_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Wide shot of the sunken temple.",
+          "text": "Beneath the roots of the earth rise the mossy Doric tiers of the Underworld Gate, and the steps before it lie flooded with Stygian water.",
+          "word_count": 25
+        },
+        {
+          "cue_id": "AA_B1_C2_PRE_02",
+          "order": 2,
+          "speaker": "Perseus",
+          "direction": "Perseus angles the mirrored shield toward the priestesses.",
+          "text": "Gorgon Acolytes on the steps. I have met their kind above, and their eyes are no kinder here.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B1_C2_PRE_03",
+          "order": 3,
+          "speaker": "Atalanta",
+          "direction": "Atalanta points to the Forge Sentinel.",
+          "text": "And a bronze automaton by the pool. It moves like a forge that learned to walk.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C2_PRE_04",
+          "order": 4,
+          "speaker": "Achilles",
+          "direction": "Achilles watches the high dais.",
+          "text": "Let the bronze come. I want the hound.",
+          "word_count": 8
+        },
+        {
+          "cue_id": "AA_B1_C2_PRE_05",
+          "order": 5,
+          "speaker": "Orpheus",
+          "direction": "Orpheus tunes the lyre.",
+          "text": "Cerberus bars every living soul. But he has ears, and ears can be sung to.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B1_C2_PRE_06",
+          "order": 6,
+          "speaker": "Gorgon Acolyte (Stone-Seer)",
+          "direction": "The Stone-Seer raises her serpent staff.",
+          "text": "The gate is shut to the living. Kneel, and we will make you stone, so you may stay forever.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B1_C2_PRE_07",
+          "order": 7,
+          "speaker": "Perseus",
+          "direction": "Perseus advances up the first tier.",
+          "text": "I have seen what your sisters make of men. We will not kneel.",
+          "word_count": 13
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B1_C2_MID_01",
+          "order": 1,
+          "speaker": "Cerberus",
+          "direction": "Cerberus rises on the high dais and howls from all three heads.",
+          "text": "Three throats, one hunger. The gate does not open for songs.",
+          "word_count": 11,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B1_C2_MID_02",
+          "order": 2,
+          "speaker": "Cerberus",
+          "direction": "One head droops; the other two snap and snarl.",
+          "text": "You wound one head, and two remember it. Come closer, mortals.",
+          "word_count": 11,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B1_C2_MID_03",
+          "order": 3,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays through the howling.",
+          "text": "Then hear all three, hound. I did not come to fight a guardian. I came to ask him.",
+          "word_count": 18,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B1_C2_MID_04",
+          "order": 4,
+          "speaker": "Achilles",
+          "direction": "Achilles vaults toward the dais.",
+          "text": "Ask after, singer. First the hound learns that living spears bite.",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Achilles"
+        },
+        {
+          "cue_id": "AA_B1_C2_MID_05",
+          "order": 5,
+          "speaker": "Perseus",
+          "direction": "Perseus turns the mirrored Aegis on a Gorgon Acolyte.",
+          "text": "Your acolytes promised me stone. I will show them their own faces instead.",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B1_C2_MID_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta looses from the temple tier.",
+          "text": "Three heads, three arrows. Artemis taught me to count.",
+          "word_count": 9,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B1_C2_MID_07",
+          "order": 7,
+          "speaker": "Cerberus",
+          "direction": "Cerberus lowers his three iron-crowned heads.",
+          "text": "Enough... The song. Lay down the song, and the stone will roll.",
+          "word_count": 12,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B1_C2_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The gate stone grinds aside.",
+          "text": "Soothed at last by Orpheus's golden lyre and the companions' valor, Cerberus rolls back the gate stone to Hades' court.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B1_C2_POST_02",
+          "order": 2,
+          "speaker": "Orpheus",
+          "direction": "Orpheus rests a hand on the hound's middle head.",
+          "text": "Sleep, guardian. You kept your gate well.",
+          "word_count": 7
+        },
+        {
+          "cue_id": "AA_B1_C2_POST_03",
+          "order": 3,
+          "speaker": "Achilles",
+          "direction": "Achilles lowers his spear, grudging respect.",
+          "text": "He yielded to the lyre before he yielded to the spear. I will not forget that.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C2_POST_04",
+          "order": 4,
+          "speaker": "Perseus",
+          "direction": "Perseus looks into the dark passage.",
+          "text": "Beyond this gate sit the lord and lady of the dead. Mind your words there, Achilles.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C2_POST_05",
+          "order": 5,
+          "speaker": "Atalanta",
+          "direction": "Atalanta slings her bow.",
+          "text": "And mind your spear. Courts have their own kind of hunt.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B1_C2_POST_06",
+          "order": 6,
+          "speaker": "Narrator",
+          "direction": "Fade down the stairs.",
+          "text": "The companions descend the obsidian stairs toward the Court of Hades and Persephone.",
+          "word_count": 13
+        }
+      ]
+    },
+    {
+      "engine_id": 2,
+      "book": 1,
+      "book_label": "Book I: Chronicles of the Demigods",
+      "label": "III",
+      "title": "Court of Hades & Persephone",
+      "subtitle": "Marble & Ash Sanctum Stairs",
+      "location": "The marble and ash sanctum at the summit of the obsidian stairs",
+      "objective": "Win the Trial of Valor against Hades' War-Champion Phobos and his legion so Eurydice may be released.",
+      "boss": {
+        "name": "Phobos",
+        "title": "Hades' Trial Champion",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles"
+      ],
+      "default_squad": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles"
+      ],
+      "joins": [],
+      "enemies": [
+        "Hades' Hoplite (Obsidian Phalanx)",
+        "Sanctum Archer (Parapet Bowman)",
+        "Cyclops Warden (Forge Giant)",
+        "Phobos (Hades' Trial Champion)"
+      ],
+      "chapter_key": "AA_B1_C3",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B1_C3_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The throne dais, ash drifting like snow.",
+          "text": "At the summit of the obsidian stairs wait Lord Hades and Queen Persephone.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B1_C3_PRE_02",
+          "order": 2,
+          "speaker": "Orpheus",
+          "direction": "Orpheus bows before the thrones.",
+          "text": "Lord of the dead, I ask for one soul, and I bring nothing but a song to pay for her.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B1_C3_PRE_03",
+          "order": 3,
+          "speaker": "Hades",
+          "direction": "Hades speaks without rising.",
+          "text": "The law of my realm is older than your grief, singer. What enters here does not leave for a melody.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B1_C3_PRE_04",
+          "order": 4,
+          "speaker": "Persephone",
+          "direction": "Persephone turns to Hades.",
+          "text": "My lord, hear him. Even the ash leaned toward his lament. Grant him a trial, if not a gift.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B1_C3_PRE_05",
+          "order": 5,
+          "speaker": "Hades",
+          "direction": "Hades gestures, and Phobos steps forward.",
+          "text": "Then a Trial of Valor. My champion Phobos will weigh your courage, and his legion will weigh your company.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B1_C3_PRE_06",
+          "order": 6,
+          "speaker": "Phobos",
+          "direction": "Phobos lowers his dread halberd.",
+          "text": "I am the fear that walks before the spear. Show me a mortal who does not kneel to me.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B1_C3_PRE_07",
+          "order": 7,
+          "speaker": "Achilles",
+          "direction": "Achilles steps to the front of the company.",
+          "text": "Fear is a guest I have never fed. Come and see.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B1_C3_PRE_08",
+          "order": 8,
+          "speaker": "Atalanta",
+          "direction": "Atalanta reads the sanctum.",
+          "text": "Stay close. His legion holds the parapets, and a giant waits by the forge.",
+          "word_count": 14
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B1_C3_MID_01",
+          "order": 1,
+          "speaker": "Phobos",
+          "direction": "Turn-one proclamation; Phobos strikes the marble with his halberd.",
+          "text": "By the law of the Underworld, I am the trial. Break, mortals, and stay.",
+          "word_count": 14,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B1_C3_MID_02",
+          "order": 2,
+          "speaker": "Phobos",
+          "direction": "Phobos's armor splits; dread rolls off him in waves.",
+          "text": "You have cut me, and still you tremble. I can smell it.",
+          "word_count": 12,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B1_C3_MID_03",
+          "order": 3,
+          "speaker": "Achilles",
+          "direction": "Achilles calls down Zeus's Bolt.",
+          "text": "Smell again, dread. What you smell is not fear. It is the storm.",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Achilles"
+        },
+        {
+          "cue_id": "AA_B1_C3_MID_04",
+          "order": 4,
+          "speaker": "Orpheus",
+          "direction": "Orpheus answers with the lyre.",
+          "text": "You are fear, Phobos, and fear is only a song sung too loudly. Listen to a quieter one.",
+          "word_count": 18,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B1_C3_MID_05",
+          "order": 5,
+          "speaker": "Perseus",
+          "direction": "Perseus raises the mirrored Aegis.",
+          "text": "I looked on a Gorgon through a mirror. I can look on fear the same way.",
+          "word_count": 16,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B1_C3_MID_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta darts past the Obsidian Phalanx.",
+          "text": "Fear runs slower than I do.",
+          "word_count": 6,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B1_C3_MID_07",
+          "order": 7,
+          "speaker": "Phobos",
+          "direction": "Phobos falls to one knee, halberd clattering.",
+          "text": "So... mortals can stand. Tell the queen... her plea was heard.",
+          "word_count": 11,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B1_C3_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Ash settles.",
+          "text": "Silence falls across the marble court. Queen Persephone rises from her throne.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B1_C3_POST_02",
+          "order": 2,
+          "speaker": "Persephone",
+          "direction": "Persephone speaks the sacred vow.",
+          "text": "Orpheus, your song has stirred even the realm of ash. Lead Eurydice up the trail to sunlight—and do not look back.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B1_C3_POST_03",
+          "order": 3,
+          "speaker": "Hades",
+          "direction": "Hades inclines his head.",
+          "text": "The law is satisfied, not repealed. Look back once, singer, and she belongs to me again.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C3_POST_04",
+          "order": 4,
+          "speaker": "Orpheus",
+          "direction": "Orpheus turns toward the ascending trail.",
+          "text": "I will not look back.",
+          "word_count": 5
+        },
+        {
+          "cue_id": "AA_B1_C3_POST_05",
+          "order": 5,
+          "speaker": "Eurydice",
+          "direction": "A pale figure steps from the shadows behind him.",
+          "text": "I am behind you, my love. Keep walking, and keep singing.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B1_C3_POST_06",
+          "order": 6,
+          "speaker": "Perseus",
+          "direction": "Perseus takes the rear.",
+          "text": "We will guard the trail behind you both. Whatever calls your name, do not answer it.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C3_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "Dissolve from the trail to a moonlit coast.",
+          "text": "They climb toward the light. Far above, on the cliffs of Joppa, another grief is already chained to a rock.",
+          "word_count": 20
+        }
+      ]
+    },
+    {
+      "engine_id": 3,
+      "book": 1,
+      "book_label": "Book I: Chronicles of the Demigods",
+      "label": "IV",
+      "title": "The Cliffs of Joppa",
+      "subtitle": "Perseus & Andromeda vs. Cetus",
+      "location": "The sea-cliffs of Joppa above the tide",
+      "objective": "Drive off the Tide-Reavers and Cetus's brood and slay Cetus before the tide takes Andromeda from the rock.",
+      "boss": {
+        "name": "Cetus",
+        "title": "Scourge of the Deep",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles",
+        "Andromeda"
+      ],
+      "default_squad": [
+        "Perseus",
+        "Andromeda",
+        "Atalanta",
+        "Achilles"
+      ],
+      "joins": [
+        "Andromeda"
+      ],
+      "enemies": [
+        "Tide-Reaver (Coastal Raider)",
+        "Tide-Reaver (Harpooner)",
+        "Sea-Serpent Brood (Cetus's Spawn)",
+        "Cetus (Scourge of the Deep)"
+      ],
+      "chapter_key": "AA_B1_C4",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B1_C4_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Waves break against the cliffs.",
+          "text": "Queen Cassiopeia boasted that her beauty surpassed the sea-nymphs, and Poseidon answered by sending Cetus against the coast of Joppa.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B1_C4_PRE_02",
+          "order": 2,
+          "speaker": "Narrator",
+          "direction": "Andromeda in bronze chains on the rock.",
+          "text": "To calm the god, her daughter Andromeda was chained to a rock above the tide.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B1_C4_PRE_03",
+          "order": 3,
+          "speaker": "Andromeda",
+          "direction": "Andromeda lifts her head toward the sky.",
+          "text": "If you have come to watch the tide take me, stranger, at least do not look away.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B1_C4_PRE_04",
+          "order": 4,
+          "speaker": "Perseus",
+          "direction": "Perseus descends from the sky to the cliff.",
+          "text": "I have come to end it. Your mother's boast was vanity. Your death would be a crime.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B1_C4_PRE_05",
+          "order": 5,
+          "speaker": "Atalanta",
+          "direction": "Atalanta scans the shoreline.",
+          "text": "Reavers on the rocks, and serpents in the surf. The beast itself is still below.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B1_C4_PRE_06",
+          "order": 6,
+          "speaker": "Achilles",
+          "direction": "Achilles sets his spear toward the water.",
+          "text": "My mother is a sea-nymph, princess. If Poseidon wants a quarrel with her kin, let him send it.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B1_C4_PRE_07",
+          "order": 7,
+          "speaker": "Tide-Reaver (Coastal Raider)",
+          "direction": "The raiders climb from the surf.",
+          "text": "The offering belongs to the deep. Leave her, sky-rider, or join her.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B1_C4_PRE_08",
+          "order": 8,
+          "speaker": "Perseus",
+          "direction": "Perseus draws his blade.",
+          "text": "She belongs to no one who chains her.",
+          "word_count": 8
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B1_C4_MID_01",
+          "order": 1,
+          "speaker": "Cetus",
+          "direction": "Cetus rises from the foam, vast and barnacled.",
+          "text": "The sea keeps what is given to it. The god has given me this coast.",
+          "word_count": 15,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B1_C4_MID_02",
+          "order": 2,
+          "speaker": "Cetus",
+          "direction": "Cetus thrashes; surf crashes across the cliff tiles.",
+          "text": "The tide rises with my blood. Cling to your rocks, little heroes.",
+          "word_count": 12,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B1_C4_MID_03",
+          "order": 3,
+          "speaker": "Perseus",
+          "direction": "Perseus dives from the cliff edge.",
+          "text": "Then the sky will take back what the sea stole.",
+          "word_count": 10,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B1_C4_MID_04",
+          "order": 4,
+          "speaker": "Andromeda",
+          "direction": "Andromeda strains against the chains and calls starlight.",
+          "text": "I have read the stars over this rock for seven nights. Yours does not end here, beast.",
+          "word_count": 17,
+          "trigger": "hero_clash",
+          "hero": "Andromeda"
+        },
+        {
+          "cue_id": "AA_B1_C4_MID_05",
+          "order": 5,
+          "speaker": "Achilles",
+          "direction": "Achilles braces at the waterline.",
+          "text": "Come onto the rocks, scourge. My spear has waited for a throat this wide.",
+          "word_count": 14,
+          "trigger": "hero_clash",
+          "hero": "Achilles"
+        },
+        {
+          "cue_id": "AA_B1_C4_MID_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta fires into the brood.",
+          "text": "Every spawn you send, I will send back.",
+          "word_count": 8,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B1_C4_MID_07",
+          "order": 7,
+          "speaker": "Cetus",
+          "direction": "Cetus sinks beneath the foam.",
+          "text": "Poseidon... will hear of this... The deep forgets nothing.",
+          "word_count": 9,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B1_C4_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Chains fall into the surf.",
+          "text": "Perseus strikes off Andromeda's bronze chains and lifts her from the rock.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B1_C4_POST_02",
+          "order": 2,
+          "speaker": "Andromeda",
+          "direction": "Andromeda rubs her wrists.",
+          "text": "You struck the chains before you asked my name. I am Andromeda, and I will not be chained again, by beast or by court.",
+          "word_count": 24
+        },
+        {
+          "cue_id": "AA_B1_C4_POST_03",
+          "order": 3,
+          "speaker": "Perseus",
+          "direction": "Perseus offers his hand.",
+          "text": "Then walk with us. The stars owe you a kinder place than this rock.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C4_POST_04",
+          "order": 4,
+          "speaker": "Achilles",
+          "direction": "Achilles looks out to sea.",
+          "text": "Poseidon will hear of this, the beast said. So will every shore between here and Crete.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C4_POST_05",
+          "order": 5,
+          "speaker": "Andromeda",
+          "direction": "Andromeda looks north.",
+          "text": "Crete. My stars have shown me a maze there, and a thread of gold.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C4_POST_06",
+          "order": 6,
+          "speaker": "Narrator",
+          "direction": "Night sky; constellations brighten.",
+          "text": "Athena sets the heroes among the stars, and the chronicle turns toward the Labyrinth of Knossos.",
+          "word_count": 16
+        }
+      ]
+    },
+    {
+      "engine_id": 4,
+      "book": 1,
+      "book_label": "Book I: Chronicles of the Demigods",
+      "label": "V",
+      "title": "The Labyrinth of Knossos",
+      "subtitle": "Theseus & Ariadne and the Golden Thread",
+      "location": "The twisting Labyrinth built by Daedalus beneath the palace of Knossos",
+      "objective": "Follow Ariadne's golden thread through the maze, defeat the Labyrinth Wardens and bronze automatons, and slay the Minotaur.",
+      "boss": {
+        "name": "The Minotaur",
+        "title": "Bull of the Labyrinth",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles",
+        "Andromeda",
+        "Theseus",
+        "Ariadne"
+      ],
+      "default_squad": [
+        "Theseus",
+        "Ariadne",
+        "Perseus",
+        "Orpheus"
+      ],
+      "joins": [
+        "Theseus",
+        "Ariadne"
+      ],
+      "enemies": [
+        "Labyrinth Warden (Maze Sentinel)",
+        "Labyrinth Warden (Axe Keeper)",
+        "Bronze Automaton (Daedalus Engine)",
+        "Bronze Automaton (Forge Sentinel)",
+        "The Minotaur (Bull of the Labyrinth)"
+      ],
+      "chapter_key": "AA_B1_C5",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B1_C5_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Torchlit corridors; distant bellowing.",
+          "text": "King Minos of Crete hid the Minotaur, born of the Cretan bull, in the twisting Labyrinth built by Daedalus. Every year Athens sent youths into its dark halls.",
+          "word_count": 28
+        },
+        {
+          "cue_id": "AA_B1_C5_PRE_02",
+          "order": 2,
+          "speaker": "Theseus",
+          "direction": "Theseus stands at the mouth of the maze, blade drawn.",
+          "text": "Athens has paid its tribute long enough. I volunteered to end it.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B1_C5_PRE_03",
+          "order": 3,
+          "speaker": "Ariadne",
+          "direction": "Ariadne presses the thread into his hand.",
+          "text": "And I am the daughter of the king who takes it. Take this ball of golden thread, Theseus. Tie it at the door, and it will lead you back.",
+          "word_count": 29
+        },
+        {
+          "cue_id": "AA_B1_C5_PRE_04",
+          "order": 4,
+          "speaker": "Theseus",
+          "direction": "Theseus studies her.",
+          "text": "You betray your father's maze for a stranger from Athens?",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B1_C5_PRE_05",
+          "order": 5,
+          "speaker": "Ariadne",
+          "direction": "Ariadne looks back toward the palace.",
+          "text": "I betray a tribute, not a father. There is a difference, though he will not see it.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B1_C5_PRE_06",
+          "order": 6,
+          "speaker": "Orpheus",
+          "direction": "Orpheus and the companions arrive at the gate.",
+          "text": "We followed a thread of our own down to the dead. We will follow yours.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B1_C5_PRE_07",
+          "order": 7,
+          "speaker": "Perseus",
+          "direction": "Perseus peers into the dark.",
+          "text": "Wardens in the corridors, and bronze engines of Hephaestus. Stay behind the thread, Ariadne.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C5_PRE_08",
+          "order": 8,
+          "speaker": "Labyrinth Warden (Maze Sentinel)",
+          "direction": "The wardens step from the shadows.",
+          "text": "The tribute enters. The tribute does not leave.",
+          "word_count": 8
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B1_C5_MID_01",
+          "order": 1,
+          "speaker": "The Minotaur",
+          "direction": "The Minotaur bellows from the heart of the maze.",
+          "text": "More meat for the dark. The maze knows every turn. You know none.",
+          "word_count": 13,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B1_C5_MID_02",
+          "order": 2,
+          "speaker": "The Minotaur",
+          "direction": "Wounded, the Minotaur paws the floor and lowers its horns.",
+          "text": "Walls! Where are the walls? I will break them all!",
+          "word_count": 10,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B1_C5_MID_03",
+          "order": 3,
+          "speaker": "Theseus",
+          "direction": "Theseus sidesteps toward a stone wall.",
+          "text": "Charge, then. Every wall in this maze was built to hold you, and it will hold you again.",
+          "word_count": 18,
+          "trigger": "hero_clash",
+          "hero": "Theseus"
+        },
+        {
+          "cue_id": "AA_B1_C5_MID_04",
+          "order": 4,
+          "speaker": "Ariadne",
+          "direction": "Ariadne calls from the corridor.",
+          "text": "Left at the thread, Theseus! The wall behind you is sound.",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Ariadne"
+        },
+        {
+          "cue_id": "AA_B1_C5_MID_05",
+          "order": 5,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays.",
+          "text": "Even a bull born of a curse can hear music. Hear it, and slow.",
+          "word_count": 14,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B1_C5_MID_06",
+          "order": 6,
+          "speaker": "Perseus",
+          "direction": "Perseus hooks a warden off its footing.",
+          "text": "Your wardens kept the maze. They could not keep you.",
+          "word_count": 10,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B1_C5_MID_07",
+          "order": 7,
+          "speaker": "The Minotaur",
+          "direction": "The Minotaur falls beneath Theseus's blade.",
+          "text": "The dark... was all I knew. Let it... be quiet now.",
+          "word_count": 11,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B1_C5_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The thread reels back to the door.",
+          "text": "Ariadne winds the golden thread back through every turn of the maze, and the heroes climb out into the Cretan sunlight.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B1_C5_POST_02",
+          "order": 2,
+          "speaker": "Theseus",
+          "direction": "Theseus returns the wound thread.",
+          "text": "Athens owes you its children, Ariadne. I owe you the way home.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B1_C5_POST_03",
+          "order": 3,
+          "speaker": "Ariadne",
+          "direction": "Ariadne faces the palace.",
+          "text": "My father will call it treason. Take me with you, or leave me to his judgment.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C5_POST_04",
+          "order": 4,
+          "speaker": "Theseus",
+          "direction": "Theseus turns his back on Knossos.",
+          "text": "Then you come with us.",
+          "word_count": 5
+        },
+        {
+          "cue_id": "AA_B1_C5_POST_05",
+          "order": 5,
+          "speaker": "Andromeda",
+          "direction": "Andromeda looks west.",
+          "text": "The stars said a thread of gold. They did not say where it leads after Crete.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C5_POST_06",
+          "order": 6,
+          "speaker": "Ariadne",
+          "direction": "Ariadne's spindle trembles.",
+          "text": "West. To an isle where the marble is crowded with men turned to stone.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C5_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "Ship leaves the Cretan harbor.",
+          "text": "Theseus and Ariadne join the company, and the sails turn toward the western isle of the Gorgons.",
+          "word_count": 17
+        }
+      ]
+    },
+    {
+      "engine_id": 5,
+      "book": 1,
+      "book_label": "Book I: Chronicles of the Demigods",
+      "label": "VI",
+      "title": "The Temple of the Gorgons",
+      "subtitle": "Medusa's Petrifying Gaze",
+      "location": "The ruined temple of the Gorgons on a far western isle",
+      "objective": "Advance between the petrified statues, defeat the Gorgon Sisters and Stone-Vipers, and overcome Medusa with Athena's mirrored shield.",
+      "boss": {
+        "name": "Medusa",
+        "title": "The Mortal Gorgon",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles",
+        "Andromeda",
+        "Theseus",
+        "Ariadne"
+      ],
+      "default_squad": [
+        "Theseus",
+        "Ariadne",
+        "Perseus",
+        "Orpheus"
+      ],
+      "joins": [],
+      "enemies": [
+        "Gorgon Sister (Stheno's Kin)",
+        "Gorgon Sister (Euryale's Kin)",
+        "Stone-Viper (Temple Serpent)",
+        "Medusa (The Mortal Gorgon)"
+      ],
+      "chapter_key": "AA_B1_C6",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B1_C6_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Statues line the colonnade.",
+          "text": "On a far western isle stood the ruined temple of the Gorgons, its marble colonnade crowded with stone warriors who once met Medusa's eyes.",
+          "word_count": 24
+        },
+        {
+          "cue_id": "AA_B1_C6_PRE_02",
+          "order": 2,
+          "speaker": "Perseus",
+          "direction": "Perseus raises the mirrored Aegis.",
+          "text": "I carry Athena's mirrored shield, the only safe way to look upon her. Watch the shield, not her face.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B1_C6_PRE_03",
+          "order": 3,
+          "speaker": "Theseus",
+          "direction": "Theseus touches a stone shoulder.",
+          "text": "These statues were men who came as we come. Some still hold their swords.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C6_PRE_04",
+          "order": 4,
+          "speaker": "Ariadne",
+          "direction": "Ariadne unwinds a length of thread.",
+          "text": "And some still look afraid. Keep to the thread of the columns, and do not turn at a hiss.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B1_C6_PRE_05",
+          "order": 5,
+          "speaker": "Orpheus",
+          "direction": "Orpheus listens to the hissing.",
+          "text": "The sisters of the gate below served her. They will have told her we are coming.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B1_C6_PRE_06",
+          "order": 6,
+          "speaker": "Gorgon Sister (Stheno's Kin)",
+          "direction": "A Gorgon Sister slides from a broken column.",
+          "text": "Perseus. You came back to finish what you began. Our sister remembers you.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B1_C6_PRE_07",
+          "order": 7,
+          "speaker": "Perseus",
+          "direction": "Perseus advances between the statues.",
+          "text": "I came because she is still turning the living to stone. Stand aside, or share her fate.",
+          "word_count": 17
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B1_C6_MID_01",
+          "order": 1,
+          "speaker": "Medusa",
+          "direction": "Medusa rises on the temple dais, serpents writhing.",
+          "text": "Look at me, son of Zeus. All who came before you did, and all of them stand here still.",
+          "word_count": 19,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B1_C6_MID_02",
+          "order": 2,
+          "speaker": "Medusa",
+          "direction": "Cracks spread across Medusa's scales; her serpent hair lashes out.",
+          "text": "My gaze fails against your mirror? Then my hair will find you.",
+          "word_count": 12,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B1_C6_MID_03",
+          "order": 3,
+          "speaker": "Perseus",
+          "direction": "Perseus angles the mirrored Aegis.",
+          "text": "I will look at you, Medusa. In Athena's bronze, where your curse becomes your own.",
+          "word_count": 15,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B1_C6_MID_04",
+          "order": 4,
+          "speaker": "Theseus",
+          "direction": "Theseus guards the flank.",
+          "text": "I have fought a bull in the dark. I can fight a gaze with my eyes on the shield.",
+          "word_count": 19,
+          "trigger": "hero_clash",
+          "hero": "Theseus"
+        },
+        {
+          "cue_id": "AA_B1_C6_MID_05",
+          "order": 5,
+          "speaker": "Ariadne",
+          "direction": "Ariadne guides the company.",
+          "text": "Her sisters watch the left colonnade. Do not let them turn you from the mirror.",
+          "word_count": 15,
+          "trigger": "hero_clash",
+          "hero": "Ariadne"
+        },
+        {
+          "cue_id": "AA_B1_C6_MID_06",
+          "order": 6,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays.",
+          "text": "Stone cannot sing, Medusa. While I sing, your statues remember they were men.",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B1_C6_MID_07",
+          "order": 7,
+          "speaker": "Medusa",
+          "direction": "Medusa's gaze is turned back upon her.",
+          "text": "My own eyes... in your shield... So this is what they saw.",
+          "word_count": 12,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B1_C6_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Statues crumble into dust.",
+          "text": "The stone warriors of the colonnade crack and crumble, and the heroes sail east with the dawn at their backs.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B1_C6_POST_02",
+          "order": 2,
+          "speaker": "Perseus",
+          "direction": "Perseus lowers the shield.",
+          "text": "She was mortal, and she was cursed. I will not call this a glory.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C6_POST_03",
+          "order": 3,
+          "speaker": "Ariadne",
+          "direction": "Ariadne gathers the thread.",
+          "text": "Mercy after the blow is still mercy. Keep it.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B1_C6_POST_04",
+          "order": 4,
+          "speaker": "Theseus",
+          "direction": "Theseus points to the horizon.",
+          "text": "East, then. But the sky over the east is black, and it is not night.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B1_C6_POST_05",
+          "order": 5,
+          "speaker": "Andromeda",
+          "direction": "Andromeda looks up.",
+          "text": "The stars are hidden. Something climbs toward Olympus, and even the heavens are afraid.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C6_POST_06",
+          "order": 6,
+          "speaker": "Narrator",
+          "direction": "Storm clouds over a distant peak.",
+          "text": "The company sails toward the storm gathering over the Summit of Olympus.",
+          "word_count": 12
+        }
+      ]
+    },
+    {
+      "engine_id": 6,
+      "book": 1,
+      "book_label": "Book I: Chronicles of the Demigods",
+      "label": "VII",
+      "title": "The Summit of Olympus",
+      "subtitle": "Typhon, Scourge of Olympus",
+      "location": "The golden marble terraces of Olympus above the storm clouds",
+      "objective": "Ascend the terraces, hold back the Titan-Spawn and Ash-Harpy Raiders, and drive Typhon down beneath the mountain.",
+      "boss": {
+        "name": "Typhon",
+        "title": "Scourge of Olympus",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles",
+        "Andromeda",
+        "Theseus",
+        "Ariadne"
+      ],
+      "default_squad": [
+        "Theseus",
+        "Ariadne",
+        "Perseus",
+        "Orpheus"
+      ],
+      "joins": [],
+      "enemies": [
+        "Titan-Spawn (Storm Brute)",
+        "Titan-Spawn (Ash Brute)",
+        "Ash-Harpy Raider (Storm Wing)",
+        "Typhon (Scourge of Olympus)"
+      ],
+      "chapter_key": "AA_B1_C7",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B1_C7_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Lightning crawls across the clouds below the summit.",
+          "text": "Gaia, angered by the fall of the Titans, bore Typhon, a storm of a hundred serpent heads whose voice was thunder.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B1_C7_PRE_02",
+          "order": 2,
+          "speaker": "Achilles",
+          "direction": "Achilles looks up the golden steps.",
+          "text": "Even the gods scattered before him. Then it falls to their children.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B1_C7_PRE_03",
+          "order": 3,
+          "speaker": "Perseus",
+          "direction": "Perseus grips the mirrored shield.",
+          "text": "My father sits on that summit. Today his children will hold it for him.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B1_C7_PRE_04",
+          "order": 4,
+          "speaker": "Atalanta",
+          "direction": "Atalanta points to the rods.",
+          "text": "Zeus's lightning rods stand charged along the terraces. If a hand can turn them, the storm can be turned.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B1_C7_PRE_05",
+          "order": 5,
+          "speaker": "Andromeda",
+          "direction": "Andromeda reads the terraces.",
+          "text": "Titan-Spawn on the steps, and Ash-Harpies on the wind. Keep the rods clear.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B1_C7_PRE_06",
+          "order": 6,
+          "speaker": "Orpheus",
+          "direction": "Orpheus lifts the lyre.",
+          "text": "We came up from the dead, through mazes and stone. We will not stop at the sky.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B1_C7_PRE_07",
+          "order": 7,
+          "speaker": "Typhon",
+          "direction": "Typhon's hundred heads roar as one.",
+          "text": "Children of Olympus! Your fathers fled from me. Will you stand where gods would not?",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B1_C7_PRE_08",
+          "order": 8,
+          "speaker": "Achilles",
+          "direction": "Achilles raises his spear.",
+          "text": "We will stand. Come down and count us.",
+          "word_count": 8
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B1_C7_MID_01",
+          "order": 1,
+          "speaker": "Typhon",
+          "direction": "Turn-one proclamation; thunder shakes the terraces.",
+          "text": "I am the storm Gaia promised. Olympus will kneel, or Olympus will burn.",
+          "word_count": 13,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B1_C7_MID_02",
+          "order": 2,
+          "speaker": "Typhon",
+          "direction": "Phase two: Typhon's storm surge breaks over the summit.",
+          "text": "You have torn my heads, and a hundred more answer. Now I call the storm down!",
+          "word_count": 16,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B1_C7_MID_03",
+          "order": 3,
+          "speaker": "Achilles",
+          "direction": "Achilles vaults toward Typhon.",
+          "text": "Call it down, then. I will meet it with a spear.",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Achilles"
+        },
+        {
+          "cue_id": "AA_B1_C7_MID_04",
+          "order": 4,
+          "speaker": "Perseus",
+          "direction": "Perseus advances behind the mirrored Aegis.",
+          "text": "My father fled. I did not inherit that.",
+          "word_count": 8,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B1_C7_MID_05",
+          "order": 5,
+          "speaker": "Atalanta",
+          "direction": "Atalanta shoots an Ash-Harpy from the air.",
+          "text": "Your harpies fly well. They fall better.",
+          "word_count": 7,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B1_C7_MID_06",
+          "order": 6,
+          "speaker": "Ariadne",
+          "direction": "Ariadne points to a lightning rod.",
+          "text": "The rods are charged! Draw him beneath them, and the sky will strike for us.",
+          "word_count": 15,
+          "trigger": "hero_clash",
+          "hero": "Ariadne"
+        },
+        {
+          "cue_id": "AA_B1_C7_MID_07",
+          "order": 7,
+          "speaker": "Theseus",
+          "direction": "Theseus locks shields with the line.",
+          "text": "Hold the terrace. He is only a storm, and storms break.",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Theseus"
+        },
+        {
+          "cue_id": "AA_B1_C7_MID_08",
+          "order": 8,
+          "speaker": "Typhon",
+          "direction": "Typhon is driven down beneath the mountain.",
+          "text": "Mortals... beneath the mountain... I will wait... as Gaia waits.",
+          "word_count": 10,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B1_C7_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Golden light over the summit.",
+          "text": "The storm breaks over Olympus. Zeus sets his thunderbolt aside, and the demigods stand on the summit as the clouds turn gold.",
+          "word_count": 22
+        },
+        {
+          "cue_id": "AA_B1_C7_POST_02",
+          "order": 2,
+          "speaker": "Zeus",
+          "direction": "Zeus regards the company.",
+          "text": "You held what the gods abandoned. Olympus remembers its debts, though it pays them slowly.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B1_C7_POST_03",
+          "order": 3,
+          "speaker": "Orpheus",
+          "direction": "Orpheus bows.",
+          "text": "Then pay one now, lord. Tell me the road home is still open to those who walked below.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B1_C7_POST_04",
+          "order": 4,
+          "speaker": "Zeus",
+          "direction": "Zeus turns away.",
+          "text": "Every road home is open, singer. Not every traveler arrives.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B1_C7_POST_05",
+          "order": 5,
+          "speaker": "Andromeda",
+          "direction": "Andromeda reads the clearing sky.",
+          "text": "Far to the west a ship wanders, and a one-eyed shepherd waits in a cave.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B1_C7_POST_06",
+          "order": 6,
+          "speaker": "Narrator",
+          "direction": "Fade to a ship on open water.",
+          "text": "Book I of the chronicle is complete. Across the sea, the voyage of Odysseus begins.",
+          "word_count": 15
+        }
+      ]
+    },
+    {
+      "engine_id": 7,
+      "book": 2,
+      "book_label": "Book II: The Odyssey",
+      "label": "O-I",
+      "title": "The Cave of Polyphemus",
+      "subtitle": "Book II · Odysseus and the Cyclops",
+      "location": "The great cave of Polyphemus on the island of the Cyclopes",
+      "objective": "Survive inside the sealed cave, overcome the rams and the Cyclops herdsman, and blind Polyphemus so the crew can escape at dawn.",
+      "boss": {
+        "name": "Polyphemus",
+        "title": "The One-Eyed Cyclops",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Odysseus",
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles",
+        "Andromeda",
+        "Theseus",
+        "Ariadne"
+      ],
+      "default_squad": [
+        "Odysseus",
+        "Perseus",
+        "Atalanta",
+        "Orpheus"
+      ],
+      "joins": [
+        "Odysseus"
+      ],
+      "enemies": [
+        "Cave Ram (Polyphemus's Flock)",
+        "Cyclops Herdsman (Lesser Cyclops)",
+        "Polyphemus (The One-Eyed Cyclops)"
+      ],
+      "chapter_key": "AA_B2_O1",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B2_O1_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Firelight in a vast cave.",
+          "text": "Sailing home from Troy, Odysseus and his crew landed on the island of the Cyclopes and entered a great cave stocked with cheese and flocks.",
+          "word_count": 25
+        },
+        {
+          "cue_id": "AA_B2_O1_PRE_02",
+          "order": 2,
+          "speaker": "Narrator",
+          "direction": "The boulder seals the cave mouth.",
+          "text": "Its master, Polyphemus, son of Poseidon, rolled a boulder across the mouth and devoured two of the crew.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B2_O1_PRE_03",
+          "order": 3,
+          "speaker": "Odysseus",
+          "direction": "Odysseus greets the companions in the shadows.",
+          "text": "Old friends. I called, and you came across the sea. Forgive the welcome; our host has eaten two of mine.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B2_O1_PRE_04",
+          "order": 4,
+          "speaker": "Perseus",
+          "direction": "Perseus eyes the boulder.",
+          "text": "And the door is a boulder no ten men could move. How do you mean to leave?",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B2_O1_PRE_05",
+          "order": 5,
+          "speaker": "Odysseus",
+          "direction": "Odysseus lifts an empty wineskin.",
+          "text": "Not by strength. By wine, and by a name. I gave him the strong wine, and I told him my name is Nobody.",
+          "word_count": 23
+        },
+        {
+          "cue_id": "AA_B2_O1_PRE_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta whispers.",
+          "text": "He sleeps. His rams do not, and a lesser cyclops keeps the pens.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B2_O1_PRE_07",
+          "order": 7,
+          "speaker": "Orpheus",
+          "direction": "Orpheus muffles the lyre strings.",
+          "text": "Then we move quietly, until quiet no longer serves.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B2_O1_PRE_08",
+          "order": 8,
+          "speaker": "Odysseus",
+          "direction": "Odysseus draws his sword.",
+          "text": "When he wakes, strike the eye. One eye, one chance.",
+          "word_count": 10
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B2_O1_MID_01",
+          "order": 1,
+          "speaker": "Polyphemus",
+          "direction": "Polyphemus wakes and gropes through the cave.",
+          "text": "Who disturbs my flock? Come out, little thieves, and I will taste you one by one.",
+          "word_count": 16,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B2_O1_MID_02",
+          "order": 2,
+          "speaker": "Polyphemus",
+          "direction": "The wounded Cyclops roars toward the sealed mouth.",
+          "text": "Nobody! Nobody hurts me! Come, brothers, Nobody is killing me!",
+          "word_count": 10,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B2_O1_MID_03",
+          "order": 3,
+          "speaker": "Odysseus",
+          "direction": "Odysseus slips between the pens.",
+          "text": "Nobody indeed. Drink more wine, host, and dream of guests who stay.",
+          "word_count": 12,
+          "trigger": "hero_clash",
+          "hero": "Odysseus"
+        },
+        {
+          "cue_id": "AA_B2_O1_MID_04",
+          "order": 4,
+          "speaker": "Atalanta",
+          "direction": "Atalanta aims for the eye.",
+          "text": "One eye, and it is already weeping. Hold still, shepherd.",
+          "word_count": 10,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B2_O1_MID_05",
+          "order": 5,
+          "speaker": "Perseus",
+          "direction": "Perseus braces against a thrown boulder.",
+          "text": "Your boulder keeps us in. It will keep you in with us.",
+          "word_count": 12,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B2_O1_MID_06",
+          "order": 6,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays softly.",
+          "text": "Sleep took you once tonight. Let my song take you again.",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B2_O1_MID_07",
+          "order": 7,
+          "speaker": "Polyphemus",
+          "direction": "Polyphemus falls back among his rams, blinded.",
+          "text": "Nobody... has blinded me. Father Poseidon... hear your son.",
+          "word_count": 9,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B2_O1_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Dawn light at the cave mouth.",
+          "text": "Blinded and roaring, Polyphemus gropes for the men clinging beneath his rams. At dawn the flock files out, and the heroes slip past him to the ship.",
+          "word_count": 27
+        },
+        {
+          "cue_id": "AA_B2_O1_POST_02",
+          "order": 2,
+          "speaker": "Polyphemus",
+          "direction": "Polyphemus strokes the ram's back as the men cling beneath it.",
+          "text": "Go, my ram. Last of the flock, as you were never last before. If only you could tell me where Nobody hides.",
+          "word_count": 22
+        },
+        {
+          "cue_id": "AA_B2_O1_POST_03",
+          "order": 3,
+          "speaker": "Perseus",
+          "direction": "Perseus whispers from the deck.",
+          "text": "We are clear. Say nothing, Odysseus, until the shore is gone.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B2_O1_POST_04",
+          "order": 4,
+          "speaker": "Odysseus",
+          "direction": "Odysseus shouts back toward the cave.",
+          "text": "Let him know who blinded him! I am Odysseus, son of Laertes, king of Ithaca!",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B2_O1_POST_05",
+          "order": 5,
+          "speaker": "Polyphemus",
+          "direction": "Polyphemus hurls a boulder after the ship.",
+          "text": "Father Poseidon, grant that Odysseus never reaches home, or reaches it late, in misery, on a stranger's ship, and finds trouble in his house!",
+          "word_count": 24
+        },
+        {
+          "cue_id": "AA_B2_O1_POST_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta watches the splash.",
+          "text": "You gave him your name. Now the sea knows it too.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B2_O1_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "Fade to open sea.",
+          "text": "The ship sails on, under the anger of the sea, toward the isle of Aeaea.",
+          "word_count": 15
+        }
+      ]
+    },
+    {
+      "engine_id": 8,
+      "book": 2,
+      "book_label": "Book II: The Odyssey",
+      "label": "O-II",
+      "title": "Circe's Enchanted Isle",
+      "subtitle": "Book II · The Moly Ward",
+      "location": "The marble courtyard of Circe's halls on the isle of Aeaea",
+      "objective": "Cross the courtyard where enchanted beasts prowl, use the moly shrines to ward off Circe's hex, and defeat the sorceress so the crew is restored.",
+      "boss": {
+        "name": "Circe",
+        "title": "Sorceress of Aeaea",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Odysseus",
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles",
+        "Andromeda",
+        "Theseus",
+        "Ariadne"
+      ],
+      "default_squad": [
+        "Odysseus",
+        "Perseus",
+        "Atalanta",
+        "Orpheus"
+      ],
+      "joins": [],
+      "enemies": [
+        "Enchanted Boar (Crewman Transformed)",
+        "Enchanted Lion (Crewman Transformed)",
+        "Enchanted Wolf (Crewman Transformed)",
+        "Circe (Sorceress of Aeaea)"
+      ],
+      "chapter_key": "AA_B2_O2",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B2_O2_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Beasts pace the marble colonnade.",
+          "text": "On the isle of Aeaea, the sorceress Circe welcomed Odysseus's scouts with honeyed wine, then struck them with her wand and turned them into swine.",
+          "word_count": 25
+        },
+        {
+          "cue_id": "AA_B2_O2_PRE_02",
+          "order": 2,
+          "speaker": "Odysseus",
+          "direction": "Odysseus watches the enchanted lion.",
+          "text": "Those beasts were my men. Do not kill them if you can help it.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B2_O2_PRE_03",
+          "order": 3,
+          "speaker": "Hermes",
+          "direction": "Hermes appears on the road and offers the herb.",
+          "text": "Take this herb, son of Laertes. Moly, black of root and white of flower. Hold it, and her spells will find no purchase.",
+          "word_count": 23
+        },
+        {
+          "cue_id": "AA_B2_O2_PRE_04",
+          "order": 4,
+          "speaker": "Odysseus",
+          "direction": "Odysseus accepts the moly.",
+          "text": "And what does the messenger of the gods ask in return?",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B2_O2_PRE_05",
+          "order": 5,
+          "speaker": "Hermes",
+          "direction": "Hermes vanishes.",
+          "text": "Only that you make her swear. A sorceress keeps an oath sworn on the gods, even when she keeps nothing else.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B2_O2_PRE_06",
+          "order": 6,
+          "speaker": "Atalanta",
+          "direction": "Atalanta points to the shrines.",
+          "text": "Herb-shrines still bloom with moly in the courtyard. If the ward fades, we can renew it there.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B2_O2_PRE_07",
+          "order": 7,
+          "speaker": "Circe",
+          "direction": "Circe smiles from the courtyard steps.",
+          "text": "More guests! Come in, heroes. My wine is sweet, and my house has room for every beast.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B2_O2_PRE_08",
+          "order": 8,
+          "speaker": "Odysseus",
+          "direction": "Odysseus holds up the moly.",
+          "text": "We have brought our own herb, lady. Pour for yourself.",
+          "word_count": 10
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B2_O2_MID_01",
+          "order": 1,
+          "speaker": "Circe",
+          "direction": "Circe raises her wand.",
+          "text": "An herb against a daughter of the sun? Let us see whose garden is stronger.",
+          "word_count": 15,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B2_O2_MID_02",
+          "order": 2,
+          "speaker": "Circe",
+          "direction": "Circe's hex falters; she turns to Greek Fire.",
+          "text": "The wand fails, so the fire will serve. Aeaea burns for no guest.",
+          "word_count": 13,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B2_O2_MID_03",
+          "order": 3,
+          "speaker": "Odysseus",
+          "direction": "Odysseus looses the Bow of Ithaca.",
+          "text": "Your wine was sweet, Circe. Your fire is honest, at least.",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Odysseus"
+        },
+        {
+          "cue_id": "AA_B2_O2_MID_04",
+          "order": 4,
+          "speaker": "Orpheus",
+          "direction": "Orpheus answers with the lyre.",
+          "text": "You sing men into beasts. I sang a hound of the dead to sleep. Let us hear which song holds.",
+          "word_count": 20,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B2_O2_MID_05",
+          "order": 5,
+          "speaker": "Atalanta",
+          "direction": "Atalanta avoids the enchanted wolves.",
+          "text": "Your wolves hunt well. They were men once, and they remember it.",
+          "word_count": 12,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B2_O2_MID_06",
+          "order": 6,
+          "speaker": "Perseus",
+          "direction": "Perseus raises the mirrored Aegis.",
+          "text": "Strike me, lady. The moly holds, and the mirror returns what you send.",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B2_O2_MID_07",
+          "order": 7,
+          "speaker": "Circe",
+          "direction": "Circe lowers her wand.",
+          "text": "Enough. Put down your sword, Odysseus. I will swear the oath.",
+          "word_count": 11,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B2_O2_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The beasts stir and rise as men.",
+          "text": "Circe's wand fails against the moly, and she swears a great oath to harm the heroes no more.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B2_O2_POST_02",
+          "order": 2,
+          "speaker": "Circe",
+          "direction": "Circe swears.",
+          "text": "By the gods above and below, I will harm you no more, nor plot against your house.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B2_O2_POST_03",
+          "order": 3,
+          "speaker": "Odysseus",
+          "direction": "Odysseus sheathes his sword.",
+          "text": "Then give me back my men.",
+          "word_count": 6
+        },
+        {
+          "cue_id": "AA_B2_O2_POST_04",
+          "order": 4,
+          "speaker": "Narrator",
+          "direction": "The hall fills with lamplight.",
+          "text": "She restores the enchanted crew to men, and for a year the halls of Aeaea ring with feasting before the voyage home resumes.",
+          "word_count": 23
+        },
+        {
+          "cue_id": "AA_B2_O2_POST_05",
+          "order": 5,
+          "speaker": "Circe",
+          "direction": "Circe speaks quietly.",
+          "text": "Before you sail, hear me. The strait ahead holds two terrors: Scylla on the cliff, and Charybdis in the whirlpool.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B2_O2_POST_06",
+          "order": 6,
+          "speaker": "Circe",
+          "direction": "Circe looks toward the sea.",
+          "text": "Steer close to Scylla. She will take a few. The whirlpool takes all.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B2_O2_POST_07",
+          "order": 7,
+          "speaker": "Odysseus",
+          "direction": "Odysseus turns away.",
+          "text": "A few. You say it as if a few were nothing.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B2_O2_POST_08",
+          "order": 8,
+          "speaker": "Narrator",
+          "direction": "Sails fill.",
+          "text": "The ship leaves Aeaea for the Strait of Scylla and Charybdis.",
+          "word_count": 11
+        }
+      ]
+    },
+    {
+      "engine_id": 9,
+      "book": 2,
+      "book_label": "Book II: The Odyssey",
+      "label": "O-III",
+      "title": "Strait of Scylla & Charybdis",
+      "subtitle": "Book II · Between Two Terrors",
+      "location": "The narrow strait between Scylla's cliff and the whirlpool of Charybdis",
+      "objective": "Hold the deck as the ship passes the strait, cut down Scylla's heads and the Siren Raiders, and break free before Charybdis swallows the ship.",
+      "boss": {
+        "name": "Scylla's Head — The Eldest Neck",
+        "title": "Horror of the Strait",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Odysseus",
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles",
+        "Andromeda",
+        "Theseus",
+        "Ariadne"
+      ],
+      "default_squad": [
+        "Odysseus",
+        "Perseus",
+        "Atalanta",
+        "Orpheus"
+      ],
+      "joins": [],
+      "enemies": [
+        "Scylla's Head (Cliff Horror)",
+        "Scylla's Head (The Eldest Neck)",
+        "Siren Raider (Mast Singer)"
+      ],
+      "chapter_key": "AA_B2_O3",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B2_O3_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The ship enters the narrow strait.",
+          "text": "On one side Charybdis swallows the sea three times a day and vomits it back in a whirlpool. On the other, Scylla waits in her cave high on the cliff, with six long necks and three rows of teeth.",
+          "word_count": 39
+        },
+        {
+          "cue_id": "AA_B2_O3_PRE_02",
+          "order": 2,
+          "speaker": "Odysseus",
+          "direction": "Odysseus holds the steering oar.",
+          "text": "Circe said to steer close to Scylla. She will take a few. The whirlpool takes all.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B2_O3_PRE_03",
+          "order": 3,
+          "speaker": "Perseus",
+          "direction": "Perseus looks up at the cliff.",
+          "text": "A few. Which few, captain?",
+          "word_count": 5
+        },
+        {
+          "cue_id": "AA_B2_O3_PRE_04",
+          "order": 4,
+          "speaker": "Odysseus",
+          "direction": "Odysseus sets his jaw.",
+          "text": "Whoever stands nearest the rail when she strikes. So we will not stand still.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B2_O3_PRE_05",
+          "order": 5,
+          "speaker": "Atalanta",
+          "direction": "Atalanta points upward.",
+          "text": "Sirens on the mast. Plug your ears, or tie yourselves down.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B2_O3_PRE_06",
+          "order": 6,
+          "speaker": "Orpheus",
+          "direction": "Orpheus lifts the lyre.",
+          "text": "Leave the ears to me. I have sung against worse singers.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B2_O3_PRE_07",
+          "order": 7,
+          "speaker": "Scylla's Head (The Eldest Neck)",
+          "direction": "The eldest neck uncoils from the cave.",
+          "text": "Six mouths, little ship. Row faster. It will not matter.",
+          "word_count": 10
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B2_O3_MID_01",
+          "order": 1,
+          "speaker": "Scylla's Head (The Eldest Neck)",
+          "direction": "The heads strike down at the deck.",
+          "text": "The cliff is mine, and the sea beneath it. Pay the toll.",
+          "word_count": 12,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B2_O3_MID_02",
+          "order": 2,
+          "speaker": "Scylla's Head (The Eldest Neck)",
+          "direction": "The whirlpool roars; the deck tilts.",
+          "text": "You cut one neck, and five scream for it. Charybdis wakes behind you!",
+          "word_count": 13,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B2_O3_MID_03",
+          "order": 3,
+          "speaker": "Odysseus",
+          "direction": "Odysseus shouts over the surf.",
+          "text": "Row, and do not look at the whirlpool! The cliff is the lesser grave.",
+          "word_count": 14,
+          "trigger": "hero_clash",
+          "hero": "Odysseus"
+        },
+        {
+          "cue_id": "AA_B2_O3_MID_04",
+          "order": 4,
+          "speaker": "Perseus",
+          "direction": "Perseus raises the mirrored Aegis.",
+          "text": "Six heads, and every one of them looks down. Let them look at the mirror.",
+          "word_count": 15,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B2_O3_MID_05",
+          "order": 5,
+          "speaker": "Atalanta",
+          "direction": "Atalanta fires upward.",
+          "text": "A long neck is a long target.",
+          "word_count": 7,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B2_O3_MID_06",
+          "order": 6,
+          "speaker": "Orpheus",
+          "direction": "Orpheus plays against the Siren Raiders.",
+          "text": "Sing on, sirens. I will sing louder, and my friends will hear only me.",
+          "word_count": 14,
+          "trigger": "hero_clash",
+          "hero": "Orpheus"
+        },
+        {
+          "cue_id": "AA_B2_O3_MID_07",
+          "order": 7,
+          "speaker": "Scylla's Head (The Eldest Neck)",
+          "direction": "The eldest neck retreats shrieking into the cliff.",
+          "text": "Go, then... The strait... remembers its toll.",
+          "word_count": 7,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B2_O3_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Calm water beyond the strait.",
+          "text": "The ship bursts out of the strait. Scylla's heads retreat shrieking into the cliff, and the whirlpool of Charybdis spins closed behind the stern.",
+          "word_count": 24
+        },
+        {
+          "cue_id": "AA_B2_O3_POST_02",
+          "order": 2,
+          "speaker": "Odysseus",
+          "direction": "Odysseus looks along the deck.",
+          "text": "Count the crew.",
+          "word_count": 3
+        },
+        {
+          "cue_id": "AA_B2_O3_POST_03",
+          "order": 3,
+          "speaker": "Perseus",
+          "direction": "Perseus counts quietly.",
+          "text": "We lost some to the cliff. Fewer than the whirlpool would have taken.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B2_O3_POST_04",
+          "order": 4,
+          "speaker": "Odysseus",
+          "direction": "Odysseus turns to the stern.",
+          "text": "Tell that to the ones we lost.",
+          "word_count": 7
+        },
+        {
+          "cue_id": "AA_B2_O3_POST_05",
+          "order": 5,
+          "speaker": "Atalanta",
+          "direction": "Atalanta looks west.",
+          "text": "Ithaca lies ahead, captain. What waits there?",
+          "word_count": 7
+        },
+        {
+          "cue_id": "AA_B2_O3_POST_06",
+          "order": 6,
+          "speaker": "Odysseus",
+          "direction": "Odysseus grips the Bow of Ithaca.",
+          "text": "My house. And men who have been eating it for years.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B2_O3_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "Fade to a torchlit hall.",
+          "text": "The crew rows on toward home, and at last to the hall of Ithaca.",
+          "word_count": 14
+        }
+      ]
+    },
+    {
+      "engine_id": 10,
+      "book": 2,
+      "book_label": "Book II: The Odyssey",
+      "label": "O-IV",
+      "title": "Reckoning at Ithaca",
+      "subtitle": "Book II · The Great Bow",
+      "location": "The torchlit banquet hall of the palace of Odysseus in Ithaca",
+      "objective": "Clear the suitors from the banquet hall and defeat Antinous, boldest of the suitors, so the king of Ithaca can reclaim his house.",
+      "boss": {
+        "name": "Antinous",
+        "title": "Boldest of the Suitors",
+        "engine_boss_flag": true
+      },
+      "roster_available": [
+        "Odysseus",
+        "Orpheus",
+        "Perseus",
+        "Atalanta",
+        "Achilles",
+        "Andromeda",
+        "Theseus",
+        "Ariadne"
+      ],
+      "default_squad": [
+        "Odysseus",
+        "Perseus",
+        "Atalanta",
+        "Orpheus"
+      ],
+      "joins": [],
+      "enemies": [
+        "Suitor of Ithaca (Feasting Lord)",
+        "Suitor Bowman (Palace Archer)",
+        "Suitor of Ithaca (Eurymachus's Friend)",
+        "Antinous (Boldest of the Suitors)"
+      ],
+      "chapter_key": "AA_B2_O4",
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B2_O4_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Suitors feast; a beggar sits by the door.",
+          "text": "After twenty years away, Odysseus returned to Ithaca disguised as a beggar. In his torchlit banquet hall, the suitors who had devoured his household laughed at the stranger.",
+          "word_count": 28
+        },
+        {
+          "cue_id": "AA_B2_O4_PRE_02",
+          "order": 2,
+          "speaker": "Antinous",
+          "direction": "Antinous tosses a bone toward the beggar.",
+          "text": "Another beggar at the door. Feed him scraps, or throw him out. Either way, keep him from the wine.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B2_O4_PRE_03",
+          "order": 3,
+          "speaker": "Penelope",
+          "direction": "Penelope sets the bow before them.",
+          "text": "My lords, here is my husband's great bow. Whoever strings it and shoots an arrow through twelve axe-heads shall wed me.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B2_O4_PRE_04",
+          "order": 4,
+          "speaker": "Suitor of Ithaca (Feasting Lord)",
+          "direction": "The suitors laugh.",
+          "text": "None of us can bend it. Why should a beggar try?",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B2_O4_PRE_05",
+          "order": 5,
+          "speaker": "Odysseus",
+          "direction": "The beggar rises and takes the bow.",
+          "text": "Let the stranger try. A beggar's arms remember more than you think.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B2_O4_PRE_06",
+          "order": 6,
+          "speaker": "Perseus",
+          "direction": "Perseus murmurs to the companions.",
+          "text": "The doors are barred behind us. When he strings it, we move.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B2_O4_PRE_07",
+          "order": 7,
+          "speaker": "Atalanta",
+          "direction": "Atalanta slips along the wall.",
+          "text": "Their bowmen hold the pillars. I will take the left.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B2_O4_PRE_08",
+          "order": 8,
+          "speaker": "Orpheus",
+          "direction": "Orpheus watches the beggar test the string.",
+          "text": "Twenty years, and the hall still knows his step. Listen.",
+          "word_count": 10
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B2_O4_MID_01",
+          "order": 1,
+          "speaker": "Antinous",
+          "direction": "Odysseus strings the bow; Antinous draws his blade.",
+          "text": "A beggar with a king's bow! Seize him before he learns which end to hold.",
+          "word_count": 15,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B2_O4_MID_02",
+          "order": 2,
+          "speaker": "Antinous",
+          "direction": "Wounded, Antinous rallies the suitors.",
+          "text": "Suitors, to me! He is one man, and we are a hundred!",
+          "word_count": 12,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B2_O4_MID_03",
+          "order": 3,
+          "speaker": "Odysseus",
+          "direction": "Odysseus sends an arrow through the axe-heads.",
+          "text": "One man who strung the bow none of you could bend. Count again, Antinous.",
+          "word_count": 14,
+          "trigger": "hero_clash",
+          "hero": "Odysseus"
+        },
+        {
+          "cue_id": "AA_B2_O4_MID_04",
+          "order": 4,
+          "speaker": "Antinous",
+          "direction": "Antinous backs toward the dais.",
+          "text": "You are a ghost, or a god, or a madman. Which?",
+          "word_count": 11,
+          "trigger": "hero_clash",
+          "hero": "Antinous"
+        },
+        {
+          "cue_id": "AA_B2_O4_MID_05",
+          "order": 5,
+          "speaker": "Odysseus",
+          "direction": "Odysseus throws off the beggar's rags.",
+          "text": "I am the master of this house. You have eaten it long enough.",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Odysseus"
+        },
+        {
+          "cue_id": "AA_B2_O4_MID_06",
+          "order": 6,
+          "speaker": "Perseus",
+          "direction": "Perseus holds the doorway.",
+          "text": "The doors are shut, suitors. There is no tribute to hide behind here.",
+          "word_count": 13,
+          "trigger": "hero_clash",
+          "hero": "Perseus"
+        },
+        {
+          "cue_id": "AA_B2_O4_MID_07",
+          "order": 7,
+          "speaker": "Atalanta",
+          "direction": "Atalanta answers the Suitor Bowmen.",
+          "text": "Your archers shoot from behind pillars. So do I.",
+          "word_count": 9,
+          "trigger": "hero_clash",
+          "hero": "Atalanta"
+        },
+        {
+          "cue_id": "AA_B2_O4_MID_08",
+          "order": 8,
+          "speaker": "Antinous",
+          "direction": "Antinous falls.",
+          "text": "Mercy... we would have... made you a guest...",
+          "word_count": 8,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B2_O4_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Torches burn low over the quiet hall.",
+          "text": "The hall is cleared. Eurycleia knows her master by the old scar.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B2_O4_POST_02",
+          "order": 2,
+          "speaker": "Eurycleia",
+          "direction": "Eurycleia holds his knee.",
+          "text": "This scar, from the boar on Parnassus. My child, it is you.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B2_O4_POST_03",
+          "order": 3,
+          "speaker": "Odysseus",
+          "direction": "Odysseus covers the scar.",
+          "text": "It is I, nurse. Say nothing yet. She must know me in her own way.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B2_O4_POST_04",
+          "order": 4,
+          "speaker": "Penelope",
+          "direction": "Penelope watches him closely.",
+          "text": "If you are my husband, tell me of our bed.",
+          "word_count": 10
+        },
+        {
+          "cue_id": "AA_B2_O4_POST_05",
+          "order": 5,
+          "speaker": "Odysseus",
+          "direction": "Odysseus answers.",
+          "text": "It is built around a living olive tree, and no man could move it unless he cut the trunk.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B2_O4_POST_06",
+          "order": 6,
+          "speaker": "Penelope",
+          "direction": "Penelope crosses the hall to him.",
+          "text": "Then you are he. Twenty years, and the tree still stands.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B2_O4_POST_07",
+          "order": 7,
+          "speaker": "Orpheus",
+          "direction": "Orpheus looks toward the door.",
+          "text": "He came home. Some of us are still waiting to learn whether we will.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B2_O4_POST_08",
+          "order": 8,
+          "speaker": "Narrator",
+          "direction": "Fade on the olive-tree bed.",
+          "text": "At last, the king of Ithaca is home.",
+          "word_count": 8
+        }
+      ]
+    }
+  ],
+  "tavern_rumors": [
+    {
+      "rumor_id": "AA_RUMOR_01",
+      "title": "The Ferryman's Price",
+      "unlock_after_chapter_engine_id": null,
+      "unlock_note": "Available from the start of Book I",
+      "text": "Old sailors on the Peneus swear Charon once refused a king's gold and took a shepherd's song instead. Since then the ferryman has listened longer than he speaks."
+    },
+    {
+      "rumor_id": "AA_RUMOR_02",
+      "title": "Shades on the Bridge",
+      "unlock_after_chapter_engine_id": null,
+      "unlock_note": "Available from the start of Book I",
+      "text": "The Bronze Shades of the Mycenaean bridge were soldiers once, drowned in armor too heavy to swim in. They still hold the span because no one ever relieved their watch."
+    },
+    {
+      "rumor_id": "AA_RUMOR_03",
+      "title": "The Serpent in the Meadow",
+      "unlock_after_chapter_engine_id": 0,
+      "unlock_note": "Unlocked after clearing chapter engine id 0",
+      "text": "Eurydice's wedding meadow is still avoided by shepherds. They say the serpent that bit her was no ordinary snake, but a grief sent up from below."
+    },
+    {
+      "rumor_id": "AA_RUMOR_04",
+      "title": "Honey for the Hound",
+      "unlock_after_chapter_engine_id": 0,
+      "unlock_note": "Unlocked after clearing chapter engine id 0",
+      "text": "A priestess of the gate told me Cerberus can be soothed by honey cakes and music, but never by threats. Threats only wake the third head."
+    },
+    {
+      "rumor_id": "AA_RUMOR_05",
+      "title": "The Forge Below",
+      "unlock_after_chapter_engine_id": 1,
+      "unlock_note": "Unlocked after clearing chapter engine id 1",
+      "text": "The bronze automatons of the Underworld were built by Hephaestus as a gift to Hades. They never tire, never eat, and never ask why they guard the dead."
+    },
+    {
+      "rumor_id": "AA_RUMOR_06",
+      "title": "The Queen's Plea",
+      "unlock_after_chapter_engine_id": 1,
+      "unlock_note": "Unlocked after clearing chapter engine id 1",
+      "text": "They say Persephone spends half the year below and half above, and that she listens kindly to anyone who has lost someone to the earth."
+    },
+    {
+      "rumor_id": "AA_RUMOR_07",
+      "title": "The Law of Return",
+      "unlock_after_chapter_engine_id": 2,
+      "unlock_note": "Unlocked after clearing chapter engine id 2",
+      "text": "No soul leaves the Underworld without a condition. The law is never broken, only bargained with, and the bargain always has a price."
+    },
+    {
+      "rumor_id": "AA_RUMOR_08",
+      "title": "The Queen's Boast",
+      "unlock_after_chapter_engine_id": 2,
+      "unlock_note": "Unlocked after clearing chapter engine id 2",
+      "text": "Cassiopeia of Joppa boasted her beauty surpassed the sea-nymphs. The coast paid for her words, and her daughter paid most of all."
+    },
+    {
+      "rumor_id": "AA_RUMOR_09",
+      "title": "Chains on the Rock",
+      "unlock_after_chapter_engine_id": 3,
+      "unlock_note": "Unlocked after clearing chapter engine id 3",
+      "text": "Fishermen of Joppa say the bronze chains on Andromeda's rock were forged in the deep, and that they rang like bells whenever Cetus rose."
+    },
+    {
+      "rumor_id": "AA_RUMOR_10",
+      "title": "The Yearly Tribute",
+      "unlock_after_chapter_engine_id": 3,
+      "unlock_note": "Unlocked after clearing chapter engine id 3",
+      "text": "Every year Athens sent its youths to Crete, and every year the Labyrinth took them. The Athenians counted the years by the ships that did not return."
+    },
+    {
+      "rumor_id": "AA_RUMOR_11",
+      "title": "Daedalus's Corridors",
+      "unlock_after_chapter_engine_id": 4,
+      "unlock_note": "Unlocked after clearing chapter engine id 4",
+      "text": "Daedalus built the maze so well that he himself was once shut inside it. Some say he left a thread of his own hidden in the walls."
+    },
+    {
+      "rumor_id": "AA_RUMOR_12",
+      "title": "The Stone Colonnade",
+      "unlock_after_chapter_engine_id": 4,
+      "unlock_note": "Unlocked after clearing chapter engine id 4",
+      "text": "Sailors who passed the western isle say the statues in the Gorgons' temple wore real armor, and that some still wept stone tears."
+    },
+    {
+      "rumor_id": "AA_RUMOR_13",
+      "title": "The Mortal Sister",
+      "unlock_after_chapter_engine_id": 5,
+      "unlock_note": "Unlocked after clearing chapter engine id 5",
+      "text": "Of the three Gorgons, only Medusa was mortal. Her sisters could mourn her, but they could not die beside her."
+    },
+    {
+      "rumor_id": "AA_RUMOR_14",
+      "title": "The Gods Scattered",
+      "unlock_after_chapter_engine_id": 5,
+      "unlock_note": "Unlocked after clearing chapter engine id 5",
+      "text": "When Typhon climbed toward Olympus, the gods fled in the shapes of beasts. Only the demigods, the storytellers say, stayed on the steps."
+    },
+    {
+      "rumor_id": "AA_RUMOR_15",
+      "title": "Rods of Zeus",
+      "unlock_after_chapter_engine_id": 6,
+      "unlock_note": "Unlocked after clearing chapter engine id 6",
+      "text": "The lightning rods on the terraces of Olympus were set there after the Titan war. They wait, charged, for a mortal hand to turn them."
+    },
+    {
+      "rumor_id": "AA_RUMOR_16",
+      "title": "The Name Nobody",
+      "unlock_after_chapter_engine_id": 6,
+      "unlock_note": "Unlocked after clearing chapter engine id 6",
+      "text": "A blind shepherd of the Cyclopes tells travelers that Nobody blinded him. When they laugh, he curses the sea."
+    },
+    {
+      "rumor_id": "AA_RUMOR_17",
+      "title": "Poseidon's Anger",
+      "unlock_after_chapter_engine_id": 6,
+      "unlock_note": "Unlocked after clearing chapter engine id 6",
+      "text": "Since a certain ship left the island of the Cyclopes, Poseidon's storms have followed one captain across every sea. The sailors call it the long way home."
+    },
+    {
+      "rumor_id": "AA_RUMOR_18",
+      "title": "The Herb of Hermes",
+      "unlock_after_chapter_engine_id": 7,
+      "unlock_note": "Unlocked after clearing chapter engine id 7",
+      "text": "Moly grows only where Hermes has walked. Its root is black, its flower white, and a sorceress's wand cannot touch the one who holds it."
+    },
+    {
+      "rumor_id": "AA_RUMOR_19",
+      "title": "A Year on Aeaea",
+      "unlock_after_chapter_engine_id": 7,
+      "unlock_note": "Unlocked after clearing chapter engine id 7",
+      "text": "Circe's halls held Odysseus's crew for a year of feasting. Some say the men wept when it was time to leave."
+    },
+    {
+      "rumor_id": "AA_RUMOR_20",
+      "title": "Between Two Terrors",
+      "unlock_after_chapter_engine_id": 8,
+      "unlock_note": "Unlocked after clearing chapter engine id 8",
+      "text": "Sailors say the strait offers a choice with no good side: a few lost to Scylla, or all lost to Charybdis. Wise captains choose the few."
+    },
+    {
+      "rumor_id": "AA_RUMOR_21",
+      "title": "The Suitors' Feast",
+      "unlock_after_chapter_engine_id": 8,
+      "unlock_note": "Unlocked after clearing chapter engine id 8",
+      "text": "In Ithaca, a hundred suitors ate the king's cattle and drank his wine for years, waiting for a queen who kept unweaving her wedding cloth by night."
+    },
+    {
+      "rumor_id": "AA_RUMOR_22",
+      "title": "The Bow Contest",
+      "unlock_after_chapter_engine_id": 9,
+      "unlock_note": "Unlocked after clearing chapter engine id 9",
+      "text": "Penelope promised herself to whoever could string her husband's great bow. Every suitor tried, and every suitor failed, until a beggar asked to try."
+    }
+  ],
+  "chronicle_codex": [
+    {
+      "chronicle_id": "AA_CHRON_01",
+      "title": "The Descent of Orpheus",
+      "category": "Mythic History",
+      "text": "When Eurydice died of a serpent's venom on her wedding meadow, Orpheus, son of the Muse Calliope, resolved to descend to the Underworld. His golden lyre, which charmed beasts and stones, became his only coin among the dead."
+    },
+    {
+      "chronicle_id": "AA_CHRON_02",
+      "title": "The Companions of the Descent",
+      "category": "Heroes",
+      "text": "Perseus, the Aegis Hoplite and son of Zeus; Atalanta, the swift huntress blessed by Artemis; and Achilles, the Storm Spear-Bearer and son of Thetis, joined Orpheus at the River Styx. Each carried a grief or a debt of their own."
+    },
+    {
+      "chronicle_id": "AA_CHRON_03",
+      "title": "The River Styx and Its Ferryman",
+      "category": "Regions",
+      "text": "The Styx is the river that divides the living world from the dead. Charon ferries souls across for a coin, and the misty Mycenaean bridge above it is held by Bronze Shades."
+    },
+    {
+      "chronicle_id": "AA_CHRON_04",
+      "title": "The Gates of Cerberus",
+      "category": "Regions",
+      "text": "The sunken temple below the Styx is guarded by Cerberus, the three-headed hound with iron-crowned heads. Gorgon Acolytes and bronze automatons keep its flooded steps."
+    },
+    {
+      "chronicle_id": "AA_CHRON_05",
+      "title": "The Court of Hades and Persephone",
+      "category": "Factions",
+      "text": "Lord Hades rules the dead by an ancient law, and Queen Persephone tempers it with mercy. Their court tries the living who come below, and Hades' champion Phobos embodies the fear of death."
+    },
+    {
+      "chronicle_id": "AA_CHRON_06",
+      "title": "The Mirrored Aegis",
+      "category": "Relics",
+      "text": "Athena's mirrored shield, carried by Perseus, turns a deadly gaze back upon its owner. It is the only safe way to look upon Medusa, and it serves as a ward against lesser curses."
+    },
+    {
+      "chronicle_id": "AA_CHRON_07",
+      "title": "The House of Joppa",
+      "category": "Factions",
+      "text": "Queen Cassiopeia's boast drew Poseidon's wrath and the sea monster Cetus to the coast of Joppa. Her daughter Andromeda, chained as an offering, reads the stars and later joins the company as the Starlit Oracle."
+    },
+    {
+      "chronicle_id": "AA_CHRON_08",
+      "title": "The Labyrinth of Knossos",
+      "category": "Regions",
+      "text": "Built by Daedalus for King Minos, the Labyrinth held the Minotaur, born of the Cretan bull. Ariadne's golden thread, tied at the door, is the only sure way back out."
+    },
+    {
+      "chronicle_id": "AA_CHRON_09",
+      "title": "The Golden Thread",
+      "category": "Relics",
+      "text": "Ariadne's ball of golden thread guides its bearer through the maze and, in her hands, guides allies in battle, quickening their steps and their courage."
+    },
+    {
+      "chronicle_id": "AA_CHRON_10",
+      "title": "The Temple of the Gorgons",
+      "category": "Regions",
+      "text": "On a far western isle, the ruined temple of the Gorgons holds a colonnade of petrified warriors. Gorgon Sisters and Stone-Vipers guard Medusa, the mortal Gorgon."
+    },
+    {
+      "chronicle_id": "AA_CHRON_11",
+      "title": "Typhon, Scourge of Olympus",
+      "category": "Mythic History",
+      "text": "Born of Gaia after the fall of the Titans, Typhon is a storm of a hundred serpent heads. His climb against Olympus scattered the gods and called the demigods to the summit."
+    },
+    {
+      "chronicle_id": "AA_CHRON_12",
+      "title": "The Voyage of Odysseus",
+      "category": "Mythic History",
+      "text": "Book II follows Odysseus, Master Tactician of Ithaca, on his long voyage home from Troy: the cave of Polyphemus, the isle of Circe, the strait of Scylla and Charybdis, and the reckoning in his own hall."
+    },
+    {
+      "chronicle_id": "AA_CHRON_13",
+      "title": "The Moly Ward",
+      "category": "Relics",
+      "text": "The herb moly, given by Hermes, has a black root and a white flower. Those who carry it are warded against Circe's hex, and the herb-shrines of Aeaea can renew the ward."
+    },
+    {
+      "chronicle_id": "AA_CHRON_14",
+      "title": "The Great Bow of Ithaca",
+      "category": "Relics",
+      "text": "The great bow of Odysseus can be strung by no other hand. Penelope's contest required a suitor to string it and shoot an arrow through twelve axe-heads."
+    }
+  ]
+}

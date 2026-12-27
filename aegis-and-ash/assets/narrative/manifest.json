@@ -1,0 +1,75 @@
+{
+  "project": "AEGIS & ASH: Chronicles of the Demigods",
+  "lane": "narrative",
+  "status": "FINALIZED",
+  "generated_at_utc": "2026-12-25T14:19:05Z",
+  "file_count": 11,
+  "files": [
+    {
+      "file": "aegis_ash_campaign_script.json",
+      "path": "/workspace/tactics-game/narrative/aegis_ash_campaign_script.json",
+      "bytes": 104218,
+      "sha256": "cf82e45f2803c452f5e0f0f1f395ca3e6fc2f86b2586e76cdc038d89ea27a93d"
+    },
+    {
+      "file": "aegis_ash_campaign_script.md",
+      "path": "/workspace/tactics-game/narrative/aegis_ash_campaign_script.md",
+      "bytes": 61081,
+      "sha256": "cfdf0050a00f17ba52f38cd963988cb2c74198dac8aa6afde7969b86d9ce0de9"
+    },
+    {
+      "file": "aegis_ash_job_and_ability_bible.json",
+      "path": "/workspace/tactics-game/narrative/aegis_ash_job_and_ability_bible.json",
+      "bytes": 240388,
+      "sha256": "5aa0edf5882abc91228eb469c392dd7d1b83a681a078821adeb31e75783ea643"
+    },
+    {
+      "file": "aegis_ash_errands_and_relics.json",
+      "path": "/workspace/tactics-game/narrative/aegis_ash_errands_and_relics.json",
+      "bytes": 126159,
+      "sha256": "75d23fe712a1a97eb3db9ffcf13bb3e3b21bdcdde86c197ce828c09f3743ecbe"
+    },
+    {
+      "file": "aegis_ash_errands_and_relics.md",
+      "path": "/workspace/tactics-game/narrative/aegis_ash_errands_and_relics.md",
+      "bytes": 48098,
+      "sha256": "d368eabf9d5d6937a912b96191d27e7209d8d11ae3668ce594a1520dca1e15f4"
+    },
+    {
+      "file": "books_3_4/book3_argonautica.json",
+      "path": "/workspace/tactics-game/narrative/books_3_4/book3_argonautica.json",
+      "bytes": 148395,
+      "sha256": "5a54b0e99dc546cc66ece67f66d057c5a18afb7c36b065065ebf3c125bdd8d09"
+    },
+    {
+      "file": "books_3_4/book3_argonautica.md",
+      "path": "/workspace/tactics-game/narrative/books_3_4/book3_argonautica.md",
+      "bytes": 65233,
+      "sha256": "60a6150d32b5952ccde602f146ee1cdf0c735c53631c0d7a7b0e8809c560cd82"
+    },
+    {
+      "file": "books_3_4/book4_aeneid.json",
+      "path": "/workspace/tactics-game/narrative/books_3_4/book4_aeneid.json",
+      "bytes": 127901,
+      "sha256": "664654af35e85e9362b956723a046691675e3a6748dcf2a65693c917482af472"
+    },
+    {
+      "file": "books_3_4/book4_aeneid.md",
+      "path": "/workspace/tactics-game/narrative/books_3_4/book4_aeneid.md",
+      "bytes": 68327,
+      "sha256": "6ce47c765ce7660cba628c9c342a8e793aa29b0aabb85ddf442d61816d74bd23"
+    },
+    {
+      "file": "book1_2_battle_barks.json",
+      "path": "/workspace/tactics-game/narrative/book1_2_battle_barks.json",
+      "bytes": 110924,
+      "sha256": "d0bc1a9dac19e8bb8511594c5eb1374320de7c95ad28b007bd46ad92fec4ee51"
+    },
+    {
+      "file": "book1_2_battle_barks.md",
+      "path": "/workspace/tactics-game/narrative/book1_2_battle_barks.md",
+      "bytes": 33880,
+      "sha256": "78db47252fe078cfc053a0034c7bcf469c459c1161dfa175ca6b9777ef746010"
+    }
+  ]
+}

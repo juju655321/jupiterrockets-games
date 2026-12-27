@@ -1,0 +1,2335 @@
+{
+  "project": "AEGIS & ASH: Chronicles of the Demigods",
+  "wave": "Blender 3D Wave 2 — All 8 Playable Heroes (Painterly Matte PBR)",
+  "blender_version": "4.3.2",
+  "format": "glTF 2.0 Binary (.glb)",
+  "material_profile": "Warm Painterly Hand-Brushed Matte PBR (bronze/gold rough 0.42-0.54, linen 0.86-0.90, leather 0.72-0.76, skin/hair 0.68-0.76)",
+  "coordinate_system": {
+    "blender_up": "+Z",
+    "blender_forward": "-Y",
+    "gltf_up": "+Y",
+    "gltf_forward": "+Z",
+    "ground_plane": "Z=0.0 (Blender) / Y=0.0 (glTF)"
+  },
+  "hero_count": 8,
+  "characters": [
+    {
+      "id": "achilles",
+      "name": "Achilles",
+      "title": "Storm Spear-Bearer",
+      "model_path": "heroes/achilles.glb",
+      "bytes": 736688,
+      "sha256": "e5bd66d5f41241f26a3e97d7ab9fab2db80229d0b5ce87bb1c07ca9b969b8d86",
+      "triangle_count": 15012,
+      "vertex_count": 7916,
+      "bone_count": 25,
+      "height_m": 2.255,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "grounded_min_y_gltf": 0,
+      "blender_facing_axis": "-Y",
+      "gltf_facing_axis": "+Z",
+      "animations": [
+        {
+          "name": "idle",
+          "duration_s": 2,
+          "frames": 49,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "attack",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "cast",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "duration_s": 0.6667,
+          "frames": 17,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "ko",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "victory",
+          "duration_s": 1.5,
+          "frames": 37,
+          "fps": 24,
+          "loop": true
+        }
+      ],
+      "materials_summary": [
+        "achilles_skin",
+        "achilles_eye_white",
+        "achilles_eye_iris",
+        "achilles_hair",
+        "achilles_lip",
+        "achilles_bronze",
+        "achilles_bronze_dark",
+        "achilles_gold",
+        "achilles_ivory",
+        "achilles_leather_dark",
+        "achilles_scarlet",
+        "achilles_leather_warm",
+        "achilles_plume",
+        "achilles_wood",
+        "achilles_steel",
+        "achilles_shield_brz",
+        "achilles_shield_gld"
+      ]
+    },
+    {
+      "id": "perseus",
+      "name": "Perseus",
+      "title": "Aegis Hoplite",
+      "model_path": "heroes/perseus.glb",
+      "bytes": 861864,
+      "sha256": "0fc2eb573b6b0000cc57eae2badc04c11e14589416ecb8c6771febe69cca5440",
+      "triangle_count": 18588,
+      "vertex_count": 9776,
+      "bone_count": 25,
+      "height_m": 1.841,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "grounded_min_y_gltf": 0,
+      "blender_facing_axis": "-Y",
+      "gltf_facing_axis": "+Z",
+      "animations": [
+        {
+          "name": "idle",
+          "duration_s": 2,
+          "frames": 49,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "attack",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "cast",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "duration_s": 0.6667,
+          "frames": 17,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "ko",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "victory",
+          "duration_s": 1.5,
+          "frames": 37,
+          "fps": 24,
+          "loop": true
+        }
+      ],
+      "materials_summary": [
+        "perseus_skin",
+        "perseus_eye_white",
+        "perseus_eye_iris",
+        "perseus_hair",
+        "perseus_lip",
+        "perseus_bronze",
+        "perseus_bronze_dark",
+        "perseus_gold",
+        "perseus_indigo",
+        "perseus_leather_dark",
+        "perseus_ivory",
+        "perseus_leather_warm",
+        "perseus_silver",
+        "perseus_wing",
+        "perseus_steel",
+        "perseus_aegis_mirror",
+        "perseus_aegis_gold"
+      ]
+    },
+    {
+      "id": "orpheus",
+      "name": "Orpheus",
+      "title": "Apollo Oracle",
+      "model_path": "heroes/orpheus.glb",
+      "bytes": 618980,
+      "sha256": "b66b52470f501cad96e6c2cfbb93eacb6b7414c367912a82ea794dc4cad8aa97",
+      "triangle_count": 11860,
+      "vertex_count": 6358,
+      "bone_count": 25,
+      "height_m": 1.77,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "grounded_min_y_gltf": 0,
+      "blender_facing_axis": "-Y",
+      "gltf_facing_axis": "+Z",
+      "animations": [
+        {
+          "name": "idle",
+          "duration_s": 2,
+          "frames": 49,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "attack",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "cast",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "duration_s": 0.6667,
+          "frames": 17,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "ko",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "victory",
+          "duration_s": 1.5,
+          "frames": 37,
+          "fps": 24,
+          "loop": true
+        }
+      ],
+      "materials_summary": [
+        "orpheus_skin",
+        "orpheus_eye_white",
+        "orpheus_eye_iris",
+        "orpheus_hair",
+        "orpheus_lip",
+        "orpheus_ivory",
+        "orpheus_crimson",
+        "orpheus_gold",
+        "orpheus_leather_dark",
+        "orpheus_leather_warm",
+        "orpheus_lyre_gold",
+        "orpheus_strings"
+      ]
+    },
+    {
+      "id": "atalanta",
+      "name": "Atalanta",
+      "title": "Artemis Huntress",
+      "model_path": "heroes/atalanta.glb",
+      "bytes": 761648,
+      "sha256": "81d17efd78b87c4104b94bb6579c089543c70d330170f457d7902729d4490531",
+      "triangle_count": 15740,
+      "vertex_count": 8360,
+      "bone_count": 25,
+      "height_m": 1.77,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "grounded_min_y_gltf": 0,
+      "blender_facing_axis": "-Y",
+      "gltf_facing_axis": "+Z",
+      "animations": [
+        {
+          "name": "idle",
+          "duration_s": 2,
+          "frames": 49,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "attack",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "cast",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "duration_s": 0.6667,
+          "frames": 17,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "ko",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "victory",
+          "duration_s": 1.5,
+          "frames": 37,
+          "fps": 24,
+          "loop": true
+        }
+      ],
+      "materials_summary": [
+        "atalanta_skin",
+        "atalanta_eye_white",
+        "atalanta_eye_iris",
+        "atalanta_hair",
+        "atalanta_lip",
+        "atalanta_emerald",
+        "atalanta_leather_warm",
+        "atalanta_gold",
+        "atalanta_leather_dark",
+        "atalanta_ivory",
+        "atalanta_bronze",
+        "atalanta_bow",
+        "atalanta_wood",
+        "atalanta_steel",
+        "atalanta_feather"
+      ]
+    },
+    {
+      "id": "theseus",
+      "name": "Theseus",
+      "title": "Aegis Knight of Athens",
+      "model_path": "heroes/theseus.glb",
+      "bytes": 746852,
+      "sha256": "c13ae4994e49612b851db544f0f305c8e9090ca29e35f3533bc852f1d5323cdc",
+      "triangle_count": 15412,
+      "vertex_count": 8088,
+      "bone_count": 25,
+      "height_m": 1.933,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "grounded_min_y_gltf": 0,
+      "blender_facing_axis": "-Y",
+      "gltf_facing_axis": "+Z",
+      "animations": [
+        {
+          "name": "idle",
+          "duration_s": 2,
+          "frames": 49,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "attack",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "cast",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "duration_s": 0.6667,
+          "frames": 17,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "ko",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "victory",
+          "duration_s": 1.5,
+          "frames": 37,
+          "fps": 24,
+          "loop": true
+        }
+      ],
+      "materials_summary": [
+        "theseus_skin",
+        "theseus_eye_white",
+        "theseus_eye_iris",
+        "theseus_hair",
+        "theseus_lip",
+        "theseus_bronze",
+        "theseus_bronze_dark",
+        "theseus_gold",
+        "theseus_aegean",
+        "theseus_leather_dark",
+        "theseus_ivory",
+        "theseus_leather_warm",
+        "theseus_crest",
+        "theseus_steel",
+        "theseus_shield_brz",
+        "theseus_shield_gld"
+      ]
+    },
+    {
+      "id": "ariadne",
+      "name": "Ariadne",
+      "title": "Fate-Weaver of Crete",
+      "model_path": "heroes/ariadne.glb",
+      "bytes": 672128,
+      "sha256": "8eef71e62dec2ca29c64ce44c92cec9f76539f57ce13c0269c6bb63fcca0cca1",
+      "triangle_count": 13240,
+      "vertex_count": 7100,
+      "bone_count": 25,
+      "height_m": 2.067,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "grounded_min_y_gltf": 0,
+      "blender_facing_axis": "-Y",
+      "gltf_facing_axis": "+Z",
+      "animations": [
+        {
+          "name": "idle",
+          "duration_s": 2,
+          "frames": 49,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "attack",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "cast",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "duration_s": 0.6667,
+          "frames": 17,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "ko",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "victory",
+          "duration_s": 1.5,
+          "frames": 37,
+          "fps": 24,
+          "loop": true
+        }
+      ],
+      "materials_summary": [
+        "ariadne_skin",
+        "ariadne_eye_white",
+        "ariadne_eye_iris",
+        "ariadne_hair",
+        "ariadne_lip",
+        "ariadne_ivory",
+        "ariadne_saffron",
+        "ariadne_gold",
+        "ariadne_plum",
+        "ariadne_leather_warm",
+        "ariadne_wood",
+        "ariadne_thread"
+      ]
+    },
+    {
+      "id": "odysseus",
+      "name": "Odysseus",
+      "title": "Master Tactician of Ithaca",
+      "model_path": "heroes/odysseus.glb",
+      "bytes": 757036,
+      "sha256": "e75cf6675530f7de7b729361713081c4e679cab0d3edb4f2f63b4e5bbe9a3e6e",
+      "triangle_count": 15576,
+      "vertex_count": 8334,
+      "bone_count": 25,
+      "height_m": 1.77,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "grounded_min_y_gltf": 0,
+      "blender_facing_axis": "-Y",
+      "gltf_facing_axis": "+Z",
+      "animations": [
+        {
+          "name": "idle",
+          "duration_s": 2,
+          "frames": 49,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "attack",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "cast",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "duration_s": 0.6667,
+          "frames": 17,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "ko",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "victory",
+          "duration_s": 1.5,
+          "frames": 37,
+          "fps": 24,
+          "loop": true
+        }
+      ],
+      "materials_summary": [
+        "odysseus_skin",
+        "odysseus_eye_white",
+        "odysseus_eye_iris",
+        "odysseus_hair",
+        "odysseus_lip",
+        "odysseus_bronze",
+        "odysseus_leather_dark",
+        "odysseus_gold",
+        "odysseus_linen",
+        "odysseus_leather_warm",
+        "odysseus_navy",
+        "odysseus_bow",
+        "odysseus_wood",
+        "odysseus_steel",
+        "odysseus_feather"
+      ]
+    },
+    {
+      "id": "andromeda",
+      "name": "Andromeda",
+      "title": "Starlit Oracle of Joppa",
+      "model_path": "heroes/andromeda.glb",
+      "bytes": 656188,
+      "sha256": "5cc036958715616fe21f052a5ae22ad46bc1cb9dd7908e47d20f27da18fd3b6a",
+      "triangle_count": 12744,
+      "vertex_count": 6844,
+      "bone_count": 25,
+      "height_m": 2.073,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "grounded_min_y_gltf": 0,
+      "blender_facing_axis": "-Y",
+      "gltf_facing_axis": "+Z",
+      "animations": [
+        {
+          "name": "idle",
+          "duration_s": 2,
+          "frames": 49,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": true
+        },
+        {
+          "name": "attack",
+          "duration_s": 1,
+          "frames": 25,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "cast",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "duration_s": 0.6667,
+          "frames": 17,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "ko",
+          "duration_s": 1.25,
+          "frames": 31,
+          "fps": 24,
+          "loop": false
+        },
+        {
+          "name": "victory",
+          "duration_s": 1.5,
+          "frames": 37,
+          "fps": 24,
+          "loop": true
+        }
+      ],
+      "materials_summary": [
+        "andromeda_skin",
+        "andromeda_eye_white",
+        "andromeda_eye_iris",
+        "andromeda_hair",
+        "andromeda_lip",
+        "andromeda_ivory",
+        "andromeda_amethyst",
+        "andromeda_gold",
+        "andromeda_violet",
+        "andromeda_leather_warm",
+        "andromeda_silver",
+        "andromeda_bronze",
+        "andromeda_starlight"
+      ]
+    }
+  ],
+  "qa_contact_sheets": {
+    "wave2_all8_png": "_qa/wave2_all8_heroes_sheet.png",
+    "wave2_all8_jpg": "_qa/wave2_all8_heroes_sheet.jpg",
+    "wave1_poc_png": "_qa/poc_achilles_perseus_sheet.png",
+    "wave1_poc_jpg": "_qa/poc_achilles_perseus_sheet.jpg",
+    "wave2_ultrareal_all8_heroes_png": "_qa/wave2_ultrareal_all8_heroes_sheet.png",
+    "wave2_ultrareal_all8_heroes_jpg": "_qa/wave2_ultrareal_all8_heroes_sheet.jpg"
+  },
+  "heroes_ultrareal": {
+    "pipeline": "Hi3D 3.0 Ultimate Fidelity (A-Pose, Private License) + Blender 4.3.2 Auto-Rigging & Optimization",
+    "rig_script": "rig_3d/hi3d_rig_pipeline.py",
+    "format": "glTF 2.0 binary (.glb)",
+    "coordinate_system": {
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "ground_plane_blender": "Z=0",
+      "ground_plane_gltf": "Y=0",
+      "forward_blender": "-Y",
+      "forward_gltf": "+Z"
+    },
+    "bone_count": 25,
+    "fps": 24,
+    "actions": [
+      "idle",
+      "walk",
+      "attack",
+      "cast",
+      "hit",
+      "ko",
+      "victory"
+    ],
+    "pbr_textures": {
+      "resolution": "2048x2048",
+      "embedded": true,
+      "maps": [
+        "BaseColor (sRGB JPG)",
+        "MetallicRoughness (Non-Color JPG)",
+        "Baked Normal (Non-Color PNG from ~2M-tri sculpt)"
+      ]
+    },
+    "qa_contact_sheet": {
+      "png": "_qa/wave2_ultrareal_all8_heroes_sheet.png",
+      "jpg": "_qa/wave2_ultrareal_all8_heroes_sheet.jpg",
+      "resolution": "2560x1440",
+      "layout": "4x2 grid (all 8 heroes, warm sunlit studio Cycles)"
+    },
+    "count": 8,
+    "heroes": [
+      {
+        "id": "achilles",
+        "name": "Achilles",
+        "title": "Storm Spear-Bearer",
+        "glb_path": "heroes_ultrareal/achilles_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/heroes_ultrareal/achilles_ultrareal.glb",
+        "size_bytes": 8414924,
+        "size_mb": 8.03,
+        "sha256": "ffa87ee4535b92fb",
+        "verts": 32673,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "target_height_m": 1.92,
+        "height_m": 1.9199,
+        "z_min": 0.0002,
+        "nan_verts": 0,
+        "pbr_maps": [
+          {
+            "name": "achilles_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "achilles_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          },
+          {
+            "name": "achilles_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "perseus",
+        "name": "Perseus",
+        "title": "Aegis Hoplite",
+        "glb_path": "heroes_ultrareal/perseus_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/heroes_ultrareal/perseus_ultrareal.glb",
+        "size_bytes": 9322532,
+        "size_mb": 8.89,
+        "sha256": "da4763f48364a4b4",
+        "verts": 38112,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "target_height_m": 1.88,
+        "height_m": 1.8798,
+        "z_min": 0.0003,
+        "nan_verts": 0,
+        "pbr_maps": [
+          {
+            "name": "perseus_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "perseus_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          },
+          {
+            "name": "perseus_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "orpheus",
+        "name": "Orpheus",
+        "title": "Apollo Oracle",
+        "glb_path": "heroes_ultrareal/orpheus_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/heroes_ultrareal/orpheus_ultrareal.glb",
+        "size_bytes": 8618040,
+        "size_mb": 8.22,
+        "sha256": "eb93bbc1bd7883df",
+        "verts": 34437,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "target_height_m": 1.82,
+        "height_m": 1.8218,
+        "z_min": -0.0017,
+        "nan_verts": 0,
+        "pbr_maps": [
+          {
+            "name": "orpheus_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "orpheus_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          },
+          {
+            "name": "orpheus_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "atalanta",
+        "name": "Atalanta",
+        "title": "Artemis Huntress",
+        "glb_path": "heroes_ultrareal/atalanta_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/heroes_ultrareal/atalanta_ultrareal.glb",
+        "size_bytes": 8233416,
+        "size_mb": 7.85,
+        "sha256": "f2d29eb9074574e8",
+        "verts": 28066,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "target_height_m": 1.76,
+        "height_m": 1.7605,
+        "z_min": 0.0001,
+        "nan_verts": 0,
+        "pbr_maps": [
+          {
+            "name": "atalanta_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "atalanta_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          },
+          {
+            "name": "atalanta_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "theseus",
+        "name": "Theseus",
+        "title": "Aegis Knight of Athens",
+        "glb_path": "heroes_ultrareal/theseus_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/heroes_ultrareal/theseus_ultrareal.glb",
+        "size_bytes": 8503016,
+        "size_mb": 8.11,
+        "sha256": "9ff45e44f945a794",
+        "verts": 31519,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "target_height_m": 1.9,
+        "height_m": 1.9,
+        "z_min": 0.0001,
+        "nan_verts": 0,
+        "pbr_maps": [
+          {
+            "name": "theseus_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "theseus_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          },
+          {
+            "name": "theseus_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "ariadne",
+        "name": "Ariadne",
+        "title": "Fate-Weaver of Crete",
+        "glb_path": "heroes_ultrareal/ariadne_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/heroes_ultrareal/ariadne_ultrareal.glb",
+        "size_bytes": 9008024,
+        "size_mb": 8.59,
+        "sha256": "d4e6791a9a9d2cc0",
+        "verts": 33597,
+        "tris": 39999,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "target_height_m": 1.7,
+        "height_m": 1.701,
+        "z_min": -0.0001,
+        "nan_verts": 0,
+        "pbr_maps": [
+          {
+            "name": "ariadne_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "ariadne_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          },
+          {
+            "name": "ariadne_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "odysseus",
+        "name": "Odysseus",
+        "title": "Master Tactician of Ithaca",
+        "glb_path": "heroes_ultrareal/odysseus_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/heroes_ultrareal/odysseus_ultrareal.glb",
+        "size_bytes": 8844084,
+        "size_mb": 8.43,
+        "sha256": "fcb3c32912aadbdd",
+        "verts": 34478,
+        "tris": 39999,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "target_height_m": 1.84,
+        "height_m": 1.8403,
+        "z_min": -0.0001,
+        "nan_verts": 0,
+        "pbr_maps": [
+          {
+            "name": "odysseus_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "odysseus_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          },
+          {
+            "name": "odysseus_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "andromeda",
+        "name": "Andromeda",
+        "title": "Starlit Oracle of Joppa",
+        "glb_path": "heroes_ultrareal/andromeda_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/heroes_ultrareal/andromeda_ultrareal.glb",
+        "size_bytes": 8254328,
+        "size_mb": 7.87,
+        "sha256": "22a05ada5b8c8bea",
+        "verts": 35207,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "target_height_m": 1.73,
+        "height_m": 1.7308,
+        "z_min": 0.0001,
+        "nan_verts": 0,
+        "pbr_maps": [
+          {
+            "name": "andromeda_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "andromeda_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          },
+          {
+            "name": "andromeda_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  },
+  "enemies_ultrareal": {
+    "pipeline": "Hi3D ultra-real sculpt + Blender 4.3.2 auto-rig and optimization",
+    "format": "glTF 2.0 binary (.glb)",
+    "coordinate_system": {
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "ground_plane_blender": "Z=0",
+      "ground_plane_gltf": "Y=0",
+      "forward_blender": "-Y",
+      "forward_gltf": "+Z"
+    },
+    "bone_count": 25,
+    "fps": 24,
+    "actions": [
+      "idle",
+      "walk",
+      "attack",
+      "cast",
+      "hit",
+      "ko",
+      "victory"
+    ],
+    "pbr_textures": {
+      "resolution": "2048x2048",
+      "embedded": true,
+      "maps": [
+        "BaseColor (sRGB JPG)",
+        "MetallicRoughness (Non-Color JPG)",
+        "Baked Normal (Non-Color PNG)"
+      ]
+    },
+    "qa_contact_sheet": {
+      "png": "_qa/wave3_ultrareal_all6_enemies_sheet.png",
+      "jpg": "_qa/wave3_ultrareal_all6_enemies_sheet.jpg",
+      "resolution": "2560x1440",
+      "layout": "3x2 grid (all 6 regular enemies, warm sunlit studio Cycles, travertine pedestals, relaxed idle)"
+    },
+    "count": 6,
+    "enemies": [
+      {
+        "id": "harpy",
+        "name": "Harpy",
+        "title": "Storm-Winged Aello",
+        "glb_path": "enemies_ultrareal/enemy_harpy_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/enemies_ultrareal/enemy_harpy_ultrareal.glb",
+        "size_bytes": 10559800,
+        "size_mb": 10.07,
+        "sha256": "2c351c5847ee01dedc1a183d4fe90d99cec4dcd545089ed74937826af394e106",
+        "verts": 32038,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 1.752,
+        "z_min": -0.0016,
+        "nan_verts": 0,
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "pbr_maps": [
+          {
+            "name": "enemy_harpy_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "enemy_harpy_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "enemy_harpy_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "archer",
+        "name": "Archer",
+        "title": "Shadowed Peltast",
+        "glb_path": "enemies_ultrareal/enemy_archer_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/enemies_ultrareal/enemy_archer_ultrareal.glb",
+        "size_bytes": 8372796,
+        "size_mb": 7.98,
+        "sha256": "09543af3e22030fe2f77d9f6e06affb54dda882f20dc6f487d724045cfd5bb70",
+        "verts": 28617,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 1.7801,
+        "z_min": 0.0,
+        "nan_verts": 0,
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "pbr_maps": [
+          {
+            "name": "enemy_archer_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "enemy_archer_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "enemy_archer_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "shade",
+        "name": "Shade",
+        "title": "Asphodel Hoplite",
+        "glb_path": "enemies_ultrareal/enemy_shade_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/enemies_ultrareal/enemy_shade_ultrareal.glb",
+        "size_bytes": 8666368,
+        "size_mb": 8.26,
+        "sha256": "72d8e39febd7c73ac7b2b8327ac86a46bb9219e85660db33dda8e0b4195f879c",
+        "verts": 29449,
+        "tris": 39999,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 1.8201,
+        "z_min": 0.0001,
+        "nan_verts": 0,
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "pbr_maps": [
+          {
+            "name": "enemy_shade_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "enemy_shade_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "enemy_shade_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "gorgon",
+        "name": "Gorgon",
+        "title": "Serpent-Crowned Acolyte",
+        "glb_path": "enemies_ultrareal/enemy_gorgon_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/enemies_ultrareal/enemy_gorgon_ultrareal.glb",
+        "size_bytes": 10833884,
+        "size_mb": 10.33,
+        "sha256": "50f654f822bbaa7ce5c90571b953650935b032fe72c6bae6844ae6d623749a1a",
+        "verts": 31702,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 1.85,
+        "z_min": -0.0003,
+        "nan_verts": 0,
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "pbr_maps": [
+          {
+            "name": "enemy_gorgon_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "enemy_gorgon_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "enemy_gorgon_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true,
+        "source": "hi3d_raw/boss_medusa_hi3d_raw.glb",
+        "derived_without_extra_generation": true,
+        "palette": "burnished dark bronze armor, deep slate-crimson gown, weathered obsidian-teal serpent crown",
+        "gown_weights": "arm/hand/cape bleed stripped from skirt below waist; pelvis/leg blend smoothed; inner-arm islands restored"
+      },
+      {
+        "id": "automaton",
+        "name": "Automaton",
+        "title": "Bronze Talos-Guard",
+        "glb_path": "enemies_ultrareal/enemy_automaton_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/enemies_ultrareal/enemy_automaton_ultrareal.glb",
+        "size_bytes": 9613420,
+        "size_mb": 9.17,
+        "sha256": "a897c9c3e2644c77d52a8164d7efb7a6b296b98a504ca604f9929582d5678a7c",
+        "verts": 35661,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 2.0512,
+        "z_min": -0.0003,
+        "nan_verts": 0,
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "pbr_maps": [
+          {
+            "name": "enemy_automaton_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "enemy_automaton_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "enemy_automaton_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "cyclops",
+        "name": "Cyclops",
+        "title": "Elder-Forge Brute",
+        "glb_path": "enemies_ultrareal/enemy_cyclops_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/enemies_ultrareal/enemy_cyclops_ultrareal.glb",
+        "size_bytes": 8644588,
+        "size_mb": 8.24,
+        "sha256": "ce973cc37f8f2519979bf3c56447502d139de7f7fbd03eeaf7b812d9a1aee868",
+        "verts": 27091,
+        "tris": 40000,
+        "bones": 25,
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 2.4498,
+        "z_min": 0.0,
+        "nan_verts": 0,
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "pbr_maps": [
+          {
+            "name": "enemy_cyclops_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "enemy_cyclops_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "enemy_cyclops_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  },
+  "bosses_ultrareal": {
+    "pipeline": "Hi3D ultra-real sculpt + Blender 4.3.2 boss rig and optimization",
+    "format": "glTF 2.0 binary (.glb)",
+    "coordinate_system": {
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "ground_plane_blender": "Z=0",
+      "ground_plane_gltf": "Y=0",
+      "forward_blender": "-Y",
+      "forward_gltf": "+Z"
+    },
+    "fps": 24,
+    "actions": [
+      "idle",
+      "walk",
+      "attack",
+      "cast",
+      "hit",
+      "ko",
+      "victory"
+    ],
+    "pbr_textures": {
+      "resolution": "2048x2048",
+      "embedded": true,
+      "maps": [
+        "BaseColor (sRGB)",
+        "MetallicRoughness / ORM (Non-Color)",
+        "Baked Normal (Non-Color)"
+      ]
+    },
+    "qa_contact_sheet": {
+      "png": "_qa/wave4_ultrareal_all10_bosses_sheet.png",
+      "jpg": "_qa/wave4_ultrareal_all10_bosses_sheet.jpg",
+      "resolution": "3200x1440",
+      "layout": "5x2 grid (all 10 towering bosses, warm sunlit Aegean studio Cycles, travertine pedestals, natural idle)"
+    },
+    "count": 10,
+    "bosses": [
+      {
+        "id": "minotaur",
+        "name": "Minotaur",
+        "title": "Labyrinth Bull-Lord",
+        "rig": "25-bone humanoid",
+        "glb_path": "bosses_ultrareal/boss_minotaur_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_minotaur_ultrareal.glb",
+        "size_bytes": 8806884,
+        "size_mb": 8.4,
+        "sha256": "b847dbbe87dd379cd9a43d51b1f4914678e71a7bf761204de9ab6bdf15b0f069",
+        "verts": 33268,
+        "tris": 45000,
+        "bones": 25,
+        "bone_names": [
+          "Cape_01",
+          "Cape_02",
+          "Cape_03",
+          "Chest",
+          "Foot.L",
+          "Foot.R",
+          "Forearm.L",
+          "Forearm.R",
+          "Hand.L",
+          "Hand.R",
+          "Head",
+          "Neck",
+          "Pelvis",
+          "Root",
+          "Shield.L",
+          "Shin.L",
+          "Shin.R",
+          "Shoulder.L",
+          "Shoulder.R",
+          "Spine",
+          "Thigh.L",
+          "Thigh.R",
+          "UpperArm.L",
+          "UpperArm.R",
+          "Weapon.R"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 2.852,
+        "z_min": -0.0013,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_minotaur_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_minotaur_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_minotaur_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "medusa",
+        "name": "Medusa",
+        "title": "Cursed Gorgon Queen",
+        "rig": "25-bone humanoid, gown-protected weights",
+        "glb_path": "bosses_ultrareal/boss_medusa_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_medusa_ultrareal.glb",
+        "size_bytes": 9137972,
+        "size_mb": 8.71,
+        "sha256": "4d4db0e46865d70346a39826bd6b8f8a938a7e04a484ee165f4c6ca0515d2ad4",
+        "verts": 35506,
+        "tris": 44999,
+        "bones": 25,
+        "bone_names": [
+          "Cape_01",
+          "Cape_02",
+          "Cape_03",
+          "Chest",
+          "Foot.L",
+          "Foot.R",
+          "Forearm.L",
+          "Forearm.R",
+          "Hand.L",
+          "Hand.R",
+          "Head",
+          "Neck",
+          "Pelvis",
+          "Root",
+          "Shield.L",
+          "Shin.L",
+          "Shin.R",
+          "Shoulder.L",
+          "Shoulder.R",
+          "Spine",
+          "Thigh.L",
+          "Thigh.R",
+          "UpperArm.L",
+          "UpperArm.R",
+          "Weapon.R"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 2.249,
+        "z_min": 0.0009,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_medusa_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_medusa_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_medusa_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "typhon",
+        "name": "Typhon",
+        "title": "Storm-Titan of Tartarus",
+        "rig": "25-bone humanoid, wing-bound",
+        "glb_path": "bosses_ultrareal/boss_typhon_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_typhon_ultrareal.glb",
+        "size_bytes": 9910724,
+        "size_mb": 9.45,
+        "sha256": "46583b0dbfc99584f302780b68554640f5a9544afb78a1eed726aad1f45800f1",
+        "verts": 29617,
+        "tris": 44999,
+        "bones": 25,
+        "bone_names": [
+          "Cape_01",
+          "Cape_02",
+          "Cape_03",
+          "Chest",
+          "Foot.L",
+          "Foot.R",
+          "Forearm.L",
+          "Forearm.R",
+          "Hand.L",
+          "Hand.R",
+          "Head",
+          "Neck",
+          "Pelvis",
+          "Root",
+          "Shield.L",
+          "Shin.L",
+          "Shin.R",
+          "Shoulder.L",
+          "Shoulder.R",
+          "Spine",
+          "Thigh.L",
+          "Thigh.R",
+          "UpperArm.L",
+          "UpperArm.R",
+          "Weapon.R"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 3.2,
+        "z_min": -0.0006,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_typhon_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_typhon_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_typhon_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "polyphemus",
+        "name": "Polyphemus",
+        "title": "Cyclops King of Aetna",
+        "rig": "25-bone humanoid, cape-protected weights",
+        "glb_path": "bosses_ultrareal/boss_polyphemus_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_polyphemus_ultrareal.glb",
+        "size_bytes": 9223396,
+        "size_mb": 8.8,
+        "sha256": "2121bd006f51451226e0a84b790751c5cc65d29578c4acff906008c60a51e352",
+        "verts": 33975,
+        "tris": 44999,
+        "bones": 25,
+        "bone_names": [
+          "Cape_01",
+          "Cape_02",
+          "Cape_03",
+          "Chest",
+          "Foot.L",
+          "Foot.R",
+          "Forearm.L",
+          "Forearm.R",
+          "Hand.L",
+          "Hand.R",
+          "Head",
+          "Neck",
+          "Pelvis",
+          "Root",
+          "Shield.L",
+          "Shin.L",
+          "Shin.R",
+          "Shoulder.L",
+          "Shoulder.R",
+          "Spine",
+          "Thigh.L",
+          "Thigh.R",
+          "UpperArm.L",
+          "UpperArm.R",
+          "Weapon.R"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 3.101,
+        "z_min": 0.0001,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_polyphemus_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_polyphemus_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_polyphemus_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "circe",
+        "name": "Circe",
+        "title": "Sorceress of Aeaea",
+        "rig": "25-bone humanoid, gown-protected weights",
+        "glb_path": "bosses_ultrareal/boss_circe_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_circe_ultrareal.glb",
+        "size_bytes": 10310640,
+        "size_mb": 9.83,
+        "sha256": "2a8caf6bf738a1fde33af0eb99270bafeabde916db821bf10a42ed26f8bddef5",
+        "verts": 39349,
+        "tris": 45000,
+        "bones": 25,
+        "bone_names": [
+          "Cape_01",
+          "Cape_02",
+          "Cape_03",
+          "Chest",
+          "Foot.L",
+          "Foot.R",
+          "Forearm.L",
+          "Forearm.R",
+          "Hand.L",
+          "Hand.R",
+          "Head",
+          "Neck",
+          "Pelvis",
+          "Root",
+          "Shield.L",
+          "Shin.L",
+          "Shin.R",
+          "Shoulder.L",
+          "Shoulder.R",
+          "Spine",
+          "Thigh.L",
+          "Thigh.R",
+          "UpperArm.L",
+          "UpperArm.R",
+          "Weapon.R"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 2.051,
+        "z_min": -0.0007,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_circe_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_circe_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_circe_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "antinous",
+        "name": "Antinous",
+        "title": "Usurper of Ithaca",
+        "rig": "25-bone humanoid, cloak-protected weights",
+        "glb_path": "bosses_ultrareal/boss_antinous_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_antinous_ultrareal.glb",
+        "size_bytes": 8227120,
+        "size_mb": 7.85,
+        "sha256": "6140710cf2f8b225537a2bac66bef01f6767578d371fa4962724dd2660b5f1a4",
+        "verts": 33996,
+        "tris": 44999,
+        "bones": 25,
+        "bone_names": [
+          "Cape_01",
+          "Cape_02",
+          "Cape_03",
+          "Chest",
+          "Foot.L",
+          "Foot.R",
+          "Forearm.L",
+          "Forearm.R",
+          "Hand.L",
+          "Hand.R",
+          "Head",
+          "Neck",
+          "Pelvis",
+          "Root",
+          "Shield.L",
+          "Shin.L",
+          "Shin.R",
+          "Shoulder.L",
+          "Shoulder.R",
+          "Spine",
+          "Thigh.L",
+          "Thigh.R",
+          "UpperArm.L",
+          "UpperArm.R",
+          "Weapon.R"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 2.149,
+        "z_min": 0.0001,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_antinous_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_antinous_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_antinous_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "phobos",
+        "name": "Phobos",
+        "title": "Dread Herald of Ares",
+        "rig": "25-bone humanoid, cloak-protected weights",
+        "glb_path": "bosses_ultrareal/boss_phobos_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_phobos_ultrareal.glb",
+        "size_bytes": 9660424,
+        "size_mb": 9.21,
+        "sha256": "b68886c995124516f41d5de37f83879c24f8fe807838e86f8fbb59c902606b92",
+        "verts": 38714,
+        "tris": 45000,
+        "bones": 25,
+        "bone_names": [
+          "Cape_01",
+          "Cape_02",
+          "Cape_03",
+          "Chest",
+          "Foot.L",
+          "Foot.R",
+          "Forearm.L",
+          "Forearm.R",
+          "Hand.L",
+          "Hand.R",
+          "Head",
+          "Neck",
+          "Pelvis",
+          "Root",
+          "Shield.L",
+          "Shin.L",
+          "Shin.R",
+          "Shoulder.L",
+          "Shoulder.R",
+          "Spine",
+          "Thigh.L",
+          "Thigh.R",
+          "UpperArm.L",
+          "UpperArm.R",
+          "Weapon.R"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 2.35,
+        "z_min": -0.0001,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_phobos_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_phobos_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_phobos_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "cerberus",
+        "name": "Cerberus",
+        "title": "Three-Headed Hound of Hades",
+        "rig": "quadruped + 3-head rig",
+        "glb_path": "bosses_ultrareal/boss_cerberus_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_cerberus_ultrareal.glb",
+        "size_bytes": 7882976,
+        "size_mb": 7.52,
+        "sha256": "89987bd7ba5b3aa907cfa4345f67a4c2e79278472f6410f037f6888ff6740efc",
+        "verts": 30485,
+        "tris": 45000,
+        "bones": 31,
+        "bone_names": [
+          "Chest",
+          "FrontInnerLowerLeg.L",
+          "FrontInnerLowerLeg.R",
+          "FrontInnerPaw.L",
+          "FrontInnerPaw.R",
+          "FrontInnerUpperLeg.L",
+          "FrontInnerUpperLeg.R",
+          "FrontLowerLeg.L",
+          "FrontLowerLeg.R",
+          "FrontPaw.L",
+          "FrontPaw.R",
+          "FrontUpperLeg.L",
+          "FrontUpperLeg.R",
+          "Head.C",
+          "Head.L",
+          "Head.R",
+          "HindLowerLeg.L",
+          "HindLowerLeg.R",
+          "HindPaw.L",
+          "HindPaw.R",
+          "HindUpperLeg.L",
+          "HindUpperLeg.R",
+          "Neck.C",
+          "Neck.L",
+          "Neck.R",
+          "Pelvis",
+          "Root",
+          "Spine",
+          "Tail_01",
+          "Tail_02",
+          "Tail_03"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 1.952,
+        "z_min": -0.0016,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_cerberus_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_cerberus_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_cerberus_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "scylla",
+        "name": "Scylla",
+        "title": "Terror of the Strait",
+        "rig": "humanoid upper body + 7 tentacle chains",
+        "glb_path": "bosses_ultrareal/boss_scylla_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_scylla_ultrareal.glb",
+        "size_bytes": 9039564,
+        "size_mb": 8.62,
+        "sha256": "5700e7adee7c0761bb60a92e4da1fa5dfa071f667abb65ef9b734a4b7724e355",
+        "verts": 32216,
+        "tris": 45000,
+        "bones": 33,
+        "bone_names": [
+          "Chest",
+          "Forearm.L",
+          "Forearm.R",
+          "Hand.L",
+          "Hand.R",
+          "Head",
+          "Neck",
+          "Pelvis",
+          "Root",
+          "Spine",
+          "TentBL_01",
+          "TentBL_02",
+          "TentBL_03",
+          "TentBR_01",
+          "TentBR_02",
+          "TentBR_03",
+          "TentB_01",
+          "TentB_02",
+          "TentB_03",
+          "TentFL_01",
+          "TentFL_02",
+          "TentFL_03",
+          "TentFR_01",
+          "TentFR_02",
+          "TentFR_03",
+          "TentL_01",
+          "TentL_02",
+          "TentL_03",
+          "TentR_01",
+          "TentR_02",
+          "TentR_03",
+          "UpperArm.L",
+          "UpperArm.R"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 2.602,
+        "z_min": -0.0009,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_scylla_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_scylla_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_scylla_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "id": "cetus",
+        "name": "Cetus",
+        "title": "Abyssal Sea-Serpent",
+        "rig": "serpentine sea-dragon rig",
+        "glb_path": "bosses_ultrareal/boss_cetus_ultrareal.glb",
+        "abs_path": "/workspace/tactics-game/blender-characters/bosses_ultrareal/boss_cetus_ultrareal.glb",
+        "size_bytes": 8927920,
+        "size_mb": 8.51,
+        "sha256": "46171fa9cb787ee9ba12c4a1f002a888f51bc5f078363b4f188cca4b292cb279",
+        "verts": 28907,
+        "tris": 45000,
+        "bones": 12,
+        "bone_names": [
+          "Body_01",
+          "Body_02",
+          "Chest",
+          "Flipper.L",
+          "Flipper.R",
+          "Head",
+          "Neck",
+          "Root",
+          "Tail_01",
+          "Tail_02",
+          "Tail_03",
+          "Tail_04"
+        ],
+        "actions": [
+          "idle",
+          "walk",
+          "attack",
+          "cast",
+          "hit",
+          "ko",
+          "victory"
+        ],
+        "fps": 24,
+        "height_m": 2.802,
+        "z_min": -0.0015,
+        "nan_verts": 0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pbr_maps": [
+          {
+            "name": "boss_cetus_Image_0_2048",
+            "resolution": "2048x2048",
+            "colorspace": "sRGB",
+            "role": "BaseColor"
+          },
+          {
+            "name": "boss_cetus_Image_1_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "MetallicRoughness"
+          },
+          {
+            "name": "boss_cetus_normal_2048",
+            "resolution": "2048x2048",
+            "colorspace": "Non-Color",
+            "role": "Baked Normal"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  }
+}

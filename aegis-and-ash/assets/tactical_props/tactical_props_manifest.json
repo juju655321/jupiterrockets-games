@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "AEGIS & ASH",
+  "style": "Painterly Mediterranean Diorama Cycles PBR",
+  "generatedAt": "2026-12-25T15:28:16.049725+00:00",
+  "contract": {
+    "format": "glTF 2.0 binary (.glb)",
+    "upAxis": "Y-up",
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "tileScaleMeters": 1.0,
+    "heroScaleMeters": 1.92,
+    "maxPropBytes": 307200
+  },
+  "qaContactSheet": "_qa/sheet_tactical_battlefield_props.png",
+  "totalProps": 6,
+  "props": [
+    {
+      "id": "prop_destructible_column",
+      "filename": "prop_destructible_column.glb",
+      "title": "Cracked Marble Doric Column",
+      "interactionType": "destructible_cover",
+      "coverType": "full",
+      "destructible": true,
+      "sha256": "d632862e578a369f03770134a58a6ad427dd73e47467113de2b06ae10fb778fd",
+      "sizeBytes": 105092,
+      "meshes": 2,
+      "materials": 2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.432,
+          0.0,
+          -0.432
+        ],
+        "max": [
+          0.484,
+          2.225,
+          0.369
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {}
+    },
+    {
+      "id": "prop_war_supply_chest",
+      "filename": "prop_war_supply_chest.glb",
+      "title": "Bronze-Banded War Supply Chest",
+      "interactionType": "loot_chest",
+      "coverType": "low",
+      "destructible": false,
+      "sha256": "2836593b7d454e9c9781a5705662e930e19cf945d4bbd9d0ca0749f78125d4b3",
+      "sizeBytes": 90892,
+      "meshes": 3,
+      "materials": 3,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.438,
+          0.0,
+          -0.282
+        ],
+        "max": [
+          0.438,
+          0.765,
+          0.31
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {}
+    },
+    {
+      "id": "prop_healing_amphora_shrine",
+      "filename": "prop_healing_amphora_shrine.glb",
+      "title": "Healing Amphora Altar Shrine",
+      "interactionType": "healing_shrine",
+      "coverType": "low",
+      "destructible": false,
+      "sha256": "da01031e1bcec4fb6fe54341879b35bc3dd80a7935716feaf80323183bb2e9ca",
+      "sizeBytes": 241220,
+      "meshes": 5,
+      "materials": 5,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.442,
+          0.0,
+          -0.442
+        ],
+        "max": [
+          0.442,
+          1.62,
+          0.442
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_Tac_HealAura": 2.58,
+        "Mat_Tac_HealGold": 2.8
+      }
+    },
+    {
+      "id": "prop_stone_barricade",
+      "filename": "prop_stone_barricade.glb",
+      "title": "Cracked Travertine Barricade",
+      "interactionType": "half_cover",
+      "coverType": "half",
+      "destructible": true,
+      "sha256": "8d4ca826bab686c911a493265ff5ec8accdef4ceea1455d6b699dc02495e6de5",
+      "sizeBytes": 90608,
+      "meshes": 3,
+      "materials": 3,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.483,
+          0.0,
+          -0.455
+        ],
+        "max": [
+          0.489,
+          0.959,
+          0.31
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {}
+    },
+    {
+      "id": "prop_oracle_obelisk",
+      "filename": "prop_oracle_obelisk.glb",
+      "title": "Delphic Oracle Obelisk",
+      "interactionType": "oracle_buff",
+      "coverType": "full",
+      "destructible": false,
+      "sha256": "9abaa586851d02794c620e603bee734c4c9bfbdb29679ca4a774ac2d80781fac",
+      "sizeBytes": 63184,
+      "meshes": 3,
+      "materials": 3,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.35,
+          0.0,
+          -0.35
+        ],
+        "max": [
+          0.35,
+          2.42,
+          0.35
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_Tac_OracleGlow": 3.0
+      }
+    },
+    {
+      "id": "prop_siege_ballista",
+      "filename": "prop_siege_ballista.glb",
+      "title": "Greek Torsion Siege Ballista",
+      "interactionType": "siege_weapon",
+      "coverType": "half",
+      "destructible": true,
+      "sha256": "01cdc2ecc255f58d46cbd41a3a0bd58a54c86a9079f2a10dc31cca80be19a04d",
+      "sizeBytes": 98812,
+      "meshes": 4,
+      "materials": 4,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.507,
+          0.0,
+          -0.42
+        ],
+        "max": [
+          0.507,
+          1.262,
+          0.608
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {}
+    }
+  ]
+}

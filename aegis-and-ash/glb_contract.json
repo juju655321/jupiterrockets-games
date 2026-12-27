@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "AEGIS & ASH: Chronicles of the Demigods",
+  "coordinateSystem": {
+    "engineSpace": "Three.js / glTF 2.0 right-handed Y-up (meters)",
+    "blenderExport": "glTF 2.0 (.glb) with +Y Up enabled (Blender default glTF export)",
+    "tileSizeMeters": 1,
+    "elevationStepMeters": 0.5,
+    "axesMapping": {
+      "gridX": "+X (Three.js / glTF) = +X (Blender)",
+      "gridY": "+Z (Three.js / glTF) = -Y (Blender)",
+      "elevationH": "+Y (Three.js / glTF) = +Z (Blender)"
+    },
+    "gridToWorldFormula": {
+      "description": "Tile (x, y) world center for grid (W, H) and integer elevation h",
+      "worldX": "x - W / 2 + 0.5",
+      "worldY": "h * 0.5",
+      "worldZ": "y - H / 2 + 0.5"
+    },
+    "worldToGridFormula": {
+      "gridX": "Math.floor(worldX + W / 2)",
+      "gridY": "Math.floor(worldZ + H / 2)"
+    }
+  },
+  "characterRigContract": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "originNote": "Feet planted at (0, 0, 0) in glTF space; unit stands on tile surface at worldY = h * 0.5",
+    "defaultForwardAxis": "+Z (South, facing=2, yaw=0)",
+    "facingYawRadians": {
+      "S": {
+        "facingIndex": 2,
+        "gridDelta": [
+          0,
+          1
+        ],
+        "worldDir": [
+          0,
+          0,
+          1
+        ],
+        "yaw": 0
+      },
+      "E": {
+        "facingIndex": 1,
+        "gridDelta": [
+          1,
+          0
+        ],
+        "worldDir": [
+          1,
+          0,
+          0
+        ],
+        "yaw": 1.5707963267948966
+      },
+      "N": {
+        "facingIndex": 0,
+        "gridDelta": [
+          0,
+          -1
+        ],
+        "worldDir": [
+          0,
+          0,
+          -1
+        ],
+        "yaw": 3.141592653589793
+      },
+      "W": {
+        "facingIndex": 3,
+        "gridDelta": [
+          -1,
+          0
+        ],
+        "worldDir": [
+          -1,
+          0,
+          0
+        ],
+        "yaw": -1.5707963267948966
+      }
+    },
+    "animationClips": [
+      {
+        "state": "idle",
+        "loop": true,
+        "aliases": [
+          "idle",
+          "Idle",
+          "IDLE",
+          "stand",
+          "breath"
+        ]
+      },
+      {
+        "state": "walk",
+        "loop": true,
+        "aliases": [
+          "walk",
+          "Walk",
+          "WALK",
+          "run",
+          "Run",
+          "move"
+        ]
+      },
+      {
+        "state": "attack",
+        "loop": false,
+        "aliases": [
+          "attack",
+          "Attack",
+          "ATTACK",
+          "strike",
+          "slash"
+        ]
+      },
+      {
+        "state": "cast",
+        "loop": false,
+        "aliases": [
+          "cast",
+          "Cast",
+          "CAST",
+          "spell",
+          "magic",
+          "chant"
+        ]
+      },
+      {
+        "state": "hit",
+        "loop": false,
+        "aliases": [
+          "hit",
+          "Hit",
+          "HIT",
+          "hurt",
+          "damage",
+          "flinch"
+        ]
+      },
+      {
+        "state": "ko",
+        "loop": false,
+        "aliases": [
+          "ko",
+          "KO",
+          "death",
+          "Death",
+          "die",
+          "collapse"
+        ]
+      },
+      {
+        "state": "victory",
+        "loop": true,
+        "aliases": [
+          "victory",
+          "Victory",
+          "VICTORY",
+          "win",
+          "cheer"
+        ]
+      },
+      {
+        "state": "kneel_low_hp",
+        "loop": true,
+        "aliases": [
+          "kneel_low_hp",
+          "kneel",
+          "Kneel",
+          "low_hp",
+          "weak"
+        ]
+      }
+    ],
+    "fallbackClipPolicy": "If no alias matches, fall back to clip index 0 with a console warning; never throw.",
+    "instancingPolicy": "Clone rigged scenes via three/examples/jsm/utils/SkeletonUtils.js SkeletonUtils.clone() so multiple units of the same archetype animate independently."
+  },
+  "dioramaMapContract": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "originNote": "Map root placed at (0, 0, 0); tile (x, y) top walkable surface must sit at (x - W/2 + 0.5, h * 0.5, y - H/2 + 0.5).",
+    "raycastPicking": "Engine generates exact invisible collision planes at gridToWorld(x, y, h, W, H) independent of visual GLB topology so tile picking is always 100% accurate.",
+    "expectedPaths": {
+      "mapsDir": "/workspace/tactics-game/blender-maps/",
+      "charactersDir": "/workspace/tactics-game/blender-characters/",
+      "mapFilenameConvention": "ch_{id}_{slug}.glb (e.g. ch_0_crossing_of_the_styx.glb, ch_7_cave_of_polyphemus.glb)",
+      "characterFilenameConvention": "{archetype}.glb (e.g. orpheus.glb, perseus.glb, minotaur.glb)"
+    }
+  },
+  "cameraContract": {
+    "projection": "OrthographicCamera",
+    "isometricElevationDeg": 35.264389682754654,
+    "snapAzimuthsDeg": [
+      45,
+      135,
+      225,
+      315
+    ],
+    "freeOrbitPitchRangeDeg": [
+      18,
+      72
+    ]
+  }
+}

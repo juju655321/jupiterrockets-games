@@ -1,0 +1,845 @@
+{
+  "game": "AEGIS & ASH",
+  "wave": "Wave 7B \u2014 All 7 Speaking Mythological Bosses Realistic ElevenLabs Voice Pack",
+  "model_id": "eleven_multilingual_v2",
+  "sample_rate_hz": 48000,
+  "target_lufs": -16.0,
+  "true_peak_ceiling_dbtp": -1.0,
+  "total_bosses": 7,
+  "total_cues": 21,
+  "total_files": 63,
+  "denylist_verification": {
+    "checklist": "canonical Greek mythology IP cleanliness checklist",
+    "hard_terms_checked": 72,
+    "hard_hits": 0,
+    "watch_terms_checked": 12,
+    "watch_hits": 0
+  },
+  "generated_at": "2026-12-25T20:28:32.429905+00:00",
+  "elevenlabs_credits": {
+    "account_limit": 171340,
+    "account_used_before": 11686,
+    "account_used_after": 13444,
+    "account_remaining_before": 159654,
+    "account_remaining_after": 157896,
+    "account_delta_during_run": 1758,
+    "wave7b_script_characters": 1426,
+    "note": "Account delta reflects total credits consumed across the shared ElevenLabs Creator account during the Wave 7B run window, which ran in parallel with Waves 7A and 7C. Wave 7B itself generated 21 single-take cues totaling 1,426 script characters."
+  },
+  "casting": [
+    {
+      "boss": "medusa",
+      "voice_id": "Qbw4VpyUrHEG7NigKzty",
+      "voice_name": "Kristen \u2013 Cold Evil Queen Villain",
+      "archetype": "Cold, cursed serpentine queen (icy, aristocratic, bitter female voice)",
+      "voice_settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.8,
+        "style": 0.45
+      }
+    },
+    {
+      "boss": "circe",
+      "voice_id": "sssn4wp3AspuK2kvy3Ym",
+      "voice_name": "Enchantress - mysterious, witchy, villain character",
+      "archetype": "Hypnotic, archaic enchantress (velvet, arcane, commanding female voice)",
+      "voice_settings": {
+        "stability": 0.45,
+        "similarity_boost": 0.8,
+        "style": 0.4
+      }
+    },
+    {
+      "boss": "antinous",
+      "voice_id": "erjfZbWOeOlXoejyglLN",
+      "voice_name": "Lord Alistair \u2013 British Aristocrat",
+      "archetype": "Arrogant, sharp-tongued noble usurper (cultured, sneering, theatrical male voice)",
+      "voice_settings": {
+        "stability": 0.4,
+        "similarity_boost": 0.82,
+        "style": 0.5
+      }
+    },
+    {
+      "boss": "phobos",
+      "voice_id": "d3qrd1ge6zWDvUxIeXiH",
+      "voice_name": "Final Boss - Evil All Powerful Villain",
+      "archetype": "Thunderous, dread war-herald of Ares (fierce, booming martial male voice)",
+      "voice_settings": {
+        "stability": 0.38,
+        "similarity_boost": 0.8,
+        "style": 0.5
+      }
+    },
+    {
+      "boss": "typhon",
+      "voice_id": "KjuWmOt9t4c5YfNrJTvn",
+      "voice_name": "Lord Nyx - Deep, Demonic Villain",
+      "archetype": "Deep, cataclysmic storm-titan (deep bass, resonant, ancient wrathful male voice)",
+      "voice_settings": {
+        "stability": 0.38,
+        "similarity_boost": 0.8,
+        "style": 0.45
+      }
+    },
+    {
+      "boss": "polyphemus",
+      "voice_id": "C6J5avpvCt5D3XfSKeaC",
+      "voice_name": "Ancient Beast - Monster and Villain",
+      "archetype": "Booming, gravelly giant king (gruff, heavy, towering male voice)",
+      "voice_settings": {
+        "stability": 0.36,
+        "similarity_boost": 0.8,
+        "style": 0.45
+      }
+    },
+    {
+      "boss": "scylla",
+      "voice_id": "fhNley3gMN1oXT2fQZjN",
+      "voice_name": "Grizzy - Expressive Dark Fantasy",
+      "archetype": "Haunting, echoing strait-terror (chilling, ominous, predatory female voice)",
+      "voice_settings": {
+        "stability": 0.38,
+        "similarity_boost": 0.78,
+        "style": 0.45
+      }
+    }
+  ],
+  "cues": [
+    {
+      "cue_id": "medusa_entrance_taunt",
+      "boss": "medusa",
+      "cue_type": "entrance_taunt",
+      "script": "Raise your eyes, mortal. Let my gaze carve your pride into silent marble.",
+      "char_count": 73,
+      "voice_id": "Qbw4VpyUrHEG7NigKzty",
+      "voice_name": "Kristen \u2013 Cold Evil Queen Villain",
+      "duration_sec": 6.595,
+      "measured_lufs": -16.2,
+      "true_peak_dbtp": -2.97,
+      "formats": {
+        "wav": {
+          "path": "wav/medusa_entrance_taunt.wav",
+          "bytes": 633152,
+          "sha256": "b5a59045a4fdd5f7df8a4f230634ba3bbfb711712f2d61bf3c4935d80ca748f1",
+          "sample_rate_hz": 48000,
+          "duration_sec": 6.595
+        },
+        "ogg": {
+          "path": "ogg/medusa_entrance_taunt.ogg",
+          "bytes": 72716,
+          "sha256": "603eab453856328bd4b3f2f2a212750087f0570439676d908f3b8c9e9c6bf07e",
+          "sample_rate_hz": 48000,
+          "duration_sec": 6.595
+        },
+        "mp3": {
+          "path": "mp3/medusa_entrance_taunt.mp3",
+          "bytes": 159596,
+          "sha256": "07d3fc05c33e752c96a16636c650df1a1b72b08bd616c13a62ec6c6185fe70e3",
+          "sample_rate_hz": 48000,
+          "duration_sec": 6.624
+        }
+      }
+    },
+    {
+      "cue_id": "medusa_special_cast",
+      "boss": "medusa",
+      "cue_type": "special_cast",
+      "script": "Look upon the Gorgon's crown, and turn to cold stone!",
+      "char_count": 53,
+      "voice_id": "Qbw4VpyUrHEG7NigKzty",
+      "voice_name": "Kristen \u2013 Cold Evil Queen Villain",
+      "duration_sec": 3.483,
+      "measured_lufs": -16.3,
+      "true_peak_dbtp": -2.83,
+      "formats": {
+        "wav": {
+          "path": "wav/medusa_special_cast.wav",
+          "bytes": 334450,
+          "sha256": "6f378c755c7f72a9b7778ef8ed84da9a7c598dc617fd3d33f8dda7a08b5b76de",
+          "sample_rate_hz": 48000,
+          "duration_sec": 3.483
+        },
+        "ogg": {
+          "path": "ogg/medusa_special_cast.ogg",
+          "bytes": 40785,
+          "sha256": "916be115c0e6c9870a18388b40ba43f6a290740469626c4ae5962bb92150fece",
+          "sample_rate_hz": 48000,
+          "duration_sec": 3.483
+        },
+        "mp3": {
+          "path": "mp3/medusa_special_cast.mp3",
+          "bytes": 85292,
+          "sha256": "5b649885c2aff4e6cfc025e330e04b325d19ca0a14ed69b83bc6876cfad46227",
+          "sample_rate_hz": 48000,
+          "duration_sec": 3.528
+        }
+      }
+    },
+    {
+      "cue_id": "medusa_defeat",
+      "boss": "medusa",
+      "cue_type": "defeat",
+      "script": "Athena's curse breaks at last... even my serpents grow still.",
+      "char_count": 61,
+      "voice_id": "Qbw4VpyUrHEG7NigKzty",
+      "voice_name": "Kristen \u2013 Cold Evil Queen Villain",
+      "duration_sec": 4.83,
+      "measured_lufs": -16.1,
+      "true_peak_dbtp": -2.85,
+      "formats": {
+        "wav": {
+          "path": "wav/medusa_defeat.wav",
+          "bytes": 463740,
+          "sha256": "3a04171167031176a83eb7fbb6043b56d5ac440ee974245e3ad4ee333971ac1f",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.83
+        },
+        "ogg": {
+          "path": "ogg/medusa_defeat.ogg",
+          "bytes": 55370,
+          "sha256": "bb792fdab23d6f2584478df60475dbaff8da3c69cccac47079e324ef72978800",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.83
+        },
+        "mp3": {
+          "path": "mp3/medusa_defeat.mp3",
+          "bytes": 117548,
+          "sha256": "5714e05277fc2772c19704a4ec211a9725596fb4b1f1307a1f8a0da2dfe72a6d",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.872
+        }
+      }
+    },
+    {
+      "cue_id": "circe_entrance_taunt",
+      "boss": "circe",
+      "cue_type": "entrance_taunt",
+      "script": "Step into Aeaea's halls, wanderer. Drink deep, and forget the name of home.",
+      "char_count": 75,
+      "voice_id": "sssn4wp3AspuK2kvy3Ym",
+      "voice_name": "Enchantress - mysterious, witchy, villain character",
+      "duration_sec": 7.105,
+      "measured_lufs": -16.01,
+      "true_peak_dbtp": -2.23,
+      "formats": {
+        "wav": {
+          "path": "wav/circe_entrance_taunt.wav",
+          "bytes": 682192,
+          "sha256": "836885b51d35b3ff0ca6dd0e45c467453d286b5d373bbe6a28c8f9413a5a5102",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.105
+        },
+        "ogg": {
+          "path": "ogg/circe_entrance_taunt.ogg",
+          "bytes": 74228,
+          "sha256": "0ab0b020a7812a3c76db1f02e6ce1f09ce936fba6caf510f54a75f663d75092d",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.105
+        },
+        "mp3": {
+          "path": "mp3/circe_entrance_taunt.mp3",
+          "bytes": 172268,
+          "sha256": "ffc8e9908bc59b619586304801fe281d92a477eeed8ecb7da4efc4c686ee5a8a",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.152
+        }
+      }
+    },
+    {
+      "cue_id": "circe_special_cast",
+      "boss": "circe",
+      "cue_type": "special_cast",
+      "script": "By golden wand and bitter herb, shed your mortal shape!",
+      "char_count": 55,
+      "voice_id": "sssn4wp3AspuK2kvy3Ym",
+      "voice_name": "Enchantress - mysterious, witchy, villain character",
+      "duration_sec": 4.941,
+      "measured_lufs": -16.02,
+      "true_peak_dbtp": -3.03,
+      "formats": {
+        "wav": {
+          "path": "wav/circe_special_cast.wav",
+          "bytes": 474390,
+          "sha256": "1452f34d2250605d055f221d3ba591aba43f9c8c1818dec6597615ca0adb3c53",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.941
+        },
+        "ogg": {
+          "path": "ogg/circe_special_cast.ogg",
+          "bytes": 52614,
+          "sha256": "4d8be03e01330e98ad0b2a2fd39ff926d5bbea6254c8226b3494f1b40272e522",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.941
+        },
+        "mp3": {
+          "path": "mp3/circe_special_cast.mp3",
+          "bytes": 119852,
+          "sha256": "9713ee279f2baae9c5140f9ea5332ec52e44b6fa55f7030c9e684f6ff4aafbfa",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.968
+        }
+      }
+    },
+    {
+      "cue_id": "circe_defeat",
+      "boss": "circe",
+      "cue_type": "defeat",
+      "script": "Your will resists my brew... a rare and troublesome guest.",
+      "char_count": 58,
+      "voice_id": "sssn4wp3AspuK2kvy3Ym",
+      "voice_name": "Enchantress - mysterious, witchy, villain character",
+      "duration_sec": 6.128,
+      "measured_lufs": -16.25,
+      "true_peak_dbtp": -2.27,
+      "formats": {
+        "wav": {
+          "path": "wav/circe_defeat.wav",
+          "bytes": 588370,
+          "sha256": "f22f6c35ba81daed566f1e5bd4430b52305155e404fad9db1f7831ff592abe8a",
+          "sample_rate_hz": 48000,
+          "duration_sec": 6.128
+        },
+        "ogg": {
+          "path": "ogg/circe_defeat.ogg",
+          "bytes": 64885,
+          "sha256": "86df41138807fdf56ce1b47c6c1b98d0ba92b1225a45d1a0f7dd720280ab5f1c",
+          "sample_rate_hz": 48000,
+          "duration_sec": 6.128
+        },
+        "mp3": {
+          "path": "mp3/circe_defeat.mp3",
+          "bytes": 148652,
+          "sha256": "ac37c57cd6bebd95ea4e9eb6a590c2e06bd5ef033ba998e73fcc931df055f160",
+          "sample_rate_hz": 48000,
+          "duration_sec": 6.168
+        }
+      }
+    },
+    {
+      "cue_id": "antinous_entrance_taunt",
+      "boss": "antinous",
+      "cue_type": "entrance_taunt",
+      "script": "A beggar dares interrupt Ithaca's feast? Kneel before your betters, or bleed on the flagstones.",
+      "char_count": 95,
+      "voice_id": "erjfZbWOeOlXoejyglLN",
+      "voice_name": "Lord Alistair \u2013 British Aristocrat",
+      "duration_sec": 7.105,
+      "measured_lufs": -16.24,
+      "true_peak_dbtp": -2.96,
+      "formats": {
+        "wav": {
+          "path": "wav/antinous_entrance_taunt.wav",
+          "bytes": 682192,
+          "sha256": "1af8ee819ddf488df39473985f22643beeb20a1eb121478281985ff779c6225d",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.105
+        },
+        "ogg": {
+          "path": "ogg/antinous_entrance_taunt.ogg",
+          "bytes": 82899,
+          "sha256": "1b5b46e52ba975e0866adeabf8034fb1db8f8ac5995d3eda3fdb041893cc431c",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.105
+        },
+        "mp3": {
+          "path": "mp3/antinous_entrance_taunt.mp3",
+          "bytes": 172268,
+          "sha256": "08aea76fe3e0e39ceff488ab592d754231ca022a66582b6e2d27a01276863ae2",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.152
+        }
+      }
+    },
+    {
+      "cue_id": "antinous_special_cast",
+      "boss": "antinous",
+      "cue_type": "special_cast",
+      "script": "Guards, strike this insolent cur down! The hall belongs to me!",
+      "char_count": 62,
+      "voice_id": "erjfZbWOeOlXoejyglLN",
+      "voice_name": "Lord Alistair \u2013 British Aristocrat",
+      "duration_sec": 5.569,
+      "measured_lufs": -16.19,
+      "true_peak_dbtp": -2.08,
+      "formats": {
+        "wav": {
+          "path": "wav/antinous_special_cast.wav",
+          "bytes": 534678,
+          "sha256": "4c8cb39281b12f158b9044e74f8bccb4bde2894cc5d6832d751a57d169b5c1bf",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.569
+        },
+        "ogg": {
+          "path": "ogg/antinous_special_cast.ogg",
+          "bytes": 65653,
+          "sha256": "5fb76bf2a086e310929c6ec7cdc04fa95d0866e62ace1ca4937c0be4aaa230ae",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.569
+        },
+        "mp3": {
+          "path": "mp3/antinous_special_cast.mp3",
+          "bytes": 135404,
+          "sha256": "a7434a368566a3c8ebf49d1872db67ac8992c04676dc954dbe45c4ca9bf28d9a",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.616
+        }
+      }
+    },
+    {
+      "cue_id": "antinous_defeat",
+      "boss": "antinous",
+      "cue_type": "defeat",
+      "script": "Impossible... how could a vagrant best the finest blood of Ithaca?",
+      "char_count": 66,
+      "voice_id": "erjfZbWOeOlXoejyglLN",
+      "voice_name": "Lord Alistair \u2013 British Aristocrat",
+      "duration_sec": 5.062,
+      "measured_lufs": -16.17,
+      "true_peak_dbtp": -2.97,
+      "formats": {
+        "wav": {
+          "path": "wav/antinous_defeat.wav",
+          "bytes": 486030,
+          "sha256": "9682e58d812d0956af81aab4431139db1ac2fc9599c90f2df18f0bc1a1c1e057",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.062
+        },
+        "ogg": {
+          "path": "ogg/antinous_defeat.ogg",
+          "bytes": 56553,
+          "sha256": "6e200aa6cee9eb247baeb817b11ae3a950fbca6634a1fd4754bb8daf26b11f37",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.062
+        },
+        "mp3": {
+          "path": "mp3/antinous_defeat.mp3",
+          "bytes": 122732,
+          "sha256": "9622e2369680920e45df8ba9f437037b65c2849fb39e361bec40cce1f09d291b",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.088
+        }
+      }
+    },
+    {
+      "cue_id": "phobos_entrance_taunt",
+      "boss": "phobos",
+      "cue_type": "entrance_taunt",
+      "script": "I am the terror that breaks the phalanx! Drop your shields and flee before Ares!",
+      "char_count": 80,
+      "voice_id": "d3qrd1ge6zWDvUxIeXiH",
+      "voice_name": "Final Boss - Evil All Powerful Villain",
+      "duration_sec": 9.185,
+      "measured_lufs": -16.16,
+      "true_peak_dbtp": -1.49,
+      "formats": {
+        "wav": {
+          "path": "wav/phobos_entrance_taunt.wav",
+          "bytes": 881868,
+          "sha256": "13bb7c75d0f6ce507bfd6d79a74a893a04da06c4660639a479a705df9915fcfc",
+          "sample_rate_hz": 48000,
+          "duration_sec": 9.185
+        },
+        "ogg": {
+          "path": "ogg/phobos_entrance_taunt.ogg",
+          "bytes": 95495,
+          "sha256": "d37db781454d0bfea989814bdb6fd943fcb763f28010dae6e2b626f0d4c079fb",
+          "sample_rate_hz": 48000,
+          "duration_sec": 9.185
+        },
+        "mp3": {
+          "path": "mp3/phobos_entrance_taunt.mp3",
+          "bytes": 221804,
+          "sha256": "d2b1cd566b5c82b5b307c6ec5395deaae55c774952b53ef74fb7550f887c1984",
+          "sample_rate_hz": 48000,
+          "duration_sec": 9.216
+        }
+      }
+    },
+    {
+      "cue_id": "phobos_special_cast",
+      "boss": "phobos",
+      "cue_type": "special_cast",
+      "script": "Tremble, mortals! Let the dread of war shatter your ranks!",
+      "char_count": 58,
+      "voice_id": "d3qrd1ge6zWDvUxIeXiH",
+      "voice_name": "Final Boss - Evil All Powerful Villain",
+      "duration_sec": 5.339,
+      "measured_lufs": -16.21,
+      "true_peak_dbtp": -2.77,
+      "formats": {
+        "wav": {
+          "path": "wav/phobos_special_cast.wav",
+          "bytes": 512604,
+          "sha256": "95556351c0fd7c6d67646b759f8b21930bbc4a33443662ede39569b67977bb6b",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.339
+        },
+        "ogg": {
+          "path": "ogg/phobos_special_cast.ogg",
+          "bytes": 56973,
+          "sha256": "246d27f56e5d7ee39207047dbcdd164bff29ee243576f1fe8b36b9668850615c",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.339
+        },
+        "mp3": {
+          "path": "mp3/phobos_special_cast.mp3",
+          "bytes": 129644,
+          "sha256": "74cdd32f0d54715a54be5ab98ccacee46bb51508d6331d91fb329f3db9fced30",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.376
+        }
+      }
+    },
+    {
+      "cue_id": "phobos_defeat",
+      "boss": "phobos",
+      "cue_type": "defeat",
+      "script": "You stood firm against panic... Ares himself shall hear of your defiance.",
+      "char_count": 73,
+      "voice_id": "d3qrd1ge6zWDvUxIeXiH",
+      "voice_name": "Final Boss - Evil All Powerful Villain",
+      "duration_sec": 7.739,
+      "measured_lufs": -16.33,
+      "true_peak_dbtp": -1.5,
+      "formats": {
+        "wav": {
+          "path": "wav/phobos_defeat.wav",
+          "bytes": 743062,
+          "sha256": "cfc10d3e34458dee78211d29177eba5570d6c75ddc1820f9bcfa238fed759962",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.739
+        },
+        "ogg": {
+          "path": "ogg/phobos_defeat.ogg",
+          "bytes": 84047,
+          "sha256": "e27af9ce7c34caf032690577b08cad1b69468f9737933186d1660278f94d6df0",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.739
+        },
+        "mp3": {
+          "path": "mp3/phobos_defeat.mp3",
+          "bytes": 187244,
+          "sha256": "f63ce75fbdabbc2c50bc3a67f431c8fe0029297a17b9acc2020f6c4560be48c3",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.776
+        }
+      }
+    },
+    {
+      "cue_id": "typhon_entrance_taunt",
+      "boss": "typhon",
+      "cue_type": "entrance_taunt",
+      "script": "Even Olympus trembled beneath my shadow. What hope have insects of clay against the storm?",
+      "char_count": 90,
+      "voice_id": "KjuWmOt9t4c5YfNrJTvn",
+      "voice_name": "Lord Nyx - Deep, Demonic Villain",
+      "duration_sec": 6.331,
+      "measured_lufs": -16.28,
+      "true_peak_dbtp": -1.08,
+      "formats": {
+        "wav": {
+          "path": "wav/typhon_entrance_taunt.wav",
+          "bytes": 607900,
+          "sha256": "b619784962e03b310554e2d73011b4fb9efb552fb57f80ababb859f36530ad5b",
+          "sample_rate_hz": 48000,
+          "duration_sec": 6.331
+        },
+        "ogg": {
+          "path": "ogg/typhon_entrance_taunt.ogg",
+          "bytes": 76605,
+          "sha256": "b10e9c714a506727b257ac028029994059d7fccf14ef08270b66b22bc2f24e6a",
+          "sample_rate_hz": 48000,
+          "duration_sec": 6.331
+        },
+        "mp3": {
+          "path": "mp3/typhon_entrance_taunt.mp3",
+          "bytes": 153260,
+          "sha256": "a30b77903648f5d443d34ee7671ff1f2d680c2f59ee0e1151dcd28b82fd573fa",
+          "sample_rate_hz": 48000,
+          "duration_sec": 6.36
+        }
+      }
+    },
+    {
+      "cue_id": "typhon_special_cast",
+      "boss": "typhon",
+      "cue_type": "special_cast",
+      "script": "Skies split and mountains burn! Feel the wrath of the hundred-headed tempest!",
+      "char_count": 77,
+      "voice_id": "KjuWmOt9t4c5YfNrJTvn",
+      "voice_name": "Lord Nyx - Deep, Demonic Villain",
+      "duration_sec": 5.58,
+      "measured_lufs": -16.24,
+      "true_peak_dbtp": -1.77,
+      "formats": {
+        "wav": {
+          "path": "wav/typhon_special_cast.wav",
+          "bytes": 535796,
+          "sha256": "a57470b871d564ec3430feeeb8d5bb3e313937898eb452381f74befd465ba25f",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.58
+        },
+        "ogg": {
+          "path": "ogg/typhon_special_cast.ogg",
+          "bytes": 64068,
+          "sha256": "09e935e94699927a6bd7a629fe8dd55d6fef7a9f0589ba022ad3da7be0941346",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.58
+        },
+        "mp3": {
+          "path": "mp3/typhon_special_cast.mp3",
+          "bytes": 135404,
+          "sha256": "e8179a03a909c8e99fcb8ce226121da64c921b847c36df2579186e8a76c3cfec",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.616
+        }
+      }
+    },
+    {
+      "cue_id": "typhon_defeat",
+      "boss": "typhon",
+      "cue_type": "defeat",
+      "script": "Cast down beneath Aetna once more... yet my fires shall never die!",
+      "char_count": 66,
+      "voice_id": "KjuWmOt9t4c5YfNrJTvn",
+      "voice_name": "Lord Nyx - Deep, Demonic Villain",
+      "duration_sec": 5.095,
+      "measured_lufs": -16.1,
+      "true_peak_dbtp": -2.01,
+      "formats": {
+        "wav": {
+          "path": "wav/typhon_defeat.wav",
+          "bytes": 489158,
+          "sha256": "5961c1dff4209b4d464630728863c4453658257142f2ad20263640ba11cc8aa4",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.095
+        },
+        "ogg": {
+          "path": "ogg/typhon_defeat.ogg",
+          "bytes": 57466,
+          "sha256": "8ce89c28a3300da4cb1548c272340e75b20b2a627a4c03c72d81bf1261bc8d73",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.095
+        },
+        "mp3": {
+          "path": "mp3/typhon_defeat.mp3",
+          "bytes": 123884,
+          "sha256": "ebc0163450250142d847138151aaf10ff08f790434ec7eac0bfcf6ffbb9d1e0b",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.136
+        }
+      }
+    },
+    {
+      "cue_id": "polyphemus_entrance_taunt",
+      "boss": "polyphemus",
+      "cue_type": "entrance_taunt",
+      "script": "Little men wander into my cavern? Poseidon's son feasts well tonight!",
+      "char_count": 69,
+      "voice_id": "C6J5avpvCt5D3XfSKeaC",
+      "voice_name": "Ancient Beast - Monster and Villain",
+      "duration_sec": 4.981,
+      "measured_lufs": -15.72,
+      "true_peak_dbtp": -1.5,
+      "formats": {
+        "wav": {
+          "path": "wav/polyphemus_entrance_taunt.wav",
+          "bytes": 478224,
+          "sha256": "9e44adb21c93b7813ab9193c0e4721f9c5d78800913e7481ee0fb92e862f167e",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.981
+        },
+        "ogg": {
+          "path": "ogg/polyphemus_entrance_taunt.ogg",
+          "bytes": 57561,
+          "sha256": "fdd61e71675b00abfe1d4bb090a93edded1d36835e6ed86bf4cdfaaa7f4eda71",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.981
+        },
+        "mp3": {
+          "path": "mp3/polyphemus_entrance_taunt.mp3",
+          "bytes": 121004,
+          "sha256": "970133c686342f2a02fa68931cecb4ade17feb7aa97770c24eb51cf20cbd1cd7",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.016
+        }
+      }
+    },
+    {
+      "cue_id": "polyphemus_special_cast",
+      "boss": "polyphemus",
+      "cue_type": "special_cast",
+      "script": "I will crush your bones beneath the mountain stone!",
+      "char_count": 51,
+      "voice_id": "C6J5avpvCt5D3XfSKeaC",
+      "voice_name": "Ancient Beast - Monster and Villain",
+      "duration_sec": 2.848,
+      "measured_lufs": -16.08,
+      "true_peak_dbtp": -3.0,
+      "formats": {
+        "wav": {
+          "path": "wav/polyphemus_special_cast.wav",
+          "bytes": 273468,
+          "sha256": "2de28521efe65de88a0c3a3f56102683e97baef029dd15b3b00de20579d7edd8",
+          "sample_rate_hz": 48000,
+          "duration_sec": 2.848
+        },
+        "ogg": {
+          "path": "ogg/polyphemus_special_cast.ogg",
+          "bytes": 35428,
+          "sha256": "09bfc0dce7464f284f13da3d05b3b3492bf710b9b1c1cd798248b4f4786beda5",
+          "sample_rate_hz": 48000,
+          "duration_sec": 2.848
+        },
+        "mp3": {
+          "path": "mp3/polyphemus_special_cast.mp3",
+          "bytes": 69740,
+          "sha256": "1f4dbce845a3f66d4d29a6f8467ba9cf35f2f9d7a2909aab191a53f5a346a381",
+          "sample_rate_hz": 48000,
+          "duration_sec": 2.88
+        }
+      }
+    },
+    {
+      "cue_id": "polyphemus_defeat",
+      "boss": "polyphemus",
+      "cue_type": "defeat",
+      "script": "Curse your clever tricks! Hear me, Father Poseidon, avenge your son!",
+      "char_count": 68,
+      "voice_id": "C6J5avpvCt5D3XfSKeaC",
+      "voice_name": "Ancient Beast - Monster and Villain",
+      "duration_sec": 4.752,
+      "measured_lufs": -16.06,
+      "true_peak_dbtp": -1.5,
+      "formats": {
+        "wav": {
+          "path": "wav/polyphemus_defeat.wav",
+          "bytes": 456280,
+          "sha256": "727b6e0c31b5cf1c502b4897d3322616dbc8b6010a3668913e5f8afec4ca3df4",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.752
+        },
+        "ogg": {
+          "path": "ogg/polyphemus_defeat.ogg",
+          "bytes": 53060,
+          "sha256": "db2353e07a8eec146a49fecbfe0175fe10c7d0cd0bfeb32e2428503b2c1a55f4",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.752
+        },
+        "mp3": {
+          "path": "mp3/polyphemus_defeat.mp3",
+          "bytes": 115820,
+          "sha256": "f67f5c17a7271d9b9b1da175592908e3754562dc651d8157ab432018ca015161",
+          "sample_rate_hz": 48000,
+          "duration_sec": 4.8
+        }
+      }
+    },
+    {
+      "cue_id": "scylla_entrance_taunt",
+      "boss": "scylla",
+      "cue_type": "entrance_taunt",
+      "script": "The strait narrows, sailors... six hungry mouths wait above the black tide.",
+      "char_count": 75,
+      "voice_id": "fhNley3gMN1oXT2fQZjN",
+      "voice_name": "Grizzy - Expressive Dark Fantasy",
+      "duration_sec": 7.635,
+      "measured_lufs": -16.34,
+      "true_peak_dbtp": -1.5,
+      "formats": {
+        "wav": {
+          "path": "wav/scylla_entrance_taunt.wav",
+          "bytes": 733074,
+          "sha256": "def696b8d45f91ec30f79b8852185d7a6dbb29f103d382377e67bfe7651146d4",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.635
+        },
+        "ogg": {
+          "path": "ogg/scylla_entrance_taunt.ogg",
+          "bytes": 81496,
+          "sha256": "8e868b328482d6a32a29aaada4eca2c0fb55892dff715557ba86eaa3a8b8d3a7",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.635
+        },
+        "mp3": {
+          "path": "mp3/scylla_entrance_taunt.mp3",
+          "bytes": 184940,
+          "sha256": "e1ae928746c8d25864f7b533044b7ca6045bc4aea00e0e82cbc59aba6f13d2af",
+          "sample_rate_hz": 48000,
+          "duration_sec": 7.68
+        }
+      }
+    },
+    {
+      "cue_id": "scylla_special_cast",
+      "boss": "scylla",
+      "cue_type": "special_cast",
+      "script": "No oar can outrun the cliff! Give the sea its toll!",
+      "char_count": 51,
+      "voice_id": "fhNley3gMN1oXT2fQZjN",
+      "voice_name": "Grizzy - Expressive Dark Fantasy",
+      "duration_sec": 5.622,
+      "measured_lufs": -16.1,
+      "true_peak_dbtp": -2.78,
+      "formats": {
+        "wav": {
+          "path": "wav/scylla_special_cast.wav",
+          "bytes": 539810,
+          "sha256": "255eae9f7a6628f85cf860448b6e3418f41a2c0925930b8f897855222b4cbb62",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.622
+        },
+        "ogg": {
+          "path": "ogg/scylla_special_cast.ogg",
+          "bytes": 60853,
+          "sha256": "f302f443c19a4df8655c280c4b2719985b928fcbb3f0bdf99ddec6beb9039273",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.622
+        },
+        "mp3": {
+          "path": "mp3/scylla_special_cast.mp3",
+          "bytes": 136556,
+          "sha256": "2d692a5411167c3ce9d2fc7aa3551b6d34e074b70d5359807954d28c5d5e5666",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.664
+        }
+      }
+    },
+    {
+      "cue_id": "scylla_defeat",
+      "boss": "scylla",
+      "cue_type": "defeat",
+      "script": "The tide pulls me back to the abyss... we shall meet in deeper waters.",
+      "char_count": 70,
+      "voice_id": "fhNley3gMN1oXT2fQZjN",
+      "voice_name": "Grizzy - Expressive Dark Fantasy",
+      "duration_sec": 5.763,
+      "measured_lufs": -16.27,
+      "true_peak_dbtp": -2.03,
+      "formats": {
+        "wav": {
+          "path": "wav/scylla_defeat.wav",
+          "bytes": 553342,
+          "sha256": "2e99aa48f5be2de9c3f27b7af7a173999cd5ce44fce6a5aaad7123b426460180",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.763
+        },
+        "ogg": {
+          "path": "ogg/scylla_defeat.ogg",
+          "bytes": 64635,
+          "sha256": "048a51df2a1efc69c8445f0311886ef0f1529418bca37ab9c36b057633032da6",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.763
+        },
+        "mp3": {
+          "path": "mp3/scylla_defeat.mp3",
+          "bytes": 140012,
+          "sha256": "ae6abb240b426654ce225a90868c845081fee0d053ffef0e475b36641de1746b",
+          "sample_rate_hz": 48000,
+          "duration_sec": 5.808
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2308 @@
+{
+  "wave": "wave7a_heroes_narrator_vo",
+  "game": "AEGIS & ASH: Chronicles of the Demigods",
+  "title": "AEGIS & ASH Audio Wave 7A - Chronicler Narrator + 8 Playable Heroes Voice Pack",
+  "model": "eleven_multilingual_v2",
+  "generatedAt": "2026-12-25T15:26:59-05:00",
+  "totalCues": 48,
+  "totalAudioFiles": 144,
+  "targetLufs": -16.0,
+  "lufsToleranceLu": 1.5,
+  "truePeakCeilingDbtp": -1.5,
+  "sampleRateHz": 48000,
+  "channels": 2,
+  "formats": {
+    "wav": "PCM signed 16-bit, 48 kHz stereo",
+    "ogg": "Ogg Vorbis (libvorbis q6), 48 kHz stereo",
+    "mp3": "MP3 (libmp3lame) 192 kbps CBR, 48 kHz stereo"
+  },
+  "mastering": "Source ElevenLabs mp3_44100_192 (pcm_44100 is Pro-tier only and was rejected with HTTP 403 before any audio was generated, 0 credits). Leading/trailing silence trimmed (30 ms lead / 120 ms tail kept), 30 ms fade-in/out, highpass 75 Hz, two-pass EBU R128 loudnorm I=-16 TP=-1.5 LRA=9, then measured-gain correction with a 4x-oversampled peak limiter at -2 dBFS for short lines that gated low, resampled to 48 kHz stereo.",
+  "creditsBefore": 159654,
+  "creditsRemaining": 159148,
+  "creditsUsed": 506,
+  "creditsNote": "Measured from GET /v1/user/subscription (character_limit - character_count). Before generation: 159654. Immediately after this wave's 48 successful generations: 159148, so this wave used 506 credits. The sum of the per-request character-cost response headers is 896. A later reading, after other concurrent ElevenLabs work on the account, showed 157896 remaining; that later drop is not from this wave. The first pass requested pcm_44100 and was rejected with HTTP 403 (Pro tier only) before any audio was produced; credits were unchanged at 159654 afterward.",
+  "cast": {
+    "narrator": {
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceName": "George - Warm, Captivating Storyteller",
+      "gender": "male",
+      "role": "Chronicler Narrator - ancient Greek epic storyteller, warm resonant baritone gravitas",
+      "voiceSettings": {
+        "stability": 0.5,
+        "similarity_boost": 0.82,
+        "style": 0.4,
+        "use_speaker_boost": true
+      }
+    },
+    "achilles": {
+      "voiceId": "SOYHLrjzK2X1ezoPC6cr",
+      "voiceName": "Harry - Fierce Warrior",
+      "gender": "male",
+      "role": "Achilles - fierce, proud, fiery Thessalian warrior",
+      "voiceSettings": {
+        "stability": 0.38,
+        "similarity_boost": 0.8,
+        "style": 0.55,
+        "use_speaker_boost": true
+      }
+    },
+    "perseus": {
+      "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+      "voiceName": "Liam - Energetic, Social Media Creator",
+      "gender": "male",
+      "role": "Perseus - resolute, clear-voiced young hero",
+      "voiceSettings": {
+        "stability": 0.45,
+        "similarity_boost": 0.82,
+        "style": 0.45,
+        "use_speaker_boost": true
+      }
+    },
+    "orpheus": {
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "voiceName": "Eric - Smooth, Trustworthy",
+      "gender": "male",
+      "role": "Orpheus - lyrical, poetic, warm musical tenor",
+      "voiceSettings": {
+        "stability": 0.48,
+        "similarity_boost": 0.84,
+        "style": 0.42,
+        "use_speaker_boost": true
+      }
+    },
+    "atalanta": {
+      "voiceId": "dmWfLQZJq7wNPv9WmtiM",
+      "voiceName": "Emma - Wry, Gritty Hero",
+      "gender": "female",
+      "role": "Atalanta - swift, fierce huntress, crisp athletic command",
+      "voiceSettings": {
+        "stability": 0.4,
+        "similarity_boost": 0.8,
+        "style": 0.5,
+        "use_speaker_boost": true
+      }
+    },
+    "theseus": {
+      "voiceId": "pNInz6obpgDQGcFmaJgB",
+      "voiceName": "Adam - Dominant, Firm",
+      "gender": "male",
+      "role": "Theseus - commanding Athenian prince, steady tactical authority",
+      "voiceSettings": {
+        "stability": 0.5,
+        "similarity_boost": 0.83,
+        "style": 0.4,
+        "use_speaker_boost": true
+      }
+    },
+    "ariadne": {
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "voiceName": "Lily - Velvety Actress",
+      "gender": "female",
+      "role": "Ariadne - poised, perceptive Minoan strategist, calm luminous clarity",
+      "voiceSettings": {
+        "stability": 0.5,
+        "similarity_boost": 0.85,
+        "style": 0.36,
+        "use_speaker_boost": true
+      }
+    },
+    "odysseus": {
+      "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+      "voiceName": "Callum - Husky Trickster",
+      "gender": "male",
+      "role": "Odysseus - seasoned, shrewd Ithacan king, weathered tactical wit",
+      "voiceSettings": {
+        "stability": 0.44,
+        "similarity_boost": 0.82,
+        "style": 0.48,
+        "use_speaker_boost": true
+      }
+    },
+    "andromeda": {
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "voiceName": "Sarah - Mature, Reassuring, Confident",
+      "gender": "female",
+      "role": "Andromeda - regal, unyielding princess, radiant resolve",
+      "voiceSettings": {
+        "stability": 0.46,
+        "similarity_boost": 0.84,
+        "style": 0.42,
+        "use_speaker_boost": true
+      }
+    }
+  },
+  "verification": {
+    "method": "Automated software checks only (ffprobe, full ffmpeg decode, ITU-R BS.1770 / EBU R128 ebur128=peak=true, astats, silencedetect, SHA256). Nobody has listened to these clips by ear.",
+    "decodeErrors": 0,
+    "measuredLufsRangeAllFiles": [
+      -16.7,
+      -15.9
+    ],
+    "maxTruePeakDbtpAllFiles": -1.7,
+    "clippedFiles": 0
+  },
+  "cues": [
+    {
+      "cueId": "narrator_title_prologue_1",
+      "actor": "narrator",
+      "cueType": "narration",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceName": "George - Warm, Captivating Storyteller",
+      "script": "In the age of bronze, when gods walked close to mortal shores, heroes were born of divine blood and human courage.",
+      "bus": "vo_narrator",
+      "durationSec": 6.807,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 21,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 50
+      },
+      "files": {
+        "wav": {
+          "path": "wav/narrator_title_prologue_1.wav",
+          "bytes": 1307062,
+          "sha256": "7716bb15951a7e3daa0bba48aefa4884a9d76fb7c5b676970580b7b67e8d2d5f",
+          "durationSec": 6.807,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/narrator_title_prologue_1.ogg",
+          "bytes": 141474,
+          "sha256": "321ba8049b70a41cf5abb75e75cae1da68ac203db3f9557743ec246189a503e8",
+          "durationSec": 6.807,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -4.3
+        },
+        "mp3": {
+          "path": "mp3/narrator_title_prologue_1.mp3",
+          "bytes": 164780,
+          "sha256": "6d7060834f922a96a7f396a364e2230ff16aa97c692e01d14424ea28fb48ebc7",
+          "durationSec": 6.84,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -4.8
+        }
+      }
+    },
+    {
+      "cueId": "narrator_title_prologue_2",
+      "actor": "narrator",
+      "cueType": "narration",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceName": "George - Warm, Captivating Storyteller",
+      "script": "Their names were sung beside the hearth fire, carried by the wind from Olympus to the farthest islands of the wine-dark sea.",
+      "bus": "vo_narrator",
+      "durationSec": 6.745,
+      "measuredLufs": -16.4,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 22,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 55
+      },
+      "files": {
+        "wav": {
+          "path": "wav/narrator_title_prologue_2.wav",
+          "bytes": 1295098,
+          "sha256": "2d8d759ae2723d80091d7a5a220799bf64c727af50891e9d36cb844dc59e153c",
+          "durationSec": 6.745,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/narrator_title_prologue_2.ogg",
+          "bytes": 151828,
+          "sha256": "a52362ab8a91a1766880441ba3a51ed39ed00ef1e75b9277d45a2dbb01d67c71",
+          "durationSec": 6.745,
+          "measuredLufs": -16.5,
+          "measuredTruePeakDbtp": -4.3
+        },
+        "mp3": {
+          "path": "mp3/narrator_title_prologue_2.mp3",
+          "bytes": 163628,
+          "sha256": "f2fc54d23c57da72cd61113860aaaba3aa48bc7a10761b88c7cc14fb57bf821d",
+          "durationSec": 6.792,
+          "measuredLufs": -16.7,
+          "measuredTruePeakDbtp": -4.7
+        }
+      }
+    },
+    {
+      "cueId": "narrator_title_prologue_3",
+      "actor": "narrator",
+      "cueType": "narration",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceName": "George - Warm, Captivating Storyteller",
+      "script": "Now the loom of fate is set once more. Choose your champions, and let the chronicle of Aegis and Ash begin.",
+      "bus": "vo_narrator",
+      "durationSec": 7.002,
+      "measuredLufs": -16.1,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 21,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 47
+      },
+      "files": {
+        "wav": {
+          "path": "wav/narrator_title_prologue_3.wav",
+          "bytes": 1344390,
+          "sha256": "a68febc9ec49d468f5dd834aedff1b0c84017e37035299a969843cd4550a3d05",
+          "durationSec": 7.002,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/narrator_title_prologue_3.ogg",
+          "bytes": 135256,
+          "sha256": "5350885ab810cf507499f5eb8cd3f169530f501d6e70465530006d2295cc9251",
+          "durationSec": 7.002,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.3
+        },
+        "mp3": {
+          "path": "mp3/narrator_title_prologue_3.mp3",
+          "bytes": 169388,
+          "sha256": "2b48ca25d73f65b61f40777dea30f610f81e542ec510bdc916058e6ce89d0e86",
+          "durationSec": 7.032,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -4.7
+        }
+      }
+    },
+    {
+      "cueId": "narrator_book1_intro",
+      "actor": "narrator",
+      "cueType": "narration",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceName": "George - Warm, Captivating Storyteller",
+      "script": "Book One. The demigods rise to face the trials of the Bronze Age, and the road beneath their feet leads down toward the Underworld.",
+      "bus": "vo_narrator",
+      "durationSec": 7.772,
+      "measuredLufs": -16.2,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 24,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 58
+      },
+      "files": {
+        "wav": {
+          "path": "wav/narrator_book1_intro.wav",
+          "bytes": 1492286,
+          "sha256": "8039613a9c422858dcf60b4f93ee1c667411d11b3ae747553c2ec3f78f8517aa",
+          "durationSec": 7.772,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/narrator_book1_intro.ogg",
+          "bytes": 157621,
+          "sha256": "e2871478bd1efc52cb497ef9c39397932165791aec163f04aba6c973d8ebab23",
+          "durationSec": 7.772,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.3
+        },
+        "mp3": {
+          "path": "mp3/narrator_book1_intro.mp3",
+          "bytes": 187820,
+          "sha256": "4c5a8fecc24e3011a870ea3a6b92c029202a0f4b5b2e18ed596fc275645762ec",
+          "durationSec": 7.8,
+          "measuredLufs": -16.5,
+          "measuredTruePeakDbtp": -4.7
+        }
+      }
+    },
+    {
+      "cueId": "narrator_book2_intro",
+      "actor": "narrator",
+      "cueType": "narration",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceName": "George - Warm, Captivating Storyteller",
+      "script": "Book Two. Across storm-wracked Aegean waters and strange islands, a weary king steers for home, where patient hearts still wait.",
+      "bus": "vo_narrator",
+      "durationSec": 8.474,
+      "measuredLufs": -16.2,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 20,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 56
+      },
+      "files": {
+        "wav": {
+          "path": "wav/narrator_book2_intro.wav",
+          "bytes": 1627146,
+          "sha256": "1b7491e87637479b4b8bacbc0c093e156a6c35b8601abe3408a2f3201a3343be",
+          "durationSec": 8.474,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/narrator_book2_intro.ogg",
+          "bytes": 156528,
+          "sha256": "1ec6aeac526280d5f8007ecd18f1fdc92a38567cb41c5342f133f926562f916b",
+          "durationSec": 8.474,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.0
+        },
+        "mp3": {
+          "path": "mp3/narrator_book2_intro.mp3",
+          "bytes": 205100,
+          "sha256": "21992d2b2faee3513ebd1bbfb85edfc369aa81084c99049215ae9633b71c5b1e",
+          "durationSec": 8.52,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -4.7
+        }
+      }
+    },
+    {
+      "cueId": "narrator_book3_intro",
+      "actor": "narrator",
+      "cueType": "narration",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceName": "George - Warm, Captivating Storyteller",
+      "script": "Book Three. The Argo sets sail with the boldest heroes of the age, bound for distant Colchis and the gleaming Golden Fleece.",
+      "bus": "vo_narrator",
+      "durationSec": 7.731,
+      "measuredLufs": -16.3,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 22,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 55
+      },
+      "files": {
+        "wav": {
+          "path": "wav/narrator_book3_intro.wav",
+          "bytes": 1484430,
+          "sha256": "100844d6979abb836d4e4868d644be7e52a17343abc4094c59d74bf529bfa063",
+          "durationSec": 7.731,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/narrator_book3_intro.ogg",
+          "bytes": 154333,
+          "sha256": "30a720463110547e1458ce8ee782f6b8ae79628d9ac7f2e0d4d38d7fd1b2ba11",
+          "durationSec": 7.731,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -4.3
+        },
+        "mp3": {
+          "path": "mp3/narrator_book3_intro.mp3",
+          "bytes": 187244,
+          "sha256": "3bd28177dc179c5142fed0c74af4b84cdede714beb40e26e413d61f81c745186",
+          "durationSec": 7.776,
+          "measuredLufs": -16.6,
+          "measuredTruePeakDbtp": -4.7
+        }
+      }
+    },
+    {
+      "cueId": "narrator_book4_intro",
+      "actor": "narrator",
+      "cueType": "narration",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceName": "George - Warm, Captivating Storyteller",
+      "script": "Book Four. From the ashes of fallen Troy, exiles cross the sea to Latium, where a new destiny waits to be founded.",
+      "bus": "vo_narrator",
+      "durationSec": 7.118,
+      "measuredLufs": -16.2,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 22,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 50
+      },
+      "files": {
+        "wav": {
+          "path": "wav/narrator_book4_intro.wav",
+          "bytes": 1366714,
+          "sha256": "358db6e9e8c95034de7e4390dac686781e613efbeed9589348f0b74c36fe7361",
+          "durationSec": 7.118,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/narrator_book4_intro.ogg",
+          "bytes": 155839,
+          "sha256": "c466de6f32d710ff631583d6bc1972b0c472e7e0011a3b7c9fed2a2d923b2f1a",
+          "durationSec": 7.118,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.4
+        },
+        "mp3": {
+          "path": "mp3/narrator_book4_intro.mp3",
+          "bytes": 172268,
+          "sha256": "b074fc43763a4e45f30360b14bcc1f78b7c7044b3b561a35730da54f6053daac",
+          "durationSec": 7.152,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -4.6
+        }
+      }
+    },
+    {
+      "cueId": "narrator_underworld_intro",
+      "actor": "narrator",
+      "cueType": "narration",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceName": "George - Warm, Captivating Storyteller",
+      "script": "Beyond the black waters of the Styx, past Asphodel and the gates of Tartarus, the Underworld Trials await the worthy.",
+      "bus": "vo_narrator",
+      "durationSec": 7.374,
+      "measuredLufs": -16.2,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 20,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 51
+      },
+      "files": {
+        "wav": {
+          "path": "wav/narrator_underworld_intro.wav",
+          "bytes": 1415850,
+          "sha256": "a4344d24f19e3222ad2b992915b6704d37c6e7e28f8255f1649ac04347f2b4dc",
+          "durationSec": 7.374,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/narrator_underworld_intro.ogg",
+          "bytes": 142575,
+          "sha256": "f955f78afdba6861390510a6da942341588bbce8922b4b59257cd7df9cdb5e16",
+          "durationSec": 7.374,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.1
+        },
+        "mp3": {
+          "path": "mp3/narrator_underworld_intro.mp3",
+          "bytes": 178604,
+          "sha256": "fd38773ee6f9e121fdb61f4c7a9095dfb42cbf810609210c52331c5b0628a642",
+          "durationSec": 7.416,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -4.7
+        }
+      }
+    },
+    {
+      "cueId": "achilles_turn_start",
+      "actor": "achilles",
+      "cueType": "turn_start",
+      "voiceId": "SOYHLrjzK2X1ezoPC6cr",
+      "voiceName": "Harry - Fierce Warrior",
+      "script": "My spear thirsts for glory!",
+      "bus": "vo_hero",
+      "durationSec": 1.759,
+      "measuredLufs": -16.3,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 12
+      },
+      "files": {
+        "wav": {
+          "path": "wav/achilles_turn_start.wav",
+          "bytes": 337786,
+          "sha256": "4c20dbc4cf15a1797aa3e8915540076d4117b7fed83a605ab5fafc989a3e193c",
+          "durationSec": 1.759,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/achilles_turn_start.ogg",
+          "bytes": 34961,
+          "sha256": "fe20e70604585726bb7660dd86603e20a84c5846db8d70c99d99cbfbb46c0b3b",
+          "durationSec": 1.759,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "mp3": {
+          "path": "mp3/achilles_turn_start.mp3",
+          "bytes": 43820,
+          "sha256": "43f1f7aba20f4a78094676dd44539031ebf970d2c36eb2f34350fc1afc9a08dc",
+          "durationSec": 1.8,
+          "measuredLufs": -16.6,
+          "measuredTruePeakDbtp": -4.8
+        }
+      }
+    },
+    {
+      "cueId": "achilles_attack",
+      "actor": "achilles",
+      "cueType": "attack",
+      "voiceId": "SOYHLrjzK2X1ezoPC6cr",
+      "voiceName": "Harry - Fierce Warrior",
+      "script": "Feel the wrath of Achilles!",
+      "bus": "vo_hero",
+      "durationSec": 1.559,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -5.1,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 12
+      },
+      "files": {
+        "wav": {
+          "path": "wav/achilles_attack.wav",
+          "bytes": 299466,
+          "sha256": "c346cd195a2699202a468dfcb52eda117a095391b66d8f31c1524a58b3fdb4ab",
+          "durationSec": 1.559,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -5.1
+        },
+        "ogg": {
+          "path": "ogg/achilles_attack.ogg",
+          "bytes": 30208,
+          "sha256": "ffcde49a68054c18ea495caa5c3ea17f9ade6eae36f4fede29d02a5576641564",
+          "durationSec": 1.559,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -5.1
+        },
+        "mp3": {
+          "path": "mp3/achilles_attack.mp3",
+          "bytes": 38636,
+          "sha256": "c5f044d593c3441f40a4429f998346a73886db2ce08283c6f47bdd13a42efde9",
+          "durationSec": 1.584,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -5.4
+        }
+      }
+    },
+    {
+      "cueId": "achilles_cast",
+      "actor": "achilles",
+      "cueType": "cast",
+      "voiceId": "SOYHLrjzK2X1ezoPC6cr",
+      "voiceName": "Harry - Fierce Warrior",
+      "script": "By my divine blood, burn!",
+      "bus": "vo_hero",
+      "durationSec": 1.491,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -3.7,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/achilles_cast.wav",
+          "bytes": 286366,
+          "sha256": "282aa744bcd73a9c7788d960b5ea3bad1c64c3cba545360fb96236d1413337c9",
+          "durationSec": 1.491,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.7
+        },
+        "ogg": {
+          "path": "ogg/achilles_cast.ogg",
+          "bytes": 29277,
+          "sha256": "942eaf237e14411998c0f0d25b015818a0b3def018952158b7f15e05cbe53afd",
+          "durationSec": 1.491,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.6
+        },
+        "mp3": {
+          "path": "mp3/achilles_cast.mp3",
+          "bytes": 37484,
+          "sha256": "d15b3d43725620d0dbd0a3c69c576477a99f596eec0c961bcce2485867b2ca5d",
+          "durationSec": 1.536,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -4.0
+        }
+      }
+    },
+    {
+      "cueId": "achilles_hit_ko",
+      "actor": "achilles",
+      "cueType": "hit_ko",
+      "voiceId": "SOYHLrjzK2X1ezoPC6cr",
+      "voiceName": "Harry - Fierce Warrior",
+      "script": "Not yet... I am not finished!",
+      "bus": "vo_hero",
+      "durationSec": 1.892,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 13
+      },
+      "files": {
+        "wav": {
+          "path": "wav/achilles_hit_ko.wav",
+          "bytes": 363422,
+          "sha256": "9daddca4d1f19b5e975e4ce59a7a90164f7687f473e1fb41d885f0ba692293dd",
+          "durationSec": 1.892,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/achilles_hit_ko.ogg",
+          "bytes": 37656,
+          "sha256": "5e1d9cbe63105d4cfa8e9c5f9a87a64801dc9b3ee54cd7fcc7bdf77e86d58fc6",
+          "durationSec": 1.892,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -1.8
+        },
+        "mp3": {
+          "path": "mp3/achilles_hit_ko.mp3",
+          "bytes": 46700,
+          "sha256": "2e1b9b8e8c13780eb8a9e08b2fc27d0c62ff275b8e03bef5f7a74d8189706c88",
+          "durationSec": 1.92,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "achilles_victory",
+      "actor": "achilles",
+      "cueType": "victory",
+      "voiceId": "SOYHLrjzK2X1ezoPC6cr",
+      "voiceName": "Harry - Fierce Warrior",
+      "script": "Sing of this day, bards!",
+      "bus": "vo_hero",
+      "durationSec": 1.478,
+      "measuredLufs": -16.4,
+      "measuredTruePeakDbtp": -4.5,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/achilles_victory.wav",
+          "bytes": 283874,
+          "sha256": "e1138274f8fdf0790fc17932f6412c42ce20a95cf8714cdb9be1c54c05479821",
+          "durationSec": 1.478,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "ogg": {
+          "path": "ogg/achilles_victory.ogg",
+          "bytes": 29837,
+          "sha256": "b0b8d7467c066b4a55d72450194c742e4f4005c577e2e9617e62622b89e4b627",
+          "durationSec": 1.478,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -4.5
+        },
+        "mp3": {
+          "path": "mp3/achilles_victory.mp3",
+          "bytes": 36908,
+          "sha256": "3b8cf2c5ae87217560ab80459958e42e3a2cf2365d9cf84ce3cefe1b6fad09e6",
+          "durationSec": 1.512,
+          "measuredLufs": -16.7,
+          "measuredTruePeakDbtp": -4.8
+        }
+      }
+    },
+    {
+      "cueId": "perseus_turn_start",
+      "actor": "perseus",
+      "cueType": "turn_start",
+      "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+      "voiceName": "Liam - Energetic, Social Media Creator",
+      "script": "Steady now. I am ready.",
+      "bus": "vo_hero",
+      "durationSec": 1.552,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -3.4,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 10
+      },
+      "files": {
+        "wav": {
+          "path": "wav/perseus_turn_start.wav",
+          "bytes": 298102,
+          "sha256": "22c756d661b31e253e5b95809f46311d2021abea7051dd0a0fb0730f4f71d697",
+          "durationSec": 1.552,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.4
+        },
+        "ogg": {
+          "path": "ogg/perseus_turn_start.ogg",
+          "bytes": 35827,
+          "sha256": "09993d629a2ec3db11394d4a29d9a1d6bb251d8a004fa9b7791cde20d28df193",
+          "durationSec": 1.552,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.4
+        },
+        "mp3": {
+          "path": "mp3/perseus_turn_start.mp3",
+          "bytes": 38636,
+          "sha256": "553c349a2973410738f53db561fe84158b95bd87862f39f32fc99954a621cdc8",
+          "durationSec": 1.584,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -3.7
+        }
+      }
+    },
+    {
+      "cueId": "perseus_attack",
+      "actor": "perseus",
+      "cueType": "attack",
+      "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+      "voiceName": "Liam - Energetic, Social Media Creator",
+      "script": "For justice and honor!",
+      "bus": "vo_hero",
+      "durationSec": 1.593,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -3.6,
+      "wordCount": 4,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 10
+      },
+      "files": {
+        "wav": {
+          "path": "wav/perseus_attack.wav",
+          "bytes": 305878,
+          "sha256": "5d5425ed9412a624ddc929a9e656a50e23d035d4dd9b82b19c51a5ef6342b754",
+          "durationSec": 1.593,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.6
+        },
+        "ogg": {
+          "path": "ogg/perseus_attack.ogg",
+          "bytes": 37849,
+          "sha256": "93e1a6b3304ec7956fb75988ea0cf93bd372f93ab316a56d9d2b9f071b3abf2e",
+          "durationSec": 1.593,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -3.7
+        },
+        "mp3": {
+          "path": "mp3/perseus_attack.mp3",
+          "bytes": 39788,
+          "sha256": "5076463414bd12893034125f465f35ed7acf31b9d2259eb0fcecc1149cc22efb",
+          "durationSec": 1.632,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -3.9
+        }
+      }
+    },
+    {
+      "cueId": "perseus_cast",
+      "actor": "perseus",
+      "cueType": "cast",
+      "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+      "voiceName": "Liam - Energetic, Social Media Creator",
+      "script": "Shine, bronze shield, and blind them!",
+      "bus": "vo_hero",
+      "durationSec": 2.603,
+      "measuredLufs": -16.1,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 16
+      },
+      "files": {
+        "wav": {
+          "path": "wav/perseus_cast.wav",
+          "bytes": 499814,
+          "sha256": "8f7f3abbeba4c134b21b492e1f49e8f15fc0fcfe09a3574600844a3985b80036",
+          "durationSec": 2.603,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/perseus_cast.ogg",
+          "bytes": 54211,
+          "sha256": "66bd2adc351f47b3acb24cd7da8e8a23b171f988f59201348c6f7dc30d045418",
+          "durationSec": 2.603,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -2.1
+        },
+        "mp3": {
+          "path": "mp3/perseus_cast.mp3",
+          "bytes": 63980,
+          "sha256": "5e2069b57515d1f4f4b33ab95386960daaca788ded20b16aaaabfe0a3203cc3d",
+          "durationSec": 2.64,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "perseus_hit_ko",
+      "actor": "perseus",
+      "cueType": "hit_ko",
+      "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+      "voiceName": "Liam - Energetic, Social Media Creator",
+      "script": "I will rise again... I swear it.",
+      "bus": "vo_hero",
+      "durationSec": 2.112,
+      "measuredLufs": -16.1,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 7,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 14
+      },
+      "files": {
+        "wav": {
+          "path": "wav/perseus_hit_ko.wav",
+          "bytes": 405602,
+          "sha256": "5c6cda27175c044afbb6cefa1f425330be5b95eecda427ab5a837d850196c0c2",
+          "durationSec": 2.112,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/perseus_hit_ko.ogg",
+          "bytes": 41584,
+          "sha256": "dd1fe421281eac4d4c6f204dab872c3835bda0957581d12dc1a05932cb6e65fe",
+          "durationSec": 2.112,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -2.2
+        },
+        "mp3": {
+          "path": "mp3/perseus_hit_ko.mp3",
+          "bytes": 52460,
+          "sha256": "d622dd084ffaac135f719ad0a441703941587fd9c47e36ad3fddfc645627199a",
+          "durationSec": 2.16,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "perseus_victory",
+      "actor": "perseus",
+      "cueType": "victory",
+      "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+      "voiceName": "Liam - Energetic, Social Media Creator",
+      "script": "The monster falls. Justice is done.",
+      "bus": "vo_hero",
+      "durationSec": 2.25,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 15
+      },
+      "files": {
+        "wav": {
+          "path": "wav/perseus_victory.wav",
+          "bytes": 432022,
+          "sha256": "d46b4276836d6bd8f96a3350bffe7dcdce689f9b464dd09b9114d9743a68a8c7",
+          "durationSec": 2.25,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/perseus_victory.ogg",
+          "bytes": 53118,
+          "sha256": "63bd652cafd259008ca67ddf55f7af0490a0957eac598f01bb13b4905313d054",
+          "durationSec": 2.25,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -2.3
+        },
+        "mp3": {
+          "path": "mp3/perseus_victory.mp3",
+          "bytes": 55340,
+          "sha256": "be66364e387305a9ddda5c9d688c0719662e8a682b73ba12065cb69956ed349d",
+          "durationSec": 2.28,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -2.2
+        }
+      }
+    },
+    {
+      "cueId": "orpheus_turn_start",
+      "actor": "orpheus",
+      "cueType": "turn_start",
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "voiceName": "Eric - Smooth, Trustworthy",
+      "script": "Let the next verse begin.",
+      "bus": "vo_hero",
+      "durationSec": 1.163,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -3.2,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/orpheus_turn_start.wav",
+          "bytes": 223454,
+          "sha256": "2990f0854df5df6ee5e9655e05c0ceb2a38383e81d51605b910590db17e315fc",
+          "durationSec": 1.163,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.2
+        },
+        "ogg": {
+          "path": "ogg/orpheus_turn_start.ogg",
+          "bytes": 30309,
+          "sha256": "b0b04b71529d693ead0ac8dcac968f067fee0c9991680f895e411b64c14e2335",
+          "durationSec": 1.163,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.1
+        },
+        "mp3": {
+          "path": "mp3/orpheus_turn_start.mp3",
+          "bytes": 29420,
+          "sha256": "9065f61214ebda7ddb184cd247f22994584f3993ac09d06b6d89eb76d365c401",
+          "durationSec": 1.2,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -3.5
+        }
+      }
+    },
+    {
+      "cueId": "orpheus_attack",
+      "actor": "orpheus",
+      "cueType": "attack",
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "voiceName": "Eric - Smooth, Trustworthy",
+      "script": "Hear my song of battle!",
+      "bus": "vo_hero",
+      "durationSec": 1.151,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -4.9,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 10
+      },
+      "files": {
+        "wav": {
+          "path": "wav/orpheus_attack.wav",
+          "bytes": 221070,
+          "sha256": "bddc459c936eb84e7407b7d2115c9bad076550c061019c0c0f0e5e13bb1a3f19",
+          "durationSec": 1.151,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -4.9
+        },
+        "ogg": {
+          "path": "ogg/orpheus_attack.ogg",
+          "bytes": 22694,
+          "sha256": "e942b242955aa6d034b6b9ed5d72da844b976c6f277b45798b9c8cc24701aac6",
+          "durationSec": 1.151,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -4.9
+        },
+        "mp3": {
+          "path": "mp3/orpheus_attack.mp3",
+          "bytes": 28844,
+          "sha256": "b9258fac51dbdb847e04eb2a698e101a1e14c952d986069cb0fc17765d989125",
+          "durationSec": 1.176,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -5.1
+        }
+      }
+    },
+    {
+      "cueId": "orpheus_cast",
+      "actor": "orpheus",
+      "cueType": "cast",
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "voiceName": "Eric - Smooth, Trustworthy",
+      "script": "Lyre of mine, still the storm.",
+      "bus": "vo_hero",
+      "durationSec": 1.559,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -3.3,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 13
+      },
+      "files": {
+        "wav": {
+          "path": "wav/orpheus_cast.wav",
+          "bytes": 299406,
+          "sha256": "8919d1bef54a48b54f67e73797245fc077056b10f06153b272afa54f4701aaec",
+          "durationSec": 1.559,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.3
+        },
+        "ogg": {
+          "path": "ogg/orpheus_cast.ogg",
+          "bytes": 30985,
+          "sha256": "5d771d30c80e1d4957e52fbf64735fba93efc99b167cc3ec1b37e493be39133a",
+          "durationSec": 1.559,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.4
+        },
+        "mp3": {
+          "path": "mp3/orpheus_cast.mp3",
+          "bytes": 38636,
+          "sha256": "40a9098b3c06ab3298e5d291fa9d98aa12b8fa34a6ee05d8756fee267589a783",
+          "durationSec": 1.584,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -3.6
+        }
+      }
+    },
+    {
+      "cueId": "orpheus_hit_ko",
+      "actor": "orpheus",
+      "cueType": "hit_ko",
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "voiceName": "Eric - Smooth, Trustworthy",
+      "script": "My song... is not yet ended.",
+      "bus": "vo_hero",
+      "durationSec": 1.557,
+      "measuredLufs": -15.9,
+      "measuredTruePeakDbtp": -3.1,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 12
+      },
+      "files": {
+        "wav": {
+          "path": "wav/orpheus_hit_ko.wav",
+          "bytes": 299082,
+          "sha256": "bb7a291a426851cf8a796b69d8ded9ae8b012fb12bd2a3eb5bfb3c758769235f",
+          "durationSec": 1.557,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -3.1
+        },
+        "ogg": {
+          "path": "ogg/orpheus_hit_ko.ogg",
+          "bytes": 34941,
+          "sha256": "09f61a2e0e2159200be38a05a7b8e5bbeb814aea4cf69d02eba50ef75e863b0d",
+          "durationSec": 1.557,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.3
+        },
+        "mp3": {
+          "path": "mp3/orpheus_hit_ko.mp3",
+          "bytes": 38636,
+          "sha256": "d569761a5d11345ce7ae754ee431c55f978beace93510d9e99a6ce1732c6aea9",
+          "durationSec": 1.584,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -3.4
+        }
+      }
+    },
+    {
+      "cueId": "orpheus_victory",
+      "actor": "orpheus",
+      "cueType": "victory",
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "voiceName": "Eric - Smooth, Trustworthy",
+      "script": "Let every string sing of victory.",
+      "bus": "vo_hero",
+      "durationSec": 1.678,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -2.7,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 15
+      },
+      "files": {
+        "wav": {
+          "path": "wav/orpheus_victory.wav",
+          "bytes": 322178,
+          "sha256": "6e6ab3fcf8cf6a0013dc502a06fe538d0d2116611a799f2d4b562bf0a6369eb4",
+          "durationSec": 1.678,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.7
+        },
+        "ogg": {
+          "path": "ogg/orpheus_victory.ogg",
+          "bytes": 34261,
+          "sha256": "871349fddc0d79dbab483f35f8270f48311a239020bb6fadfa475788d30ff697",
+          "durationSec": 1.678,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.7
+        },
+        "mp3": {
+          "path": "mp3/orpheus_victory.mp3",
+          "bytes": 41516,
+          "sha256": "f94b2bd49c0d1b64bf973cea32f4047744b69f2e35174911254e73afa40b4f09",
+          "durationSec": 1.704,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -3.0
+        }
+      }
+    },
+    {
+      "cueId": "atalanta_turn_start",
+      "actor": "atalanta",
+      "cueType": "turn_start",
+      "voiceId": "dmWfLQZJq7wNPv9WmtiM",
+      "voiceName": "Emma - Wry, Gritty Hero",
+      "script": "Swift as the wind. Ready.",
+      "bus": "vo_hero",
+      "durationSec": 1.606,
+      "measuredLufs": -16.1,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/atalanta_turn_start.wav",
+          "bytes": 308394,
+          "sha256": "ee3fd7fabea98eaa92bd4e95e9a1610601f7cb54944876a338c8edde65f63cbb",
+          "durationSec": 1.606,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/atalanta_turn_start.ogg",
+          "bytes": 33201,
+          "sha256": "4d74dc6261544a9c08166dbfa43faab04bb7ab8eab71095a8401f962479bd42d",
+          "durationSec": 1.606,
+          "measuredLufs": -16.5,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "mp3": {
+          "path": "mp3/atalanta_turn_start.mp3",
+          "bytes": 39788,
+          "sha256": "370d24bde7397fa868e871b782cad79e3820e4faf687bdced804a48fdca40714",
+          "durationSec": 1.632,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "atalanta_attack",
+      "actor": "atalanta",
+      "cueType": "attack",
+      "voiceId": "dmWfLQZJq7wNPv9WmtiM",
+      "voiceName": "Emma - Wry, Gritty Hero",
+      "script": "My arrow never misses!",
+      "bus": "vo_hero",
+      "durationSec": 1.3,
+      "measuredLufs": -15.9,
+      "measuredTruePeakDbtp": -4.0,
+      "wordCount": 4,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 10
+      },
+      "files": {
+        "wav": {
+          "path": "wav/atalanta_attack.wav",
+          "bytes": 249734,
+          "sha256": "45c7dd3655d3699f8ae1225d7348a46b566c45046c5be067e6d8033ec041858d",
+          "durationSec": 1.3,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -4.0
+        },
+        "ogg": {
+          "path": "ogg/atalanta_attack.ogg",
+          "bytes": 26270,
+          "sha256": "ab7618fdab48b4482956f1d34987285612d47e7ff1f82bdd3a40818a415f7b40",
+          "durationSec": 1.3,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -4.0
+        },
+        "mp3": {
+          "path": "mp3/atalanta_attack.mp3",
+          "bytes": 32876,
+          "sha256": "db9c1fcbc44a13467492f4ef5a9b9483b34ec56c94411272e7040d1b3e63be25",
+          "durationSec": 1.344,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.3
+        }
+      }
+    },
+    {
+      "cueId": "atalanta_cast",
+      "actor": "atalanta",
+      "cueType": "cast",
+      "voiceId": "dmWfLQZJq7wNPv9WmtiM",
+      "voiceName": "Emma - Wry, Gritty Hero",
+      "script": "Huntress's grace, guide my aim!",
+      "bus": "vo_hero",
+      "durationSec": 1.786,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -2.5,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 14
+      },
+      "files": {
+        "wav": {
+          "path": "wav/atalanta_cast.wav",
+          "bytes": 342994,
+          "sha256": "cad67caba7ccef14bac198caf66b45e1a2f15d58eb89bbf5865426150f115f36",
+          "durationSec": 1.786,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.5
+        },
+        "ogg": {
+          "path": "ogg/atalanta_cast.ogg",
+          "bytes": 36384,
+          "sha256": "8764f81b5d923d51c76da2a45066f03bd962f97ce97f6b275a337ffc4bf62d65",
+          "durationSec": 1.786,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.5
+        },
+        "mp3": {
+          "path": "mp3/atalanta_cast.mp3",
+          "bytes": 44396,
+          "sha256": "5fe903a81317730d782243a78d7cc5adf498e11862f70fb46bed9edf754ec165",
+          "durationSec": 1.824,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -2.8
+        }
+      }
+    },
+    {
+      "cueId": "atalanta_hit_ko",
+      "actor": "atalanta",
+      "cueType": "hit_ko",
+      "voiceId": "dmWfLQZJq7wNPv9WmtiM",
+      "voiceName": "Emma - Wry, Gritty Hero",
+      "script": "A scratch... I still run.",
+      "bus": "vo_hero",
+      "durationSec": 1.635,
+      "measuredLufs": -15.9,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/atalanta_hit_ko.wav",
+          "bytes": 314058,
+          "sha256": "dbf939ea132f9d3e3ad0f2978505595ce3c4499cbab1805f5320236ea08a1f5c",
+          "durationSec": 1.635,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/atalanta_hit_ko.ogg",
+          "bytes": 32954,
+          "sha256": "31265eb941a6afe080f15c70f0c05f3bc26eee8037082a5c2bc9f3c742c0441a",
+          "durationSec": 1.635,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -1.8
+        },
+        "mp3": {
+          "path": "mp3/atalanta_hit_ko.mp3",
+          "bytes": 40940,
+          "sha256": "87843a207402dc89533bca2c9e1b3c3ec36a8ef309b00c208564e24d9469c28b",
+          "durationSec": 1.68,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -2.2
+        }
+      }
+    },
+    {
+      "cueId": "atalanta_victory",
+      "actor": "atalanta",
+      "cueType": "victory",
+      "voiceId": "dmWfLQZJq7wNPv9WmtiM",
+      "voiceName": "Emma - Wry, Gritty Hero",
+      "script": "The hunt is mine!",
+      "bus": "vo_hero",
+      "durationSec": 1.033,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -6.7,
+      "wordCount": 4,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 7
+      },
+      "files": {
+        "wav": {
+          "path": "wav/atalanta_victory.wav",
+          "bytes": 198454,
+          "sha256": "c390eb2f7d924edaed99874a2576c5c629098d36dbd7561c04fe58631303db6e",
+          "durationSec": 1.033,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -6.7
+        },
+        "ogg": {
+          "path": "ogg/atalanta_victory.ogg",
+          "bytes": 20431,
+          "sha256": "4ae13311f3455d4fc53f2235c2a8038292f19390bb7d1a555624493b10bf3331",
+          "durationSec": 1.033,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -6.6
+        },
+        "mp3": {
+          "path": "mp3/atalanta_victory.mp3",
+          "bytes": 26540,
+          "sha256": "727d91bb1b8b306a201c5fe6249144bad517819a67020ae3aac0e63cff1ce8e9",
+          "durationSec": 1.08,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -7.0
+        }
+      }
+    },
+    {
+      "cueId": "theseus_turn_start",
+      "actor": "theseus",
+      "cueType": "turn_start",
+      "voiceId": "pNInz6obpgDQGcFmaJgB",
+      "voiceName": "Adam - Dominant, Firm",
+      "script": "Hold the line. Follow me.",
+      "bus": "vo_hero",
+      "durationSec": 1.805,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -3.3,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/theseus_turn_start.wav",
+          "bytes": 346602,
+          "sha256": "6bef2fe851cbd7cd383201cd1199f103c352d66a8b2feea62b6d2f46ef28cd55",
+          "durationSec": 1.805,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.3
+        },
+        "ogg": {
+          "path": "ogg/theseus_turn_start.ogg",
+          "bytes": 38052,
+          "sha256": "a5cff0317ab5b85e2a8a995936ac82840db84de87eeb7e6ae8cf24dacbb0022b",
+          "durationSec": 1.805,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.3
+        },
+        "mp3": {
+          "path": "mp3/theseus_turn_start.mp3",
+          "bytes": 44972,
+          "sha256": "b2ad007530cc682a8744b8f268645fa629da28e1ac663cdcc5df3f2c7db3bcac",
+          "durationSec": 1.848,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -3.6
+        }
+      }
+    },
+    {
+      "cueId": "theseus_attack",
+      "actor": "theseus",
+      "cueType": "attack",
+      "voiceId": "pNInz6obpgDQGcFmaJgB",
+      "voiceName": "Adam - Dominant, Firm",
+      "script": "For Athens and her people!",
+      "bus": "vo_hero",
+      "durationSec": 2.522,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/theseus_attack.wav",
+          "bytes": 484382,
+          "sha256": "8a225428fd5df065771359d713dfa53988afcc27ab0bb964c00b262d905c666f",
+          "durationSec": 2.522,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/theseus_attack.ogg",
+          "bytes": 50859,
+          "sha256": "0d2c5ee2f5d9de669ef05e4cd7948ff4c78ecd1c26dadeaa27c35c077b5729e7",
+          "durationSec": 2.522,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "mp3": {
+          "path": "mp3/theseus_attack.mp3",
+          "bytes": 62252,
+          "sha256": "9213117c180881412735489798c4d1f602071ff68972fa60c34be9e61fe3e802",
+          "durationSec": 2.568,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "theseus_cast",
+      "actor": "theseus",
+      "cueType": "cast",
+      "voiceId": "pNInz6obpgDQGcFmaJgB",
+      "voiceName": "Adam - Dominant, Firm",
+      "script": "By the thread of fate, strike!",
+      "bus": "vo_hero",
+      "durationSec": 1.782,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -3.4,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 13
+      },
+      "files": {
+        "wav": {
+          "path": "wav/theseus_cast.wav",
+          "bytes": 342310,
+          "sha256": "7173bee718fb03d8d15467f555ab2b97a6db14a283f534ed62ee7b4d012acc2d",
+          "durationSec": 1.782,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.4
+        },
+        "ogg": {
+          "path": "ogg/theseus_cast.ogg",
+          "bytes": 37311,
+          "sha256": "d00f6af632bbbc556461097befdd6faad9f332ee6615cf1e6dbe8d0c9172a555",
+          "durationSec": 1.782,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -3.3
+        },
+        "mp3": {
+          "path": "mp3/theseus_cast.mp3",
+          "bytes": 44396,
+          "sha256": "cf900e746a98c004893b3b90a141e2d3b7b8e4c1fc8fd6201f3ec208132db6bc",
+          "durationSec": 1.824,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -3.7
+        }
+      }
+    },
+    {
+      "cueId": "theseus_hit_ko",
+      "actor": "theseus",
+      "cueType": "hit_ko",
+      "voiceId": "pNInz6obpgDQGcFmaJgB",
+      "voiceName": "Adam - Dominant, Firm",
+      "script": "Stand firm... without me.",
+      "bus": "vo_hero",
+      "durationSec": 1.934,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 4,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/theseus_hit_ko.wav",
+          "bytes": 371466,
+          "sha256": "ba8bc65d2e0df6f5e9c6a3f08a7474e4a6a0a6a4765217600c759b6e0127f4f3",
+          "durationSec": 1.934,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/theseus_hit_ko.ogg",
+          "bytes": 45437,
+          "sha256": "76134199703611bf5b4295295b4886476cda24daafe2ae9aad2e77423f2032ff",
+          "durationSec": 1.934,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "mp3": {
+          "path": "mp3/theseus_hit_ko.mp3",
+          "bytes": 47852,
+          "sha256": "0eb39a481c58f76002ddc7e6eed043cb2db1842257b55eec2c90e7575d0c7f5c",
+          "durationSec": 1.968,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "theseus_victory",
+      "actor": "theseus",
+      "cueType": "victory",
+      "voiceId": "pNInz6obpgDQGcFmaJgB",
+      "voiceName": "Adam - Dominant, Firm",
+      "script": "Athens stands victorious!",
+      "bus": "vo_hero",
+      "durationSec": 1.731,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -7.2,
+      "wordCount": 3,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/theseus_victory.wav",
+          "bytes": 332454,
+          "sha256": "bac8834bc1d584152aa8a8f1d5d6758f1e1911c675fecabb774d281d92a79f07",
+          "durationSec": 1.731,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -7.2
+        },
+        "ogg": {
+          "path": "ogg/theseus_victory.ogg",
+          "bytes": 34896,
+          "sha256": "a95827cb532a8084686b9a5f224203fc37e892551b2d530791cc6083a41eed82",
+          "durationSec": 1.731,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -7.0
+        },
+        "mp3": {
+          "path": "mp3/theseus_victory.mp3",
+          "bytes": 43244,
+          "sha256": "1e56c0b18a246499ab414fccadedf38b5c0491163f7f3c8ca04b455f21a87c2c",
+          "durationSec": 1.776,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -7.5
+        }
+      }
+    },
+    {
+      "cueId": "ariadne_turn_start",
+      "actor": "ariadne",
+      "cueType": "turn_start",
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "voiceName": "Lily - Velvety Actress",
+      "script": "I see the path ahead.",
+      "bus": "vo_hero",
+      "durationSec": 1.327,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -3.4,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 9
+      },
+      "files": {
+        "wav": {
+          "path": "wav/ariadne_turn_start.wav",
+          "bytes": 254802,
+          "sha256": "37a7ea64878c56379cdfa88e22a367bfe296119485e59968707f2cae2a763180",
+          "durationSec": 1.327,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.4
+        },
+        "ogg": {
+          "path": "ogg/ariadne_turn_start.ogg",
+          "bytes": 27829,
+          "sha256": "74a24178c3769627c307c85180e690e6e1480dcc86916c8f496e8ba3ef8067c0",
+          "durationSec": 1.327,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -3.6
+        },
+        "mp3": {
+          "path": "mp3/ariadne_turn_start.mp3",
+          "bytes": 33452,
+          "sha256": "18405827c58375a8b9ba48326ea5dc6fb62e7525b36eed7ffdced951330623d5",
+          "durationSec": 1.368,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -3.7
+        }
+      }
+    },
+    {
+      "cueId": "ariadne_attack",
+      "actor": "ariadne",
+      "cueType": "attack",
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "voiceName": "Lily - Velvety Actress",
+      "script": "The thread leads to your fall.",
+      "bus": "vo_hero",
+      "durationSec": 1.61,
+      "measuredLufs": -16.1,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 13
+      },
+      "files": {
+        "wav": {
+          "path": "wav/ariadne_attack.wav",
+          "bytes": 309222,
+          "sha256": "d08b47c4a16d380d88a7818793ef17f94f4d9feb758869747d85e2be42ebf18b",
+          "durationSec": 1.61,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/ariadne_attack.ogg",
+          "bytes": 31816,
+          "sha256": "a680331d9821e0921422918d75c174ca20f1c37d3ec860c252078808d7021728",
+          "durationSec": 1.61,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -1.7
+        },
+        "mp3": {
+          "path": "mp3/ariadne_attack.mp3",
+          "bytes": 40364,
+          "sha256": "ccd770af73fc88798a850d6dbaec52c0f8ad3a51a086a0ff8bda0707b21ecab1",
+          "durationSec": 1.656,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "ariadne_cast",
+      "actor": "ariadne",
+      "cueType": "cast",
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "voiceName": "Lily - Velvety Actress",
+      "script": "Silver thread, reveal the way.",
+      "bus": "vo_hero",
+      "durationSec": 1.637,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -4.7,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 13
+      },
+      "files": {
+        "wav": {
+          "path": "wav/ariadne_cast.wav",
+          "bytes": 314346,
+          "sha256": "4dda2d7d6d002c009255fc94d981f45715e7c0b06a787e7ad84e71dec8a51991",
+          "durationSec": 1.637,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -4.7
+        },
+        "ogg": {
+          "path": "ogg/ariadne_cast.ogg",
+          "bytes": 31457,
+          "sha256": "d66083b6f0bcd89c944aabfc37174800274d3b8e17fa2fa274d5023631cf5c4a",
+          "durationSec": 1.637,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -4.6
+        },
+        "mp3": {
+          "path": "mp3/ariadne_cast.mp3",
+          "bytes": 40940,
+          "sha256": "880b6961cc88f84614e4ac4d0a8bc0187c038bf0ea414fdda6b513986aac5ba1",
+          "durationSec": 1.68,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -4.9
+        }
+      }
+    },
+    {
+      "cueId": "ariadne_hit_ko",
+      "actor": "ariadne",
+      "cueType": "hit_ko",
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "voiceName": "Lily - Velvety Actress",
+      "script": "The thread... still holds.",
+      "bus": "vo_hero",
+      "durationSec": 1.523,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -4.0,
+      "wordCount": 4,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 11
+      },
+      "files": {
+        "wav": {
+          "path": "wav/ariadne_hit_ko.wav",
+          "bytes": 292582,
+          "sha256": "d2ee8efc904bd5f33e07e462d6dbfc1f22728c8b12dfd466af0f5de59e6cf700",
+          "durationSec": 1.523,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -4.0
+        },
+        "ogg": {
+          "path": "ogg/ariadne_hit_ko.ogg",
+          "bytes": 31997,
+          "sha256": "a37a610c4ba4dd45ab012877df5c797eb6ae6b5eee4721620fcb7772a6138b92",
+          "durationSec": 1.523,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -3.9
+        },
+        "mp3": {
+          "path": "mp3/ariadne_hit_ko.mp3",
+          "bytes": 38060,
+          "sha256": "4fd8baf338c32bbf15eb913321c2cafa0a428a2e83963157e494fdbf70229dfb",
+          "durationSec": 1.56,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -4.3
+        }
+      }
+    },
+    {
+      "cueId": "ariadne_victory",
+      "actor": "ariadne",
+      "cueType": "victory",
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "voiceName": "Lily - Velvety Actress",
+      "script": "Every labyrinth has an end.",
+      "bus": "vo_hero",
+      "durationSec": 1.592,
+      "measuredLufs": -15.9,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 12
+      },
+      "files": {
+        "wav": {
+          "path": "wav/ariadne_victory.wav",
+          "bytes": 305762,
+          "sha256": "44a2a17c0aa100b8567156574cf46ea33abc969a912b068d4f405c544e2801e3",
+          "durationSec": 1.592,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/ariadne_victory.ogg",
+          "bytes": 36351,
+          "sha256": "9a7ab5a30b9412af3412242c600440b5201c0cd7fed146b7ad343b07a0f8eb44",
+          "durationSec": 1.592,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -1.9
+        },
+        "mp3": {
+          "path": "mp3/ariadne_victory.mp3",
+          "bytes": 39788,
+          "sha256": "b0183eca4e0179a73bea8b8d9ef3518af61a0eaadda334d2fe66883c57a6a444",
+          "durationSec": 1.632,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "odysseus_turn_start",
+      "actor": "odysseus",
+      "cueType": "turn_start",
+      "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+      "voiceName": "Callum - Husky Trickster",
+      "script": "Patience. Then the clever strike.",
+      "bus": "vo_hero",
+      "durationSec": 2.286,
+      "measuredLufs": -16.2,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 15
+      },
+      "files": {
+        "wav": {
+          "path": "wav/odysseus_turn_start.wav",
+          "bytes": 439010,
+          "sha256": "31b525015827fc8288e9b0375460de40e3aaaea20807ea8fac708623787d132d",
+          "durationSec": 2.286,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/odysseus_turn_start.ogg",
+          "bytes": 51772,
+          "sha256": "3d7bf683a16bf8fa5581e3c94c6886f21b8d5f7239da641d3f4c3ec18d673aad",
+          "durationSec": 2.286,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -1.9
+        },
+        "mp3": {
+          "path": "mp3/odysseus_turn_start.mp3",
+          "bytes": 56492,
+          "sha256": "21c7b0356d38d8cda556aeb3651457008d27d04670484ba592bb857bf1e5eda2",
+          "durationSec": 2.328,
+          "measuredLufs": -16.4,
+          "measuredTruePeakDbtp": -2.2
+        }
+      }
+    },
+    {
+      "cueId": "odysseus_attack",
+      "actor": "odysseus",
+      "cueType": "attack",
+      "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+      "voiceName": "Callum - Husky Trickster",
+      "script": "Outwit, then overwhelm!",
+      "bus": "vo_hero",
+      "durationSec": 1.671,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -2.4,
+      "wordCount": 3,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 10
+      },
+      "files": {
+        "wav": {
+          "path": "wav/odysseus_attack.wav",
+          "bytes": 320990,
+          "sha256": "136bbcbe860e5ed4f0f2af65b43d63bb861c636925effefad714934d94d71778",
+          "durationSec": 1.671,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.4
+        },
+        "ogg": {
+          "path": "ogg/odysseus_attack.ogg",
+          "bytes": 44203,
+          "sha256": "b58be6b206d5a8cf20c9463d8f687b47a76421018ca31ad7fdfab7bee09cc969",
+          "durationSec": 1.671,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.3
+        },
+        "mp3": {
+          "path": "mp3/odysseus_attack.mp3",
+          "bytes": 41516,
+          "sha256": "ad597e6b8e9ed313f16f43fd6fca274affd502eced41a481888ad17071792434",
+          "durationSec": 1.704,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -2.7
+        }
+      }
+    },
+    {
+      "cueId": "odysseus_cast",
+      "actor": "odysseus",
+      "cueType": "cast",
+      "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+      "voiceName": "Callum - Husky Trickster",
+      "script": "A cunning mind is the sharpest blade.",
+      "bus": "vo_hero",
+      "durationSec": 2.286,
+      "measuredLufs": -16.1,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 7,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 16
+      },
+      "files": {
+        "wav": {
+          "path": "wav/odysseus_cast.wav",
+          "bytes": 438938,
+          "sha256": "25f6e4ff7c817a86402093ffd09fb9a5f13357fbac42c445df7cf2df5d081f32",
+          "durationSec": 2.286,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/odysseus_cast.ogg",
+          "bytes": 59466,
+          "sha256": "2a5add2fd4426f96b0ac0057dd7fac37fa9af0144eb54a229b0ed4692d0c9512",
+          "durationSec": 2.286,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "mp3": {
+          "path": "mp3/odysseus_cast.mp3",
+          "bytes": 56492,
+          "sha256": "e992df6005b39f99ceb6e7033445fb7bb703ca0458953fb85338ff3f208198a0",
+          "durationSec": 2.328,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "odysseus_hit_ko",
+      "actor": "odysseus",
+      "cueType": "hit_ko",
+      "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+      "voiceName": "Callum - Husky Trickster",
+      "script": "I've survived worse than this.",
+      "bus": "vo_hero",
+      "durationSec": 1.821,
+      "measuredLufs": -16.2,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 13
+      },
+      "files": {
+        "wav": {
+          "path": "wav/odysseus_hit_ko.wav",
+          "bytes": 349710,
+          "sha256": "8354d25ef7626589e44a9ddc8adf2fd194992f9c07b4d79917eb3fc324a1c29c",
+          "durationSec": 1.821,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/odysseus_hit_ko.ogg",
+          "bytes": 37509,
+          "sha256": "79d1365da9e5aa083959d055b110905afa4ce8ee08fe648212b2b2d56045062c",
+          "durationSec": 1.821,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -1.9
+        },
+        "mp3": {
+          "path": "mp3/odysseus_hit_ko.mp3",
+          "bytes": 44972,
+          "sha256": "00034ea9bb00e644404df9416bf265d39431a41661ec00dac1d3e29ed09c5b83",
+          "durationSec": 1.848,
+          "measuredLufs": -16.5,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "odysseus_victory",
+      "actor": "odysseus",
+      "cueType": "victory",
+      "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+      "voiceName": "Callum - Husky Trickster",
+      "script": "Wit wins the day, as always.",
+      "bus": "vo_hero",
+      "durationSec": 2.154,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -2.0,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 12
+      },
+      "files": {
+        "wav": {
+          "path": "wav/odysseus_victory.wav",
+          "bytes": 413722,
+          "sha256": "ed33b937aeba345ceb89a13c1e6259fc0e419c3105ab3df0a9db43a4480cbdbe",
+          "durationSec": 2.154,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "ogg": {
+          "path": "ogg/odysseus_victory.ogg",
+          "bytes": 49447,
+          "sha256": "59251cffe4e5ac68be8e8c4bfb02f9e81fdd62361dbfa539e8df6fbcf6c6110b",
+          "durationSec": 2.154,
+          "measuredLufs": -16.1,
+          "measuredTruePeakDbtp": -2.0
+        },
+        "mp3": {
+          "path": "mp3/odysseus_victory.mp3",
+          "bytes": 53036,
+          "sha256": "b4840ea0b5a0ec3e2a87d31b85d84ef578c83bcfbc227eb45667344644b187dc",
+          "durationSec": 2.184,
+          "measuredLufs": -16.3,
+          "measuredTruePeakDbtp": -2.3
+        }
+      }
+    },
+    {
+      "cueId": "andromeda_turn_start",
+      "actor": "andromeda",
+      "cueType": "turn_start",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "voiceName": "Sarah - Mature, Reassuring, Confident",
+      "script": "I stand unchained and ready.",
+      "bus": "vo_hero",
+      "durationSec": 1.95,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -6.7,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 12
+      },
+      "files": {
+        "wav": {
+          "path": "wav/andromeda_turn_start.wav",
+          "bytes": 374570,
+          "sha256": "5d16fa1eec409ffb190e13552ead683308f1b1617274a8c2d922cafe16eb593d",
+          "durationSec": 1.95,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -6.7
+        },
+        "ogg": {
+          "path": "ogg/andromeda_turn_start.ogg",
+          "bytes": 42656,
+          "sha256": "a7c40c63f6041391586bff1a2545e03240e863e43bf84f92144544c47acbdce3",
+          "durationSec": 1.95,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -6.8
+        },
+        "mp3": {
+          "path": "mp3/andromeda_turn_start.mp3",
+          "bytes": 48428,
+          "sha256": "452ce22235c2bf2aa77e6fcd8f00950d53a52072709ab86b92dbfe7eb3466750",
+          "durationSec": 1.992,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -7.0
+        }
+      }
+    },
+    {
+      "cueId": "andromeda_attack",
+      "actor": "andromeda",
+      "cueType": "attack",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "voiceName": "Sarah - Mature, Reassuring, Confident",
+      "script": "No chains will hold me!",
+      "bus": "vo_hero",
+      "durationSec": 1.347,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -4.8,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 10
+      },
+      "files": {
+        "wav": {
+          "path": "wav/andromeda_attack.wav",
+          "bytes": 258658,
+          "sha256": "5bbc4ee5bb94a74bdd941203ed62e5e705be457b82387d95e80f62d409cf4df3",
+          "durationSec": 1.347,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -4.8
+        },
+        "ogg": {
+          "path": "ogg/andromeda_attack.ogg",
+          "bytes": 26753,
+          "sha256": "96a86616053c0d5b79d42822c87f67f1aedd70b1c9da903f423a3cb80dc17b82",
+          "durationSec": 1.347,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -4.8
+        },
+        "mp3": {
+          "path": "mp3/andromeda_attack.mp3",
+          "bytes": 34028,
+          "sha256": "52e4fa8a42c5ef1a583240823fd9ab70766f524784aa5b1a84bf8de53db29233",
+          "durationSec": 1.392,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -5.0
+        }
+      }
+    },
+    {
+      "cueId": "andromeda_cast",
+      "actor": "andromeda",
+      "cueType": "cast",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "voiceName": "Sarah - Mature, Reassuring, Confident",
+      "script": "Stars above, lend me your light!",
+      "bus": "vo_hero",
+      "durationSec": 1.95,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -5.1,
+      "wordCount": 6,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 14
+      },
+      "files": {
+        "wav": {
+          "path": "wav/andromeda_cast.wav",
+          "bytes": 374570,
+          "sha256": "6849f926cd0d25f05e2fc4c7601c9c9deda9f019d6c90b3dad84801173a1f4ad",
+          "durationSec": 1.95,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -5.1
+        },
+        "ogg": {
+          "path": "ogg/andromeda_cast.ogg",
+          "bytes": 38240,
+          "sha256": "604a613a04cfd7b4fca392dbd2f7f0b9ecf4e53b631011027e746caea9b304d9",
+          "durationSec": 1.95,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -5.0
+        },
+        "mp3": {
+          "path": "mp3/andromeda_cast.mp3",
+          "bytes": 48428,
+          "sha256": "349463b066a736a8502ae6956bdc7888639cb7c78df05dce69d049fa5a34f2e0",
+          "durationSec": 1.992,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -5.3
+        }
+      }
+    },
+    {
+      "cueId": "andromeda_hit_ko",
+      "actor": "andromeda",
+      "cueType": "hit_ko",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "voiceName": "Sarah - Mature, Reassuring, Confident",
+      "script": "I will not kneel again.",
+      "bus": "vo_hero",
+      "durationSec": 1.579,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -7.4,
+      "wordCount": 5,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 10
+      },
+      "files": {
+        "wav": {
+          "path": "wav/andromeda_hit_ko.wav",
+          "bytes": 303238,
+          "sha256": "ade9158ab953c4880c033fc9f3d9a00c086a9585b24ae9bd750e85650fa06b79",
+          "durationSec": 1.579,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -7.4
+        },
+        "ogg": {
+          "path": "ogg/andromeda_hit_ko.ogg",
+          "bytes": 30100,
+          "sha256": "63698fe53239d864fafb1f8339b0279ac46c879cb97ddc508741c85f5743582d",
+          "durationSec": 1.579,
+          "measuredLufs": -15.9,
+          "measuredTruePeakDbtp": -7.3
+        },
+        "mp3": {
+          "path": "mp3/andromeda_hit_ko.mp3",
+          "bytes": 39212,
+          "sha256": "6adeaa87c823e4a7305a38c47a006a127a2522e989238eae891fac6b1ce0a88d",
+          "durationSec": 1.608,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -7.7
+        }
+      }
+    },
+    {
+      "cueId": "andromeda_victory",
+      "actor": "andromeda",
+      "cueType": "victory",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "voiceName": "Sarah - Mature, Reassuring, Confident",
+      "script": "Free, and victorious!",
+      "bus": "vo_hero",
+      "durationSec": 1.603,
+      "measuredLufs": -16.0,
+      "measuredTruePeakDbtp": -4.9,
+      "wordCount": 3,
+      "generation": {
+        "model": "eleven_multilingual_v2",
+        "sourceFormat": "mp3_44100_192",
+        "attempts": 1,
+        "characterCostHeader": 9
+      },
+      "files": {
+        "wav": {
+          "path": "wav/andromeda_victory.wav",
+          "bytes": 307950,
+          "sha256": "c01ebebc88480f4528d6b17903fee0bee0cfe1be243412dd12b7b788d1854be9",
+          "durationSec": 1.603,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -4.9
+        },
+        "ogg": {
+          "path": "ogg/andromeda_victory.ogg",
+          "bytes": 31569,
+          "sha256": "c2ff43f9c8bf34e2f99e0a20367c88cbe3b76861bb754e76430dde9542d36638",
+          "durationSec": 1.603,
+          "measuredLufs": -16.0,
+          "measuredTruePeakDbtp": -5.0
+        },
+        "mp3": {
+          "path": "mp3/andromeda_victory.mp3",
+          "bytes": 39788,
+          "sha256": "b080a866e70ba3c554de348ff15e1d4197ab57f07b72b250e5c3d6cef8045096",
+          "durationSec": 1.632,
+          "measuredLufs": -16.2,
+          "measuredTruePeakDbtp": -5.2
+        }
+      }
+    }
+  ],
+  "creditsRemainingAtGeneration": 159148,
+  "sourceFormat": "mp3_44100_192"
+}

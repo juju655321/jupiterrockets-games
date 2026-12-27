@@ -1,0 +1,173 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "AEGIS & ASH",
+  "style": "Painterly Mediterranean Diorama Cycles PBR",
+  "generatedAt": "2026-12-25T15:39:06.150740+00:00",
+  "contract": {
+    "format": "glTF 2.0 binary (.glb)",
+    "upAxis": "Y-up",
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "plinthDiameterMeters": 1.2,
+    "maxTokenBytes": 256000
+  },
+  "qaContactSheet": "_qa/sheet_overworld_landmark_tokens.png",
+  "totalTokens": 5,
+  "tokens": [
+    {
+      "id": "token_book1_olympus_sanctuary",
+      "bookKey": "book1",
+      "filename": "token_book1_olympus_sanctuary.glb",
+      "title": "Book I \u2014 Olympus Marble Sanctuary",
+      "sha256": "5608364cd98ea6ef4dba66974a910eed70f7a9f8ee66a8ab578db5c49517d2af",
+      "sizeBytes": 175692,
+      "meshes": 5,
+      "materials": 5,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.61,
+          0.0,
+          -0.61
+        ],
+        "max": [
+          0.61,
+          1.113,
+          0.61
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_Tok_OlympianFlame": 3.0
+      }
+    },
+    {
+      "id": "token_book2_ithaca_trireme",
+      "bookKey": "book2",
+      "filename": "token_book2_ithaca_trireme.glb",
+      "title": "Book II \u2014 Ithaca War Trireme",
+      "sha256": "632d8addfe50c1211fa0e19c9c58129d82350da7992f4dfe704de2526803c133",
+      "sizeBytes": 209684,
+      "meshes": 8,
+      "materials": 7,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.61,
+          0.0,
+          -0.61
+        ],
+        "max": [
+          0.61,
+          1.03,
+          0.61
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {}
+    },
+    {
+      "id": "token_book3_argo_golden_fleece",
+      "bookKey": "book3",
+      "filename": "token_book3_argo_golden_fleece.glb",
+      "title": "Book III \u2014 Sacred Oak & Golden Fleece",
+      "sha256": "f90a397d4815db9c5f903e7c884bf68c91c18707605160da24c86a1aa622c836",
+      "sizeBytes": 183080,
+      "meshes": 7,
+      "materials": 6,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.61,
+          0.0,
+          -0.61
+        ],
+        "max": [
+          0.61,
+          1.153,
+          0.61
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_Tok_FleeceGold": 3.2
+      }
+    },
+    {
+      "id": "token_book4_latium_citadel",
+      "bookKey": "book4",
+      "filename": "token_book4_latium_citadel.glb",
+      "title": "Book IV \u2014 Latium Fortified Citadel",
+      "sha256": "221d03ebdd76f451e081439f69c39c1025ba159498f05b8b88a4dfe39a3fa6c5",
+      "sizeBytes": 170116,
+      "meshes": 7,
+      "materials": 6,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.61,
+          0.0,
+          -0.61
+        ],
+        "max": [
+          0.61,
+          1.086,
+          0.61
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {}
+    },
+    {
+      "id": "token_underworld_styx_gate",
+      "bookKey": "underworld",
+      "filename": "token_underworld_styx_gate.glb",
+      "title": "Underworld Trials \u2014 Styx Gate",
+      "sha256": "e3c10c612e2f98cf3dd78c3298988aada3e362084750ae8e3e78d7bb3a9c368d",
+      "sizeBytes": 146672,
+      "meshes": 7,
+      "materials": 5,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.61,
+          0.0,
+          -0.61
+        ],
+        "max": [
+          0.61,
+          0.992,
+          0.61
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_Tok_StyxEmber": 3.0,
+        "Mat_Tok_LanternGlow": 2.94
+      }
+    }
+  ]
+}

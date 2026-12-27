@@ -1,0 +1,4479 @@
+{
+  "metadata": {
+    "title": "AEGIS & ASH: Chronicles of the Demigods — Agora Errands & Relic Lore Catalog (Wave 2)",
+    "author_credit": "Jupiter Rockets LLC / Joshua Ott",
+    "lane": "narrative",
+    "alignment_source": "Bjorn's tactical systems module job_and_equipment.ts under /workspace/tactics-game/ (read-only)",
+    "alignment_notes": {
+      "slots": "Engine EquipSlot = weapon | offhand | armor | helm | accessory. Shields map to offhand.",
+      "tiers": "Engine GearTier = bronze | iron | orichalcum. Olympian is a Wave 2 proposal for relics; engine_gear_def stores tier 'olympian' and price 0.",
+      "stats": "stats uses GearStats keys: atk, mag, def, spd, mov, jmp, hp, mp, evade, shieldEvade, cloakEvade.",
+      "extras": "weaponCategory, armorWeight (heavy | light | robe), twoHanded, element (fire | storm | water | earth | light | shadow), resist multipliers follow GearDef.",
+      "eligibility": "Derived from engine canJobEquip rules for the 10 engine jobs; the 6 bible-only jobs use proposed weapon/armor profiles.",
+      "currency": "Drachmae, matching the Agora / Camp Armory currency; sell price is half (DEFAULT_SELL_RATIO 0.5).",
+      "mastery_points": "Errand mastery_points are job mastery points for the dispatched units.",
+      "passive_tags": "Descriptive tags summarizing stat, evade, resist, element, and handedness traits; GearDef has no passive field, so these are catalog labels."
+    },
+    "counts": {
+      "agora_errands": 16,
+      "equipment_and_relics": 48,
+      "by_slot": {
+        "Weapons": 16,
+        "Shields": 8,
+        "Helms": 8,
+        "Armor": 8,
+        "Accessories": 8
+      },
+      "by_tier": {
+        "Bronze": 12,
+        "Iron": 12,
+        "Orichalcum": 12,
+        "Olympian": 12
+      },
+      "errands_by_book": {
+        "Book I: Chronicles of the Demigods": 12,
+        "Book II: The Odyssey": 4
+      }
+    }
+  },
+  "agora_errands": [
+    {
+      "id": "AA_ERRAND_01",
+      "title": "The Laurel Road to Delphi",
+      "agora_hub": "Agora of the Olive Banks",
+      "destination": "Delphi, sanctuary of Apollo on Mount Parnassus",
+      "region": "Phocis",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. I",
+        "chapter_title": "Crossing of the Styx",
+        "engine_id": 0
+      },
+      "duration_days": 3,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 150,
+      "recommended_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        }
+      ],
+      "patron": "The Pythia of Delphi",
+      "briefing_text": "The Pythia asks for pilgrims who can carry offerings up the Sacred Way without losing them to the bandits of Parnassus. Bring back a sprig of Apollo's laurel and whatever the oracle chooses to say.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 600,
+          "mastery_points": 90,
+          "discoverable_wonder_or_relic": {
+            "title": "Bronze Laurel Circlet",
+            "lore_blurb": "A circlet of bronze laurel leaves from the groves of Delphi, worn by singers and seers who have heard the oracle speak.",
+            "linked_equipment_id": "AA_EQ_26"
+          }
+        },
+        "success": {
+          "drachmae": 300,
+          "mastery_points": 45,
+          "discoverable_wonder_or_relic": {
+            "title": "Bronze Laurel Circlet",
+            "lore_blurb": "A circlet of bronze laurel leaves from the groves of Delphi, worn by singers and seers who have heard the oracle speak.",
+            "linked_equipment_id": "AA_EQ_26"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The pilgrims returned crowned with laurel, and the Pythia spoke a verse naming every foe the company will meet. The Bronze Laurel Circlet now rests in the armory.",
+      "success_report": "The offerings reached the temple intact. The Pythia gave a short answer, and the pilgrims brought home the Bronze Laurel Circlet.",
+      "failure_report": "Bandits scattered the offerings on the slopes of Parnassus. The pilgrims came back with empty hands and a warning that the road is watched."
+    },
+    {
+      "id": "AA_ERRAND_02",
+      "title": "Voices in the Oak of Dodona",
+      "agora_hub": "Agora of the Olive Banks",
+      "destination": "Dodona, oracle of Zeus in Epirus",
+      "region": "Epirus",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. II",
+        "chapter_title": "The Gates of Cerberus",
+        "engine_id": 1
+      },
+      "duration_days": 4,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 200,
+      "recommended_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        }
+      ],
+      "patron": "The Selloi, barefoot priests of Dodona",
+      "briefing_text": "At Dodona the will of Zeus is read in the rustling of a sacred oak. The Selloi need guards for the bronze cauldrons whose ringing carries the god's voice.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 800,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Bronze Leaf of Dodona",
+            "lore_blurb": "A leaf cast in bronze from the sacred oak, still faintly humming. Priests say it trembles when a lie is spoken nearby.",
+            "linked_equipment_id": "AA_EQ_41"
+          }
+        },
+        "success": {
+          "drachmae": 400,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Bronze Leaf of Dodona",
+            "lore_blurb": "A leaf cast in bronze from the sacred oak, still faintly humming. Priests say it trembles when a lie is spoken nearby.",
+            "linked_equipment_id": "AA_EQ_41"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 20,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The cauldrons rang in harmony for three nights, and the oak named the company's cause just. The Selloi gifted the Bronze Leaf of Dodona.",
+      "success_report": "The cauldrons were kept safe and the oak's rustle was read. The priests sent the company home with the Bronze Leaf of Dodona.",
+      "failure_report": "A storm split a limb of the sacred oak while the guards sheltered. The Selloi sent them away with no gift and a cold silence."
+    },
+    {
+      "id": "AA_ERRAND_03",
+      "title": "The Torchlit Road to Eleusis",
+      "agora_hub": "Agora of the Stygian Gate",
+      "destination": "Eleusis, sanctuary of Demeter and Persephone",
+      "region": "Attica",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. III",
+        "chapter_title": "Court of Hades & Persephone",
+        "engine_id": 2
+      },
+      "duration_days": 4,
+      "party_size": "2",
+      "entry_cost_drachmae": 250,
+      "recommended_jobs": [
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        }
+      ],
+      "patron": "The Hierophant of Eleusis",
+      "briefing_text": "Persephone's return is honored each year on the Sacred Way to Eleusis. The Hierophant seeks torchbearers to escort the initiates and keep the Mysteries from prying eyes.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 1000,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Bronze-Clasped Traveler's Cloak",
+            "lore_blurb": "A heavy wool cloak fastened with a bronze clasp, given to torchbearers who walk the Sacred Way through cold nights.",
+            "linked_equipment_id": "AA_EQ_42"
+          }
+        },
+        "success": {
+          "drachmae": 500,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Bronze-Clasped Traveler's Cloak",
+            "lore_blurb": "A heavy wool cloak fastened with a bronze clasp, given to torchbearers who walk the Sacred Way through cold nights.",
+            "linked_equipment_id": "AA_EQ_42"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 20,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The initiates reached Eleusis without a single torch going out, and the Hierophant blessed the torchbearers. The Bronze-Clasped Traveler's Cloak was entrusted to the company.",
+      "success_report": "The procession arrived safely at Eleusis. The Hierophant thanked the torchbearers and gave them the Bronze-Clasped Traveler's Cloak.",
+      "failure_report": "Curious onlookers broke into the procession and the initiates scattered. The torchbearers returned with nothing but apologies."
+    },
+    {
+      "id": "AA_ERRAND_04",
+      "title": "Bronze for the Isthmus",
+      "agora_hub": "Agora of the Stygian Gate",
+      "destination": "Corinth and the Isthmian sanctuary of Poseidon",
+      "region": "Corinthia",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. III",
+        "chapter_title": "Court of Hades & Persephone",
+        "engine_id": 2
+      },
+      "duration_days": 3,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 200,
+      "recommended_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        }
+      ],
+      "patron": "The bronze-smiths of Corinth",
+      "briefing_text": "Corinthian smiths have perfected a bronze that rings like a bell. They need escorts for a shipment crossing the Isthmus, where raiders wait among the pine groves.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 800,
+          "mastery_points": 90,
+          "discoverable_wonder_or_relic": {
+            "title": "Isthmian Pine-Pitch Blade",
+            "lore_blurb": "A Corinthian bronze blade quenched in pine pitch from the Isthmian groves. Smiths prize it for blades that hold an edge through a long campaign.",
+            "linked_equipment_id": "AA_EQ_02"
+          }
+        },
+        "success": {
+          "drachmae": 400,
+          "mastery_points": 45,
+          "discoverable_wonder_or_relic": {
+            "title": "Isthmian Pine-Pitch Blade",
+            "lore_blurb": "A Corinthian bronze blade quenched in pine pitch from the Isthmian groves. Smiths prize it for blades that hold an edge through a long campaign.",
+            "linked_equipment_id": "AA_EQ_02"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The shipment reached the sanctuary untouched, and the smiths forged a gift from their finest pour. The company received the Isthmian Pine-Pitch Blade and a purse besides.",
+      "success_report": "The shipment crossed the Isthmus with only a few dents. The smiths paid the escort and handed over the Isthmian Pine-Pitch Blade.",
+      "failure_report": "Raiders struck at dusk and carried off half the bronze. The smiths paid nothing and asked the escort not to return."
+    },
+    {
+      "id": "AA_ERRAND_05",
+      "title": "The Thread of Knossos",
+      "agora_hub": "Agora of Joppa",
+      "destination": "Knossos, palace of Minos on Crete",
+      "region": "Crete",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. IV",
+        "chapter_title": "The Cliffs of Joppa",
+        "engine_id": 3
+      },
+      "duration_days": 5,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 350,
+      "recommended_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        }
+      ],
+      "patron": "The priestesses of the Knossian palace",
+      "briefing_text": "Since the bull of the Labyrinth fell, the palace storerooms of Knossos have stood sealed. The priestesses want bold hands to recover the records of Daedalus before looters find them.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 1400,
+          "mastery_points": 110,
+          "discoverable_wonder_or_relic": {
+            "title": "Iron Greaves of Daedalus",
+            "lore_blurb": "Iron greaves built to the pattern of Daedalus, hinged for long strides through the corridors of the Labyrinth.",
+            "linked_equipment_id": "AA_EQ_43"
+          }
+        },
+        "success": {
+          "drachmae": 700,
+          "mastery_points": 55,
+          "discoverable_wonder_or_relic": {
+            "title": "Iron Greaves of Daedalus",
+            "lore_blurb": "Iron greaves built to the pattern of Daedalus, hinged for long strides through the corridors of the Labyrinth.",
+            "linked_equipment_id": "AA_EQ_43"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 25,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The storerooms were opened and every tablet of Daedalus recovered. The priestesses added the Iron Greaves of Daedalus to the reward.",
+      "success_report": "Most of the records were recovered from the storerooms. The priestesses sent the Iron Greaves of Daedalus as thanks.",
+      "failure_report": "Looters had already stripped the storerooms. The party found only broken seals and came home empty-handed."
+    },
+    {
+      "id": "AA_ERRAND_06",
+      "title": "Hymns for the Isle of Delos",
+      "agora_hub": "Agora of Joppa",
+      "destination": "Delos, sacred birthplace of Apollo and Artemis",
+      "region": "Cyclades",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. IV",
+        "chapter_title": "The Cliffs of Joppa",
+        "engine_id": 3
+      },
+      "duration_days": 4,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 300,
+      "recommended_jobs": [
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        }
+      ],
+      "patron": "The chorus of the Delian maidens",
+      "briefing_text": "The Delian festival needs singers and guards, for pirates have been seen circling the sacred isle. Escort the chorus and keep the festival pure.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 1200,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Silver Plectrum of Delos",
+            "lore_blurb": "A silver plectrum shaped like a swan's feather, given to singers who please the god of Delos.",
+            "linked_equipment_id": "AA_EQ_44"
+          }
+        },
+        "success": {
+          "drachmae": 600,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Silver Plectrum of Delos",
+            "lore_blurb": "A silver plectrum shaped like a swan's feather, given to singers who please the god of Delos.",
+            "linked_equipment_id": "AA_EQ_44"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 20,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The festival rang across the Cyclades, and the pirates turned away at the sound of the hymns. The chorus gave the Silver Plectrum of Delos.",
+      "success_report": "The festival was held without incident. The chorus thanked the escort and presented the Silver Plectrum of Delos.",
+      "failure_report": "Pirates landed during the night rites and the chorus fled to the temple. The escort returned with no reward."
+    },
+    {
+      "id": "AA_ERRAND_07",
+      "title": "The Hunt of Arcadia",
+      "agora_hub": "Agora of Knossos",
+      "destination": "Arcadia, the wild highlands of Pan",
+      "region": "Arcadia",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. V",
+        "chapter_title": "The Labyrinth of Knossos",
+        "engine_id": 4
+      },
+      "duration_days": 5,
+      "party_size": "2",
+      "entry_cost_drachmae": 350,
+      "recommended_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        }
+      ],
+      "patron": "The shepherds of Mount Lykaion",
+      "briefing_text": "A monstrous boar has been tearing through the flocks of Arcadia. The shepherds offer a bounty to any hunters who can track it through the oak forests.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 1400,
+          "mastery_points": 110,
+          "discoverable_wonder_or_relic": {
+            "title": "Boar-Tusk Charm of Arcadia",
+            "lore_blurb": "A tusk from the great boar of Arcadia, bound in leather and hung with a reed pipe of Pan.",
+            "linked_equipment_id": "AA_EQ_45"
+          }
+        },
+        "success": {
+          "drachmae": 700,
+          "mastery_points": 55,
+          "discoverable_wonder_or_relic": {
+            "title": "Boar-Tusk Charm of Arcadia",
+            "lore_blurb": "A tusk from the great boar of Arcadia, bound in leather and hung with a reed pipe of Pan.",
+            "linked_equipment_id": "AA_EQ_45"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 25,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The boar was tracked to its den and brought down before dawn. The shepherds gave the Boar-Tusk Charm of Arcadia and a feast.",
+      "success_report": "The boar was driven from the highlands and the flocks are safe. The shepherds paid the bounty and gave the Boar-Tusk Charm of Arcadia.",
+      "failure_report": "The boar doubled back through the oaks and gored two pack mules. The hunters returned bruised and unpaid."
+    },
+    {
+      "id": "AA_ERRAND_08",
+      "title": "The Seven Gates of Thebes",
+      "agora_hub": "Agora of Knossos",
+      "destination": "Thebes, city of the seven gates",
+      "region": "Boeotia",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. V",
+        "chapter_title": "The Labyrinth of Knossos",
+        "engine_id": 4
+      },
+      "duration_days": 6,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 450,
+      "recommended_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        }
+      ],
+      "patron": "The elders of the Cadmea",
+      "briefing_text": "The elders of Thebes fear a new war between rival claimants. They ask for disciplined soldiers to hold the seven gates until the council reaches a verdict.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 1800,
+          "mastery_points": 120,
+          "discoverable_wonder_or_relic": {
+            "title": "Iron Shield-Boss of the Cadmea",
+            "lore_blurb": "A bronze shield-boss stamped with the seven gates of Thebes, carried by the captains of the Cadmean guard.",
+            "linked_equipment_id": "AA_EQ_20"
+          }
+        },
+        "success": {
+          "drachmae": 900,
+          "mastery_points": 60,
+          "discoverable_wonder_or_relic": {
+            "title": "Iron Shield-Boss of the Cadmea",
+            "lore_blurb": "A bronze shield-boss stamped with the seven gates of Thebes, carried by the captains of the Cadmean guard.",
+            "linked_equipment_id": "AA_EQ_20"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 30,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "All seven gates held and the council reached peace without a sword drawn. The elders presented the Iron Shield-Boss of the Cadmea.",
+      "success_report": "The gates held through several tense nights. The elders paid the guard and gave the Iron Shield-Boss of the Cadmea.",
+      "failure_report": "A riot broke out at the Electran Gate and the guard was overwhelmed. The elders dismissed the company without payment."
+    },
+    {
+      "id": "AA_ERRAND_09",
+      "title": "Embers of the Lemnian Forge",
+      "agora_hub": "Agora of the Gorgon Isle",
+      "destination": "Lemnos, island forge of Hephaestus",
+      "region": "North Aegean",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. VI",
+        "chapter_title": "The Temple of the Gorgons",
+        "engine_id": 5
+      },
+      "duration_days": 6,
+      "party_size": "2",
+      "entry_cost_drachmae": 500,
+      "recommended_jobs": [
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        }
+      ],
+      "patron": "The smith-priests of Hephaestus",
+      "briefing_text": "The forge fires of Lemnos have burned low since the smith-god turned his gaze to Olympus. The priests need strong backs to haul ore and steady hands to tend the bellows.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 2000,
+          "mastery_points": 120,
+          "discoverable_wonder_or_relic": {
+            "title": "Orichalcum Forge Blade of Lemnos",
+            "lore_blurb": "A red-gold blade quenched in the forge fires of Lemnos, hammered out by the smith-priests of Hephaestus.",
+            "linked_equipment_id": "AA_EQ_09"
+          }
+        },
+        "success": {
+          "drachmae": 1000,
+          "mastery_points": 60,
+          "discoverable_wonder_or_relic": {
+            "title": "Orichalcum Forge Blade of Lemnos",
+            "lore_blurb": "A red-gold blade quenched in the forge fires of Lemnos, hammered out by the smith-priests of Hephaestus.",
+            "linked_equipment_id": "AA_EQ_09"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 30,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The forge roared back to life, and the smith-priests hammered out a blade in gratitude. The company received the Orichalcum Forge Blade of Lemnos.",
+      "success_report": "The forge fires were restored to a steady glow. The priests paid the workers and gave the Orichalcum Forge Blade of Lemnos.",
+      "failure_report": "The bellows cracked and the forge went cold again. The priests sent the workers home with nothing."
+    },
+    {
+      "id": "AA_ERRAND_10",
+      "title": "The Olive Crown of Olympia",
+      "agora_hub": "Agora of the Gorgon Isle",
+      "destination": "Olympia, sanctuary of Zeus and the games",
+      "region": "Elis",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. VI",
+        "chapter_title": "The Temple of the Gorgons",
+        "engine_id": 5
+      },
+      "duration_days": 5,
+      "party_size": "1-3",
+      "entry_cost_drachmae": 450,
+      "recommended_jobs": [
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        }
+      ],
+      "patron": "The Hellanodikai, judges of the games",
+      "briefing_text": "The judges of Olympia seek athletes and guards for the sacred truce. Competitors must swear before the statue of Zeus and keep the peace among rival cities.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 1800,
+          "mastery_points": 110,
+          "discoverable_wonder_or_relic": {
+            "title": "Kotinos Wreath of Olympia",
+            "lore_blurb": "A wreath cut from the sacred olive tree of Olympia with a golden sickle. It is the highest honor the games can give.",
+            "linked_equipment_id": "AA_EQ_46"
+          }
+        },
+        "success": {
+          "drachmae": 900,
+          "mastery_points": 55,
+          "discoverable_wonder_or_relic": {
+            "title": "Kotinos Wreath of Olympia",
+            "lore_blurb": "A wreath cut from the sacred olive tree of Olympia with a golden sickle. It is the highest honor the games can give.",
+            "linked_equipment_id": "AA_EQ_46"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 25,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The company's champions won the footrace and the wrestling, and the truce held. The judges crowned them with the Kotinos Wreath of Olympia.",
+      "success_report": "The sacred truce was kept and the games concluded honorably. The judges awarded the Kotinos Wreath of Olympia.",
+      "failure_report": "A quarrel between rival cities broke the truce. The judges cancelled the contests and sent everyone home."
+    },
+    {
+      "id": "AA_ERRAND_11",
+      "title": "The Spartan Muster",
+      "agora_hub": "Camp Agora below Olympus",
+      "destination": "Sparta and the valley of Laconia",
+      "region": "Laconia",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. VII",
+        "chapter_title": "The Summit of Olympus",
+        "engine_id": 6
+      },
+      "duration_days": 6,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 550,
+      "recommended_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        }
+      ],
+      "patron": "The ephors of Sparta",
+      "briefing_text": "The ephors of Sparta are gathering a levy to guard the passes of Laconia against raiders from the hills. They want veterans who can drill new hoplites in the phalanx.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 2200,
+          "mastery_points": 120,
+          "discoverable_wonder_or_relic": {
+            "title": "Crimson Cloak of Laconia",
+            "lore_blurb": "A crimson cloak of the Spartan levy, dyed with murex and fastened with a bronze pin.",
+            "linked_equipment_id": "AA_EQ_47"
+          }
+        },
+        "success": {
+          "drachmae": 1100,
+          "mastery_points": 60,
+          "discoverable_wonder_or_relic": {
+            "title": "Crimson Cloak of Laconia",
+            "lore_blurb": "A crimson cloak of the Spartan levy, dyed with murex and fastened with a bronze pin.",
+            "linked_equipment_id": "AA_EQ_47"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 30,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The levy drilled to perfection and the passes were held without loss. The ephors gave the Crimson Cloak of Laconia.",
+      "success_report": "The levy learned the phalanx and the passes stayed quiet. The ephors paid the veterans and gave the Crimson Cloak of Laconia.",
+      "failure_report": "The new recruits broke formation in a night raid. The ephors sent the veterans away without pay."
+    },
+    {
+      "id": "AA_ERRAND_12",
+      "title": "Lessons on Mount Pelion",
+      "agora_hub": "Camp Agora below Olympus",
+      "destination": "Mount Pelion, cave of the centaur Chiron",
+      "region": "Thessaly",
+      "unlock_chapter": {
+        "book": "Book I: Chronicles of the Demigods",
+        "chapter": "Ch. VII",
+        "chapter_title": "The Summit of Olympus",
+        "engine_id": 6
+      },
+      "duration_days": 7,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 600,
+      "recommended_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        }
+      ],
+      "patron": "Chiron, the wise centaur",
+      "briefing_text": "Chiron still teaches heroes on the slopes of Pelion. He asks for students willing to gather mountain herbs and learn the old arts of healing and the spear.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 2400,
+          "mastery_points": 130,
+          "discoverable_wonder_or_relic": {
+            "title": "Talaria of Hermes",
+            "lore_blurb": "The winged golden sandals of Hermes, kept by Chiron in his cave on Pelion for the student who proves worthy.",
+            "linked_equipment_id": "AA_EQ_48"
+          }
+        },
+        "success": {
+          "drachmae": 1200,
+          "mastery_points": 65,
+          "discoverable_wonder_or_relic": {
+            "title": "Talaria of Hermes",
+            "lore_blurb": "The winged golden sandals of Hermes, kept by Chiron in his cave on Pelion for the student who proves worthy.",
+            "linked_equipment_id": "AA_EQ_48"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 35,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The students mastered both the herbs and the spear, and Chiron praised them as he once praised Achilles. He gave the Talaria of Hermes.",
+      "success_report": "The students gathered the herbs and learned the lessons. Chiron sent them home with the Talaria of Hermes.",
+      "failure_report": "The students lost the trail in a mountain fog and returned with empty satchels. Chiron told them to come back when they were ready."
+    },
+    {
+      "id": "AA_ERRAND_13",
+      "title": "Ashes of the Trojan Plain",
+      "agora_hub": "Harbor Agora of the Cyclopes",
+      "destination": "Troy, the ruined city on the Scamander plain",
+      "region": "Troad",
+      "unlock_chapter": {
+        "book": "Book II: The Odyssey",
+        "chapter": "O-I",
+        "chapter_title": "The Cave of Polyphemus",
+        "engine_id": 7
+      },
+      "duration_days": 7,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 650,
+      "recommended_jobs": [
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        }
+      ],
+      "patron": "The keepers of the Trojan tombs",
+      "briefing_text": "The plain of Troy is still littered with bronze and bone. The keepers of the tombs ask for escorts to recover relics of the fallen heroes before grave robbers do.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 2600,
+          "mastery_points": 130,
+          "discoverable_wonder_or_relic": {
+            "title": "Iron Spear of the Scamander",
+            "lore_blurb": "An iron-headed spear pulled from the silt of the Scamander on the plain of Troy, green with age.",
+            "linked_equipment_id": "AA_EQ_06"
+          }
+        },
+        "success": {
+          "drachmae": 1300,
+          "mastery_points": 65,
+          "discoverable_wonder_or_relic": {
+            "title": "Iron Spear of the Scamander",
+            "lore_blurb": "An iron-headed spear pulled from the silt of the Scamander on the plain of Troy, green with age.",
+            "linked_equipment_id": "AA_EQ_06"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 35,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "Every tomb was secured and the relics returned to the keepers. They gave the company the Iron Spear of the Scamander and a rich purse.",
+      "success_report": "Most of the tombs were secured. The keepers paid the escort and gave the Iron Spear of the Scamander.",
+      "failure_report": "Grave robbers reached the tombs first. The escort returned with nothing but dust."
+    },
+    {
+      "id": "AA_ERRAND_14",
+      "title": "The Heraion of Samos",
+      "agora_hub": "Harbor Agora of Aeaea",
+      "destination": "Samos, sanctuary of Hera",
+      "region": "Eastern Aegean",
+      "unlock_chapter": {
+        "book": "Book II: The Odyssey",
+        "chapter": "O-II",
+        "chapter_title": "Circe's Enchanted Isle",
+        "engine_id": 8
+      },
+      "duration_days": 6,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 600,
+      "recommended_jobs": [
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        }
+      ],
+      "patron": "The priestesses of Hera",
+      "briefing_text": "The great temple of Hera on Samos needs offerings carried across pirate waters. The priestesses seek sailors and guards who honor the queen of the gods.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 2400,
+          "mastery_points": 120,
+          "discoverable_wonder_or_relic": {
+            "title": "Orichalcum Sea-Silk Robe of Samos",
+            "lore_blurb": "A robe of sea-silk threaded with orichalcum, woven by the priestesses of Hera on Samos.",
+            "linked_equipment_id": "AA_EQ_38"
+          }
+        },
+        "success": {
+          "drachmae": 1200,
+          "mastery_points": 60,
+          "discoverable_wonder_or_relic": {
+            "title": "Orichalcum Sea-Silk Robe of Samos",
+            "lore_blurb": "A robe of sea-silk threaded with orichalcum, woven by the priestesses of Hera on Samos.",
+            "linked_equipment_id": "AA_EQ_38"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 30,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The offerings arrived untouched and the priestesses held a festival in Hera's honor. They gave the Orichalcum Sea-Silk Robe of Samos.",
+      "success_report": "The offerings reached Samos safely. The priestesses paid the escort and gave the Orichalcum Sea-Silk Robe of Samos.",
+      "failure_report": "Pirates seized the offerings off the Samian coast. The escort limped home with nothing."
+    },
+    {
+      "id": "AA_ERRAND_15",
+      "title": "The Colossus of Rhodes",
+      "agora_hub": "Harbor Agora of the Strait",
+      "destination": "Rhodes, island of the sun god Helios",
+      "region": "Dodecanese",
+      "unlock_chapter": {
+        "book": "Book II: The Odyssey",
+        "chapter": "O-III",
+        "chapter_title": "Strait of Scylla & Charybdis",
+        "engine_id": 9
+      },
+      "duration_days": 7,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 700,
+      "recommended_jobs": [
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        }
+      ],
+      "patron": "The bronze-casters of Rhodes",
+      "briefing_text": "The Rhodians are raising a colossal bronze statue of Helios above their harbor. They need climbers and smiths to secure the scaffolding against the sea winds.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 2800,
+          "mastery_points": 130,
+          "discoverable_wonder_or_relic": {
+            "title": "Orichalcum Bow of Helios",
+            "lore_blurb": "A bow plated in sun-bright orichalcum, made by the bronze-casters of Rhodes in honor of Helios.",
+            "linked_equipment_id": "AA_EQ_12"
+          }
+        },
+        "success": {
+          "drachmae": 1400,
+          "mastery_points": 65,
+          "discoverable_wonder_or_relic": {
+            "title": "Orichalcum Bow of Helios",
+            "lore_blurb": "A bow plated in sun-bright orichalcum, made by the bronze-casters of Rhodes in honor of Helios.",
+            "linked_equipment_id": "AA_EQ_12"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 35,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The scaffolding held through a gale and the statue rose ahead of schedule. The casters gave the Orichalcum Bow of Helios.",
+      "success_report": "The scaffolding was secured and the work continued. The casters paid the climbers and gave the Orichalcum Bow of Helios.",
+      "failure_report": "A sea wind tore the scaffolding loose and work stopped for a month. The casters paid nothing."
+    },
+    {
+      "id": "AA_ERRAND_16",
+      "title": "Homecoming to Ithaca",
+      "agora_hub": "Harbor Agora of Ithaca",
+      "destination": "Ithaca, island kingdom of Odysseus",
+      "region": "Ionian Islands",
+      "unlock_chapter": {
+        "book": "Book II: The Odyssey",
+        "chapter": "O-IV",
+        "chapter_title": "Reckoning at Ithaca",
+        "engine_id": 10
+      },
+      "duration_days": 8,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 800,
+      "recommended_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "patron": "Penelope, queen of Ithaca",
+      "briefing_text": "Before the reckoning in the hall, Penelope asks trusted companions to quietly survey the island, count the suitors' ships, and rally the loyal herdsmen.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 3200,
+          "mastery_points": 140,
+          "discoverable_wonder_or_relic": {
+            "title": "Armor of Achilles",
+            "lore_blurb": "The god-forged armor of Achilles, hidden by Penelope beneath the palace of Ithaca for the hour of reckoning.",
+            "linked_equipment_id": "AA_EQ_39"
+          }
+        },
+        "success": {
+          "drachmae": 1600,
+          "mastery_points": 70,
+          "discoverable_wonder_or_relic": {
+            "title": "Armor of Achilles",
+            "lore_blurb": "The god-forged armor of Achilles, hidden by Penelope beneath the palace of Ithaca for the hour of reckoning.",
+            "linked_equipment_id": "AA_EQ_39"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 40,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "Every suitor's ship was counted and the loyal herdsmen rallied in secret. Penelope gave the Armor of Achilles.",
+      "success_report": "The island was surveyed and the loyal herdsmen warned. Penelope thanked the companions and gave the Armor of Achilles.",
+      "failure_report": "The suitors noticed the strangers and doubled their watch. The companions withdrew with nothing gained."
+    }
+  ],
+  "equipment_and_relics": [
+    {
+      "id": "AA_EQ_01",
+      "name": "Bronze Xiphos of the Styx Guard",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "blade",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 220,
+      "stats": {
+        "atk": 3,
+        "evade": 5
+      },
+      "passive_tags": [
+        "weapon_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_01",
+        "name": "Bronze Xiphos of the Styx Guard",
+        "slot": "weapon",
+        "tier": "bronze",
+        "price": 220,
+        "stats": {
+          "atk": 3,
+          "evade": 5
+        },
+        "weaponCategory": "blade"
+      },
+      "greek_provenance": "Mycenaean bridge smiths on the banks of the Styx",
+      "flavor_text": "A short bronze sword carried by the shades who guard the crossing. Its edge is cold as river water.",
+      "acquisition_hint": "Agora shop, Book I Ch. I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_02",
+      "name": "Isthmian Pine-Pitch Blade",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "blade",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 260,
+      "stats": {
+        "atk": 4,
+        "spd": 1
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_02",
+        "name": "Isthmian Pine-Pitch Blade",
+        "slot": "weapon",
+        "tier": "bronze",
+        "price": 260,
+        "stats": {
+          "atk": 4,
+          "spd": 1
+        },
+        "weaponCategory": "blade"
+      },
+      "greek_provenance": "Bronze-smiths of Corinth, quenched in Isthmian pine pitch",
+      "flavor_text": "A Corinthian blade that rings like a bell when drawn. It holds its edge through a long campaign.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_04 (Bronze for the Isthmus)",
+      "linked_errand_id": "AA_ERRAND_04"
+    },
+    {
+      "id": "AA_EQ_03",
+      "name": "Bronze Dory of the Phalanx",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "spear",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 240,
+      "stats": {
+        "atk": 4
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_03",
+        "name": "Bronze Dory of the Phalanx",
+        "slot": "weapon",
+        "tier": "bronze",
+        "price": 240,
+        "stats": {
+          "atk": 4
+        },
+        "weaponCategory": "spear"
+      },
+      "greek_provenance": "Spear-makers of the Argive plain",
+      "flavor_text": "A long ash-shafted spear with a leaf-shaped bronze head, the backbone of every phalanx.",
+      "acquisition_hint": "Agora shop, Book I Ch. II",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_04",
+      "name": "Bronze Recurve of Artemis",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "bow",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        }
+      ],
+      "cost_drachmae": 260,
+      "stats": {
+        "atk": 3,
+        "spd": 1
+      },
+      "passive_tags": [
+        "two_handed"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_04",
+        "name": "Bronze Recurve of Artemis",
+        "slot": "weapon",
+        "tier": "bronze",
+        "price": 260,
+        "stats": {
+          "atk": 3,
+          "spd": 1
+        },
+        "twoHanded": true,
+        "weaponCategory": "bow"
+      },
+      "greek_provenance": "Hunters of the Arcadian highlands",
+      "flavor_text": "A compact recurve bow tipped with horn, favored by hunters who pray to Artemis before the shot.",
+      "acquisition_hint": "Agora shop, Book I Ch. II",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_05",
+      "name": "Iron Xiphos of the Tide-Reavers",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "blade",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 620,
+      "stats": {
+        "atk": 5,
+        "evade": 5
+      },
+      "passive_tags": [
+        "weapon_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_05",
+        "name": "Iron Xiphos of the Tide-Reavers",
+        "slot": "weapon",
+        "tier": "iron",
+        "price": 620,
+        "stats": {
+          "atk": 5,
+          "evade": 5
+        },
+        "weaponCategory": "blade"
+      },
+      "greek_provenance": "Taken from Tide-Reavers on the cliffs of Joppa",
+      "flavor_text": "A heavy iron sword with a salt-pitted blade, once swung by reavers who served the sea beast.",
+      "acquisition_hint": "Drop from Tide-Reavers, Book I Ch. IV; Agora shop from Ch. IV",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_06",
+      "name": "Iron Spear of the Scamander",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "spear",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 720,
+      "stats": {
+        "atk": 6,
+        "def": 1
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_06",
+        "name": "Iron Spear of the Scamander",
+        "slot": "weapon",
+        "tier": "iron",
+        "price": 720,
+        "stats": {
+          "atk": 6,
+          "def": 1
+        },
+        "weaponCategory": "spear"
+      },
+      "greek_provenance": "Recovered from the plain of Troy beside the Scamander",
+      "flavor_text": "An iron-headed spear pulled from the silt of the Trojan plain, still straight after a generation of war.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_13 (Ashes of the Trojan Plain)",
+      "linked_errand_id": "AA_ERRAND_13"
+    },
+    {
+      "id": "AA_EQ_07",
+      "name": "Iron Kopis Pair of the Myrmidons",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "twin_blades",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 800,
+      "stats": {
+        "atk": 5,
+        "spd": 1
+      },
+      "passive_tags": [
+        "two_handed"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_07",
+        "name": "Iron Kopis Pair of the Myrmidons",
+        "slot": "weapon",
+        "tier": "iron",
+        "price": 800,
+        "stats": {
+          "atk": 5,
+          "spd": 1
+        },
+        "twoHanded": true,
+        "weaponCategory": "twin_blades"
+      },
+      "greek_provenance": "Forged in the workshops of Phthia",
+      "flavor_text": "A matched pair of forward-curving iron blades, quick enough to strike twice before a shield can turn.",
+      "acquisition_hint": "Agora shop, Book I Ch. V",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_08",
+      "name": "Ironwood Staff of Asclepius",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "staff",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 700,
+      "stats": {
+        "atk": 3,
+        "mag": 4,
+        "mp": 4
+      },
+      "passive_tags": [
+        "two_handed"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_08",
+        "name": "Ironwood Staff of Asclepius",
+        "slot": "weapon",
+        "tier": "iron",
+        "price": 700,
+        "stats": {
+          "atk": 3,
+          "mag": 4,
+          "mp": 4
+        },
+        "twoHanded": true,
+        "weaponCategory": "staff"
+      },
+      "greek_provenance": "Healing sanctuary of Epidaurus",
+      "flavor_text": "A staff of dark ironwood carved with a single serpent, carried by healers sworn to Asclepius.",
+      "acquisition_hint": "Agora shop, Book I Ch. V",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_09",
+      "name": "Orichalcum Forge Blade of Lemnos",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "blade",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 1900,
+      "stats": {
+        "atk": 8,
+        "spd": 1,
+        "evade": 8
+      },
+      "passive_tags": [
+        "weapon_evade",
+        "element_fire"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_09",
+        "name": "Orichalcum Forge Blade of Lemnos",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 1900,
+        "stats": {
+          "atk": 8,
+          "spd": 1,
+          "evade": 8
+        },
+        "element": "fire",
+        "weaponCategory": "blade"
+      },
+      "greek_provenance": "Smith-priests of Hephaestus on Lemnos",
+      "flavor_text": "A red-gold blade quenched in the forge fires of Lemnos. It keeps a faint warmth long after battle.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_09 (Embers of the Lemnian Forge)",
+      "linked_errand_id": "AA_ERRAND_09"
+    },
+    {
+      "id": "AA_EQ_10",
+      "name": "Orichalcum Lyre of Apollo",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "lyre",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        }
+      ],
+      "cost_drachmae": 2150,
+      "stats": {
+        "mag": 8,
+        "spd": 1
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_10",
+        "name": "Orichalcum Lyre of Apollo",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 2150,
+        "stats": {
+          "mag": 8,
+          "spd": 1
+        },
+        "weaponCategory": "lyre"
+      },
+      "greek_provenance": "Temple workshops of Delphi",
+      "flavor_text": "A lyre strung with orichalcum wire whose chords carry farther than any shout.",
+      "acquisition_hint": "Agora shop, Book I Ch. VI",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_11",
+      "name": "Orichalcum Winged Lance of the Sky",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "winged_spear",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 2500,
+      "stats": {
+        "atk": 10,
+        "jmp": 1,
+        "spd": 1
+      },
+      "passive_tags": [
+        "jump_bonus",
+        "element_storm"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_11",
+        "name": "Orichalcum Winged Lance of the Sky",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 2500,
+        "stats": {
+          "atk": 10,
+          "jmp": 1,
+          "spd": 1
+        },
+        "element": "storm",
+        "weaponCategory": "winged_spear"
+      },
+      "greek_provenance": "Armories of the Olympian terraces",
+      "flavor_text": "A lance with swept bronze wings below the head, balanced for the long dive from above.",
+      "acquisition_hint": "Agora shop, Book I Ch. VII",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_12",
+      "name": "Orichalcum Bow of Helios",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "bow",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        }
+      ],
+      "cost_drachmae": 2200,
+      "stats": {
+        "atk": 8,
+        "spd": 1
+      },
+      "passive_tags": [
+        "element_light",
+        "two_handed"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_12",
+        "name": "Orichalcum Bow of Helios",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 2200,
+        "stats": {
+          "atk": 8,
+          "spd": 1
+        },
+        "twoHanded": true,
+        "element": "light",
+        "weaponCategory": "bow"
+      },
+      "greek_provenance": "Bronze-casters of Rhodes, island of Helios",
+      "flavor_text": "A bow plated in sun-bright orichalcum. Archers say its arrows fly straightest at noon.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_15 (The Colossus of Rhodes)",
+      "linked_errand_id": "AA_ERRAND_15"
+    },
+    {
+      "id": "AA_EQ_13",
+      "name": "Thunderbolt Spear of Zeus",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "spear",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "atk": 13,
+        "mag": 2,
+        "spd": 1
+      },
+      "passive_tags": [
+        "element_storm",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_13",
+        "name": "Thunderbolt Spear of Zeus",
+        "slot": "weapon",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "atk": 13,
+          "mag": 2,
+          "spd": 1
+        },
+        "element": "storm",
+        "weaponCategory": "spear"
+      },
+      "greek_provenance": "Gift of Zeus after the defense of Olympus",
+      "flavor_text": "A spear that crackles with the storm of Zeus. Thunder follows wherever its point falls.",
+      "acquisition_hint": "Boss reward: Typhon, Book I Ch. VII",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_14",
+      "name": "Golden Spindle of the Moirai",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "spindle",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "atk": 5,
+        "mag": 11,
+        "mp": 12
+      },
+      "passive_tags": [
+        "resist_light_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_14",
+        "name": "Golden Spindle of the Moirai",
+        "slot": "weapon",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "atk": 5,
+          "mag": 11,
+          "mp": 12
+        },
+        "resist": {
+          "light": 0.5
+        },
+        "weaponCategory": "spindle"
+      },
+      "greek_provenance": "Spun by the three Fates",
+      "flavor_text": "A spindle wound with golden thread that hums when a life hangs in the balance.",
+      "acquisition_hint": "Boss reward: Circe, Book II O-II",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_15",
+      "name": "Great Bow of Ithaca",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "bow",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "atk": 12,
+        "spd": 2
+      },
+      "passive_tags": [
+        "two_handed",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_15",
+        "name": "Great Bow of Ithaca",
+        "slot": "weapon",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "atk": 12,
+          "spd": 2
+        },
+        "twoHanded": true,
+        "weaponCategory": "bow"
+      },
+      "greek_provenance": "Palace of Odysseus in Ithaca",
+      "flavor_text": "The great bow that only the king of Ithaca could string. Its draw is the measure of a true master.",
+      "acquisition_hint": "Boss reward: Antinous, Book II O-IV",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_16",
+      "name": "Harpe of Perseus",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "blade",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "atk": 12,
+        "evade": 10
+      },
+      "passive_tags": [
+        "weapon_evade",
+        "resist_shadow_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_16",
+        "name": "Harpe of Perseus",
+        "slot": "weapon",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "atk": 12,
+          "evade": 10
+        },
+        "resist": {
+          "shadow": 0.5
+        },
+        "weaponCategory": "blade"
+      },
+      "greek_provenance": "Lent by Hermes for the slaying of Medusa",
+      "flavor_text": "A sickle-sword with a hooked inner edge, forged for a single impossible stroke.",
+      "acquisition_hint": "Boss reward: Medusa, Book I Ch. VI",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_17",
+      "name": "Bronze Aspis of the Line",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "aspis",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 180,
+      "stats": {
+        "def": 1,
+        "shieldEvade": 12
+      },
+      "passive_tags": [
+        "shield_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_17",
+        "name": "Bronze Aspis of the Line",
+        "slot": "offhand",
+        "tier": "bronze",
+        "price": 180,
+        "stats": {
+          "def": 1,
+          "shieldEvade": 12
+        }
+      },
+      "greek_provenance": "Shield-makers of Argos",
+      "flavor_text": "A round bronze-faced shield large enough to cover a neighbor in the line.",
+      "acquisition_hint": "Agora shop, Book I Ch. I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_18",
+      "name": "Bronze Crescent Pelte",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "pelte",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 170,
+      "stats": {
+        "def": 1,
+        "shieldEvade": 10,
+        "spd": 1
+      },
+      "passive_tags": [
+        "shield_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_18",
+        "name": "Bronze Crescent Pelte",
+        "slot": "offhand",
+        "tier": "bronze",
+        "price": 170,
+        "stats": {
+          "def": 1,
+          "shieldEvade": 10,
+          "spd": 1
+        }
+      },
+      "greek_provenance": "Amazon workshops of Themiscyra",
+      "flavor_text": "A light crescent shield of wicker and bronze, made for skirmishers who strike and withdraw.",
+      "acquisition_hint": "Agora shop, Book I Ch. II",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_19",
+      "name": "Iron Aspis of the Cerberus Gate",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "aspis",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 560,
+      "stats": {
+        "def": 2,
+        "shieldEvade": 15
+      },
+      "passive_tags": [
+        "shield_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_19",
+        "name": "Iron Aspis of the Cerberus Gate",
+        "slot": "offhand",
+        "tier": "iron",
+        "price": 560,
+        "stats": {
+          "def": 2,
+          "shieldEvade": 15
+        }
+      },
+      "greek_provenance": "Recovered from the flooded steps of the Underworld Gate",
+      "flavor_text": "An iron-rimmed shield scarred by three sets of teeth.",
+      "acquisition_hint": "Drop at the Gates of Cerberus, Book I Ch. II; Agora shop from Ch. III",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_20",
+      "name": "Iron Shield-Boss of the Cadmea",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "aspis",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 600,
+      "stats": {
+        "def": 2,
+        "shieldEvade": 16
+      },
+      "passive_tags": [
+        "shield_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_20",
+        "name": "Iron Shield-Boss of the Cadmea",
+        "slot": "offhand",
+        "tier": "iron",
+        "price": 600,
+        "stats": {
+          "def": 2,
+          "shieldEvade": 16
+        }
+      },
+      "greek_provenance": "Elders of Thebes, citadel of the Cadmea",
+      "flavor_text": "A shield bearing a bronze boss stamped with the seven gates of Thebes.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_08 (The Seven Gates of Thebes)",
+      "linked_errand_id": "AA_ERRAND_08"
+    },
+    {
+      "id": "AA_EQ_21",
+      "name": "Orichalcum Aspis of the Labyrinth",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "aspis",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 1650,
+      "stats": {
+        "def": 3,
+        "shieldEvade": 20
+      },
+      "passive_tags": [
+        "shield_evade",
+        "resist_earth_0.75"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_21",
+        "name": "Orichalcum Aspis of the Labyrinth",
+        "slot": "offhand",
+        "tier": "orichalcum",
+        "price": 1650,
+        "stats": {
+          "def": 3,
+          "shieldEvade": 20
+        },
+        "resist": {
+          "earth": 0.75
+        }
+      },
+      "greek_provenance": "Palace armory of Knossos",
+      "flavor_text": "A shield inlaid with the winding path of the Labyrinth, said to guide its bearer out of any trap.",
+      "acquisition_hint": "Agora shop, Book I Ch. V",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_22",
+      "name": "Orichalcum Mirror Shield of Perseus",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "mirror_shield",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 1800,
+      "stats": {
+        "def": 3,
+        "atk": 1,
+        "shieldEvade": 22
+      },
+      "passive_tags": [
+        "shield_evade",
+        "resist_shadow_0.5"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_22",
+        "name": "Orichalcum Mirror Shield of Perseus",
+        "slot": "offhand",
+        "tier": "orichalcum",
+        "price": 1800,
+        "stats": {
+          "def": 3,
+          "atk": 1,
+          "shieldEvade": 22
+        },
+        "resist": {
+          "shadow": 0.5
+        }
+      },
+      "greek_provenance": "Polished by Athena's temple smiths",
+      "flavor_text": "A shield polished to a perfect mirror, so a deadly gaze turns back upon itself.",
+      "acquisition_hint": "Agora shop, Book I Ch. VI",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_23",
+      "name": "The Aegis of Athena",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "mirror_shield",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "def": 5,
+        "shieldEvade": 26
+      },
+      "passive_tags": [
+        "shield_evade",
+        "resist_shadow_0.5",
+        "resist_storm_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_23",
+        "name": "The Aegis of Athena",
+        "slot": "offhand",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "def": 5,
+          "shieldEvade": 26
+        },
+        "resist": {
+          "shadow": 0.5,
+          "storm": 0.5
+        }
+      },
+      "greek_provenance": "Borne by Athena, lent to the champions of Olympus",
+      "flavor_text": "The goatskin shield of Athena, fringed with serpents and set with the Gorgon's face. Armies break at its sight.",
+      "acquisition_hint": "Boss reward: Typhon, Book I Ch. VII",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_24",
+      "name": "Shield of Achilles",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "aspis",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "def": 5,
+        "hp": 20,
+        "shieldEvade": 24
+      },
+      "passive_tags": [
+        "shield_evade",
+        "resist_fire_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_24",
+        "name": "Shield of Achilles",
+        "slot": "offhand",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "def": 5,
+          "hp": 20,
+          "shieldEvade": 24
+        },
+        "resist": {
+          "fire": 0.5
+        }
+      },
+      "greek_provenance": "Forged by Hephaestus for Achilles",
+      "flavor_text": "A shield showing the earth, the sea, the sun, and two cities, one at peace and one at war.",
+      "acquisition_hint": "Boss reward: Scylla, Book II O-III",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_25",
+      "name": "Bronze Crested Helm",
+      "slot": "Helms",
+      "engine_slot": "helm",
+      "subtype": "crested_helm",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 160,
+      "stats": {
+        "hp": 6,
+        "def": 1
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_25",
+        "name": "Bronze Crested Helm",
+        "slot": "helm",
+        "tier": "bronze",
+        "price": 160,
+        "stats": {
+          "hp": 6,
+          "def": 1
+        }
+      },
+      "greek_provenance": "Armorers of Mycenae",
+      "flavor_text": "A bronze helm with a horsehair crest, tall enough to be seen above the shield wall.",
+      "acquisition_hint": "Agora shop, Book I Ch. I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_26",
+      "name": "Bronze Laurel Circlet",
+      "slot": "Helms",
+      "engine_slot": "helm",
+      "subtype": "circlet",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 150,
+      "stats": {
+        "mp": 6,
+        "mag": 1
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_26",
+        "name": "Bronze Laurel Circlet",
+        "slot": "helm",
+        "tier": "bronze",
+        "price": 150,
+        "stats": {
+          "mp": 6,
+          "mag": 1
+        }
+      },
+      "greek_provenance": "Laurel groves of Delphi",
+      "flavor_text": "A circlet of bronze laurel leaves worn by singers and seers.",
+      "acquisition_hint": "Agora shop, Book I Ch. I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_27",
+      "name": "Iron Corinthian Helm",
+      "slot": "Helms",
+      "engine_slot": "helm",
+      "subtype": "corinthian_helm",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 520,
+      "stats": {
+        "hp": 12,
+        "def": 2
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_27",
+        "name": "Iron Corinthian Helm",
+        "slot": "helm",
+        "tier": "iron",
+        "price": 520,
+        "stats": {
+          "hp": 12,
+          "def": 2
+        }
+      },
+      "greek_provenance": "Armorers of Corinth",
+      "flavor_text": "An iron helm that covers the face, leaving only narrow slits for the eyes.",
+      "acquisition_hint": "Agora shop, Book I Ch. IV",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_28",
+      "name": "Iron Boar-Tusk Helm",
+      "slot": "Helms",
+      "engine_slot": "helm",
+      "subtype": "tusk_helm",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 540,
+      "stats": {
+        "hp": 12,
+        "def": 2,
+        "spd": 1
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_28",
+        "name": "Iron Boar-Tusk Helm",
+        "slot": "helm",
+        "tier": "iron",
+        "price": 540,
+        "stats": {
+          "hp": 12,
+          "def": 2,
+          "spd": 1
+        }
+      },
+      "greek_provenance": "Old Mycenaean workshops, prized by hunters",
+      "flavor_text": "A leather cap plated with rows of split boar tusks, light and surprisingly strong.",
+      "acquisition_hint": "Agora shop, Book I Ch. IV",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_29",
+      "name": "Orichalcum Winged Helm of the Vaulters",
+      "slot": "Helms",
+      "engine_slot": "helm",
+      "subtype": "winged_helm",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 1550,
+      "stats": {
+        "hp": 20,
+        "def": 3,
+        "jmp": 1
+      },
+      "passive_tags": [
+        "jump_bonus",
+        "resist_storm_0.75"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_29",
+        "name": "Orichalcum Winged Helm of the Vaulters",
+        "slot": "helm",
+        "tier": "orichalcum",
+        "price": 1550,
+        "stats": {
+          "hp": 20,
+          "def": 3,
+          "jmp": 1
+        },
+        "resist": {
+          "storm": 0.75
+        }
+      },
+      "greek_provenance": "Armories of the Olympian terraces",
+      "flavor_text": "A helm with small wings at the temples, worn by spear-bearers who leap above the line.",
+      "acquisition_hint": "Agora shop, Book I Ch. VII",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_30",
+      "name": "Orichalcum Laurel Circlet of Delphi",
+      "slot": "Helms",
+      "engine_slot": "helm",
+      "subtype": "circlet",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 1450,
+      "stats": {
+        "mp": 18,
+        "mag": 3
+      },
+      "passive_tags": [
+        "resist_light_0.75"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_30",
+        "name": "Orichalcum Laurel Circlet of Delphi",
+        "slot": "helm",
+        "tier": "orichalcum",
+        "price": 1450,
+        "stats": {
+          "mp": 18,
+          "mag": 3
+        },
+        "resist": {
+          "light": 0.75
+        }
+      },
+      "greek_provenance": "Temple of Apollo at Delphi",
+      "flavor_text": "A circlet of orichalcum laurel that clears the mind of fear and doubt.",
+      "acquisition_hint": "Agora shop, Book I Ch. VI",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_31",
+      "name": "Helm of Hades",
+      "slot": "Helms",
+      "engine_slot": "helm",
+      "subtype": "cap_of_darkness",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "hp": 26,
+        "def": 4,
+        "cloakEvade": 10
+      },
+      "passive_tags": [
+        "cloak_evade",
+        "resist_shadow_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_31",
+        "name": "Helm of Hades",
+        "slot": "helm",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "hp": 26,
+          "def": 4,
+          "cloakEvade": 10
+        },
+        "resist": {
+          "shadow": 0.5
+        }
+      },
+      "greek_provenance": "Forged by the Cyclopes for Hades",
+      "flavor_text": "The cap of darkness that hides its wearer from gods and mortals alike.",
+      "acquisition_hint": "Boss reward: Phobos, Book I Ch. III",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_32",
+      "name": "Helm of the Dioscuri",
+      "slot": "Helms",
+      "engine_slot": "helm",
+      "subtype": "star_helm",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "hp": 24,
+        "def": 4,
+        "spd": 1
+      },
+      "passive_tags": [
+        "resist_water_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_32",
+        "name": "Helm of the Dioscuri",
+        "slot": "helm",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "hp": 24,
+          "def": 4,
+          "spd": 1
+        },
+        "resist": {
+          "water": 0.5
+        }
+      },
+      "greek_provenance": "Borne by Castor and Polydeuces, the twin stars",
+      "flavor_text": "A helm crowned with a star, worn by the twin horsemen who guide sailors through storms.",
+      "acquisition_hint": "Boss reward: Polyphemus, Book II O-I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_33",
+      "name": "Bronze Bell Cuirass",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "cuirass",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 300,
+      "stats": {
+        "hp": 12,
+        "def": 2
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_33",
+        "name": "Bronze Bell Cuirass",
+        "slot": "armor",
+        "tier": "bronze",
+        "price": 300,
+        "stats": {
+          "hp": 12,
+          "def": 2
+        },
+        "armorWeight": "heavy"
+      },
+      "greek_provenance": "Armorers of the Argive plain",
+      "flavor_text": "A bronze breastplate shaped to the chest and back, ringing when struck.",
+      "acquisition_hint": "Agora shop, Book I Ch. I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_34",
+      "name": "Bronze-Scaled Linothorax",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "linothorax",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 240,
+      "stats": {
+        "hp": 8,
+        "def": 1,
+        "spd": 1
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_34",
+        "name": "Bronze-Scaled Linothorax",
+        "slot": "armor",
+        "tier": "bronze",
+        "price": 240,
+        "stats": {
+          "hp": 8,
+          "def": 1,
+          "spd": 1
+        },
+        "armorWeight": "light"
+      },
+      "greek_provenance": "Linen-armor makers of Attica",
+      "flavor_text": "Layered linen reinforced with bronze scales, light enough for a long march.",
+      "acquisition_hint": "Agora shop, Book I Ch. II",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_35",
+      "name": "Iron Cuirass of the War-Champion",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "cuirass",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 920,
+      "stats": {
+        "hp": 22,
+        "def": 4
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_35",
+        "name": "Iron Cuirass of the War-Champion",
+        "slot": "armor",
+        "tier": "iron",
+        "price": 920,
+        "stats": {
+          "hp": 22,
+          "def": 4
+        },
+        "armorWeight": "heavy"
+      },
+      "greek_provenance": "Taken from the legion of Phobos",
+      "flavor_text": "A dark iron cuirass worn by the champions who fight in the court of Hades.",
+      "acquisition_hint": "Drop in the Court of Hades, Book I Ch. III; Agora shop from Ch. IV",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_36",
+      "name": "Iron-Thread Oracle Robe",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "robe",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 680,
+      "stats": {
+        "hp": 10,
+        "mp": 12,
+        "mag": 2
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_36",
+        "name": "Iron-Thread Oracle Robe",
+        "slot": "armor",
+        "tier": "iron",
+        "price": 680,
+        "stats": {
+          "hp": 10,
+          "mp": 12,
+          "mag": 2
+        },
+        "armorWeight": "robe"
+      },
+      "greek_provenance": "Weavers of the Delphic sanctuary",
+      "flavor_text": "A robe woven with iron-gray thread, worn by those who speak for the gods.",
+      "acquisition_hint": "Agora shop, Book I Ch. IV",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_37",
+      "name": "Orichalcum Cuirass of Olympus",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "cuirass",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 2600,
+      "stats": {
+        "hp": 36,
+        "def": 6
+      },
+      "passive_tags": [
+        "resist_earth_0.5"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_37",
+        "name": "Orichalcum Cuirass of Olympus",
+        "slot": "armor",
+        "tier": "orichalcum",
+        "price": 2600,
+        "stats": {
+          "hp": 36,
+          "def": 6
+        },
+        "armorWeight": "heavy",
+        "resist": {
+          "earth": 0.5
+        }
+      },
+      "greek_provenance": "Armories of the Olympian terraces",
+      "flavor_text": "A red-gold cuirass etched with lightning, worn by the champions of the summit.",
+      "acquisition_hint": "Agora shop, Book I Ch. VII",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_38",
+      "name": "Orichalcum Sea-Silk Robe of Samos",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "robe",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 2050,
+      "stats": {
+        "hp": 16,
+        "mp": 20,
+        "mag": 3
+      },
+      "passive_tags": [
+        "resist_water_0.5"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_38",
+        "name": "Orichalcum Sea-Silk Robe of Samos",
+        "slot": "armor",
+        "tier": "orichalcum",
+        "price": 2050,
+        "stats": {
+          "hp": 16,
+          "mp": 20,
+          "mag": 3
+        },
+        "armorWeight": "robe",
+        "resist": {
+          "water": 0.5
+        }
+      },
+      "greek_provenance": "Priestesses of Hera on Samos",
+      "flavor_text": "A robe of sea-silk threaded with orichalcum, cool to the touch even under the Aegean sun.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_14 (The Heraion of Samos)",
+      "linked_errand_id": "AA_ERRAND_14"
+    },
+    {
+      "id": "AA_EQ_39",
+      "name": "Armor of Achilles",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "cuirass",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "hp": 48,
+        "def": 8
+      },
+      "passive_tags": [
+        "resist_fire_0.5",
+        "resist_storm_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_39",
+        "name": "Armor of Achilles",
+        "slot": "armor",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "hp": 48,
+          "def": 8
+        },
+        "armorWeight": "heavy",
+        "resist": {
+          "fire": 0.5,
+          "storm": 0.5
+        }
+      },
+      "greek_provenance": "Forged by Hephaestus for Achilles",
+      "flavor_text": "God-forged bronze that turns aside spear and flame alike.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_16 (Homecoming to Ithaca); otherwise boss reward, Book II O-IV",
+      "linked_errand_id": "AA_ERRAND_16"
+    },
+    {
+      "id": "AA_EQ_40",
+      "name": "Golden Fleece Mantle",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "mantle",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "hp": 32,
+        "def": 5,
+        "spd": 1
+      },
+      "passive_tags": [
+        "resist_shadow_0.5",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_40",
+        "name": "Golden Fleece Mantle",
+        "slot": "armor",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "hp": 32,
+          "def": 5,
+          "spd": 1
+        },
+        "armorWeight": "light",
+        "resist": {
+          "shadow": 0.5
+        }
+      },
+      "greek_provenance": "The ram of Colchis",
+      "flavor_text": "A mantle cut from the Golden Fleece, shimmering like sunlight on water.",
+      "acquisition_hint": "Recovered from a Relic Chest left by a fallen champion in Book II O-III (Strait of Scylla & Charybdis)",
+      "linked_errand_id": "AA_ERRAND_01"
+    },
+    {
+      "id": "AA_EQ_41",
+      "name": "Bronze Leaf of Dodona",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "charm",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 200,
+      "stats": {
+        "mp": 4,
+        "cloakEvade": 6
+      },
+      "passive_tags": [
+        "cloak_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_41",
+        "name": "Bronze Leaf of Dodona",
+        "slot": "accessory",
+        "tier": "bronze",
+        "price": 200,
+        "stats": {
+          "mp": 4,
+          "cloakEvade": 6
+        }
+      },
+      "greek_provenance": "Selloi priests of Dodona",
+      "flavor_text": "A bronze oak leaf that trembles when a lie is spoken nearby.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_02 (Voices in the Oak of Dodona)",
+      "linked_errand_id": "AA_ERRAND_02"
+    },
+    {
+      "id": "AA_EQ_42",
+      "name": "Bronze-Clasped Traveler's Cloak",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "cloak",
+      "tier": "Bronze",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 200,
+      "stats": {
+        "cloakEvade": 8
+      },
+      "passive_tags": [
+        "cloak_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_42",
+        "name": "Bronze-Clasped Traveler's Cloak",
+        "slot": "accessory",
+        "tier": "bronze",
+        "price": 200,
+        "stats": {
+          "cloakEvade": 8
+        }
+      },
+      "greek_provenance": "Cloak-makers of the Agora",
+      "flavor_text": "A wool cloak fastened with a bronze clasp, good against arrows and cold nights.",
+      "acquisition_hint": "Agora shop, Book I Ch. I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_EQ_43",
+      "name": "Iron Greaves of Daedalus",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "greaves",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 640,
+      "stats": {
+        "jmp": 1,
+        "def": 1
+      },
+      "passive_tags": [
+        "jump_bonus"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_43",
+        "name": "Iron Greaves of Daedalus",
+        "slot": "accessory",
+        "tier": "iron",
+        "price": 640,
+        "stats": {
+          "jmp": 1,
+          "def": 1
+        }
+      },
+      "greek_provenance": "Pattern of Daedalus, Knossos",
+      "flavor_text": "Iron greaves hinged for long strides and sudden leaps.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_05 (The Thread of Knossos)",
+      "linked_errand_id": "AA_ERRAND_05"
+    },
+    {
+      "id": "AA_EQ_44",
+      "name": "Silver Plectrum of Delos",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "plectrum",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 660,
+      "stats": {
+        "mag": 2,
+        "mp": 6
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_44",
+        "name": "Silver Plectrum of Delos",
+        "slot": "accessory",
+        "tier": "iron",
+        "price": 660,
+        "stats": {
+          "mag": 2,
+          "mp": 6
+        }
+      },
+      "greek_provenance": "Chorus of the Delian maidens",
+      "flavor_text": "A silver plectrum shaped like a swan's feather, given to singers who please Apollo.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_06 (Hymns for the Isle of Delos)",
+      "linked_errand_id": "AA_ERRAND_06"
+    },
+    {
+      "id": "AA_EQ_45",
+      "name": "Boar-Tusk Charm of Arcadia",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "charm",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 1700,
+      "stats": {
+        "atk": 2,
+        "hp": 10
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_EQ_45",
+        "name": "Boar-Tusk Charm of Arcadia",
+        "slot": "accessory",
+        "tier": "orichalcum",
+        "price": 1700,
+        "stats": {
+          "atk": 2,
+          "hp": 10
+        }
+      },
+      "greek_provenance": "Shepherds of Mount Lykaion",
+      "flavor_text": "A tusk from the great boar of Arcadia, bound in leather and hung with a reed pipe of Pan.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_07 (The Hunt of Arcadia)",
+      "linked_errand_id": "AA_ERRAND_07"
+    },
+    {
+      "id": "AA_EQ_46",
+      "name": "Kotinos Wreath of Olympia",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "wreath",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 1800,
+      "stats": {
+        "spd": 1,
+        "mov": 1
+      },
+      "passive_tags": [
+        "move_bonus"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_46",
+        "name": "Kotinos Wreath of Olympia",
+        "slot": "accessory",
+        "tier": "orichalcum",
+        "price": 1800,
+        "stats": {
+          "spd": 1,
+          "mov": 1
+        }
+      },
+      "greek_provenance": "Hellanodikai, judges of Olympia",
+      "flavor_text": "A wreath of sacred olive, the highest honor the games can give.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_10 (The Olive Crown of Olympia)",
+      "linked_errand_id": "AA_ERRAND_10"
+    },
+    {
+      "id": "AA_EQ_47",
+      "name": "Crimson Cloak of Laconia",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "cloak",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "cloakEvade": 22,
+        "def": 2,
+        "spd": 1
+      },
+      "passive_tags": [
+        "cloak_evade",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_47",
+        "name": "Crimson Cloak of Laconia",
+        "slot": "accessory",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "cloakEvade": 22,
+          "def": 2,
+          "spd": 1
+        }
+      },
+      "greek_provenance": "Ephors of Sparta",
+      "flavor_text": "A crimson cloak dyed with murex, worn by those who held the passes of Laconia.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_11 (The Spartan Muster)",
+      "linked_errand_id": "AA_ERRAND_11"
+    },
+    {
+      "id": "AA_EQ_48",
+      "name": "Talaria of Hermes",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "sandals",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "mov": 2,
+        "jmp": 1
+      },
+      "passive_tags": [
+        "move_bonus",
+        "jump_bonus",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_EQ_48",
+        "name": "Talaria of Hermes",
+        "slot": "accessory",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "mov": 2,
+          "jmp": 1
+        }
+      },
+      "greek_provenance": "Winged sandals of Hermes",
+      "flavor_text": "Golden sandals with wings at the ankles, carrying their wearer over land and sea.",
+      "acquisition_hint": "Discoverable on Agora Errand AA_ERRAND_12 (Lessons on Mount Pelion)",
+      "linked_errand_id": "AA_ERRAND_12"
+    }
+  ]
+}

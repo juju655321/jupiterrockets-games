@@ -1,0 +1,323 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "AEGIS & ASH",
+  "style": "Painterly Mediterranean Diorama Cycles PBR",
+  "generatedAt": "2026-12-25T15:00:43.103003+00:00",
+  "contract": {
+    "format": "glTF 2.0 binary (.glb)",
+    "upAxis": "Y-up",
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "tileScaleMeters": 1.0,
+    "heroScaleMeters": 1.92,
+    "maxPropBytes": 358400
+  },
+  "qaContactSheet": "_qa/sheet_vfx_hazard_props.png",
+  "totalProps": 8,
+  "props": [
+    {
+      "id": "vfx_magma_vent",
+      "filename": "vfx_magma_vent.glb",
+      "title": "Volcanic Magma Vent",
+      "category": "hazard",
+      "biomes": [
+        "underworld",
+        "volcanic",
+        "pyriphlegethon",
+        "avernus"
+      ],
+      "sha256": "b451bd257003dbd4d4efba94d3e4b64a79ae56cc80eea0b6cc63aba0b4302a89",
+      "sizeBytes": 196832,
+      "meshes": 2,
+      "materials": 2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.504,
+          -0.0,
+          -0.526
+        ],
+        "max": [
+          0.518,
+          0.36,
+          0.509
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_VFX_MagmaCore": 3.2
+      }
+    },
+    {
+      "id": "vfx_olive_laurel_pillar",
+      "filename": "vfx_olive_laurel_pillar.glb",
+      "title": "Sacred Olive-Laurel Pillar",
+      "category": "landmark",
+      "biomes": [
+        "olympus",
+        "sanctuary",
+        "ithaca",
+        "latium",
+        "aegean"
+      ],
+      "sha256": "024e27c96dc5e576018b66a55fd785c37ec4a867b46e79cee43bce014620e1f4",
+      "sizeBytes": 285592,
+      "meshes": 3,
+      "materials": 3,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.37,
+          0.0,
+          -0.37
+        ],
+        "max": [
+          0.37,
+          2.449,
+          0.37
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {}
+    },
+    {
+      "id": "vfx_trireme_dock_prop",
+      "filename": "vfx_trireme_dock_prop.glb",
+      "title": "Aegean Trireme Dock & Lantern",
+      "category": "prop",
+      "biomes": [
+        "harbor",
+        "strait",
+        "crete",
+        "carthage",
+        "wharf"
+      ],
+      "sha256": "e16268258983f87ab7e2af5ebfdff68821fb36c28da5108c2c93cfc4774396d2",
+      "sizeBytes": 340648,
+      "meshes": 6,
+      "materials": 5,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.405,
+          0.0,
+          -0.42
+        ],
+        "max": [
+          0.446,
+          1.47,
+          0.42
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_VFX_LanternGlow": 3.0
+      }
+    },
+    {
+      "id": "vfx_divine_strike_marker",
+      "filename": "vfx_divine_strike_marker.glb",
+      "title": "Divine Strike Sigil & Bolt",
+      "category": "vfx",
+      "biomes": [
+        "olympus",
+        "storm",
+        "celestial",
+        "all"
+      ],
+      "sha256": "197cdfa12492ba456b6054374592c70feca613656a3a6ca38b580e15fc63e0e2",
+      "sizeBytes": 139208,
+      "meshes": 2,
+      "materials": 2,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.48,
+          0.0,
+          -0.48
+        ],
+        "max": [
+          0.48,
+          2.515,
+          0.48
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_VFX_DivineGold": 3.5,
+        "Mat_VFX_DivineCyan": 3.5
+      }
+    },
+    {
+      "id": "vfx_miasma_ring",
+      "filename": "vfx_miasma_ring.glb",
+      "title": "Underworld Miasma Hazard Ring",
+      "category": "hazard",
+      "biomes": [
+        "underworld",
+        "styx",
+        "hecate",
+        "avernus",
+        "gorgon"
+      ],
+      "sha256": "376275717fcbf30892d7755383726b434d2f89c52ae63eea15545b2c02cf63d4",
+      "sizeBytes": 154100,
+      "meshes": 3,
+      "materials": 3,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.461,
+          -0.0,
+          -0.461
+        ],
+        "max": [
+          0.461,
+          0.325,
+          0.461
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_VFX_MiasmaViolet": 2.76,
+        "Mat_VFX_MiasmaTeal": 2.38
+      }
+    },
+    {
+      "id": "vfx_sacred_brazier",
+      "filename": "vfx_sacred_brazier.glb",
+      "title": "Ornate Bronze Sacred Brazier",
+      "category": "prop",
+      "biomes": [
+        "olympus",
+        "ithaca",
+        "troy",
+        "sanctuary",
+        "underworld",
+        "all"
+      ],
+      "sha256": "0e2fc3f303902aca38823c51681fc6ac2352784f156904a1751e4b238c842a52",
+      "sizeBytes": 173908,
+      "meshes": 5,
+      "materials": 5,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.364,
+          0.0,
+          -0.36
+        ],
+        "max": [
+          0.364,
+          1.41,
+          0.36
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_FireEmber": 7.0,
+        "Mat_FireCore": 5.2
+      }
+    },
+    {
+      "id": "vfx_aegis_ward_ring",
+      "filename": "vfx_aegis_ward_ring.glb",
+      "title": "Aegis Tactical Ward Ring",
+      "category": "vfx",
+      "biomes": [
+        "all",
+        "olympus",
+        "latium",
+        "sanctuary"
+      ],
+      "sha256": "52850a836b8cd77bf64f0769e96f6e2f96616bbcf750efe0f3ba52d5057d9453",
+      "sizeBytes": 199560,
+      "meshes": 3,
+      "materials": 3,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.538,
+          0.0,
+          -0.538
+        ],
+        "max": [
+          0.538,
+          0.182,
+          0.538
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {
+        "Mat_VFX_AegisGlow": 2.8
+      }
+    },
+    {
+      "id": "vfx_war_standard",
+      "filename": "vfx_war_standard.glb",
+      "title": "Classical Greek War Standard",
+      "category": "prop",
+      "biomes": [
+        "latium",
+        "troy",
+        "crete",
+        "olympus",
+        "all"
+      ],
+      "sha256": "151974aad30921e1fef63d0f33ca5b5031c6076dc282b01943fd502c1af73c95",
+      "sizeBytes": 216916,
+      "meshes": 4,
+      "materials": 4,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxYUp": {
+        "min": [
+          -0.464,
+          0.0,
+          -0.27
+        ],
+        "max": [
+          0.464,
+          2.62,
+          0.27
+        ]
+      },
+      "groundedY0": true,
+      "emissiveStrengths": {}
+    }
+  ]
+}

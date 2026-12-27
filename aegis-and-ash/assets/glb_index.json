@@ -1,0 +1,101 @@
+{
+  "maps": [
+    "b3_ch1_bear_mountain.glb",
+    "b3_ch2_phineus_banquet.glb",
+    "b3_ch3_clashing_rocks.glb",
+    "b3_ch4_field_of_ares.glb",
+    "b3_ch5_sacred_grove_fleece.glb",
+    "b3_ch6_shores_of_crete.glb",
+    "b4_ch1_burning_streets_troy.glb",
+    "b4_ch2_carthage_harbor.glb",
+    "b4_ch3_descent_into_avernus.glb",
+    "b4_ch4_siege_trojan_camp.glb",
+    "b4_ch5_plains_of_latium.glb",
+    "ch1_crossing_of_the_styx.glb",
+    "ch_0_crossing_of_the_styx.glb",
+    "ch_10_reckoning_at_ithaca.glb",
+    "ch_11_acheron_charons_wharf.glb",
+    "ch_12_crossroads_of_hecate.glb",
+    "ch_13_pyriphlegethon_erinyes.glb",
+    "ch_14_court_of_judges_thanatos.glb",
+    "ch_1_the_gates_of_cerberus.glb",
+    "ch_2_court_of_hades_persephone.glb",
+    "ch_3_the_cliffs_of_joppa.glb",
+    "ch_4_the_labyrinth_of_knossos.glb",
+    "ch_5_the_temple_of_the_gorgons.glb",
+    "ch_6_the_summit_of_olympus.glb",
+    "ch_7_the_cave_of_polyphemus.glb",
+    "ch_8_circe_s_enchanted_isle.glb",
+    "ch_9_strait_of_scylla_charybdis.glb",
+    "o1_cave_of_polyphemus.glb"
+  ],
+  "vfxProps": [
+    "vfx_aegis_ward_ring.glb",
+    "vfx_divine_strike_marker.glb",
+    "vfx_magma_vent.glb",
+    "vfx_miasma_ring.glb",
+    "vfx_olive_laurel_pillar.glb",
+    "vfx_sacred_brazier.glb",
+    "vfx_trireme_dock_prop.glb",
+    "vfx_war_standard.glb"
+  ],
+  "tacticalProps": [
+    "prop_destructible_column.glb",
+    "prop_healing_amphora_shrine.glb",
+    "prop_oracle_obelisk.glb",
+    "prop_siege_ballista.glb",
+    "prop_stone_barricade.glb",
+    "prop_war_supply_chest.glb"
+  ],
+  "overworldTokens": [
+    "token_book1_olympus_sanctuary.glb",
+    "token_book2_ithaca_trireme.glb",
+    "token_book3_argo_golden_fleece.glb",
+    "token_book4_latium_citadel.glb",
+    "token_underworld_styx_gate.glb"
+  ],
+  "characters": [
+    "achilles.glb",
+    "andromeda.glb",
+    "ariadne.glb",
+    "atalanta.glb",
+    "odysseus.glb",
+    "orpheus.glb",
+    "perseus.glb",
+    "theseus.glb"
+  ],
+  "charactersUltrareal": [
+    "achilles_ultrareal.glb",
+    "andromeda_ultrareal.glb",
+    "ariadne_ultrareal.glb",
+    "atalanta_ultrareal.glb",
+    "odysseus_ultrareal.glb",
+    "orpheus_ultrareal.glb",
+    "perseus_ultrareal.glb",
+    "theseus_ultrareal.glb"
+  ],
+  "enemiesUltrareal": [
+    "enemy_archer_ultrareal.glb",
+    "enemy_automaton_ultrareal.glb",
+    "enemy_cyclops_ultrareal.glb",
+    "enemy_gorgon_ultrareal.glb",
+    "enemy_harpy_ultrareal.glb",
+    "enemy_shade_ultrareal.glb"
+  ],
+  "bossesUltrareal": [
+    "boss_antinous_ultrareal.glb",
+    "boss_cerberus_ultrareal.glb",
+    "boss_cetus_ultrareal.glb",
+    "boss_circe_ultrareal.glb",
+    "boss_medusa_ultrareal.glb",
+    "boss_minotaur_ultrareal.glb",
+    "boss_phobos_ultrareal.glb",
+    "boss_polyphemus_ultrareal.glb",
+    "boss_scylla_ultrareal.glb",
+    "boss_typhon_ultrareal.glb"
+  ],
+  "testAssets": [
+    "test_diorama_8x8.glb",
+    "test_rigged_hoplite.glb"
+  ]
+}

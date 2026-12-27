@@ -1,0 +1,3576 @@
+{
+  "metadata": {
+    "title": "AEGIS & ASH: Chronicles of the Demigods — Book IV: The Aeneid (Campaign Script, Heroes, Barks, Codex, Errands & Relics)",
+    "author_credit": "Jupiter Rockets LLC / Joshua Ott",
+    "lane": "narrative/books_3_4",
+    "book": 4,
+    "book_label": "Book IV: The Aeneid",
+    "source_of_truth": "/workspace/tactics-game/docs/saga_roadmap_4books.md (Book IV chapters E-I to E-V) and /workspace/tactics-game/docs/greek_mythology_glossary_source.md (Theoi.com factual glossary)",
+    "roadmap_alignment": "The roadmap lists five Book IV set pieces: Burning Streets of Troy, Carthage Harbor, Descent into Avernus, Siege of the Trojan Camp, and Final Duel on the Plains of Latium. Book IV is written 1:1 as five chapters, E-I to E-V; no sixth chapter is defined in the roadmap.",
+    "schema_alignment": "Chapter dialogue schema matches narrative/aegis_ash_campaign_script.json (cue_id, order, speaker, direction, text, word_count, trigger); jobs reference narrative/aegis_ash_job_and_ability_bible.json; errands and relics match narrative/aegis_ash_errands_and_relics.json and the equipment module job_and_equipment.ts GearDef.",
+    "id_scheme": "Every Book IV ID starts with AA_B4_: chapters AA_B4_E#; cues AA_B4_E#_{PRE|MID|POST}_nn; heroes AA_B4_HERO_*; signature skillsets AA_B4_SK_*; signature abilities AA_B4_ABL_*; barks AA_B4_BARK_*; chronicles AA_B4_CHRON_nn; errands AA_B4_ERRAND_nn; relics AA_B4_EQ_nn.",
+    "trigger_types": {
+      "boss_opening": "Boss opening taunt / turn-1 proclamation",
+      "enemy_opening": "Supporting enemy opening line",
+      "phase_shift_50": "Phase shift at 50% HP",
+      "hero_clash": "Hero-specific clash exchange",
+      "boss_defeat": "Boss defeat last words"
+    },
+    "conviction_note": "Conviction axes are Kleos (martial renown) and Eusebeia (sacred devotion), per the Job & Ability Bible.",
+    "olympian_tier_note": "Olympian is a narrative relic tier proposal; engine GearTier is bronze | iron | orichalcum. Olympian engine_gear_def entries store tier 'olympian' and price 0, matching the Wave 2 catalog.",
+    "ip_note": "100% original prose grounded in public-domain classical myth; Theoi.com used only as a factual glossary.",
+    "counts": {
+      "chapters": 5,
+      "pre_battle_lines": 46,
+      "mid_battle_lines": 48,
+      "post_battle_lines": 38,
+      "total_dialogue_lines": 132,
+      "narrator_lines": 19,
+      "spoken_lines_excluding_narrator": 113,
+      "hero_profiles": 5,
+      "signature_abilities": 25,
+      "battle_barks": 55,
+      "chronicle_entries": 8,
+      "agora_errands": 6,
+      "mythic_relics": 12,
+      "relics_by_tier": {
+        "Iron": 4,
+        "Orichalcum": 5,
+        "Olympian": 3
+      }
+    }
+  },
+  "chapters": [
+    {
+      "book": 4,
+      "book_label": "Book IV: The Aeneid",
+      "label": "E-I",
+      "chapter_key": "AA_B4_E1",
+      "title": "Burning Streets of Troy",
+      "subtitle": "Book IV · The Night the City Fell",
+      "location": "The burning lanes between the palace of Priam and the Scaean Gate, Troy",
+      "map_spec": {
+        "grid": "14x14",
+        "width": 14,
+        "height": 14,
+        "screens": "2 connected screens (palace quarter, lower lanes to the Scaean Gate)",
+        "elevation": "Rooftops and palace steps rise 2-4 height levels above the lanes; collapsed walls form 3-level ridges",
+        "terrain": [
+          "Burning houses (fire tiles spread one tile per 3 rounds along wind lanes)",
+          "Collapsing colonnades (timed hazard: marked tiles fall after 2 rounds)",
+          "Smoke lanes (reduce bow range by 1 and ranged hit by 15%)",
+          "Temple of the Penates courtyard (safe zone, no fire spread)",
+          "Scaean Gate road (extraction zone at the south edge)"
+        ],
+        "hazards": [
+          "Fire: 8% max HP per turn while standing on a burning tile",
+          "Falling masonry: 60 damage and Stun to units on a marked tile when it collapses",
+          "Escort: Anchises (carried by Aeneas, Aeneas Move -1) and the Penates casket must reach the gate"
+        ]
+      },
+      "objective": "Carry Anchises and the sacred Penates from the palace quarter to the Scaean Gate road while Achaean sack-parties close the lanes; defeat Neoptolemus's vanguard at the palace steps.",
+      "victory_note": "Aeneas bears his father through the gate with the household gods in his arms. Behind them Troy burns; ahead, on the slopes of Ida, the survivors gather for a voyage with no harbor yet named.",
+      "boss": {
+        "name": "Neoptolemus",
+        "title": "Son of Achilles, Breaker of Priam's House",
+        "role": "Chapter boss"
+      },
+      "party": [
+        "Aeneas",
+        "Trojan Household Guard (ally NPCs)",
+        "Anchises (escorted)",
+        "Ascanius (escorted)"
+      ],
+      "enemies": [
+        "Achaean Sack-Raider",
+        "Achaean Torchbearer",
+        "Myrmidon Veteran",
+        "Neoptolemus (Son of Achilles)"
+      ],
+      "joins": [
+        "Aeneas"
+      ],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B4_E1_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Night over Troy; firelight climbs the palace walls.",
+          "text": "The wooden horse stood empty in the morning, and by night the Achaeans were inside the walls. Troy burned from the harbor to the citadel.",
+          "word_count": 25
+        },
+        {
+          "cue_id": "AA_B4_E1_PRE_02",
+          "order": 2,
+          "speaker": "Hector (shade)",
+          "direction": "A dream-shade of Hector appears at Aeneas's bedside.",
+          "text": "Wake, son of the goddess. Troy is given to the fire. Take the gods of the hearth and go; the city cannot be saved, but its line can.",
+          "word_count": 28
+        },
+        {
+          "cue_id": "AA_B4_E1_PRE_03",
+          "order": 3,
+          "speaker": "Aeneas",
+          "direction": "Aeneas rises and takes up his sword.",
+          "text": "Then I will die in the streets with a sword in my hand. No son of Anchises leaves his father's house to the torch.",
+          "word_count": 24
+        },
+        {
+          "cue_id": "AA_B4_E1_PRE_04",
+          "order": 4,
+          "speaker": "Panthus",
+          "direction": "The priest of Apollo staggers in, carrying the sacred things.",
+          "text": "The gods have left us, Aeneas. Apollo's priest brings you what remains: the Penates, the hearth fire, the name of Troy.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B4_E1_PRE_05",
+          "order": 5,
+          "speaker": "Creusa",
+          "direction": "Creusa holds Ascanius close.",
+          "text": "The roof beams are already catching, Aeneas. Whatever road you choose, our son and I walk it beside you, not behind the spears of the Greeks.",
+          "word_count": 26
+        },
+        {
+          "cue_id": "AA_B4_E1_PRE_06",
+          "order": 6,
+          "speaker": "Anchises",
+          "direction": "Anchises refuses to rise from his couch.",
+          "text": "I will not outlive my city. Go, you who are young. Leave an old man to the conquerors.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B4_E1_PRE_07",
+          "order": 7,
+          "speaker": "Ascanius",
+          "direction": "A flame licks harmlessly around the boy's hair.",
+          "text": "Father, look at the boy! Fire rests on his head and does not burn him.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B4_E1_PRE_08",
+          "order": 8,
+          "speaker": "Anchises",
+          "direction": "Anchises rises at last and asks for his son's shoulder.",
+          "text": "A sign from Zeus. Then I will go. Carry me, son, and carry the gods. I will carry only my memories.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B4_E1_PRE_09",
+          "order": 9,
+          "speaker": "Aeneas",
+          "direction": "Aeneas lifts his father onto his shoulders.",
+          "text": "Hold the Penates, father. Your hands must not touch them until we have washed in running water. Ascanius, keep hold of my hand.",
+          "word_count": 23
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B4_E1_MID_01",
+          "order": 1,
+          "speaker": "Neoptolemus",
+          "direction": "Neoptolemus stands on the palace steps, sword red.",
+          "text": "Another Trojan prince with a bundle of idols. Priam begged at this altar. It did him no good.",
+          "word_count": 18,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B4_E1_MID_02",
+          "order": 2,
+          "speaker": "Myrmidon Veteran",
+          "direction": "Myrmidons fan out through the burning lanes.",
+          "text": "Cut off the gate road. The son of Achilles wants the household gods for his father's tomb.",
+          "word_count": 17,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B4_E1_MID_03",
+          "order": 3,
+          "speaker": "Neoptolemus",
+          "direction": "At half strength, Neoptolemus calls for fire.",
+          "text": "Torchbearers! Burn the lanes behind them. Let Troy finish what our swords began.",
+          "word_count": 13,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B4_E1_MID_04",
+          "order": 4,
+          "speaker": "Aeneas",
+          "direction": "Aeneas sets his shield between the flames and his father.",
+          "text": "Your father fought for glory, son of Achilles. I fight for a child, an old man, and the gods of a hearth. Come and take them.",
+          "word_count": 26,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E1_MID_05",
+          "order": 5,
+          "speaker": "Neoptolemus",
+          "direction": "Neoptolemus laughs.",
+          "text": "Glory is glory. My father dragged Hector around these walls. I will drag you.",
+          "word_count": 14,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E1_MID_06",
+          "order": 6,
+          "speaker": "Panthus",
+          "direction": "Panthus guards the Penates casket.",
+          "text": "These are not idols, Greek. They are the hearths of a people. You may burn the houses; you will not have the fire.",
+          "word_count": 23,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E1_MID_07",
+          "order": 7,
+          "speaker": "Aeneas",
+          "direction": "Aeneas answers the boast.",
+          "text": "Hector was better than you and better than your father. Speak his name with care.",
+          "word_count": 15,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E1_MID_08",
+          "order": 8,
+          "speaker": "Neoptolemus",
+          "direction": "Neoptolemus falls back toward the palace.",
+          "text": "Go, then. Carry your ashes. The sea will take what Troy could not keep.",
+          "word_count": 14,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B4_E1_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The survivors reach the gate road; Aeneas looks back.",
+          "text": "At the gate Aeneas turned and found Creusa gone. He ran back through the burning streets calling her name.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B4_E1_POST_02",
+          "order": 2,
+          "speaker": "Creusa (shade)",
+          "direction": "Creusa's shade appears, calm and luminous.",
+          "text": "Set down this grief, Aeneas. Cybele, who guards the towers of our city, has kept me among its ashes, and I go willingly. Sail west: a river kingdom waits there, and a bride for the house you will found.",
+          "word_count": 39
+        },
+        {
+          "cue_id": "AA_B4_E1_POST_03",
+          "order": 3,
+          "speaker": "Aeneas",
+          "direction": "Aeneas reaches for her and his arms close on air.",
+          "text": "Three times I tried to hold you. Stay with me, Creusa.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B4_E1_POST_04",
+          "order": 4,
+          "speaker": "Anchises",
+          "direction": "Anchises lays a hand on his son's arm.",
+          "text": "She has told you the road, son. Honor her by walking it.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B4_E1_POST_05",
+          "order": 5,
+          "speaker": "Ascanius",
+          "direction": "Ascanius looks up at the burning city.",
+          "text": "Will we build Troy again, father?",
+          "word_count": 6
+        },
+        {
+          "cue_id": "AA_B4_E1_POST_06",
+          "order": 6,
+          "speaker": "Aeneas",
+          "direction": "Aeneas lifts the boy.",
+          "text": "We will carry Troy with us. That is how a city survives its burning.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B4_E1_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "Dawn on Mount Ida; refugees gather.",
+          "text": "On the slopes of Ida the survivors gathered, and in the spring they launched their ships toward the west.",
+          "word_count": 19
+        }
+      ]
+    },
+    {
+      "book": 4,
+      "book_label": "Book IV: The Aeneid",
+      "label": "E-II",
+      "chapter_key": "AA_B4_E2",
+      "title": "Carthage Harbor",
+      "subtitle": "Book IV · The Queen's Oath",
+      "location": "The new harbor of Carthage, quays, moles, and Tyrian warships drawn across the harbor mouth",
+      "map_spec": {
+        "grid": "14x16",
+        "width": 14,
+        "height": 16,
+        "screens": "2 connected screens (Trojan moorings and quay, harbor mouth with the Tyrian blockade)",
+        "elevation": "Quay walls stand 2 levels above the water; ship decks are 1-3 levels; the great mole rises 3 levels",
+        "terrain": [
+          "Ship decks (moving platforms; boarding planks connect adjacent hulls)",
+          "Harbor water (impassable except by plank or deck)",
+          "Cargo stacks and amphorae (half cover)",
+          "The great mole (high ground, Tyrian archers)",
+          "Harbor mouth (extraction zone once the chain is cut)"
+        ],
+        "hazards": [
+          "Burning pitch pots thrown from the mole: fire tiles on decks for 2 rounds",
+          "Cut mooring lines: a drifting hull shifts one tile every 2 rounds",
+          "Oath-bound Tyrian guard: gains +10% Def while adjacent to the mole banner"
+        ]
+      },
+      "objective": "Break the Tyrian blockade at the harbor mouth, cut the chain across the channel, and lead the Trojan fleet out to sea before dawn, without killing Queen Dido.",
+      "victory_note": "The Trojan ships clear the harbor mouth under a red dawn. From the citadel a pyre rises, and Dido's curse follows the fleet across the water: endless war between her people and the sons of Aeneas.",
+      "boss": {
+        "name": "Mago",
+        "title": "Captain of the Tyrian Chains",
+        "role": "Chapter boss; Queen Dido appears as rival speaker in the parley and resolution"
+      },
+      "party": [
+        "Aeneas",
+        "Achates",
+        "Ascanius",
+        "Trojan Oarsmen (ally NPCs)"
+      ],
+      "enemies": [
+        "Tyrian Harbor Guard",
+        "Tyrian Archer",
+        "Tyrian Fire-Thrower",
+        "Mago (Captain of the Tyrian Chains)"
+      ],
+      "joins": [],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B4_E2_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Carthage at dusk; half-built walls, ships on the stocks.",
+          "text": "Driven by Juno's storm to the coast of Libya, the Trojans found a city rising: Carthage, built by Dido, a queen who had fled Tyre.",
+          "word_count": 25
+        },
+        {
+          "cue_id": "AA_B4_E2_PRE_02",
+          "order": 2,
+          "speaker": "Dido",
+          "direction": "Dido receives Aeneas in the new temple of Juno.",
+          "text": "I too was driven by fate, Aeneas. Here the exile finds welcome. Stay, and let Carthage be Troy rebuilt.",
+          "word_count": 19
+        },
+        {
+          "cue_id": "AA_B4_E2_PRE_03",
+          "order": 3,
+          "speaker": "Aeneas",
+          "direction": "Aeneas bows.",
+          "text": "While rivers run to the sea, queen, your kindness will be sung.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B4_E2_PRE_04",
+          "order": 4,
+          "speaker": "Anna",
+          "direction": "Anna speaks quietly to her sister.",
+          "text": "Sister, you have mourned Sychaeus long enough. This man is a gift. Bind him to Carthage.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B4_E2_PRE_05",
+          "order": 5,
+          "speaker": "Narrator",
+          "direction": "A cave in the storm; Juno's design.",
+          "text": "In a storm, in a cave, the queen and the exile were joined, and Dido called it marriage.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B4_E2_PRE_06",
+          "order": 6,
+          "speaker": "Mercury",
+          "direction": "Mercury descends with a message from Jupiter.",
+          "text": "Son of the goddess, what are you building here? If glory means nothing to you, think of Ascanius, and the kingdom owed to him in Italy.",
+          "word_count": 26
+        },
+        {
+          "cue_id": "AA_B4_E2_PRE_07",
+          "order": 7,
+          "speaker": "Aeneas",
+          "direction": "Aeneas, shaken, gives orders to fit the fleet.",
+          "text": "Fit the ships in silence. The gods command the voyage. I will find words for the queen.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B4_E2_PRE_08",
+          "order": 8,
+          "speaker": "Dido",
+          "direction": "Dido confronts him on the quay.",
+          "text": "Were you going to slip away in secret, traitor? Does nothing hold you, not our bond, not the winter sea?",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B4_E2_PRE_09",
+          "order": 9,
+          "speaker": "Aeneas",
+          "direction": "Aeneas answers with difficulty.",
+          "text": "I never claimed marriage, Dido. If fate let me live by my own will, I would rebuild Troy. But Italy is my charge. Let me go.",
+          "word_count": 26
+        },
+        {
+          "cue_id": "AA_B4_E2_PRE_10",
+          "order": 10,
+          "speaker": "Dido",
+          "direction": "Dido turns away, cold with fury.",
+          "text": "No goddess bore you. The rocks of the Caucasus bore you. Go to your Italy. I will hold this harbor, and you will remember me.",
+          "word_count": 25
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B4_E2_MID_01",
+          "order": 1,
+          "speaker": "Mago",
+          "direction": "Mago raises the chain across the harbor mouth.",
+          "text": "The queen's order: no Trojan hull leaves Carthage. Drop your sails or burn at anchor.",
+          "word_count": 15,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B4_E2_MID_02",
+          "order": 2,
+          "speaker": "Tyrian Fire-Thrower",
+          "direction": "Fire-throwers climb the mole.",
+          "text": "Pitch to the decks! Let them sail on smoke.",
+          "word_count": 9,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B4_E2_MID_03",
+          "order": 3,
+          "speaker": "Mago",
+          "direction": "At half strength, Mago calls the reserve ships.",
+          "text": "Close the moles! Bring the reserve galleys across the channel!",
+          "word_count": 10,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B4_E2_MID_04",
+          "order": 4,
+          "speaker": "Aeneas",
+          "direction": "Aeneas stands at the prow.",
+          "text": "Mago, I do not want Tyrian blood on a harbor that sheltered us. Open the chain.",
+          "word_count": 16,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E2_MID_05",
+          "order": 5,
+          "speaker": "Mago",
+          "direction": "Mago levels his spear.",
+          "text": "You took our queen's heart and call it shelter. The chain stays.",
+          "word_count": 12,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E2_MID_06",
+          "order": 6,
+          "speaker": "Achates",
+          "direction": "Achates cuts at the mooring lines.",
+          "text": "The tide turns at dawn, Aeneas. Give me one clear run at the chain.",
+          "word_count": 14,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E2_MID_07",
+          "order": 7,
+          "speaker": "Ascanius",
+          "direction": "Ascanius guards the stern.",
+          "text": "My father promised me a kingdom, captain. You will not keep it behind a chain.",
+          "word_count": 15,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E2_MID_08",
+          "order": 8,
+          "speaker": "Mago",
+          "direction": "Mago falls back as the chain snaps.",
+          "text": "Go... the queen said you would go. She did not say what it would cost her.",
+          "word_count": 16,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B4_E2_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The fleet clears the harbor; on the citadel, a pyre.",
+          "text": "From the stern Aeneas saw a fire on the citadel of Carthage, and he did not know what it meant.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B4_E2_POST_02",
+          "order": 2,
+          "speaker": "Dido",
+          "direction": "Dido stands before the pyre, sword in hand.",
+          "text": "I built a city. I avenged my husband. I raised walls that touched the sky. I die unavenged, but I die.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B4_E2_POST_03",
+          "order": 3,
+          "speaker": "Dido",
+          "direction": "Dido calls down a curse.",
+          "text": "No love between my people and his. Rise from my bones, an avenger, and hunt the Dardanians with fire and sword.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B4_E2_POST_04",
+          "order": 4,
+          "speaker": "Anna",
+          "direction": "Anna runs to the pyre too late.",
+          "text": "Sister! Was this the pyre for? You have destroyed me with you, and Carthage with us both.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B4_E2_POST_05",
+          "order": 5,
+          "speaker": "Aeneas",
+          "direction": "Aeneas looks back at the distant fire.",
+          "text": "Whatever burns there, it burns because of me. I will carry that too.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B4_E2_POST_06",
+          "order": 6,
+          "speaker": "Achates",
+          "direction": "Achates points west; storm clouds gather.",
+          "text": "A squall is coming from the west, my lord. The helmsman says Sicily.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B4_E2_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "The fleet turns toward Sicily.",
+          "text": "So the Trojans came again to Sicily, where Anchises would be laid to rest, and where the road to the dead begins.",
+          "word_count": 22
+        }
+      ]
+    },
+    {
+      "book": 4,
+      "book_label": "Book IV: The Aeneid",
+      "label": "E-III",
+      "chapter_key": "AA_B4_E3",
+      "title": "Descent into Avernus",
+      "subtitle": "Book IV · The Golden Bough",
+      "location": "The cavern of the Cumaean Sibyl, Lake Avernus, and the roads of the Underworld from the Acheron to the palace of Dis",
+      "map_spec": {
+        "grid": "16x16",
+        "width": 16,
+        "height": 16,
+        "screens": "3 connected screens (Sibyl's cavern and Avernus shore, the Acheron ferry and Cerberus gate, the roads past the judges to Elysium)",
+        "elevation": "Cavern ledges rise 3-5 levels; the riverbanks sit low; the judges' tribunal stands on a 4-level dais",
+        "terrain": [
+          "Lake Avernus shore (sulfur vents)",
+          "River Acheron (ferry route; Charon's skiff is a moving platform)",
+          "Pyriphlegethon channel (fire river; burning tiles along its banks)",
+          "Cocytus marsh (slow tiles, Move -1)",
+          "Lethe shallows (units ending a turn here lose 10 CT and one buff)",
+          "Elysium gate (goal tile, golden light)"
+        ],
+        "hazards": [
+          "Cerberus sop: the drugged honey cake can put Cerberus to sleep for 2 rounds if thrown adjacent",
+          "Erinyes' scourge: Fear for 1 round on hit",
+          "Sulfur vents: 6% max HP and Poison to units starting a turn adjacent",
+          "Golden Bough: the bearer may pass the Styx ward tiles unharmed"
+        ]
+      },
+      "objective": "Follow the Cumaean Sibyl into Avernus, cross the Acheron, pass Cerberus and the tribunal of Minos, Rhadamanthys, and Aeacus, and reach Anchises in Elysium.",
+      "victory_note": "In Elysium, Anchises shows his son the souls waiting to be born: the kings of Alba, Romulus, and the long line of Rome. Aeneas leaves by the gate of ivory, carrying the future like a shield.",
+      "boss": {
+        "name": "Cerberus",
+        "title": "Three-Headed Hound of the Underworld Gate",
+        "role": "Chapter boss; Charon, the Three Judges, and the Erinyes appear as supporting speakers and guardians"
+      },
+      "party": [
+        "Aeneas",
+        "Cumaean Sibyl (Deiphobe)",
+        "Achates"
+      ],
+      "enemies": [
+        "Restless Shade",
+        "Erinys (Fury)",
+        "Lampad Torchbearer",
+        "Charon's Shade-Warden",
+        "Cerberus (Hound of the Gate)"
+      ],
+      "joins": [
+        "Cumaean Sibyl (Deiphobe)"
+      ],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B4_E3_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The Sibyl's cavern at Cumae; a hundred mouths in the rock.",
+          "text": "After the funeral games for Anchises in Sicily, Aeneas came to Cumae, where the Sibyl Deiphobe speaks for Apollo from a cavern of a hundred mouths.",
+          "word_count": 26
+        },
+        {
+          "cue_id": "AA_B4_E3_PRE_02",
+          "order": 2,
+          "speaker": "Cumaean Sibyl",
+          "direction": "The Sibyl, seized by the god, speaks.",
+          "text": "Trojan, you who have crossed the sea, the wars of Italy wait for you. Ask what you came to ask.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B4_E3_PRE_03",
+          "order": 3,
+          "speaker": "Aeneas",
+          "direction": "Aeneas kneels.",
+          "text": "Prophetess, one thing I ask: let me go down to my father. Let me see Anchises once more.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B4_E3_PRE_04",
+          "order": 4,
+          "speaker": "Cumaean Sibyl",
+          "direction": "The Sibyl grows still.",
+          "text": "The descent is easy. The door of Dis stands open night and day. To climb back into the air, that is the labor.",
+          "word_count": 23
+        },
+        {
+          "cue_id": "AA_B4_E3_PRE_05",
+          "order": 5,
+          "speaker": "Cumaean Sibyl",
+          "direction": "She names the price.",
+          "text": "First find the Golden Bough in the dark grove, sacred to Juno of the Underworld. If fate calls you, it will come away in your hand. And bury your friend Misenus, who lies unburied on the shore.",
+          "word_count": 37
+        },
+        {
+          "cue_id": "AA_B4_E3_PRE_06",
+          "order": 6,
+          "speaker": "Aeneas",
+          "direction": "Two doves lead him into the grove.",
+          "text": "My mother's birds. Lead me, and let the bough be found.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B4_E3_PRE_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "The bough breaks freely in his hand.",
+          "text": "The Golden Bough came away at his touch, and Aeneas carried it to the Sibyl.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B4_E3_PRE_08",
+          "order": 8,
+          "speaker": "Cumaean Sibyl",
+          "direction": "At the mouth of Avernus, the Sibyl raises her torch.",
+          "text": "Now, son of Anchises, you need courage and a steady heart. Shades, and you, Chaos and Phlegethon, give me leave to speak what I have heard.",
+          "word_count": 26
+        },
+        {
+          "cue_id": "AA_B4_E3_PRE_09",
+          "order": 9,
+          "speaker": "Aeneas",
+          "direction": "Aeneas draws his sword.",
+          "text": "Walk ahead, prophetess. I will follow, and I will not look back until I have seen my father.",
+          "word_count": 18
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B4_E3_MID_01",
+          "order": 1,
+          "speaker": "Charon",
+          "direction": "Charon poles his skiff to the bank of the Acheron.",
+          "text": "Stop, whoever you are, armed and living. This is the river of shades. No living body rides my boat.",
+          "word_count": 19,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_02",
+          "order": 2,
+          "speaker": "Cumaean Sibyl",
+          "direction": "The Sibyl shows the Golden Bough.",
+          "text": "Ferryman, set aside your anger. He comes with no treachery. See the Bough.",
+          "word_count": 13,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_03",
+          "order": 3,
+          "speaker": "Charon",
+          "direction": "Charon eyes the Bough and turns the skiff.",
+          "text": "The Bough. It is long since I saw it. Step aboard, then, and keep your sword sheathed.",
+          "word_count": 17,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_04",
+          "order": 4,
+          "speaker": "Cerberus",
+          "direction": "Cerberus rises at the gate, three throats roaring.",
+          "text": "Three heads lift, and the cave shakes. The hound of the gate knows the smell of living blood.",
+          "word_count": 18,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_05",
+          "order": 5,
+          "speaker": "Erinys",
+          "direction": "Erinyes gather at the threshold of Tartarus.",
+          "text": "Sisters, a living man walks where only the judged may walk. Drive him to the pit.",
+          "word_count": 16,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_06",
+          "order": 6,
+          "speaker": "Cerberus",
+          "direction": "At half strength, Cerberus's middle head breathes grave-fire.",
+          "text": "The middle head lowers, and grave-fire rolls across the gate.",
+          "word_count": 10,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_07",
+          "order": 7,
+          "speaker": "Cumaean Sibyl",
+          "direction": "The Sibyl throws the drugged honey cake.",
+          "text": "Now, Aeneas! While the hound takes the cake, pass the gate!",
+          "word_count": 11,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_08",
+          "order": 8,
+          "speaker": "Aeneas",
+          "direction": "Aeneas faces the Furies.",
+          "text": "I have buried my dead and paid the ferryman. I carry the Bough. Stand aside, daughters of Night.",
+          "word_count": 18,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_09",
+          "order": 9,
+          "speaker": "Minos",
+          "direction": "Minos shakes the urn of lots at the tribunal.",
+          "text": "Who comes living before the urn of Minos? Every soul here is weighed. What weight do you bring?",
+          "word_count": 18,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_10",
+          "order": 10,
+          "speaker": "Rhadamanthys",
+          "direction": "Rhadamanthys raises his rod over the guilty.",
+          "text": "I hear the confessions of the wicked and give them to the Furies. Speak your deeds, Trojan.",
+          "word_count": 17,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_11",
+          "order": 11,
+          "speaker": "Aeacus",
+          "direction": "Aeacus holds the keys of the gate.",
+          "text": "I keep the keys of the lower gate. No one passes to the blessed fields without a judge's word.",
+          "word_count": 19,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_12",
+          "order": 12,
+          "speaker": "Aeneas",
+          "direction": "Aeneas lays the Bough before the judges.",
+          "text": "I carried my father from burning Troy. I left Carthage because the gods commanded it. Judge me, and let me see him.",
+          "word_count": 22,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_13",
+          "order": 13,
+          "speaker": "Minos",
+          "direction": "Minos sets down the urn.",
+          "text": "The lots fall clean. Aeacus, open the road to Elysium.",
+          "word_count": 10,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E3_MID_14",
+          "order": 14,
+          "speaker": "Cerberus",
+          "direction": "Cerberus sinks into drugged sleep.",
+          "text": "The three heads sink one by one, and the gate of Dis lies open.",
+          "word_count": 14,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B4_E3_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The Fields of Mourning; a shade among the myrtles.",
+          "text": "In the Fields of Mourning Aeneas saw Dido among the shades. He spoke to her with tears.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B4_E3_POST_02",
+          "order": 2,
+          "speaker": "Aeneas",
+          "direction": "Aeneas steps toward her.",
+          "text": "Dido, was it true, what they told me? Was I the cause of your death? I left your shore against my will.",
+          "word_count": 22
+        },
+        {
+          "cue_id": "AA_B4_E3_POST_03",
+          "order": 3,
+          "speaker": "Dido",
+          "direction": "Dido turns away without a word and rejoins Sychaeus.",
+          "text": "She fixed her eyes on the ground and turned away, and went back to the shade of Sychaeus, who answered her love.",
+          "word_count": 22
+        },
+        {
+          "cue_id": "AA_B4_E3_POST_04",
+          "order": 4,
+          "speaker": "Deiphobus",
+          "direction": "The shade of Deiphobus, scarred, greets him.",
+          "text": "Go, glory of Troy. I have paid enough. Go on to better fates.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B4_E3_POST_05",
+          "order": 5,
+          "speaker": "Cumaean Sibyl",
+          "direction": "At the fork of the roads, the Sibyl points left.",
+          "text": "To the left, Tartarus, where Rhadamanthys rules and the wicked are punished. To the right, the road to Elysium. Fix the Bough on the threshold.",
+          "word_count": 25
+        },
+        {
+          "cue_id": "AA_B4_E3_POST_06",
+          "order": 6,
+          "speaker": "Anchises",
+          "direction": "In Elysium, Anchises reaches out to his son.",
+          "text": "You have come at last, son. Three times I tried to embrace you, and three times your shade slipped from my hands.",
+          "word_count": 22
+        },
+        {
+          "cue_id": "AA_B4_E3_POST_07",
+          "order": 7,
+          "speaker": "Anchises",
+          "direction": "Anchises shows the souls by the river Lethe.",
+          "text": "These souls drink forgetfulness at Lethe and return to new bodies. Look: the kings of Alba, Romulus, and Rome that will bound its rule with the earth.",
+          "word_count": 27
+        },
+        {
+          "cue_id": "AA_B4_E3_POST_08",
+          "order": 8,
+          "speaker": "Anchises",
+          "direction": "Anchises gives his counsel.",
+          "text": "Remember, Roman: rule the peoples with your command, spare the conquered, and humble the proud.",
+          "word_count": 15
+        },
+        {
+          "cue_id": "AA_B4_E3_POST_09",
+          "order": 9,
+          "speaker": "Narrator",
+          "direction": "They leave by the gate of ivory.",
+          "text": "Anchises led them to the gate of ivory, and Aeneas returned to his ships and sailed for Caieta.",
+          "word_count": 18
+        }
+      ]
+    },
+    {
+      "book": 4,
+      "book_label": "Book IV: The Aeneid",
+      "label": "E-IV",
+      "chapter_key": "AA_B4_E4",
+      "title": "Siege of the Trojan Camp",
+      "subtitle": "Book IV · Fire on the Ships",
+      "location": "The fortified Trojan camp at the mouth of the Tiber, its ramparts, ditches, and beached ships, while Aeneas seeks allies upriver",
+      "map_spec": {
+        "grid": "16x14",
+        "width": 16,
+        "height": 14,
+        "screens": "2 connected screens (ramparts and ditch, ship beach and camp gates)",
+        "elevation": "Ramparts stand 3 levels above the ditch; watchtowers rise 5 levels; ship decks sit 2 levels above the beach",
+        "terrain": [
+          "Rampart walls (defenders gain height advantage)",
+          "Ditch and stakes (slow tiles, Move -1)",
+          "Camp gates (can be barred or forced)",
+          "Beached ships (Turnus's fire parties target them)",
+          "Tiber shallows (fordable at the north edge; Aeneas's relief arrives here)"
+        ],
+        "hazards": [
+          "Firebrands: Rutulian torchbearers ignite ships; a burning ship spreads fire to adjacent tiles each round",
+          "Cavalry charge lanes: Volscian riders gain +20% damage when moving 3+ tiles in a straight line",
+          "Tower collapse: Turnus fires the tower; marked tiles collapse after 2 rounds"
+        ]
+      },
+      "objective": "Hold the Trojan camp against the Latin and Rutulian assault and Camilla's Volscian cavalry, keep the ships from burning, and hold until Aeneas returns with the Etruscan allies.",
+      "victory_note": "The relief fleet lands at the Tiber shallows and the besiegers fall back. The camp holds, but the price is still to be paid on the open plains of Latium.",
+      "boss": {
+        "name": "Turnus",
+        "title": "King of the Rutulians, Leader of the Siege",
+        "role": "Chapter boss; Camilla leads the Volscian cavalry as a supporting commander"
+      },
+      "party": [
+        "Ascanius",
+        "Mnestheus",
+        "Nisus",
+        "Euryalus",
+        "Aeneas (relief, arrives mid-battle)"
+      ],
+      "enemies": [
+        "Rutulian Spearman",
+        "Latin Torchbearer",
+        "Volscian Cavalry",
+        "Camilla (Volscian Commander)",
+        "Turnus (King of the Rutulians)"
+      ],
+      "joins": [],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B4_E4_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The Trojans land at the Tiber mouth.",
+          "text": "The Trojans landed at the mouth of the Tiber, and King Latinus welcomed them and promised Aeneas his daughter Lavinia.",
+          "word_count": 20
+        },
+        {
+          "cue_id": "AA_B4_E4_PRE_02",
+          "order": 2,
+          "speaker": "Juno",
+          "direction": "Juno looks down on Latium.",
+          "text": "If I cannot bend the gods above, I will move the gods below. Allecto, sow your war.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B4_E4_PRE_03",
+          "order": 3,
+          "speaker": "Allecto",
+          "direction": "Allecto flings a torch into Turnus's heart.",
+          "text": "Wake, Turnus. Shall a foreign exile take your bride and your kingdom?",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B4_E4_PRE_04",
+          "order": 4,
+          "speaker": "Turnus",
+          "direction": "Turnus wakes and calls for arms.",
+          "text": "To arms, Rutulians! The Trojans will learn whose land they have come to settle.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B4_E4_PRE_05",
+          "order": 5,
+          "speaker": "Camilla",
+          "direction": "Camilla rides in at the head of the Volscian horse.",
+          "text": "Diana's servant rides for Italy, Turnus. Give me the cavalry and the first charge.",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B4_E4_PRE_06",
+          "order": 6,
+          "speaker": "Aeneas",
+          "direction": "Aeneas prepares to sail upriver to Pallanteum.",
+          "text": "Hold the camp. I go to Evander and the Etruscans for allies. Ascanius, do not open the gates for any glory.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B4_E4_PRE_07",
+          "order": 7,
+          "speaker": "Ascanius",
+          "direction": "Ascanius takes the rampart.",
+          "text": "I will hold, father. Let them come.",
+          "word_count": 7
+        },
+        {
+          "cue_id": "AA_B4_E4_PRE_08",
+          "order": 8,
+          "speaker": "Nisus",
+          "direction": "Nisus speaks to Euryalus in the dark.",
+          "text": "If I go through their lines to find Aeneas, will you come, Euryalus?",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B4_E4_PRE_09",
+          "order": 9,
+          "speaker": "Euryalus",
+          "direction": "Euryalus grips his spear.",
+          "text": "Where you go, I go.",
+          "word_count": 5
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B4_E4_MID_01",
+          "order": 1,
+          "speaker": "Turnus",
+          "direction": "Turnus rides before the ramparts with a torch.",
+          "text": "Trojans! You hid behind walls at Troy, and walls did not save you. Burn them out!",
+          "word_count": 16,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B4_E4_MID_02",
+          "order": 2,
+          "speaker": "Camilla",
+          "direction": "Camilla wheels her cavalry along the ditch.",
+          "text": "Volscians, ride the ditch line! Javelins first, then the horse!",
+          "word_count": 10,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B4_E4_MID_03",
+          "order": 3,
+          "speaker": "Turnus",
+          "direction": "At half strength, Turnus fires the tower.",
+          "text": "Bring fire to the tower! Let it fall on their gates!",
+          "word_count": 11,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B4_E4_MID_04",
+          "order": 4,
+          "speaker": "Ascanius",
+          "direction": "Ascanius draws his bow on the rampart.",
+          "text": "You will not take this camp while a son of Aeneas stands on its wall.",
+          "word_count": 15,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E4_MID_05",
+          "order": 5,
+          "speaker": "Turnus",
+          "direction": "Turnus laughs up at him.",
+          "text": "A boy with a bow. Come down, boy, and learn what a king is.",
+          "word_count": 14,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E4_MID_06",
+          "order": 6,
+          "speaker": "Camilla",
+          "direction": "Camilla calls to the defenders.",
+          "text": "I was raised in the woods by a river, and I have never lost a hunt. You are the quarry today.",
+          "word_count": 21,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E4_MID_07",
+          "order": 7,
+          "speaker": "Mnestheus",
+          "direction": "Mnestheus rallies the gate guard.",
+          "text": "Remember Troy, men! Hold the gate, and hold it for Aeneas!",
+          "word_count": 11,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E4_MID_08",
+          "order": 8,
+          "speaker": "Mnestheus",
+          "direction": "A wounded scout stumbles through the gate with news from the Rutulian camp.",
+          "text": "The night sortie is lost. Nisus and Euryalus fell together among the sleeping Rutulians, and neither will come back to this wall.",
+          "word_count": 22,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E4_MID_09",
+          "order": 9,
+          "speaker": "Turnus",
+          "direction": "Turnus sees the relief fleet and withdraws.",
+          "text": "Aeneas returns with Etruscan spears. Back to the plain! The war is not finished.",
+          "word_count": 14,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B4_E4_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The relief ships land; the besiegers withdraw.",
+          "text": "Aeneas landed with Evander's Arcadians and the Etruscan allies, and the Rutulians drew back from the ramparts.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B4_E4_POST_02",
+          "order": 2,
+          "speaker": "Aeneas",
+          "direction": "Aeneas embraces his son.",
+          "text": "You held, Ascanius. Your grandfather would have been proud.",
+          "word_count": 9
+        },
+        {
+          "cue_id": "AA_B4_E4_POST_03",
+          "order": 3,
+          "speaker": "Ascanius",
+          "direction": "Ascanius lowers his bow.",
+          "text": "Nisus and Euryalus both fell in the night, father. Neither came back.",
+          "word_count": 12
+        },
+        {
+          "cue_id": "AA_B4_E4_POST_04",
+          "order": 4,
+          "speaker": "Aeneas",
+          "direction": "Aeneas bows his head.",
+          "text": "Then we will mourn them together, as the poets will, and remember them when Italy is ours.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B4_E4_POST_05",
+          "order": 5,
+          "speaker": "Evander",
+          "direction": "Evander presents his son Pallas.",
+          "text": "This is my son Pallas. Teach him war, Aeneas, as you learned it.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B4_E4_POST_06",
+          "order": 6,
+          "speaker": "Pallas",
+          "direction": "Pallas salutes.",
+          "text": "I will not shame my father, or you.",
+          "word_count": 8
+        },
+        {
+          "cue_id": "AA_B4_E4_POST_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "The armies gather on the plains.",
+          "text": "So the war moved from the camp walls to the open plains of Latium.",
+          "word_count": 14
+        }
+      ]
+    },
+    {
+      "book": 4,
+      "book_label": "Book IV: The Aeneid",
+      "label": "E-V",
+      "chapter_key": "AA_B4_E5",
+      "title": "Final Duel on the Plains of Latium",
+      "subtitle": "Book IV · The Shield and the Baldric",
+      "location": "The open plains of Latium before the walls of Laurentum",
+      "map_spec": {
+        "grid": "16x16",
+        "width": 16,
+        "height": 16,
+        "screens": "2 connected screens (Latin battle line, the duel ground before Laurentum)",
+        "elevation": "Mostly flat plain with low rises of 1-2 levels; the walls of Laurentum at the east edge rise 4 levels",
+        "terrain": [
+          "Open plain (cavalry lanes)",
+          "Low rises (1-2 levels, archer positions)",
+          "Olive groves (half cover)",
+          "Broken truce altar (neutral landmark at center)",
+          "Walls of Laurentum (Latin archers; Queen Amata watches)"
+        ],
+        "hazards": [
+          "Broken truce: after the truce breaks, Latin archers on the walls fire volleys every 3 rounds",
+          "Juturna's chariot: Turnus's sister drives him out of melee reach for 1 round at the phase shift",
+          "Baldric of Pallas: when Aeneas sees it, his next strike against Turnus gains +25% damage"
+        ]
+      },
+      "objective": "Defeat the Latin and Rutulian line on the plains of Latium and overcome Turnus in single combat to end the war and secure Lavinia and the new homeland.",
+      "victory_note": "Turnus falls, and with him the war. Lavinia is pledged to Aeneas, and the Trojans and Latins will become one people. From their line, in time, Rome.",
+      "boss": {
+        "name": "Turnus",
+        "title": "King of the Rutulians",
+        "role": "Final boss of Book IV"
+      },
+      "party": [
+        "Aeneas",
+        "Ascanius",
+        "Achates",
+        "Cumaean Sibyl (Deiphobe)",
+        "Pallas (memorial ally; fallen before the duel)"
+      ],
+      "enemies": [
+        "Rutulian Spearman",
+        "Latin Archer",
+        "Volscian Cavalry",
+        "Camilla's Lieutenant",
+        "Turnus (King of the Rutulians)"
+      ],
+      "joins": [],
+      "pre_battle_parley": [
+        {
+          "cue_id": "AA_B4_E5_PRE_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "The armies face each other on the plain.",
+          "text": "On the plains of Latium the armies met, and Pallas, son of Evander, fell to Turnus, who took his baldric as a trophy.",
+          "word_count": 23
+        },
+        {
+          "cue_id": "AA_B4_E5_PRE_02",
+          "order": 2,
+          "speaker": "Aeneas",
+          "direction": "Aeneas mourns over Pallas.",
+          "text": "Evander gave me his son. I will send him home, and I will answer for him.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B4_E5_PRE_03",
+          "order": 3,
+          "speaker": "Latinus",
+          "direction": "King Latinus proposes an end.",
+          "text": "Let the two leaders settle it alone. Whoever wins takes Lavinia, and the peoples live in peace.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B4_E5_PRE_04",
+          "order": 4,
+          "speaker": "Turnus",
+          "direction": "Turnus accepts.",
+          "text": "Let it be so. I will meet him before the walls, and Italy will see who is worthy.",
+          "word_count": 18
+        },
+        {
+          "cue_id": "AA_B4_E5_PRE_05",
+          "order": 5,
+          "speaker": "Aeneas",
+          "direction": "Aeneas agrees.",
+          "text": "I agree. Let no more sons die for a quarrel between two men.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B4_E5_PRE_06",
+          "order": 6,
+          "speaker": "Juturna",
+          "direction": "Juturna, disguised, stirs the Rutulians.",
+          "text": "Are you not ashamed, Rutulians, to let one man fight for all of you?",
+          "word_count": 14
+        },
+        {
+          "cue_id": "AA_B4_E5_PRE_07",
+          "order": 7,
+          "speaker": "Narrator",
+          "direction": "An arrow flies; the truce breaks.",
+          "text": "An arrow flew from the Latin ranks, and the truce broke into battle.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B4_E5_PRE_08",
+          "order": 8,
+          "speaker": "Camilla",
+          "direction": "Camilla's last ride is remembered; her lieutenant takes the horse.",
+          "text": "Camilla fell to an arrow in the cavalry battle, and Diana's nymph avenged her. Her riders still charge in her name.",
+          "word_count": 21
+        },
+        {
+          "cue_id": "AA_B4_E5_PRE_09",
+          "order": 9,
+          "speaker": "Aeneas",
+          "direction": "Aeneas, wounded and healed by Venus, calls for Turnus.",
+          "text": "Turnus! No more running behind your sister's chariot. Meet me.",
+          "word_count": 10
+        }
+      ],
+      "mid_battle_boss_triggers": [
+        {
+          "cue_id": "AA_B4_E5_MID_01",
+          "order": 1,
+          "speaker": "Turnus",
+          "direction": "Turnus steps down from the chariot.",
+          "text": "Here I am, Trojan. You took my bride and my peace. Take this instead.",
+          "word_count": 14,
+          "trigger": "boss_opening"
+        },
+        {
+          "cue_id": "AA_B4_E5_MID_02",
+          "order": 2,
+          "speaker": "Latin Archer",
+          "direction": "Archers on the walls of Laurentum loose volleys.",
+          "text": "For Latium! Drive the foreigners into the sea!",
+          "word_count": 8,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B4_E5_MID_03",
+          "order": 3,
+          "speaker": "Turnus",
+          "direction": "At half strength, Turnus's sword breaks on the god-forged armor; he flees and Juturna brings his own sword.",
+          "text": "My sword! Juturna, my own blade, quickly!",
+          "word_count": 7,
+          "trigger": "phase_shift_50"
+        },
+        {
+          "cue_id": "AA_B4_E5_MID_04",
+          "order": 4,
+          "speaker": "Aeneas",
+          "direction": "Aeneas pursues.",
+          "text": "Why do you run, Turnus? It is not by running that we settle this, but by arms.",
+          "word_count": 17,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E5_MID_05",
+          "order": 5,
+          "speaker": "Turnus",
+          "direction": "Turnus turns at bay.",
+          "text": "Your words do not frighten me, fierce one. The gods frighten me, and Jupiter's enmity.",
+          "word_count": 15,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E5_MID_06",
+          "order": 6,
+          "speaker": "Juturna",
+          "direction": "Juturna cries out from the river.",
+          "text": "Brother, I can help you no further. Would that I had never been made immortal, to see this.",
+          "word_count": 18,
+          "trigger": "enemy_opening"
+        },
+        {
+          "cue_id": "AA_B4_E5_MID_07",
+          "order": 7,
+          "speaker": "Ascanius",
+          "direction": "Ascanius fights on the flank.",
+          "text": "Father! The line holds. Finish it!",
+          "word_count": 6,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E5_MID_08",
+          "order": 8,
+          "speaker": "Cumaean Sibyl",
+          "direction": "The Sibyl watches from the rise.",
+          "text": "I told you the wars of Italy would come, Aeneas. This is the last of them.",
+          "word_count": 16,
+          "trigger": "hero_clash"
+        },
+        {
+          "cue_id": "AA_B4_E5_MID_09",
+          "order": 9,
+          "speaker": "Turnus",
+          "direction": "Turnus falls, and Aeneas sees the baldric of Pallas.",
+          "text": "I have earned it. Take what is yours. But if a father's grief can touch you, remember Anchises, and pity my father Daunus.",
+          "word_count": 23,
+          "trigger": "boss_defeat"
+        }
+      ],
+      "post_battle_resolution": [
+        {
+          "cue_id": "AA_B4_E5_POST_01",
+          "order": 1,
+          "speaker": "Narrator",
+          "direction": "Aeneas hesitates over the fallen Turnus.",
+          "text": "Aeneas stood over Turnus and hesitated. Then he saw the baldric of Pallas on Turnus's shoulder.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B4_E5_POST_02",
+          "order": 2,
+          "speaker": "Aeneas",
+          "direction": "Aeneas speaks.",
+          "text": "Shall you escape, wearing the spoils of my friends? It is Pallas who strikes this blow.",
+          "word_count": 16
+        },
+        {
+          "cue_id": "AA_B4_E5_POST_03",
+          "order": 3,
+          "speaker": "Narrator",
+          "direction": "Turnus falls; the war ends.",
+          "text": "Turnus fell, and the war ended on the plains of Latium.",
+          "word_count": 11
+        },
+        {
+          "cue_id": "AA_B4_E5_POST_04",
+          "order": 4,
+          "speaker": "Latinus",
+          "direction": "Latinus offers peace.",
+          "text": "Let Lavinia be yours, Aeneas. Let the Latins keep their name, their language, and their laws, and let the Trojans join them.",
+          "word_count": 22
+        },
+        {
+          "cue_id": "AA_B4_E5_POST_05",
+          "order": 5,
+          "speaker": "Aeneas",
+          "direction": "Aeneas accepts.",
+          "text": "So be it. One people, and a city that will outlive us both.",
+          "word_count": 13
+        },
+        {
+          "cue_id": "AA_B4_E5_POST_06",
+          "order": 6,
+          "speaker": "Ascanius",
+          "direction": "Ascanius looks toward the hills.",
+          "text": "Will we build it here, father?",
+          "word_count": 6
+        },
+        {
+          "cue_id": "AA_B4_E5_POST_07",
+          "order": 7,
+          "speaker": "Aeneas",
+          "direction": "Aeneas lays a hand on his son's shoulder.",
+          "text": "You will, my son. At Alba Longa, and those who come after you will build greater still.",
+          "word_count": 17
+        },
+        {
+          "cue_id": "AA_B4_E5_POST_08",
+          "order": 8,
+          "speaker": "Narrator",
+          "direction": "Closing card.",
+          "text": "From Troy's ashes, across the sea and through the land of the dead, the line of Aeneas came home to Italy. Here ends Book IV: The Aeneid.",
+          "word_count": 27
+        }
+      ]
+    }
+  ],
+  "hero_profiles": [
+    {
+      "hero_id": "AA_B4_HERO_AENEAS",
+      "name": "Aeneas",
+      "title": "Son of Anchises and Aphrodite, the Dutiful",
+      "role_in_book": "Protagonist and party leader of Book IV",
+      "playable_status": "Playable from E-I",
+      "canonical_job": {
+        "job_id": "demigod_champion",
+        "name": "Demigod Champion",
+        "tier": 4
+      },
+      "secondary_job_options": [
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B4_SK_AENEAS",
+        "name": "Pietas of Aeneas",
+        "abilities": [
+          {
+            "ability_id": "AA_B4_ABL_AENEAS_01",
+            "name": "Shoulder the Father",
+            "mastery_cost": 0,
+            "pneuma_cost": 8,
+            "range": 0,
+            "aoe": "self + escorted ally",
+            "formula": "Status",
+            "effect": "Aeneas carries Anchises: escorted ally takes no damage while adjacent; Aeneas Def +15% for 3 turns.",
+            "flavor": "A son carries what a city could not."
+          },
+          {
+            "ability_id": "AA_B4_ABL_AENEAS_02",
+            "name": "Penates Blessing",
+            "mastery_cost": 150,
+            "pneuma_cost": 10,
+            "range": 0,
+            "aoe": "allies within 2",
+            "formula": "Heal + Status",
+            "effect": "Restores 20% max HP to allies within 2 tiles and grants Eusebeia +5 for the battle.",
+            "flavor": "The hearth gods travel with their people."
+          },
+          {
+            "ability_id": "AA_B4_ABL_AENEAS_03",
+            "name": "Shield of Hephaestus",
+            "mastery_cost": 250,
+            "pneuma_cost": 12,
+            "range": 0,
+            "aoe": "self",
+            "formula": "Status",
+            "effect": "Raises a god-forged guard: physical damage taken -30% and Fire resist for 3 turns; reflects 10% of melee damage.",
+            "flavor": "On its face, the future of Rome."
+          },
+          {
+            "ability_id": "AA_B4_ABL_AENEAS_04",
+            "name": "Dardanian Spear",
+            "mastery_cost": 300,
+            "pneuma_cost": 10,
+            "range": 3,
+            "aoe": "line (3 tiles)",
+            "formula": "PAtk x 1.25",
+            "effect": "Thrown spear in a straight line; ignores 20% of target Def.",
+            "flavor": "Cast from the walls of Troy, carried to Latium."
+          },
+          {
+            "ability_id": "AA_B4_ABL_AENEAS_05",
+            "name": "Wrath for Pallas",
+            "mastery_cost": 400,
+            "pneuma_cost": 16,
+            "range": 1,
+            "aoe": "single",
+            "formula": "PAtk x 1.55",
+            "effect": "Heavy strike; damage +25% if the target has KO'd an ally this battle.",
+            "flavor": "It is Pallas who strikes this blow."
+          }
+        ]
+      },
+      "kleos": 78,
+      "eusebeia": 88,
+      "conviction_note": "High Eusebeia: Aeneas acts on divine command even at personal cost. Kleos rises through duty rather than glory-seeking.",
+      "constellation": {
+        "sign_id": "pisces",
+        "name": "Pisces",
+        "reason": "The fishes of Aphrodite, his mother, who saved him from Diomedes at Troy."
+      },
+      "bio": "Son of the mortal Anchises and the goddess Aphrodite, Aeneas fought among Troy's foremost defenders. When the city fell he carried his father, led his son, and bore the household gods into exile. After years of wandering and the loss of Dido at Carthage, he descended to Avernus to hear his father's prophecy, then fought the war in Latium that ends with Turnus's fall.",
+      "appearances": [
+        "E-I",
+        "E-II",
+        "E-III",
+        "E-IV",
+        "E-V"
+      ]
+    },
+    {
+      "hero_id": "AA_B4_HERO_DIDO",
+      "name": "Dido",
+      "title": "Queen and Founder of Carthage",
+      "role_in_book": "Host, lover, and tragic rival in E-II; shade in E-III",
+      "playable_status": "Rival / story speaker (optional guest profile for skirmish and Agora use)",
+      "canonical_job": {
+        "job_id": "fate_weaver",
+        "name": "Fate-Weaver",
+        "tier": 3
+      },
+      "secondary_job_options": [
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B4_SK_DIDO",
+        "name": "Tyrian Sovereignty",
+        "abilities": [
+          {
+            "ability_id": "AA_B4_ABL_DIDO_01",
+            "name": "Byrsa's Measure",
+            "mastery_cost": 0,
+            "pneuma_cost": 6,
+            "range": 3,
+            "aoe": "single",
+            "formula": "MAtk x 1.0",
+            "effect": "Binds a foe with a measured claim: target Move -1 for 2 turns.",
+            "flavor": "As much land as an ox-hide could enclose, cut into strips."
+          },
+          {
+            "ability_id": "AA_B4_ABL_DIDO_02",
+            "name": "Queen's Welcome",
+            "mastery_cost": 150,
+            "pneuma_cost": 10,
+            "range": 3,
+            "aoe": "allies within 2",
+            "formula": "Heal",
+            "effect": "Restores 25% max HP and clears Slow from allies within 2 tiles.",
+            "flavor": "Here the exile finds welcome."
+          },
+          {
+            "ability_id": "AA_B4_ABL_DIDO_03",
+            "name": "Harbor Chain",
+            "mastery_cost": 250,
+            "pneuma_cost": 12,
+            "range": 4,
+            "aoe": "line (4 tiles)",
+            "formula": "Status",
+            "effect": "Raises a barrier line: enemies crossing it lose 30 CT.",
+            "flavor": "No Trojan hull leaves Carthage."
+          },
+          {
+            "ability_id": "AA_B4_ABL_DIDO_04",
+            "name": "Oath Before the Pyre",
+            "mastery_cost": 350,
+            "pneuma_cost": 16,
+            "range": 3,
+            "aoe": "cross (5 tiles)",
+            "formula": "MAtk x 1.35 + Curse",
+            "effect": "Shadow damage; cursed targets deal -15% damage for 2 turns.",
+            "flavor": "I die unavenged, but I die."
+          },
+          {
+            "ability_id": "AA_B4_ABL_DIDO_05",
+            "name": "Curse of the Unavenged",
+            "mastery_cost": 450,
+            "pneuma_cost": 20,
+            "range": 0,
+            "aoe": "all enemies",
+            "formula": "MAtk x 1.1 + Status",
+            "effect": "Shadow wave; enemies suffer Eusebeia -5 and Kleos -5 for the battle.",
+            "flavor": "No love between my people and his."
+          }
+        ]
+      },
+      "kleos": 72,
+      "eusebeia": 64,
+      "conviction_note": "Proud founder-queen; her Eusebeia is shaken when the gods take Aeneas from her, and her curse is the consequence.",
+      "constellation": {
+        "sign_id": "libra",
+        "name": "Libra",
+        "reason": "The scales of Themis: Dido ruled Carthage as lawgiver and judge, and demands a reckoning."
+      },
+      "bio": "Elissa of Tyre, called Dido, fled her brother Pygmalion after he murdered her husband Sychaeus. In Libya she founded Carthage and ruled it wisely. She welcomed the shipwrecked Trojans, and through Juno's design came to love Aeneas. When the gods ordered him to sail for Italy, she built a pyre and died by his sword, cursing his line.",
+      "appearances": [
+        "E-II",
+        "E-III"
+      ]
+    },
+    {
+      "hero_id": "AA_B4_HERO_SIBYL",
+      "name": "Cumaean Sibyl (Deiphobe)",
+      "title": "Prophetess of Apollo at Cumae, Daughter of Glaucus",
+      "role_in_book": "Guide through Avernus in E-III; counsel in E-V",
+      "playable_status": "Playable guest from E-III",
+      "canonical_job": {
+        "job_id": "oracle_of_delphi",
+        "name": "Oracle of Delphi",
+        "tier": 4
+      },
+      "secondary_job_options": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B4_SK_SIBYL",
+        "name": "Cumaean Mysteries",
+        "abilities": [
+          {
+            "ability_id": "AA_B4_ABL_SIBYL_01",
+            "name": "Hundred Mouths",
+            "mastery_cost": 0,
+            "pneuma_cost": 8,
+            "range": 4,
+            "aoe": "single",
+            "formula": "MAtk x 1.05",
+            "effect": "Light bolt; reveals hidden traps and hazards within 3 tiles of the target.",
+            "flavor": "From a cavern of a hundred mouths, a hundred voices answer."
+          },
+          {
+            "ability_id": "AA_B4_ABL_SIBYL_02",
+            "name": "Golden Bough Ward",
+            "mastery_cost": 150,
+            "pneuma_cost": 10,
+            "range": 2,
+            "aoe": "single ally",
+            "formula": "Status",
+            "effect": "Target may cross hazard and ward tiles unharmed for 3 turns and gains Shadow resist.",
+            "flavor": "Sacred to Juno of the Underworld."
+          },
+          {
+            "ability_id": "AA_B4_ABL_SIBYL_03",
+            "name": "Honeyed Sop",
+            "mastery_cost": 250,
+            "pneuma_cost": 12,
+            "range": 3,
+            "aoe": "cross (5 tiles)",
+            "formula": "Status",
+            "effect": "Sleep for 1-2 turns on beasts and shades; guaranteed Sleep on Cerberus once per battle.",
+            "flavor": "A cake of honey and drugged meal."
+          },
+          {
+            "ability_id": "AA_B4_ABL_SIBYL_04",
+            "name": "Leaves of the Sibyl",
+            "mastery_cost": 300,
+            "pneuma_cost": 14,
+            "range": 3,
+            "aoe": "allies within 2",
+            "formula": "Status",
+            "effect": "Grants Foresight: +15% evade and the next enemy attack against each ally is foreseen.",
+            "flavor": "Write not your verses on leaves, lest the wind scatter them."
+          },
+          {
+            "ability_id": "AA_B4_ABL_SIBYL_05",
+            "name": "Gate of Ivory",
+            "mastery_cost": 450,
+            "pneuma_cost": 22,
+            "range": 4,
+            "aoe": "area (3x3)",
+            "formula": "MAtk x 1.45",
+            "effect": "Light burst that dispels enemy buffs and lowers undead Def by 20%.",
+            "flavor": "Two gates of Sleep: one of horn, one of ivory."
+          }
+        ]
+      },
+      "kleos": 55,
+      "eusebeia": 92,
+      "conviction_note": "Highest Eusebeia in Book IV: the Sibyl speaks as Apollo's vessel and knows the roads of the dead.",
+      "constellation": {
+        "sign_id": "sagittarius",
+        "name": "Sagittarius",
+        "reason": "The wise guide; the Sibyl leads Aeneas as Chiron guided heroes."
+      },
+      "bio": "Deiphobe, daughter of Glaucus, served as the Sibyl of Cumae, priestess of Apollo and Hecate at the entrance to Avernus. She told Aeneas to find the Golden Bough and guided him through the Underworld past Charon, Cerberus, and the judges to his father in Elysium. In legend she asked Apollo for as many years as grains of sand in her hand, but forgot to ask for youth.",
+      "appearances": [
+        "E-III",
+        "E-V"
+      ]
+    },
+    {
+      "hero_id": "AA_B4_HERO_CAMILLA",
+      "name": "Camilla",
+      "title": "Volscian Warrior-Maiden, Servant of Diana",
+      "role_in_book": "Enemy commander of the Volscian cavalry in E-IV; remembered in E-V",
+      "playable_status": "Rival (optional guest profile for skirmish use)",
+      "canonical_job": {
+        "job_id": "amazon_peltast",
+        "name": "Amazon Peltast",
+        "tier": 2
+      },
+      "secondary_job_options": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B4_SK_CAMILLA",
+        "name": "Volscian Hunt",
+        "abilities": [
+          {
+            "ability_id": "AA_B4_ABL_CAMILLA_01",
+            "name": "River-Reed Javelin",
+            "mastery_cost": 0,
+            "pneuma_cost": 4,
+            "range": 3,
+            "aoe": "single",
+            "formula": "PAtk x 1.05",
+            "effect": "Quick javelin throw; +10% hit against mounted foes.",
+            "flavor": "Bound to a spear as an infant and thrown across the Amasenus."
+          },
+          {
+            "ability_id": "AA_B4_ABL_CAMILLA_02",
+            "name": "Mare's Gallop",
+            "mastery_cost": 150,
+            "pneuma_cost": 8,
+            "range": 0,
+            "aoe": "self",
+            "formula": "Move",
+            "effect": "Move +2 and Jump +1 this turn; ignores cavalry-lane penalties.",
+            "flavor": "She could outrun the winds and skim the standing grain."
+          },
+          {
+            "ability_id": "AA_B4_ABL_CAMILLA_03",
+            "name": "Volscian Charge",
+            "mastery_cost": 250,
+            "pneuma_cost": 12,
+            "range": 1,
+            "aoe": "line (3 tiles)",
+            "formula": "PAtk x 1.3",
+            "effect": "Mounted charge through up to 3 tiles; damage +20% after moving 3+ tiles straight.",
+            "flavor": "Diana's servant rides for Italy."
+          },
+          {
+            "ability_id": "AA_B4_ABL_CAMILLA_04",
+            "name": "Huntress's Axe",
+            "mastery_cost": 300,
+            "pneuma_cost": 10,
+            "range": 1,
+            "aoe": "single",
+            "formula": "PAtk x 1.2",
+            "effect": "Labrys strike that lowers target shield evade by 15% for 2 turns.",
+            "flavor": "A shepherd's axe in a queen's hand."
+          },
+          {
+            "ability_id": "AA_B4_ABL_CAMILLA_05",
+            "name": "Diana's Vow",
+            "mastery_cost": 400,
+            "pneuma_cost": 16,
+            "range": 0,
+            "aoe": "self",
+            "formula": "Status",
+            "effect": "Kleos +10 and critical chance +15% for 3 turns; if KO'd, adjacent allies gain Kleos +5.",
+            "flavor": "Dedicate her to the goddess, her father vowed."
+          }
+        ]
+      },
+      "kleos": 85,
+      "eusebeia": 70,
+      "conviction_note": "High Kleos skirmisher devoted to Diana; fearless in the charge and vulnerable to a thrown spear aimed at her golden arms.",
+      "constellation": {
+        "sign_id": "aries",
+        "name": "Aries",
+        "reason": "The ram of the Golden Fleece, sacred to Ares: the headlong cavalry charge."
+      },
+      "bio": "Daughter of Metabus, exiled king of Privernum, Camilla was bound as an infant to her father's spear and cast across the river Amasenus, vowed to Diana. Raised in the woods as a huntress, she became leader of the Volscian cavalry allied with Turnus. She fell to the spear of Arruns while pursuing a glittering prize, and Diana's nymph Opis avenged her.",
+      "appearances": [
+        "E-IV",
+        "E-V"
+      ]
+    },
+    {
+      "hero_id": "AA_B4_HERO_TURNUS",
+      "name": "Turnus",
+      "title": "King of the Rutulians, Son of Daunus",
+      "role_in_book": "Antagonist and boss of E-IV and E-V",
+      "playable_status": "Rival / boss (optional guest profile for skirmish use)",
+      "canonical_job": {
+        "job_id": "olympian",
+        "name": "Olympian Champion",
+        "tier": 3
+      },
+      "secondary_job_options": [
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        }
+      ],
+      "signature_skillset": {
+        "skillset_id": "AA_B4_SK_TURNUS",
+        "name": "Rutulian Fury",
+        "abilities": [
+          {
+            "ability_id": "AA_B4_ABL_TURNUS_01",
+            "name": "Rutulian Spear-Cast",
+            "mastery_cost": 0,
+            "pneuma_cost": 4,
+            "range": 3,
+            "aoe": "single",
+            "formula": "PAtk x 1.1",
+            "effect": "Heavy spear throw; knocks the target back 1 tile.",
+            "flavor": "The Rutulians will learn whose land this is."
+          },
+          {
+            "ability_id": "AA_B4_ABL_TURNUS_02",
+            "name": "Allecto's Torch",
+            "mastery_cost": 150,
+            "pneuma_cost": 10,
+            "range": 0,
+            "aoe": "self + adjacent enemies",
+            "formula": "Status",
+            "effect": "Turnus gains Kleos +10; adjacent enemies suffer Fear for 1 turn.",
+            "flavor": "Allecto flung her torch into his heart."
+          },
+          {
+            "ability_id": "AA_B4_ABL_TURNUS_03",
+            "name": "Firebrand to the Ships",
+            "mastery_cost": 250,
+            "pneuma_cost": 12,
+            "range": 4,
+            "aoe": "cross (5 tiles)",
+            "formula": "MAtk x 1.1 Fire",
+            "effect": "Ignites tiles for 2 rounds; burning units take 8% max HP per turn.",
+            "flavor": "Burn them out!"
+          },
+          {
+            "ability_id": "AA_B4_ABL_TURNUS_04",
+            "name": "Baldric of Pallas",
+            "mastery_cost": 350,
+            "pneuma_cost": 14,
+            "range": 0,
+            "aoe": "self",
+            "formula": "Status",
+            "effect": "Trophy guard: Def +20% and counter chance +15% for 3 turns.",
+            "flavor": "He took the baldric as a trophy."
+          },
+          {
+            "ability_id": "AA_B4_ABL_TURNUS_05",
+            "name": "Daunian Last Stand",
+            "mastery_cost": 450,
+            "pneuma_cost": 20,
+            "range": 1,
+            "aoe": "adjacent enemies",
+            "formula": "PAtk x 1.5",
+            "effect": "Last-stand sweep; damage +30% while below 50% HP.",
+            "flavor": "The gods frighten me, and Jupiter's enmity."
+          }
+        ]
+      },
+      "kleos": 90,
+      "eusebeia": 48,
+      "conviction_note": "Highest Kleos in Book IV and low Eusebeia: Turnus fights for honor and a promised bride, driven by Allecto's fury against divine decree.",
+      "constellation": {
+        "sign_id": "scorpio",
+        "name": "Scorpio",
+        "reason": "The scorpion sent to humble the hunter: pride, fury, and a fatal sting."
+      },
+      "bio": "Son of Daunus and the nymph Venilia, Turnus ruled the Rutulians from Ardea and was the favored suitor of Lavinia, daughter of King Latinus. When Latinus promised her to Aeneas, Juno sent the Fury Allecto to inflame him, and he led the Latin war against the Trojans. He killed Pallas and wore his baldric, and fell to Aeneas in single combat on the plains of Latium.",
+      "appearances": [
+        "E-IV",
+        "E-V"
+      ]
+    }
+  ],
+  "battle_barks": [
+    {
+      "bark_id": "AA_B4_BARK_AENEAS_ATTACK",
+      "speaker": "Aeneas",
+      "bark_type": "attack",
+      "text": "For Troy, and for what comes after.",
+      "word_count": 7
+    },
+    {
+      "bark_id": "AA_B4_BARK_AENEAS_ABILITY",
+      "speaker": "Aeneas",
+      "bark_type": "ability",
+      "text": "By the gods of my hearth!",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_AENEAS_LOW_HP",
+      "speaker": "Aeneas",
+      "bark_type": "low_hp",
+      "text": "Not while my father and son live.",
+      "word_count": 7
+    },
+    {
+      "bark_id": "AA_B4_BARK_AENEAS_ALLY_KO",
+      "speaker": "Aeneas",
+      "bark_type": "ally_ko",
+      "text": "Hold on! I will carry you if I must.",
+      "word_count": 9
+    },
+    {
+      "bark_id": "AA_B4_BARK_AENEAS_VICTORY",
+      "speaker": "Aeneas",
+      "bark_type": "victory",
+      "text": "The road was long. We have come to its end.",
+      "word_count": 10
+    },
+    {
+      "bark_id": "AA_B4_BARK_DIDO_ATTACK",
+      "speaker": "Dido",
+      "bark_type": "attack",
+      "text": "Carthage does not yield.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_DIDO_ABILITY",
+      "speaker": "Dido",
+      "bark_type": "ability",
+      "text": "By the memory of Sychaeus!",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_DIDO_LOW_HP",
+      "speaker": "Dido",
+      "bark_type": "low_hp",
+      "text": "My city stands, even if I fall.",
+      "word_count": 7
+    },
+    {
+      "bark_id": "AA_B4_BARK_DIDO_ALLY_KO",
+      "speaker": "Dido",
+      "bark_type": "ally_ko",
+      "text": "Tyre remembers its dead.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_DIDO_VICTORY",
+      "speaker": "Dido",
+      "bark_type": "victory",
+      "text": "Let the harbor remember its queen.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_SIBYL_ATTACK",
+      "speaker": "Cumaean Sibyl (Deiphobe)",
+      "bark_type": "attack",
+      "text": "Apollo has shown me this blow.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_SIBYL_ABILITY",
+      "speaker": "Cumaean Sibyl (Deiphobe)",
+      "bark_type": "ability",
+      "text": "By Hecate of the crossroads!",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_SIBYL_LOW_HP",
+      "speaker": "Cumaean Sibyl (Deiphobe)",
+      "bark_type": "low_hp",
+      "text": "The gate is near... I can still walk.",
+      "word_count": 8
+    },
+    {
+      "bark_id": "AA_B4_BARK_SIBYL_ALLY_KO",
+      "speaker": "Cumaean Sibyl (Deiphobe)",
+      "bark_type": "ally_ko",
+      "text": "A shade more for the river.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_SIBYL_VICTORY",
+      "speaker": "Cumaean Sibyl (Deiphobe)",
+      "bark_type": "victory",
+      "text": "So it was written on the leaves.",
+      "word_count": 7
+    },
+    {
+      "bark_id": "AA_B4_BARK_CAMILLA_ATTACK",
+      "speaker": "Camilla",
+      "bark_type": "attack",
+      "text": "Ride them down!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B4_BARK_CAMILLA_ABILITY",
+      "speaker": "Camilla",
+      "bark_type": "ability",
+      "text": "For Diana and the Volsci!",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_CAMILLA_LOW_HP",
+      "speaker": "Camilla",
+      "bark_type": "low_hp",
+      "text": "Not yet... the hunt is not over.",
+      "word_count": 7
+    },
+    {
+      "bark_id": "AA_B4_BARK_CAMILLA_ALLY_KO",
+      "speaker": "Camilla",
+      "bark_type": "ally_ko",
+      "text": "Sister, I will avenge you!",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_CAMILLA_VICTORY",
+      "speaker": "Camilla",
+      "bark_type": "victory",
+      "text": "The quarry is taken.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_TURNUS_ATTACK",
+      "speaker": "Turnus",
+      "bark_type": "attack",
+      "text": "Rutulians, with me!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B4_BARK_TURNUS_ABILITY",
+      "speaker": "Turnus",
+      "bark_type": "ability",
+      "text": "Feel Allecto's fire!",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B4_BARK_TURNUS_LOW_HP",
+      "speaker": "Turnus",
+      "bark_type": "low_hp",
+      "text": "I will not kneel to a foreigner.",
+      "word_count": 7
+    },
+    {
+      "bark_id": "AA_B4_BARK_TURNUS_ALLY_KO",
+      "speaker": "Turnus",
+      "bark_type": "ally_ko",
+      "text": "Up! Latium is watching!",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_TURNUS_VICTORY",
+      "speaker": "Turnus",
+      "bark_type": "victory",
+      "text": "Italy will remember Turnus.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_CHARON_ATTACK",
+      "speaker": "Charon",
+      "bark_type": "attack",
+      "text": "No coin, no crossing.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_CHARON_ABILITY",
+      "speaker": "Charon",
+      "bark_type": "ability",
+      "text": "The river takes all in time.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_CHARON_LOW_HP",
+      "speaker": "Charon",
+      "bark_type": "low_hp",
+      "text": "My skiff has carried better.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_CHARON_ALLY_KO",
+      "speaker": "Charon",
+      "bark_type": "ally_ko",
+      "text": "Another fare for the far bank.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_CHARON_VICTORY",
+      "speaker": "Charon",
+      "bark_type": "victory",
+      "text": "The living do not linger here.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_CERBERUS_ATTACK",
+      "speaker": "Cerberus",
+      "bark_type": "attack",
+      "text": "Three throats roar as one.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_CERBERUS_ABILITY",
+      "speaker": "Cerberus",
+      "bark_type": "ability",
+      "text": "Grave-fire from the middle head.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_CERBERUS_LOW_HP",
+      "speaker": "Cerberus",
+      "bark_type": "low_hp",
+      "text": "The hound staggers but does not flee.",
+      "word_count": 7
+    },
+    {
+      "bark_id": "AA_B4_BARK_CERBERUS_ALLY_KO",
+      "speaker": "Cerberus",
+      "bark_type": "ally_ko",
+      "text": "The gate shakes with its howl.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_CERBERUS_VICTORY",
+      "speaker": "Cerberus",
+      "bark_type": "victory",
+      "text": "The three heads sink into sleep.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_MINOS_ATTACK",
+      "speaker": "Minos",
+      "bark_type": "attack",
+      "text": "The urn of lots decides.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_MINOS_ABILITY",
+      "speaker": "Minos",
+      "bark_type": "ability",
+      "text": "Every deed is weighed.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_MINOS_LOW_HP",
+      "speaker": "Minos",
+      "bark_type": "low_hp",
+      "text": "Judgment is not hurried.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_MINOS_ALLY_KO",
+      "speaker": "Minos",
+      "bark_type": "ally_ko",
+      "text": "The lots fall as they must.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_MINOS_VICTORY",
+      "speaker": "Minos",
+      "bark_type": "victory",
+      "text": "The verdict stands.",
+      "word_count": 3
+    },
+    {
+      "bark_id": "AA_B4_BARK_RHADAMANTHYS_ATTACK",
+      "speaker": "Rhadamanthys",
+      "bark_type": "attack",
+      "text": "Confess, and be judged.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_RHADAMANTHYS_ABILITY",
+      "speaker": "Rhadamanthys",
+      "bark_type": "ability",
+      "text": "The wicked go to Tartarus.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_RHADAMANTHYS_LOW_HP",
+      "speaker": "Rhadamanthys",
+      "bark_type": "low_hp",
+      "text": "My rod does not miss the guilty.",
+      "word_count": 7
+    },
+    {
+      "bark_id": "AA_B4_BARK_RHADAMANTHYS_ALLY_KO",
+      "speaker": "Rhadamanthys",
+      "bark_type": "ally_ko",
+      "text": "Justice below is patient.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_RHADAMANTHYS_VICTORY",
+      "speaker": "Rhadamanthys",
+      "bark_type": "victory",
+      "text": "Let the sentence be carried out.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_AEACUS_ATTACK",
+      "speaker": "Aeacus",
+      "bark_type": "attack",
+      "text": "The keys of the gate are mine.",
+      "word_count": 7
+    },
+    {
+      "bark_id": "AA_B4_BARK_AEACUS_ABILITY",
+      "speaker": "Aeacus",
+      "bark_type": "ability",
+      "text": "None pass without a judge's word.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_AEACUS_LOW_HP",
+      "speaker": "Aeacus",
+      "bark_type": "low_hp",
+      "text": "The gate stays shut.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_AEACUS_ALLY_KO",
+      "speaker": "Aeacus",
+      "bark_type": "ally_ko",
+      "text": "Another soul at the threshold.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_AEACUS_VICTORY",
+      "speaker": "Aeacus",
+      "bark_type": "victory",
+      "text": "The road to Elysium is open.",
+      "word_count": 6
+    },
+    {
+      "bark_id": "AA_B4_BARK_ERINYS_ATTACK",
+      "speaker": "Erinys",
+      "bark_type": "attack",
+      "text": "Blood calls for blood.",
+      "word_count": 4
+    },
+    {
+      "bark_id": "AA_B4_BARK_ERINYS_ABILITY",
+      "speaker": "Erinys",
+      "bark_type": "ability",
+      "text": "We remember every oath broken.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_ERINYS_LOW_HP",
+      "speaker": "Erinys",
+      "bark_type": "low_hp",
+      "text": "The Furies do not tire.",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_ERINYS_ALLY_KO",
+      "speaker": "Erinys",
+      "bark_type": "ally_ko",
+      "text": "Sister, take the other side!",
+      "word_count": 5
+    },
+    {
+      "bark_id": "AA_B4_BARK_ERINYS_VICTORY",
+      "speaker": "Erinys",
+      "bark_type": "victory",
+      "text": "No guilty soul escapes us.",
+      "word_count": 5
+    }
+  ],
+  "chronicle_codex": [
+    {
+      "chronicle_id": "AA_B4_CHRON_01",
+      "book": 4,
+      "title": "The Fall of Troy and the Flight of Aeneas",
+      "category": "Mythic History",
+      "text": "When the Achaeans entered Troy from the wooden horse, Aeneas dreamed that Hector warned him to flee with the gods of the hearth. He carried his father Anchises on his shoulders, led his son Ascanius by the hand, and lost his wife Creusa in the burning streets. Her shade told him to seek a new home in the west.",
+      "source_basis": "Classical myth (Virgil, Homer, Hesiod) cross-checked against Theoi.com factual glossary; prose original"
+    },
+    {
+      "chronicle_id": "AA_B4_CHRON_02",
+      "book": 4,
+      "title": "Dido and the Founding of Carthage",
+      "category": "Mythic History",
+      "text": "Dido, princess of Tyre, fled after her brother Pygmalion murdered her husband Sychaeus. In Libya she bought as much land as an ox-hide could cover, cut the hide into thin strips, and enclosed the hill of Byrsa, where Carthage rose. She welcomed the shipwrecked Trojans, loved Aeneas, and died when he sailed away.",
+      "source_basis": "Classical myth (Virgil, Homer, Hesiod) cross-checked against Theoi.com factual glossary; prose original"
+    },
+    {
+      "chronicle_id": "AA_B4_CHRON_03",
+      "book": 4,
+      "title": "The Cumaean Sibyl and the Golden Bough",
+      "category": "Oracles",
+      "text": "Deiphobe, the Sibyl of Cumae, spoke for Apollo from a cavern with a hundred mouths. She told Aeneas that the descent to Avernus is easy, but the return is the labor, and that he must first find the Golden Bough sacred to Persephone, whom the Romans called Juno of the Underworld. The bough came away freely in his hand, a sign that fate called him.",
+      "source_basis": "Classical myth (Virgil, Homer, Hesiod) cross-checked against Theoi.com factual glossary; prose original"
+    },
+    {
+      "chronicle_id": "AA_B4_CHRON_04",
+      "book": 4,
+      "title": "Charon and the Rivers of the Underworld",
+      "category": "Underworld",
+      "text": "Charon ferries the souls of the buried across the waters of the Underworld for a coin. The dead pass the Acheron, river of woe; the Styx, river of oaths, by which the gods swear; the Cocytus, river of lamentation; the Pyriphlegethon, river of fire; and the Lethe, river of forgetfulness, whose water souls drink before rebirth.",
+      "source_basis": "Classical myth (Virgil, Homer, Hesiod) cross-checked against Theoi.com factual glossary; prose original"
+    },
+    {
+      "chronicle_id": "AA_B4_CHRON_05",
+      "book": 4,
+      "title": "Cerberus, Hound of the Gate",
+      "category": "Underworld",
+      "text": "Cerberus, offspring of Typhon and Echidna, guards the gate of the Underworld with three heads, a serpent's tail, and a mane of snakes. He welcomes the dead who enter and devours any who try to leave. The Sibyl threw him a cake of honey and drugged meal, and Aeneas passed while the hound slept.",
+      "source_basis": "Classical myth (Virgil, Homer, Hesiod) cross-checked against Theoi.com factual glossary; prose original"
+    },
+    {
+      "chronicle_id": "AA_B4_CHRON_06",
+      "book": 4,
+      "title": "The Three Judges of the Dead",
+      "category": "Underworld",
+      "text": "Minos, Rhadamanthys, and Aeacus, sons of Zeus, judge the dead. Minos holds the final decision and shakes the urn of lots. Rhadamanthys judges the souls of Asia and punishes the wicked in Tartarus. Aeacus judges the souls of Europe and keeps the keys of the lower gate. Beyond them lie the blessed fields of Elysium.",
+      "source_basis": "Classical myth (Virgil, Homer, Hesiod) cross-checked against Theoi.com factual glossary; prose original"
+    },
+    {
+      "chronicle_id": "AA_B4_CHRON_07",
+      "book": 4,
+      "title": "The Erinyes and the Punishments of Tartarus",
+      "category": "Underworld",
+      "text": "The Erinyes, Alecto, Megaera, and Tisiphone, were born from the blood of Ouranos. They pursue oath-breakers and those who shed kindred blood, carrying torches and scourges. In Tartarus they serve as wardens beside Tisiphone's tower, while Hecate guides shades at the crossroads and Thanatos carries off the dying.",
+      "source_basis": "Classical myth (Virgil, Homer, Hesiod) cross-checked against Theoi.com factual glossary; prose original"
+    },
+    {
+      "chronicle_id": "AA_B4_CHRON_08",
+      "book": 4,
+      "title": "From Latium to Rome",
+      "category": "Mythic History",
+      "text": "In Latium, King Latinus promised his daughter Lavinia to Aeneas, and Turnus, king of the Rutulians, went to war. Camilla of the Volscians fell leading the cavalry, and Pallas, son of Evander, fell to Turnus. In the final duel Aeneas spared Turnus until he saw Pallas's baldric. The Trojans and Latins became one people, and from Ascanius's line came Rome.",
+      "source_basis": "Classical myth (Virgil, Homer, Hesiod) cross-checked against Theoi.com factual glossary; prose original"
+    }
+  ],
+  "agora_errands": [
+    {
+      "id": "AA_B4_ERRAND_01",
+      "book": 4,
+      "title": "The Tomb on the Thracian Shore",
+      "agora_hub": "Trojan Camp Agora (Book IV)",
+      "destination": "Aeneadae, the Thracian coast near the mouth of the Hebrus",
+      "region": "Thrace",
+      "unlock_chapter": {
+        "book": "Book IV: The Aeneid",
+        "chapter": "E-I"
+      },
+      "duration_days": 4,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 180,
+      "recommended_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        }
+      ],
+      "patron": "The surviving elders of the Trojan fleet",
+      "briefing_text": "On the Thracian shore the settlers found a mound of cornel and myrtle that bled when torn. Learn the fate of Polydorus, youngest son of Priam, and give him proper funeral rites.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 700,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Trojan Grave Amphora",
+            "lore_blurb": "A black amphora from the mound of Polydorus, filled with offerings of milk and dark blood and sealed with myrtle.",
+            "linked_equipment_id": "AA_B4_EQ_01"
+          }
+        },
+        "success": {
+          "drachmae": 345,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Trojan Grave Amphora",
+            "lore_blurb": "A black amphora from the mound of Polydorus, filled with offerings of milk and dark blood and sealed with myrtle.",
+            "linked_equipment_id": "AA_B4_EQ_01"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The envoys heard the voice of Polydorus beneath the mound, raised altars to the shades, and buried him with full rites. The south wind carried them home with the Trojan Grave Amphora.",
+      "success_report": "The mound was found and rites were given, though the bleeding branches frightened the youngest envoy. The fleet honors Polydorus, and the amphora came home.",
+      "failure_report": "The Thracian shore was wild with storms, and the envoys turned back before the rites were finished. The elders ask that the errand be tried again."
+    },
+    {
+      "id": "AA_B4_ERRAND_02",
+      "book": 4,
+      "title": "Offerings at the Isle of Delos",
+      "agora_hub": "Trojan Camp Agora (Book IV)",
+      "destination": "Delos, sacred birthplace of Apollo and Artemis",
+      "region": "Cyclades",
+      "unlock_chapter": {
+        "book": "Book IV: The Aeneid",
+        "chapter": "E-I"
+      },
+      "duration_days": 3,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 150,
+      "recommended_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        }
+      ],
+      "patron": "King Anius, priest-king of Delos",
+      "briefing_text": "King Anius welcomed Anchises on Delos. Carry gifts to Apollo's temple and ask the oracle where the Trojans should seek their ancient mother.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 750,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Delian Laurel Rod",
+            "lore_blurb": "A laurel rod cut in Apollo's grove on Delos, carried by the priest-king Anius.",
+            "linked_equipment_id": "AA_B4_EQ_02"
+          }
+        },
+        "success": {
+          "drachmae": 370,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Delian Laurel Rod",
+            "lore_blurb": "A laurel rod cut in Apollo's grove on Delos, carried by the priest-king Anius.",
+            "linked_equipment_id": "AA_B4_EQ_02"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The temple doors opened of their own accord, and the oracle named the land of the Trojans' forefathers. Anius sent the Delian Laurel Rod as a gift.",
+      "success_report": "The offerings were accepted and the oracle answered, though in words that needed long reading. The Delian Laurel Rod came home.",
+      "failure_report": "Rough seas kept the envoys from landing, and they returned with the gifts still in their packs."
+    },
+    {
+      "id": "AA_B4_ERRAND_03",
+      "book": 4,
+      "title": "The Walls of Pergamea on Crete",
+      "agora_hub": "Trojan Camp Agora (Book IV)",
+      "destination": "Pergamea, the new Trojan settlement on Crete",
+      "region": "Crete",
+      "unlock_chapter": {
+        "book": "Book IV: The Aeneid",
+        "chapter": "E-II"
+      },
+      "duration_days": 6,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 260,
+      "recommended_jobs": [
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        }
+      ],
+      "patron": "The settlers of Pergamea",
+      "briefing_text": "The Trojans built Pergamea on Crete, but plague struck the crops and the people. Bring healers and grain, and learn why the Penates warned Anchises in a dream to leave.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 800,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Cretan Plague-Ward Charm",
+            "lore_blurb": "A bronze charm inscribed with a prayer to Apollo, worn by the settlers of Pergamea during the plague.",
+            "linked_equipment_id": "AA_B4_EQ_03"
+          }
+        },
+        "success": {
+          "drachmae": 395,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Cretan Plague-Ward Charm",
+            "lore_blurb": "A bronze charm inscribed with a prayer to Apollo, worn by the settlers of Pergamea during the plague.",
+            "linked_equipment_id": "AA_B4_EQ_03"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The healers checked the plague, and in a dream the Penates told the envoys that Crete was not the promised land. The settlers gave them the Cretan Plague-Ward Charm.",
+      "success_report": "Grain reached Pergamea and the sickness eased. The settlers sent thanks and the Cretan Plague-Ward Charm.",
+      "failure_report": "The plague spread to the envoys' own camp, and they withdrew to the ships. Pergamea still waits for help."
+    },
+    {
+      "id": "AA_B4_ERRAND_04",
+      "book": 4,
+      "title": "Funeral Games at Drepanum",
+      "agora_hub": "Trojan Camp Agora (Book IV)",
+      "destination": "Drepanum, western Sicily, below Mount Eryx",
+      "region": "Sicily",
+      "unlock_chapter": {
+        "book": "Book IV: The Aeneid",
+        "chapter": "E-II"
+      },
+      "duration_days": 5,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 220,
+      "recommended_jobs": [
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        }
+      ],
+      "patron": "Acestes, king of the Sicilian Trojans",
+      "briefing_text": "At Drepanum, Anchises was laid to rest. King Acestes hosts funeral games: a ship race, a foot race, a boxing match, and an archery contest. Enter champions and honor Anchises.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 850,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Sicilian Victor's Mixing Bowl",
+            "lore_blurb": "A silver mixing bowl given by Acestes to the champions of the funeral games of Anchises.",
+            "linked_equipment_id": "AA_B4_EQ_09"
+          }
+        },
+        "success": {
+          "drachmae": 420,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Sicilian Victor's Mixing Bowl",
+            "lore_blurb": "A silver mixing bowl given by Acestes to the champions of the funeral games of Anchises.",
+            "linked_equipment_id": "AA_B4_EQ_09"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The champions won every contest, and Acestes honored them before the tomb of Anchises. The Sicilian Victor's Mixing Bowl is theirs.",
+      "success_report": "The champions placed well in the games and honored Anchises with offerings. Acestes sent gifts home with them.",
+      "failure_report": "The champions were beaten in the ship race and withdrew from the rest. Acestes was gracious, but the prize stayed in Sicily."
+    },
+    {
+      "id": "AA_B4_ERRAND_05",
+      "book": 4,
+      "title": "The Hundred Mouths of Cumae",
+      "agora_hub": "Trojan Camp Agora (Book IV)",
+      "destination": "Cumae, cavern of the Sibyl above Lake Avernus",
+      "region": "Campania",
+      "unlock_chapter": {
+        "book": "Book IV: The Aeneid",
+        "chapter": "E-III"
+      },
+      "duration_days": 4,
+      "party_size": "1-2",
+      "entry_cost_drachmae": 240,
+      "recommended_jobs": [
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        }
+      ],
+      "patron": "The Cumaean Sibyl (Deiphobe)",
+      "briefing_text": "The Sibyl writes her prophecies on leaves. Gather the scattered leaves before the wind from the cavern mouths scatters them, and bring them back in order.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 900,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Sibylline Leaf Case",
+            "lore_blurb": "A sealed ivory case holding ordered leaves of the Sibyl's prophecy.",
+            "linked_equipment_id": "AA_B4_EQ_06"
+          }
+        },
+        "success": {
+          "drachmae": 445,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Sibylline Leaf Case",
+            "lore_blurb": "A sealed ivory case holding ordered leaves of the Sibyl's prophecy.",
+            "linked_equipment_id": "AA_B4_EQ_06"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "The envoys gathered every leaf and set them in order, and the Sibyl read a prophecy of peace in Latium. She gave them the Sibylline Leaf Case.",
+      "success_report": "Most of the leaves were gathered, and the prophecy could be read in part. The Sibylline Leaf Case came home.",
+      "failure_report": "The wind from the hundred mouths scattered the leaves, and the envoys returned with only fragments."
+    },
+    {
+      "id": "AA_B4_ERRAND_06",
+      "book": 4,
+      "title": "Alliance with Pallanteum",
+      "agora_hub": "Trojan Camp Agora (Book IV)",
+      "destination": "Pallanteum, the Arcadian settlement of Evander on the future Palatine hill",
+      "region": "Latium",
+      "unlock_chapter": {
+        "book": "Book IV: The Aeneid",
+        "chapter": "E-IV"
+      },
+      "duration_days": 7,
+      "party_size": "2-3",
+      "entry_cost_drachmae": 300,
+      "recommended_jobs": [
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        }
+      ],
+      "patron": "Evander, Arcadian king of Pallanteum",
+      "briefing_text": "Sail up the Tiber to Pallanteum, where Evander keeps the rites of Hercules at the Ara Maxima. Ask for Arcadian and Etruscan allies against Turnus.",
+      "rewards": {
+        "great_success": {
+          "drachmae": 950,
+          "mastery_points": 100,
+          "discoverable_wonder_or_relic": {
+            "title": "Arcadian Guest-Shield",
+            "lore_blurb": "A round bronze shield exchanged as a guest-gift between Evander's house and the Trojan envoys.",
+            "linked_equipment_id": "AA_B4_EQ_05"
+          }
+        },
+        "success": {
+          "drachmae": 470,
+          "mastery_points": 50,
+          "discoverable_wonder_or_relic": {
+            "title": "Arcadian Guest-Shield",
+            "lore_blurb": "A round bronze shield exchanged as a guest-gift between Evander's house and the Trojan envoys.",
+            "linked_equipment_id": "AA_B4_EQ_05"
+          }
+        },
+        "failure": {
+          "drachmae": 0,
+          "mastery_points": 15,
+          "discoverable_wonder_or_relic": null
+        }
+      },
+      "great_success_report": "Evander welcomed the envoys to the feast of Hercules, pledged his son Pallas and the Arcadian horse, and sent word to the Etruscans. The Arcadian Guest-Shield seals the alliance.",
+      "success_report": "Evander pledged aid after the feast, though the Etruscans asked for more time. The Arcadian Guest-Shield came home.",
+      "failure_report": "Rutulian scouts watched the Tiber, and the envoys could not reach Pallanteum safely. Evander has not yet heard the plea."
+    }
+  ],
+  "mythic_relics": [
+    {
+      "id": "AA_B4_EQ_01",
+      "book": 4,
+      "name": "Trojan Grave Amphora",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "urn",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 540,
+      "stats": {
+        "mp": 8,
+        "mag": 1
+      },
+      "passive_tags": [
+        "mp_bonus"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_01",
+        "name": "Trojan Grave Amphora",
+        "slot": "accessory",
+        "tier": "iron",
+        "price": 540,
+        "stats": {
+          "mp": 8,
+          "mag": 1
+        }
+      },
+      "greek_provenance": "Mound of Polydorus on the Thracian shore",
+      "flavor_text": "A sealed black amphora from the grave of Polydorus. Those who carry it remember to honor the unburied dead.",
+      "acquisition_hint": "Discoverable on Book IV errand AA_B4_ERRAND_01 (The Tomb on the Thracian Shore)",
+      "linked_errand_id": "AA_B4_ERRAND_01"
+    },
+    {
+      "id": "AA_B4_EQ_02",
+      "book": 4,
+      "name": "Delian Laurel Rod",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "staff",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 600,
+      "stats": {
+        "mag": 5,
+        "mp": 6
+      },
+      "passive_tags": [
+        "mp_bonus"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_02",
+        "name": "Delian Laurel Rod",
+        "slot": "weapon",
+        "tier": "iron",
+        "price": 600,
+        "stats": {
+          "mag": 5,
+          "mp": 6
+        },
+        "weaponCategory": "staff"
+      },
+      "greek_provenance": "Grove of Apollo on Delos",
+      "flavor_text": "A laurel rod from the island where Apollo was born. It hums faintly when an oracle speaks true.",
+      "acquisition_hint": "Discoverable on Book IV errand AA_B4_ERRAND_02 (Offerings at the Isle of Delos)",
+      "linked_errand_id": "AA_B4_ERRAND_02"
+    },
+    {
+      "id": "AA_B4_EQ_03",
+      "book": 4,
+      "name": "Cretan Plague-Ward Charm",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "charm",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 580,
+      "stats": {
+        "hp": 14,
+        "def": 1
+      },
+      "passive_tags": [
+        "hp_bonus",
+        "status_resist_plague"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_03",
+        "name": "Cretan Plague-Ward Charm",
+        "slot": "accessory",
+        "tier": "iron",
+        "price": 580,
+        "stats": {
+          "hp": 14,
+          "def": 1
+        }
+      },
+      "greek_provenance": "Settlers of Pergamea on Crete",
+      "flavor_text": "A bronze charm inscribed with a prayer to Apollo, worn through the plague that drove the Trojans from Crete.",
+      "acquisition_hint": "Discoverable on Book IV errand AA_B4_ERRAND_03 (The Walls of Pergamea on Crete)",
+      "linked_errand_id": "AA_B4_ERRAND_03"
+    },
+    {
+      "id": "AA_B4_EQ_04",
+      "book": 4,
+      "name": "Iron Spear of the Trojan Household",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "spear",
+      "tier": "Iron",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        }
+      ],
+      "cost_drachmae": 640,
+      "stats": {
+        "atk": 5,
+        "def": 1
+      },
+      "passive_tags": [],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_04",
+        "name": "Iron Spear of the Trojan Household",
+        "slot": "weapon",
+        "tier": "iron",
+        "price": 640,
+        "stats": {
+          "atk": 5,
+          "def": 1
+        },
+        "weaponCategory": "spear"
+      },
+      "greek_provenance": "Household guard of Aeneas at Troy",
+      "flavor_text": "An ash-shafted spear carried through the burning lanes of Troy by the guards who held the road to the Scaean Gate.",
+      "acquisition_hint": "Agora shop, Book IV E-I",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B4_EQ_05",
+      "book": 4,
+      "name": "Arcadian Guest-Shield",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "shield",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        }
+      ],
+      "cost_drachmae": 1750,
+      "stats": {
+        "def": 3,
+        "shieldEvade": 14
+      },
+      "passive_tags": [
+        "shield_evade"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_05",
+        "name": "Arcadian Guest-Shield",
+        "slot": "offhand",
+        "tier": "orichalcum",
+        "price": 1750,
+        "stats": {
+          "def": 3,
+          "shieldEvade": 14
+        }
+      },
+      "greek_provenance": "House of Evander at Pallanteum",
+      "flavor_text": "A round bronze shield exchanged as a guest-gift, marked with the she-wolf's cave where Evander keeps the old rites.",
+      "acquisition_hint": "Discoverable on Book IV errand AA_B4_ERRAND_06 (Alliance with Pallanteum)",
+      "linked_errand_id": "AA_B4_ERRAND_06"
+    },
+    {
+      "id": "AA_B4_EQ_06",
+      "book": 4,
+      "name": "Sibylline Leaf Case",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "case",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        }
+      ],
+      "cost_drachmae": 1800,
+      "stats": {
+        "mag": 3,
+        "mp": 12,
+        "spd": 1
+      },
+      "passive_tags": [
+        "mp_bonus"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_06",
+        "name": "Sibylline Leaf Case",
+        "slot": "accessory",
+        "tier": "orichalcum",
+        "price": 1800,
+        "stats": {
+          "mag": 3,
+          "mp": 12,
+          "spd": 1
+        }
+      },
+      "greek_provenance": "Cavern of the Cumaean Sibyl",
+      "flavor_text": "An ivory case holding the Sibyl's leaves in order. Its bearer reads the next blow before it falls.",
+      "acquisition_hint": "Discoverable on Book IV errand AA_B4_ERRAND_05 (The Hundred Mouths of Cumae)",
+      "linked_errand_id": "AA_B4_ERRAND_05"
+    },
+    {
+      "id": "AA_B4_EQ_07",
+      "book": 4,
+      "name": "Volscian Javelin of Camilla",
+      "slot": "Weapons",
+      "engine_slot": "weapon",
+      "subtype": "spear",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        }
+      ],
+      "cost_drachmae": 1900,
+      "stats": {
+        "atk": 8,
+        "spd": 2
+      },
+      "passive_tags": [
+        "cavalry_bonus"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_07",
+        "name": "Volscian Javelin of Camilla",
+        "slot": "weapon",
+        "tier": "orichalcum",
+        "price": 1900,
+        "stats": {
+          "atk": 8,
+          "spd": 2
+        },
+        "weaponCategory": "spear"
+      },
+      "greek_provenance": "Volscian cavalry of Camilla",
+      "flavor_text": "A light javelin balanced for throwing from horseback, of the kind Camilla carried when she led the Volscian charge.",
+      "acquisition_hint": "Drop from Volscian Cavalry, Book IV E-IV",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B4_EQ_08",
+      "book": 4,
+      "name": "Diadem of Dido",
+      "slot": "Helms",
+      "engine_slot": "helm",
+      "subtype": "diadem",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        }
+      ],
+      "cost_drachmae": 1850,
+      "stats": {
+        "mag": 3,
+        "mp": 10,
+        "def": 1
+      },
+      "passive_tags": [
+        "mp_bonus",
+        "shadow_resist"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_08",
+        "name": "Diadem of Dido",
+        "slot": "helm",
+        "tier": "orichalcum",
+        "price": 1850,
+        "stats": {
+          "mag": 3,
+          "mp": 10,
+          "def": 1
+        },
+        "armorWeight": "robe",
+        "resist": {
+          "shadow": 0.5
+        }
+      },
+      "greek_provenance": "Royal treasury of Carthage",
+      "flavor_text": "A Tyrian diadem set with garnets, worn by the queen who raised Carthage from a strip of ox-hide.",
+      "acquisition_hint": "Story reward after Book IV E-II (Carthage Harbor)",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B4_EQ_09",
+      "book": 4,
+      "name": "Sicilian Victor's Mixing Bowl",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "vessel",
+      "tier": "Orichalcum",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": 1600,
+      "stats": {
+        "hp": 18,
+        "atk": 1
+      },
+      "passive_tags": [
+        "hp_bonus"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_09",
+        "name": "Sicilian Victor's Mixing Bowl",
+        "slot": "accessory",
+        "tier": "orichalcum",
+        "price": 1600,
+        "stats": {
+          "hp": 18,
+          "atk": 1
+        }
+      },
+      "greek_provenance": "Funeral games of Anchises at Drepanum",
+      "flavor_text": "A silver mixing bowl given by King Acestes to the champions who honored Anchises with games beneath Mount Eryx.",
+      "acquisition_hint": "Discoverable on Book IV errand AA_B4_ERRAND_04 (Funeral Games at Drepanum)",
+      "linked_errand_id": "AA_B4_ERRAND_04"
+    },
+    {
+      "id": "AA_B4_EQ_10",
+      "book": 4,
+      "name": "The Golden Bough",
+      "slot": "Accessories",
+      "engine_slot": "accessory",
+      "subtype": "bough",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "lyre_bard",
+          "name": "Lyre-Bard"
+        },
+        {
+          "job_id": "hunter",
+          "name": "Hunter"
+        },
+        {
+          "job_id": "oracle",
+          "name": "Oracle"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "pyromancer",
+          "name": "Pyromancer"
+        },
+        {
+          "job_id": "siren_chanter",
+          "name": "Siren-Chanter"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        },
+        {
+          "job_id": "asclepiad",
+          "name": "Asclepiad"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "fate_weaver",
+          "name": "Fate-Weaver"
+        },
+        {
+          "job_id": "sky_vaulter",
+          "name": "Sky Vaulter"
+        },
+        {
+          "job_id": "nereid_tidecaller",
+          "name": "Nereid Tidecaller"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "oracle_of_delphi",
+          "name": "Oracle of Delphi"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "mp": 16,
+        "mag": 2,
+        "spd": 1
+      },
+      "passive_tags": [
+        "hazard_immunity_underworld",
+        "shadow_resist",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_10",
+        "name": "The Golden Bough",
+        "slot": "accessory",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "mp": 16,
+          "mag": 2,
+          "spd": 1
+        },
+        "resist": {
+          "shadow": 0.5
+        }
+      },
+      "greek_provenance": "Dark grove near Lake Avernus, sacred to Persephone",
+      "flavor_text": "A bough of gold hidden in the dark grove. It comes away freely only for the one whom fate calls, and opens the road to the dead.",
+      "acquisition_hint": "Story reward, Book IV E-III (Descent into Avernus)",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B4_EQ_11",
+      "book": 4,
+      "name": "Shield of Aeneas",
+      "slot": "Shields",
+      "engine_slot": "offhand",
+      "subtype": "shield",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "amazon_peltast",
+          "name": "Amazon Peltast"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "def": 5,
+        "shieldEvade": 20,
+        "hp": 20
+      },
+      "passive_tags": [
+        "shield_evade",
+        "fire_resist",
+        "god_forged",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_11",
+        "name": "Shield of Aeneas",
+        "slot": "offhand",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "def": 5,
+          "shieldEvade": 20,
+          "hp": 20
+        },
+        "resist": {
+          "fire": 0.5
+        }
+      },
+      "greek_provenance": "Forged by Hephaestus at the request of Venus",
+      "flavor_text": "A god-forged shield showing the future of Rome: the she-wolf and twins, the line of kings, and the wars to come. Its bearer sees further than the battle.",
+      "acquisition_hint": "Story reward, Book IV E-IV (Siege of the Trojan Camp)",
+      "linked_errand_id": null
+    },
+    {
+      "id": "AA_B4_EQ_12",
+      "book": 4,
+      "name": "Baldric of Pallas",
+      "slot": "Armor",
+      "engine_slot": "armor",
+      "subtype": "baldric",
+      "tier": "Olympian",
+      "eligible_jobs": [
+        {
+          "job_id": "hoplite",
+          "name": "Hoplite"
+        },
+        {
+          "job_id": "aegis_knight",
+          "name": "Aegis Knight"
+        },
+        {
+          "job_id": "olympian",
+          "name": "Olympian Champion"
+        },
+        {
+          "job_id": "demigod_champion",
+          "name": "Demigod Champion"
+        },
+        {
+          "job_id": "myrmidon",
+          "name": "Myrmidon"
+        }
+      ],
+      "cost_drachmae": "Relic / Non-Purchasable",
+      "stats": {
+        "def": 4,
+        "atk": 2,
+        "hp": 15
+      },
+      "passive_tags": [
+        "counter_bonus",
+        "memorial",
+        "relic_non_purchasable"
+      ],
+      "engine_gear_def": {
+        "id": "AA_B4_EQ_12",
+        "name": "Baldric of Pallas",
+        "slot": "armor",
+        "tier": "olympian",
+        "price": 0,
+        "stats": {
+          "def": 4,
+          "atk": 2,
+          "hp": 15
+        },
+        "armorWeight": "heavy"
+      },
+      "greek_provenance": "Worn by Pallas, son of Evander, taken by Turnus",
+      "flavor_text": "A gold-embossed baldric showing the Danaids on their wedding night. Pallas wore it when he fell, and Turnus wore it as a trophy.",
+      "acquisition_hint": "Story reward, Book IV E-V (Final Duel on the Plains of Latium)",
+      "linked_errand_id": null
+    }
+  ]
+}
