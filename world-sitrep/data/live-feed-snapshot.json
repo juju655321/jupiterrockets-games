@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-27T09:37:17.781Z",
- "headline": "Kyiv Under Renewed Russian Missile Strikes: Russia hit Kyiv with missiles shortly after the Christmas ceasefire ended, killing at least one person and leaving thousands of residential buildings without heat, and Ukraine accused Russia of firing North Korean missiles at a Kyiv power plant.",
+ "updatedAt": "2026-12-27T16:43:42.611Z",
+ "headline": "DR Congo Ebola Outbreak: The Ebola outbreak in DR Congo has killed more than 7,000 people, and the WHO warned that violence is disrupting the response.",
  "hotspots": [
   {
    "id": "ukraine-eastern-frontline",
@@ -27,9 +27,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 29,
-   "latestTitle": "Could Sudan’s eastern front draw Ethiopia into a wider conflict?",
-   "latestAt": "2026-12-27T02:30:37.000Z"
+   "eventCount": 19,
+   "latestTitle": "Drone that crashed in southeastern Poland was likely Russian, Polish minister says",
+   "latestAt": "2026-12-27T15:38:25.000Z"
   },
   {
    "id": "kyiv-russian-strikes",
@@ -56,9 +56,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 46,
-   "latestTitle": "Russian strikes on Kyiv kill 1, wound 13 after Christmas ceasefire ends",
-   "latestAt": "2026-12-26T21:11:33.000Z"
+   "eventCount": 29,
+   "latestTitle": "Drone that crashed in southeastern Poland was likely Russian, Polish minister says",
+   "latestAt": "2026-12-27T15:38:25.000Z"
   },
   {
    "id": "zaporizhzhia-front",
@@ -83,9 +83,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 28,
-   "latestTitle": "European security body breaks leadership stalemate that threatened its monitoring role in Ukraine",
-   "latestAt": "2026-12-26T20:25:00.000Z"
+   "eventCount": 19,
+   "latestTitle": "Drone that crashed in southeastern Poland was likely Russian, Polish minister says",
+   "latestAt": "2026-12-27T15:38:25.000Z"
   },
   {
    "id": "finland-russia-airspace",
@@ -112,7 +112,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 8,
+   "eventCount": 7,
    "latestTitle": "Russian strikes on Kyiv kill 1, wound 13 after Christmas ceasefire ends",
    "latestAt": "2026-12-26T21:11:33.000Z"
   },
@@ -141,9 +141,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 7,
-   "latestTitle": "Polls open for Serbian presidential vote in wake of deadly factory blast",
-   "latestAt": "2026-12-27T07:54:49.000Z"
+   "eventCount": 9,
+   "latestTitle": "Serbia votes in presidential election as students remove parts of Vucic's power structure",
+   "latestAt": "2026-12-27T16:10:01.000Z"
   },
   {
    "id": "gaza-strip",
@@ -170,9 +170,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 38,
-   "latestTitle": "Dr Hussam Abu Safia is the living, tortured symbol of Israeli medicide",
-   "latestAt": "2026-12-27T06:58:06.000Z"
+   "eventCount": 28,
+   "latestTitle": "Funeral taking place for Hezbollah commander killed in Israeli strike",
+   "latestAt": "2026-12-27T16:28:24.000Z"
   },
   {
    "id": "west-bank",
@@ -199,7 +199,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 4,
+   "eventCount": 3,
    "latestTitle": "West Bank Christians celebrate Christmas amid attacks on homes and churches",
    "latestAt": "2026-12-25T23:40:04.000Z"
   },
@@ -229,8 +229,8 @@
    "curated": true,
    "live": false,
    "eventCount": 22,
-   "latestTitle": "Beirut flights to resume after street protests stopped air travel",
-   "latestAt": "2026-12-27T09:18:03.000Z"
+   "latestTitle": "Funeral taking place for Hezbollah commander killed in Israeli strike",
+   "latestAt": "2026-12-27T16:28:24.000Z"
   },
   {
    "id": "yemen-taiz-civil-war",
@@ -258,8 +258,8 @@
    "curated": true,
    "live": false,
    "eventCount": 11,
-   "latestTitle": "Two Killed in Houthi Attack on Saudi Capital, Authorities Say",
-   "latestAt": "2026-12-26T20:45:09.000Z"
+   "latestTitle": "In Yemen, an Ancient Port City Girds for War",
+   "latestAt": "2026-12-27T13:35:15.000Z"
   },
   {
    "id": "red-sea-bab-el-mandeb",
@@ -285,9 +285,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 10,
-   "latestTitle": "Israeli fire kills at least 4 people in Gaza, and other Mideast news",
-   "latestAt": "2026-12-26T17:13:16.000Z"
+   "eventCount": 8,
+   "latestTitle": "In Yemen, an Ancient Port City Girds for War",
+   "latestAt": "2026-12-27T13:35:15.000Z"
   },
   {
    "id": "strait-of-hormuz",
@@ -314,9 +314,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 14,
-   "latestTitle": "Iran war live: Tanker attacked off Saudi Arabia; ships ablaze in Hormuz",
-   "latestAt": "2026-12-27T00:00:00.000Z"
+   "eventCount": 11,
+   "latestTitle": "Sailors killed and oil spills mount as Iran war engulfs Hormuz",
+   "latestAt": "2026-12-27T15:06:02.000Z"
   },
   {
    "id": "baghdad-security-threats",
@@ -342,9 +342,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 6,
-   "latestTitle": "Iraq deploys forces, Kataib Hezbollah issues US embassy alert: What we know",
-   "latestAt": "2026-12-26T23:53:03.000Z"
+   "eventCount": 3,
+   "latestTitle": "Iraq’s PM walks a ‘tightrope’ in escalating Kataib Hezbollah standoff",
+   "latestAt": "2026-12-27T13:07:15.000Z"
   },
   {
    "id": "sudan-civil-war",
@@ -371,9 +371,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 17,
-   "latestTitle": "Thousands flee Sudan’s Gallabat as army, RSF battle near Ethiopia border",
-   "latestAt": "2026-12-27T08:23:42.000Z"
+   "eventCount": 16,
+   "latestTitle": "Sudan: Rival armies clash near Ethiopian border, both claim victory",
+   "latestAt": "2026-12-26T10:10:00.000Z"
   },
   {
    "id": "darfur-el-fasher",
@@ -399,9 +399,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 18,
-   "latestTitle": "Thousands flee Sudan’s Gallabat as army, RSF battle near Ethiopia border",
-   "latestAt": "2026-12-27T08:23:42.000Z"
+   "eventCount": 17,
+   "latestTitle": "Sudan: Rival armies clash near Ethiopian border, both claim victory",
+   "latestAt": "2026-12-26T10:10:00.000Z"
   },
   {
    "id": "south-sudan-famine",
@@ -427,9 +427,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 19,
-   "latestTitle": "UK warned immigration overhaul will leave country ‘out of step’ with Europe",
-   "latestAt": "2026-12-26T15:00:25.000Z"
+   "eventCount": 21,
+   "latestTitle": "‘My baby cries day and night’: Mothers go hungry as famine threatens South Sudan",
+   "latestAt": "2026-12-27T12:00:00.000Z"
   },
   {
    "id": "eastern-drc-conflict",
@@ -457,8 +457,8 @@
    "curated": true,
    "live": false,
    "eventCount": 17,
-   "latestTitle": "DR Congo: Ebola outbreak death toll tops 7,000",
-   "latestAt": "2026-12-26T10:48:00.000Z"
+   "latestTitle": "Nurse survives DR Congo clinic attack as Ebola cases soar",
+   "latestAt": "2026-12-27T11:34:26.000Z"
   },
   {
    "id": "drc-ebola-outbreak",
@@ -484,9 +484,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 37,
-   "latestTitle": "Congo's fastest-growing Ebola outbreak tops 7,000 deaths as violence hinders response",
-   "latestAt": "2026-12-26T16:15:23.000Z"
+   "eventCount": 38,
+   "latestTitle": "Ebola in Congo tops 14,000 confirmed cases",
+   "latestAt": "2026-12-27T15:41:38.000Z"
   },
   {
    "id": "lake-chad-boko-haram",
@@ -512,9 +512,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 7,
-   "latestTitle": "Boko Haram attacks kill 56 in Chad",
-   "latestAt": "2026-12-26T16:56:53.000Z"
+   "eventCount": 5,
+   "latestTitle": "Boko Haram kills 56 Chad soldiers near Niger border, army says",
+   "latestAt": "2026-12-26T15:19:58.000Z"
   },
   {
    "id": "somalia-insurgency",
@@ -596,9 +596,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 10,
-   "latestTitle": "Thousands flee Sudan’s Gallabat as army, RSF battle near Ethiopia border",
-   "latestAt": "2026-12-27T08:23:42.000Z"
+   "eventCount": 8,
+   "latestTitle": "Two women killed by intercepted Houthi missile debris in Riyadh, officials say",
+   "latestAt": "2026-12-27T12:01:12.000Z"
   },
   {
    "id": "myanmar-civil-war",
@@ -626,8 +626,8 @@
    "curated": true,
    "live": false,
    "eventCount": 1,
-   "latestTitle": "\n#arms race   #ceasefire   #code   #conflict   #Gaza   #genocide   #Hamas   #history   #impunity   #international law   #Iran   #Israel   #judge   #law   #LAWS   #Main   #Marco Rub",
-   "latestAt": "2026-12-27T06:42:56.373356+00:00"
+   "latestTitle": null,
+   "latestAt": null
   },
   {
    "id": "bangladesh-hasina-return-protests",
@@ -654,9 +654,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 18,
-   "latestTitle": "Beirut flights to resume after street protests stopped air travel",
-   "latestAt": "2026-12-27T09:18:03.000Z"
+   "eventCount": 20,
+   "latestTitle": "Hasina faces arrest threat from Bangladeshi government",
+   "latestAt": "2026-12-27T15:59:07.000Z"
   },
   {
    "id": "pakistan-afghanistan-border",
@@ -684,8 +684,8 @@
    "curated": true,
    "live": false,
    "eventCount": 7,
-   "latestTitle": "Pakistan Shuts Down Al Jazeera’s Islamabad Bureau",
-   "latestAt": "2026-12-26T22:27:05.000Z"
+   "latestTitle": "Afghan foreign minister says Pakistan’s demands ‘unacceptable’",
+   "latestAt": "2026-12-27T12:35:57.000Z"
   },
   {
    "id": "korean-peninsula",
@@ -741,7 +741,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 14,
+   "eventCount": 12,
    "latestTitle": "North Korea&#039;s Kim opens ski resort in tourism drive",
    "latestAt": "2026-12-26T13:47:00.000Z"
   },
@@ -769,9 +769,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 8,
-   "latestTitle": "Yemen SLSC Situation Update - 27 December 2026 - RRM Displacement Data",
-   "latestAt": "2026-12-27T08:36:07.000Z"
+   "eventCount": 9,
+   "latestTitle": "‘The first wish is to feel safe’: Gaza’s youth write their hopes for 2027",
+   "latestAt": "2026-12-27T14:54:31.000Z"
   },
   {
    "id": "cuba-us-tensions",
@@ -799,8 +799,8 @@
    "curated": true,
    "live": false,
    "eventCount": 14,
-   "latestTitle": "US ambassador says Cuba's regime is 'shaky' as military activity draws attention",
-   "latestAt": "2026-12-27T08:33:11.000Z"
+   "latestTitle": "‘US pressure on Cuba is causing enormous mental health crisis’",
+   "latestAt": "2026-12-27T15:23:16.000Z"
   },
   {
    "id": "ecuador-esmeraldas-landslides",
@@ -826,9 +826,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 8,
-   "latestTitle": "South America is grappling with El Niño weather phenomenon",
-   "latestAt": "2026-12-26T14:17:16.000Z"
+   "eventCount": 9,
+   "latestTitle": "Record Himalayan snow and rain raises threat of avalanches and landslides",
+   "latestAt": "2026-12-27T16:00:48.000Z"
   },
   {
    "id": "peru-mudslide",
@@ -854,12 +854,1078 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 7,
-   "latestTitle": "Watch: Landslide captured on CCTV in Indonesia",
-   "latestAt": "2026-12-26T20:33:37.000Z"
+   "eventCount": 8,
+   "latestTitle": "Record Himalayan snow and rain raises threat of avalanches and landslides",
+   "latestAt": "2026-12-27T16:00:48.000Z"
   }
  ],
  "items": [
+  {
+   "id": "bbc-news-world-b2b63b75",
+   "title": "Funeral taking place for Hezbollah commander killed in Israeli strike",
+   "summary": "It marks the most significant Israeli attack on Hezbollah since Gadi Eisenkot became prime minister earlier this month.",
+   "url": "https://www.bbc.co.uk/news/articles/cw5yy4l24873o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-27T16:28:24.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip",
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "pbs-newshour-world-892f277e",
+   "title": "At least 21 killed in stampede ahead of French rapper Tiakola's concert in Cameroon",
+   "summary": "The stampede happened late Saturday evening as thousands of fans headed for the Ngoa-Ekelle Military Stadium for the concert, part of Tiakola's African tour to promote his latest album.",
+   "url": "https://www.pbs.org/newshour/world/at-least-21-killed-in-stampede-ahead-of-french-rapper-tiakolas-concert-in-cameroon",
+   "source": "PBS NewsHour World",
+   "publishedAt": "2026-12-27T16:22:19.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-848ca872",
+   "title": "Hezbollah holds funeral for commander killed in Israeli strike",
+   "summary": "Hezbollah supporters gathered for the funeral of the military chief of staff killed in an Israeli strike.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/hezbollah-holds-funeral-for-commander-killed-in-israeli-strike?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T16:17:30.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip",
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "pbs-newshour-world-cf3b79b",
+   "title": "Serbia votes in presidential election as students remove parts of Vucic's power structure",
+   "summary": "Radomir Saicic, a 65-year-old chemistry academic running for the Students List, is seen as the front-runner in the presidential race.",
+   "url": "https://www.pbs.org/newshour/world/serbia-votes-in-presidential-election-as-students-remove-parts-of-vucics-power-structure",
+   "source": "PBS NewsHour World",
+   "publishedAt": "2026-12-27T16:10:01.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 44.7866,
+   "lon": 20.4489,
+   "hotspotIds": [
+    "serbia-kosovo-election"
+   ]
+  },
+  {
+   "id": "bbc-news-world-fad4b86c",
+   "title": "Historic Paris BHV department store closes after 170 years",
+   "summary": "The closure of the famous store, which opened in 1856, follows years of difficulties and recent failed takeover bids.",
+   "url": "https://www.bbc.co.uk/news/articles/c60rrq5gnxpro?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-27T16:09:39.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 48.86,
+   "lon": 2.35,
+   "hotspotIds": []
+  },
+  {
+   "id": "bbc-news-world-5a5eaab7",
+   "title": "Record Himalayan snow and rain raises threat of avalanches and landslides",
+   "summary": "At least 12 people have died in the region in the past 48 hours, with experts linking El Niño to the heavier precipitation.",
+   "url": "https://www.bbc.co.uk/news/articles/cq788x74yjz2o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-27T16:00:48.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.9592,
+   "lon": -79.6539,
+   "hotspotIds": [
+    "ecuador-esmeraldas-landslides",
+    "peru-mudslide"
+   ]
+  },
+  {
+   "id": "france-24-english-151b21ca",
+   "title": "Hasina faces arrest threat from Bangladeshi government",
+   "summary": "Bangladesh is warning that ousted Prime Minister Sheikh Hasina will be arrested immediately if she attempts to return from exile in India. Her party says she plans to cross the border on Monday, despite having been sentenced to death in abs",
+   "url": "https://www.france24.com/en/hasina-faces-arrest-threat-from-bangladeshi-government",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T15:59:07.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 23.8103,
+   "lon": 90.4125,
+   "hotspotIds": [
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "abc-news-international-e1882080",
+   "title": "Ebola in Congo tops 14,000 confirmed cases",
+   "summary": "There have been 7,066 deaths since the outbreak was declared in May.",
+   "url": "https://abcnews.com/International/wireStory/ebola-congo-tops-14000-confirmed-cases-139195713",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-27T15:41:38.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "france-24-english-10e1ed26",
+   "title": "🔴 Cameroon: At least 21 killed in stadium crush before French rapper's concert",
+   "summary": "",
+   "url": "https://www.france24.com/en/africa/20261227-at-least-nine-people-killed-in-stadium-crush-before-french-rapper-s-cameroon-concert",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T15:41:04.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "abc-news-international-87c7a4ba",
+   "title": "Drone that crashed in southeastern Poland was likely Russian, Polish minister says",
+   "summary": "Russian attacks across Ukraine have killed 10 people",
+   "url": "https://abcnews.com/International/wireStory/drone-crashed-southeastern-poland-russian-polish-minister-139193389",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-27T15:38:25.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "abc-news-international-3b63f6d0",
+   "title": "Helicopter crash on a Nepal mountain kills all 4 aboard",
+   "summary": "A helicopter has crashed on a mountain in Nepal, killing all four people on board",
+   "url": "https://abcnews.com/International/wireStory/helicopter-crash-nepal-mountain-kills-4-aboard-139193193",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-27T15:38:19.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "abc-news-international-79b1c7c5",
+   "title": "Serbia votes in presidential election as students remove parts of Vucic's power structure",
+   "summary": "Voting is underway in Serbia's early presidential election, seen as crucial for the student movement that recently toppled Aleksandar Vucic's government after 14 years",
+   "url": "https://abcnews.com/International/wireStory/serbia-votes-presidential-election-wake-deadly-factory-blasts-139192629",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-27T15:38:13.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 44.7866,
+   "lon": 20.4489,
+   "hotspotIds": [
+    "serbia-kosovo-election"
+   ]
+  },
+  {
+   "id": "bbc-news-world-ea6ed93e",
+   "title": "More than 20 killed in crush at Cameroon stadium before Tiakola concert",
+   "summary": "People started pushing at the entrance of the venue, resulting in some falling and being trampled on, witnesses say.",
+   "url": "https://www.bbc.co.uk/news/articles/cv5yye85lrrro?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-27T15:37:15.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-new-york-times-world-a0a74cbc",
+   "title": "Netanyahu-Led Unrest Poses Early Test for Israel’s New Government",
+   "summary": "Gadi Eisenkot became Israel’s new leader two weeks ago, vowing to usher in stability after years of war. His rival, now in the opposition, says he will fight at every turn.",
+   "url": "https://www.nytimes.com/2026/12/27/world/middleeast/eisenkot-netanyahu-protests-israel.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-27T15:36:35.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 23.8103,
+   "lon": 90.4125,
+   "hotspotIds": [
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "abc-news-international-95571289",
+   "title": "Snowfall brings life to a halt in Indian-controlled Kashmir",
+   "summary": "The fiercest snowfall in a decade has brought life to a standstill in Indian-controlled Kashmir",
+   "url": "https://abcnews.com/International/wireStory/snowfall-brings-life-halt-indian-controlled-kashmir-139193720",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-27T15:30:30.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 28.61,
+   "lon": 77.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "abc-news-international-89dc1517",
+   "title": "Several killed in stampede ahead of French rapper Tiakola's concert in Cameroon",
+   "summary": "Several people were killed in a stampede in Cameroon&rsquo;s capital, Yaound&eacute;, ahead of a concert by French rapper Tiakola",
+   "url": "https://abcnews.com/International/wireStory/killed-stampede-ahead-french-rapper-tiakolas-concert-cameroon-139193605",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-27T15:27:49.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-guardian-world-e54bd4be",
+   "title": "‘No basis’ to suggest majority in Northern Ireland wish to leave union, says UK government",
+   "summary": "Ireland’s incoming taoiseach, Simon Harris, has said there is momentum towards Irish reunification and ‘it would be irresponsible not to plan’ The UK government has said there is “no basis” to suggest there is a majority in Northern Ireland",
+   "url": "https://www.theguardian.com/uk-news/2026/dec/27/northern-ireland-leave-uk-nio-simon-harris-reunification",
+   "source": "The Guardian World",
+   "publishedAt": "2026-12-27T15:25:24.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-2c7d7e15",
+   "title": "El Nino floods cause destruction across Paraguay, Brazil and Ecuador",
+   "summary": "Families in Paraguay, Brazil and Ecuador have been evacuating their towns due to severe El Nino-linked floods.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/el-nino-floods-cause-destruction-across-paraguay-brazil-and-ecuador?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T15:23:21.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.9592,
+   "lon": -79.6539,
+   "hotspotIds": [
+    "ecuador-esmeraldas-landslides",
+    "peru-mudslide"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-30bbdf4e",
+   "title": "‘US pressure on Cuba is causing enormous mental health crisis’",
+   "summary": "A correspondent for The Guardian says increasing US pressure is taking a toll on ordinary people in Havana.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/us-pressure-on-cuba-is-causing-enormous-mental-health?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T15:23:16.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-276d8353",
+   "title": "Crowd crush kills at least 21 before rapper Tiakola’s concert in Cameroon",
+   "summary": "Authorities investigate the deaths a week after crowd disturbances cut short the rapper’s show in Ivory Coast.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/crowd-crush-kills-at-least-21-before-rapper-tiakolas-concert-in-cameroon?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T15:21:37.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-bf2370b6",
+   "title": "Sailors killed and oil spills mount as Iran war engulfs Hormuz",
+   "summary": "Al Jazeera’s Malik Traina reports from a boat in the Strait of Hormuz as vessels come under attack.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/sailors-killed-and-oil-spills-mount-as-iran-war-engulfs-hormuz?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T15:06:02.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-37e73bb6",
+   "title": "Jerusalem Daily: Israel kills a Hezbollah leader as protests in Tel Aviv in",
+   "summary": "Israel has killed a Hezbollah commander in Lebanon and a Hamas official in Gaza",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/jerusalem-daily-israel-kills-a-hezbollah-leader-as-protests-in-tel-aviv-in?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T15:00:43.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip",
+    "beirut-hezbollah-protests",
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "npr-world-b070c7fa",
+   "title": "Israel kills Hezbollah military chief in major attack in Lebanon",
+   "summary": "The Israeli military hit a senior member of Hezbollah's military wing in the Mount Lebanon area near Beirut on Saturday, the closest Israeli attack to the Lebanese capital in several months.",
+   "url": "https://www.npr.org/2026/12/27/g-s1-161208/israel-kills-hezbollah-military-chief-in-major-attack-in-lebanon",
+   "source": "NPR World",
+   "publishedAt": "2026-12-27T14:56:47.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "hotspotIds": [
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-8596ac01",
+   "title": "‘The first wish is to feel safe’: Gaza’s youth write their hopes for 2027",
+   "summary": "After years of war and displacement, young Palestinians are slowly reclaiming routines and ambitions for the year ahead.",
+   "url": "https://www.aljazeera.com/features/longform/2026/12/27/the-first-wish-is-to-feel-safe-gazas-youth-write-their-hopes-for-2027?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T14:54:31.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip",
+    "haiti-gang-crisis"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-60242f5c",
+   "title": "Stampede kills concertgoers at french rapper Tiakola’s Cameroon show",
+   "summary": "A crowd crush has killed at least nine concertgoers in Cameroon.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/stampede-kills-concertgoers-at-french-rapper-tiakolas-cameroon-show?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T14:50:32.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "france-24-english-4c8f2319",
+   "title": "The week in pictures: Solstice at Stonehenge, a winter supermoon and Santa comes to town",
+   "summary": "From a winter supermoon that lit up the night sky to solstice celebrations at Stonehenge and santas cropping up in unexpected places, FRANCE 24 looks back at some of the week’s most striking images.",
+   "url": "https://www.france24.com/en/americas/20261227-the-week-in-pictures-solstice-at-stonehenge-a-winter-supermoon-and-santa-comes-to-town",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T14:23:39.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 48.86,
+   "lon": 2.35,
+   "hotspotIds": []
+  },
+  {
+   "id": "france-24-english-34ed9927",
+   "title": "France designates de Gaulle home a historic monument",
+   "summary": "The former home of France's wartime leader Charles de Gaulle has been designated a historic monument and is set to remain in the family, the culture ministry announced Sunday.",
+   "url": "https://www.france24.com/en/france/20261227-france-designates-de-gaulle-home-a-historic-monument",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T14:21:48.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 48.86,
+   "lon": 2.35,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-aa0f857d",
+   "title": "Tracking the US warship spotted off Cuba",
+   "summary": "On December 24 and 25, Al Jazeera tracked the USS Hershel &#039;Woody&#039; Williams as it approached the Cuban coast.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/tracking-the-us-warship-spotted-off-cuba?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T14:02:39.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "the-guardian-world-641257d4",
+   "title": "There were dark clouds over Australia’s economy this year. Will the sun finally break through in 2027?",
+   "summary": "Is a recession on the cards – and where next for house prices? Let’s unpack the big economy questions for the year ahead Get our breaking news email , free app or daily news podcast One year of angst about the economy ends, and another begi",
+   "url": "https://www.theguardian.com/business/2026/dec/28/dark-clouds-australian-economy-questions-2027-outlook",
+   "source": "The Guardian World",
+   "publishedAt": "2026-12-27T14:00:56.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": -35.28,
+   "lon": 149.13,
+   "hotspotIds": []
+  },
+  {
+   "id": "france-24-english-d5311f0b",
+   "title": "Hezbollah commander killed near Beirut",
+   "summary": "The Israeli military says it has killed Hezbollah’s top military commander in an air strike south of Beirut. The IDF said it targeted Bilal Abu Issa, the Iran-backed group’s chief of staff, at a hideout in the Mount Lebanon area, describing",
+   "url": "https://www.france24.com/en/hezbollah-commander-killed-near-beirut",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T13:36:18.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "hotspotIds": [
+    "beirut-hezbollah-protests",
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-a7d73736",
+   "title": "In Yemen, an Ancient Port City Girds for War",
+   "summary": "Aden has long been prized by empires and traders. Now, as Iranian-allied Houthi fighters draw closer, its residents are on edge.",
+   "url": "https://www.nytimes.com/2026/12/27/world/middleeast/yemen-aden-houthis.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-27T13:35:15.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 13.5795,
+   "lon": 44.0209,
+   "hotspotIds": [
+    "yemen-taiz-civil-war",
+    "red-sea-bab-el-mandeb"
+   ]
+  },
+  {
+   "id": "bbc-news-world-7e23ed23",
+   "title": "El Niño-linked heatwave in Bolivia kills 13, president says",
+   "summary": "President Rodrigo Paz says he's \"deeply saddened\" by the deaths, as temperatures reached 40C.",
+   "url": "https://www.bbc.co.uk/news/articles/c3y0085rxvlko?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-27T13:34:38.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": -16.5,
+   "lon": -68.15,
+   "hotspotIds": []
+  },
+  {
+   "id": "france-24-english-c8799893",
+   "title": "Ex PM Hasina to return to Bangladesh",
+   "summary": "Bangladesh is warning that ousted Prime Minister Sheikh Hasina will be arrested immediately if she attempts to return from exile in India. Her party says she plans to cross the border on Monday, despite having been sentenced to death in abs",
+   "url": "https://www.france24.com/en/ex-pm-hasina-to-return-to-bangladesh",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T13:17:31.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 23.8103,
+   "lon": 90.4125,
+   "hotspotIds": [
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "france-24-english-a019e99e",
+   "title": "Voting underway in Serbia",
+   "summary": "Serbians are heading to the polls this Sunday to elect a new president, two months after a student-backed movement swept to victory in parliamentary elections. Its candidate, chemistry professor Radomir Saičić, is the frontrunner in a three",
+   "url": "https://www.france24.com/en/voting-underway-in-serbia",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T13:16:36.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 44.7866,
+   "lon": 20.4489,
+   "hotspotIds": [
+    "serbia-kosovo-election"
+   ]
+  },
+  {
+   "id": "france-24-english-3daff13d",
+   "title": "US warship spotted off Cuba, Cuban president promises he will not surrender",
+   "summary": "Cuban President Miguel Díaz-Canel says his country will not surrender in the face of US aggression, amid growing speculation over a possible American military intervention on the island. Speaking to state-run newspaper Granma, Díaz-Canel sa",
+   "url": "https://www.france24.com/en/us-warship-spotted-off-cuba-cuban-president-promeses-he-will-not-surrender",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T13:15:52.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-e265e180",
+   "title": "Israeli forces bombard several areas of southern Syria",
+   "summary": "Israeli shelling puts a pumping station that supplies 15,000 people with water out of service.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/israeli-forces-bombard-several-areas-of-southern-syria?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T13:09:16.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-fae0e7cb",
+   "title": "Iraq’s PM walks a ‘tightrope’ in escalating Kataib Hezbollah standoff",
+   "summary": "Arrests and Kataib Hezbollah threats leave Iraq&#039;s PM walking a tightrope between disarmament and conflict.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/iraqs-pm-walks-a-tightrope-in-escalating-kataib-hezbollah-standoff?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T13:07:15.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "hotspotIds": [
+    "beirut-hezbollah-protests",
+    "baghdad-security-threats"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-db6ff0b2",
+   "title": "Hezbollah commander’s killing thrusts Lebanon into new round of uncertainty",
+   "summary": "Protests and Israeli attacks have left Lebanon in a place of uncertainty about what happens next.",
+   "url": "https://www.aljazeera.com/features/2026/12/27/hezbollah-commanders-killing-thrusts-lebanon-into-new-round-of-uncertainty?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T13:03:18.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "hotspotIds": [
+    "beirut-hezbollah-protests",
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-72da8553",
+   "title": "Manchester United vs Nottingham Forest LIVE: Premier League",
+   "summary": "Follow updates, build-up and team news coverage from our live text commentary stream as Bruno Fernandes headlines.",
+   "url": "https://www.aljazeera.com/sports/liveblog/2026/12/27/manchester-united-vs-nottingham-forest-live-premier-league?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T13:00:54.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-guardian-world-1ddbc3da",
+   "title": "Burnham vows to speed up efforts to hand frozen Russian assets to Kyiv",
+   "summary": "PM says release of £223bn in sovereign funds ‘could be gamechanging for Ukraine’s war effort’ Andy Burnham says he will push harder with European leaders to find a way to give Ukraine access to billions of pounds in frozen Russian assets, s",
+   "url": "https://www.theguardian.com/world/2026/dec/27/andy-burnham-raise-efforts-to-hand-frozen-russian-assets-to-kyiv",
+   "source": "The Guardian World",
+   "publishedAt": "2026-12-27T12:44:01.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-f69c0827",
+   "title": "Afghan foreign minister says Pakistan’s demands ‘unacceptable’",
+   "summary": "Foreign Minister Amir Khan Muttaqi welcomes mediation in Afghanistan-Pakistan conflict, seeks better US ties.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/afghan-foreign-minister-says-pakistans-demands-unacceptable?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T12:35:57.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 34.0151,
+   "lon": 71.5249,
+   "hotspotIds": [
+    "pakistan-afghanistan-border"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-a2d5acdd",
+   "title": "Why have US lawmakers warned Trump over attacking Cuba?",
+   "summary": "Trump&#039;s threat draws backlash as lawmakers warn of potential unconstitutional actions without Congress approval.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/why-have-us-lawmakers-warned-trump-over-attacking-cuba?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T12:13:07.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "bbc-news-world-a892c0e3",
+   "title": "Two women killed by intercepted Houthi missile debris in Riyadh, officials say",
+   "summary": "The deaths are the first in the Saudi capital as a consequence of fighting with the Iran-backed rebel group since October.",
+   "url": "https://www.bbc.co.uk/news/articles/cmrllk3glgp1o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-27T12:01:12.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 13.5795,
+   "lon": 44.0209,
+   "hotspotIds": [
+    "yemen-taiz-civil-war",
+    "strait-of-hormuz",
+    "ethiopia-conflict"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-e5f947ed",
+   "title": "Trabzonspor and Salah: Can the team and its city harness his star power?",
+   "summary": "Trabzon is basking in the attention after Mohamed Salah&#039;s arrival, and the city is trying to ensure lasting gains.",
+   "url": "https://www.aljazeera.com/sports/2026/12/27/mohamed-salah-trabzonspor-turkiye-star-power-lasting-gains?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T11:35:26.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-5bea7e0e",
+   "title": "Nurse survives DR Congo clinic attack as Ebola cases soar",
+   "summary": "A nurse survived almost being burnt alive, in an attack on a clinic in DR Congo.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/nurse-survives-dr-congo-clinic-attack-as-ebola-cases-soar?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T11:34:26.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": -1.6585,
+   "lon": 29.2205,
+   "hotspotIds": [
+    "eastern-drc-conflict",
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-e72dc881",
+   "title": "Indian cricket star Kohli slams ‘frightening’ fans and calls for privacy",
+   "summary": "Former India captain says fans stopped his car, banged on the windows and clung to the vehicle as his family sat inside.",
+   "url": "https://www.aljazeera.com/sports/2026/12/27/indian-cricket-star-kohli-slams-frightening-fans-and-calls-for-privacy?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T11:29:28.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 28.61,
+   "lon": 77.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-guardian-world-5f72e4c2",
+   "title": "Economic hardship bites as Nigeria’s president ‘T-Pain’ seeks re-election",
+   "summary": "Cost of living, deteriorating security and power cuts among voters’ frustrations under Bola Tinubu’s administration On a recent Tuesday morning, Sgt Sunday flagged down a private car on the border of the Nigerian states of Rivers and Bayels",
+   "url": "https://www.theguardian.com/world/2026/dec/26/nigera-election-economic-hardship-bola-tinubu",
+   "source": "The Guardian World",
+   "publishedAt": "2026-12-27T11:27:19.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 9.08,
+   "lon": 8.68,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-b6506695",
+   "title": "Israel pounds Lebanon’s Bekaa after killing top Hezbollah commander",
+   "summary": "President Joseph Aoun condemns attacks as a &#039;dangerous escalation and a flagrant violation of Lebanon&#039;s sovereignty&#039;.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/israel-pounds-lebanons-bekaa-after-killing-top-hezbollah-commander?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T11:24:35.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "hotspotIds": [
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "france-24-english-2ecb5b5",
+   "title": "El Nino to persist well into 2027",
+   "summary": "A heatwave in southern Bolivia has killed 13 people over the past three days, according to President Rodrigo Paz, who linked the extreme temperatures to the El Niño climate phenomenon. Elsewhere in South America, El Niño has been associated",
+   "url": "https://www.france24.com/en/el-nino-to-persist-well-into-2027",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T11:17:39.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak",
+    "ecuador-esmeraldas-landslides",
+    "peru-mudslide"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-480a6d79",
+   "title": "Israel launches wave of attacks on eastern Lebanon’s Bekaa Valley",
+   "summary": "Video captured the moment Israeli air strikes hit a building in the village of Nabi Chit in eastern Lebanon.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/israel-launches-wave-of-attacks-on-eastern-lebanons-bekaa-valley?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T11:16:44.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "hotspotIds": [
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "france-24-english-c938a2a9",
+   "title": "Serbia to choose a president",
+   "summary": "Serbians are heading to the polls this Sunday to elect their next president, as a student-led movement seeks to build on its historic victory over the long-ruling nationalist party in October’s parliamentary elections. Radomir Saicic, backe",
+   "url": "https://www.france24.com/en/serbia-to-choose-a-president",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T11:16:30.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 44.7866,
+   "lon": 20.4489,
+   "hotspotIds": [
+    "serbia-kosovo-election"
+   ]
+  },
+  {
+   "id": "france-24-english-32ca1b01",
+   "title": "Premier League: Manchester City put pressure on Arsenal in Boxing Day return",
+   "summary": "For the grand return of England’s legendary December 26th matchday, the Premier League delivered a thrilling show, and Manchester City put pressure on league-leading Arsenal with a 2-1 victory over Newcastle.",
+   "url": "https://www.france24.com/en/tv-shows/sports/20261227-premier-league-manchester-city-put-pressure-on-arsenal-in-boxing-day-return",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T11:11:36.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 51.51,
+   "lon": -0.13,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-121ecf14",
+   "title": "‘You think things can’t get worse’: Iran’s civilians endure tumultuous year",
+   "summary": "Iranians from all walks of life fear difficult year ahead after 2026 is defined by protests, war and internet shutdowns.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/you-think-things-cant-get-worse-irans-civilians-endure-tumultuous-year?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T11:11:06.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz",
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-a2c7029",
+   "title": "Gaza doctor Abu Safia completes two years in Israeli detention: All to know",
+   "summary": "The 53-year-old doctor has been held without charge and subjected to torture despite repeated calls for release.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/gaza-doctor-abu-safia-completes-two-years-in-israeli-detention-all-to-know?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T11:09:07.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "france-24-english-de400fb3",
+   "title": "Bazar no more: Historic Paris department store BHV shuts for good",
+   "summary": "The landmark BHV department store in central Paris, long beloved for providing generations of Parisians with everything from high-end pens to unique doorknobs, will shut its doors for good on Sunday after 170 years of business.",
+   "url": "https://www.france24.com/en/france/20261227-bazar-no-more-historic-paris-department-store-bhv-shuts-for-good",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T10:55:41.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 48.86,
+   "lon": 2.35,
+   "hotspotIds": []
+  },
+  {
+   "id": "dw-world-rss-2-0-fb4f084a",
+   "title": "Israel hits east Lebanon after strike kills Hezbollah leader",
+   "summary": "Israel has carried out airstrikes in Lebanon&#039;s eastern Bekaa Valley after telling residents to evacuate. The attacks come a day after an Israeli strike killed a senior Hezbollah commander near Beirut.",
+   "url": "https://www.dw.com/en/israel-hits-east-lebanon-after-strike-kills-hezbollah-leader/a-80300556?maca=en-rss-en-world-4025-xml-mrss",
+   "source": "DW World (RSS 2.0)",
+   "publishedAt": "2026-12-27T10:53:00.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip",
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "dw-world-rss-1-0-rdf-81d912f9",
+   "title": "Israel hits east Lebanon after strike kills Hezbollah leader",
+   "summary": "Israel has carried out airstrikes in Lebanon's eastern Bekaa Valley after telling residents to evacuate. The attacks come a day after an Israeli strike killed a senior Hezbollah commander near Beirut.",
+   "url": "https://www.dw.com/en/israel-hits-east-lebanon-after-strike-kills-hezbollah-leader/a-80300556?maca=en-rss-en-world-4025-rdf",
+   "source": "DW World (RSS 1.0 / RDF)",
+   "publishedAt": "2026-12-27T10:53:00.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip",
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-eb4c9a1c",
+   "title": "Fire engulfs retirement home in Brazil, killing more than a dozen residents",
+   "summary": "A fire broke out at a retirement home in southern Brazil on Christmas Day, killing at least 14 people.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/fire-engulfs-retirement-home-in-brazil-killing-more-than-a-dozen-residents?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T10:33:45.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": -15.79,
+   "lon": -47.88,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-e62a0075",
+   "title": "Cuba approves homegrown Alzheimer’s drug",
+   "summary": "NeuralCIM is approved as health system struggles under US fuel blockade.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/cuba-approves-homegrown-alzheimers-drug?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-27T10:14:17.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-3cb481b9",
+   "title": "Warm Weather Disrupt Peru’s Potato Harvests, Forcing Restaurants to Ration",
+   "summary": "Warm weather disrupted Peru’s potato harvests before Christmas, forcing Lima’s chicken restaurants to alter or ration their fries.",
+   "url": "https://www.nytimes.com/2026/12/27/world/americas/el-nino-weather-peru-potatoes.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-27T10:01:57.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": -13.8,
+   "lon": -70.6,
+   "hotspotIds": [
+    "peru-mudslide"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-32efbec3",
+   "title": "How Ukraine Is Fighting Russia Around the World",
+   "summary": "Dispatching special forces, drone teams and technology, Ukraine has opened multiple fronts against Russia from Africa to the Middle East.",
+   "url": "https://www.nytimes.com/2026/12/27/world/europe/ukraine-russia-war-world.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-27T10:01:00.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front",
+    "ethiopia-conflict"
+   ]
+  },
+  {
+   "id": "npr-world-4c25695",
+   "title": "Quiz: It's our good news in global health exam! Please, no peeking at your phone!",
+   "summary": "It was a tough year for global health: the Ebola outbreak, the measles resurgence, the impact of the foreign aid upheaval. But there was good news, too. We hope our quiz offers a measure of optimism.",
+   "url": "https://www.npr.org/2026/12/27/g-s1-160423/quiz-global-health-good-news",
+   "source": "NPR World",
+   "publishedAt": "2026-12-27T10:00:00.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "france-24-english-e280051a",
+   "title": "Prague: Swimmers brave chilly Czech river for a traditional race",
+   "summary": "Hundreds of people braved the chilly waters of Prague’s Vltava River on Saturday for an annual post-Christmas swimming race, marking its 80th edition. A total of 311 competitors, including 208 men and 103 women, took part, with some returni",
+   "url": "https://www.france24.com/en/prague-swimmers-brave-chilly-czech-river-for-a-traditional-race",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T09:55:05.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "france-24-english-46f6d31e",
+   "title": "Israel: Gadi Eisenkot holds emergency meeting",
+   "summary": "Israeli Prime Minister Gadi Eisenkot is holding a special meeting this Sunday to address what he described as “violence and incitement of hatred in Israeli society”. The meeting comes after supporters of former prime minister Benjamin Netan",
+   "url": "https://www.france24.com/en/israel-gadi-eisenkot-holds-emergency-meeting",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T09:52:58.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "france-24-english-9c196f1a",
+   "title": "Pro-Netanyahu supporters clash with police, set fires",
+   "summary": "Israeli Prime Minister Gadi Eisenkot is holding a special meeting this Sunday to address what he described as “violence and incitement of hatred in Israeli society”. The meeting comes after supporters of former prime minister Benjamin Netan",
+   "url": "https://www.france24.com/en/pro-netanyahu-supporters-clash-with-police-set-fires",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T09:51:51.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "dw-world-rss-2-0-9d0d362f",
+   "title": "Serbia votes for president in shadow of factory blasts",
+   "summary": "Radomir Saicic, a prominent figure in the student protest movement, is widely seen as the frontrunner for the presidency.",
+   "url": "https://www.dw.com/en/serbia-votes-for-president-in-shadow-of-factory-blasts/a-80299723?maca=en-rss-en-world-4025-xml-mrss",
+   "source": "DW World (RSS 2.0)",
+   "publishedAt": "2026-12-27T09:46:00.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 44.7866,
+   "lon": 20.4489,
+   "hotspotIds": [
+    "serbia-kosovo-election"
+   ]
+  },
+  {
+   "id": "dw-world-rss-1-0-rdf-87779486",
+   "title": "Serbia votes for president in shadow of factory blasts",
+   "summary": "Radomir Saicic, a prominent figure in the student protest movement, is widely seen as the frontrunner for the presidency.",
+   "url": "https://www.dw.com/en/serbia-votes-for-president-in-shadow-of-factory-blasts/a-80299723?maca=en-rss-en-world-4025-rdf",
+   "source": "DW World (RSS 1.0 / RDF)",
+   "publishedAt": "2026-12-27T09:46:00.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 44.7866,
+   "lon": 20.4489,
+   "hotspotIds": [
+    "serbia-kosovo-election"
+   ]
+  },
+  {
+   "id": "france-24-english-b83a7126",
+   "title": "Hezbollah confirms death of chief of staff in Israeli strike",
+   "summary": "The Israeli military says it has killed Hezbollah’s top military commander in an air strike south of Beirut. The IDF said it targeted Bilal Abu Issa, the Iran-backed group’s chief of staff, at a hideout in the Mount Lebanon area, describing",
+   "url": "https://www.france24.com/en/hezbollah-confirms-death-of-chief-of-staff-in-israeli-strike",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T09:31:58.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip",
+    "beirut-hezbollah-protests",
+    "strait-of-hormuz"
+   ]
+  },
   {
    "id": "bbc-news-world-422e7d9a",
    "title": "Beirut flights to resume after street protests stopped air travel",
@@ -892,50 +1958,6 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-eea13184",
-   "title": "Photos: Chaos lingers at Beirut airport despite road reopening efforts",
-   "summary": "Travellers navigate dusty roadsides while volunteers offer help during chaos near Beirut airport after road closures.",
-   "url": "https://www.aljazeera.com/gallery/2026/12/27/photos-chaos-lingers-at-beirut-airport-despite-road-reopening-efforts?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T09:00:30.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 33.8938,
-   "lon": 35.5018,
-   "hotspotIds": [
-    "beirut-hezbollah-protests"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-408287cd",
-   "title": "City boss Maresca concedes error-prone keeper Donnarumma may need ‘rest’",
-   "summary": "Italian goalkeeper&#039;s mistake against Newcastle is his sixth error to lead directly to a goal this season.",
-   "url": "https://www.aljazeera.com/sports/2026/12/27/city-boss-maresca-concedes-error-prone-keeper-donnarumma-may-need-rest?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T08:56:23.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-1aef1d7b",
-   "title": "Las Vegas continues sporting transformation with NBA expansion franchise",
-   "summary": "NBA heading to Las Vegas in first league expansion for more than 20 years, as city set to complete Major League lineup.",
-   "url": "https://www.aljazeera.com/sports/2026/12/27/las-vegas-nba-expansion-franchise-basketball?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T08:54:58.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "dw-world-rss-2-0-d647448b",
    "title": "Israel: Pro-Netanyahu protesters clash with police in Tel Aviv",
    "summary": "Another protest against the new Israeli government has turned violent, with several police officers hurt in clashes. Former Prime Minister Benjamin Netanyahu has urged nonviolence but appealed for further rallies.",
@@ -964,20 +1986,6 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-fa174a10",
-   "title": "Crowd crushes at Christmas charity events kill dozens in Nigeria",
-   "summary": "Crowd crushes at Christmas charity events in Nigeria have killed at least 39 people in two days.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/crowd-crushes-at-christmas-charity-events-kill-dozens-in-nigeria?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T08:36:45.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 9.08,
-   "lon": 8.68,
-   "hotspotIds": []
-  },
-  {
    "id": "bbc-news-world-90020dd",
    "title": "US ambassador says Cuba's regime is 'shaky' as military activity draws attention",
    "summary": "UN ambassador Mike Waltz's remarks come as speculation grows that the US is considering taking military action against its Caribbean neighbour.",
@@ -994,26 +2002,22 @@
    ]
   },
   {
-   "id": "al-jazeera-english-all-news-ae38d210",
-   "title": "Thousands flee Sudan’s Gallabat as army, RSF battle near Ethiopia border",
-   "summary": "UN migration agency says 5,000 people flee the town in a single day.",
-   "url": "https://www.aljazeera.com/news/2026/12/27/thousands-flee-sudans-gallabat-as-army-rsf-battle-near-ethiopia-border?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T08:23:42.000Z",
+   "id": "bbc-news-world-62a921c4",
+   "title": "Police use stun grenades and water cannon on Tel Aviv protesters",
+   "summary": "Former Israeli Prime Minister Benjamin Netanyahu said rallies would continue until Gadi Eisenkot's new government was ousted.",
+   "url": "https://www.bbc.co.uk/news/videos/cqvgge7yl0x4o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-27T07:58:57.000Z",
    "status": "Reported",
-   "category": "civil_war",
+   "category": "protest",
    "kind": "rss",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "ethiopia-conflict"
-   ]
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
   },
   {
    "id": "france-24-english-2722d5ac",
-   "title": "Polls open for Serbian presidential vote in wake of deadly factory blast",
+   "title": "Serbia votes for new president in wake of deadly arms factory blast",
    "summary": "Polls opened on Sunday in Serbia for a presidential election with a student-led movement seeking to cement its historic October electoral victory over the long-ruling nationalist party. The race has seen little visible campaigning since the",
    "url": "https://www.france24.com/en/europe/20261227-polls-open-in-serbian-presidential-vote-after-deadly-factory-blasts-overshadow-campaign",
    "source": "France 24 English",
@@ -1044,20 +2048,6 @@
    ]
   },
   {
-   "id": "bbc-news-world-ea6ed93e",
-   "title": "Nine people killed in crush at Cameroon stadium before Tiakola concert",
-   "summary": "People started pushing at the entrance of the venue, resulting in some falling and being trampled on.",
-   "url": "https://www.bbc.co.uk/news/articles/cv5yye85lrrro?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-27T07:26:19.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "the-new-york-times-world-fa069511",
    "title": "Clashes Erupt at Major Pro-Netanyahu Rally Against Israel’s New Government",
    "summary": "Large crowds of right-wing protesters clashed with the police, with some chanting anti-Arab slogans. Benjamin Netanyahu, the former prime minister, has called on supporters to resist his rivals’ government.",
@@ -1069,36 +2059,6 @@
    "kind": "rss",
    "lat": 31.77,
    "lon": 35.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-1a8001b3",
-   "title": "Why Sheikh Hasina wants to return to Bangladesh despite a death sentence",
-   "summary": "More than two years after her government was toppled, ex-PM plans return from India as Dhaka warns of immediate arrest.",
-   "url": "https://www.aljazeera.com/news/2026/12/27/why-sheikh-hasina-wants-to-return-to-bangladesh-despite-a-death-sentence?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T07:17:03.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.8103,
-   "lon": 90.4125,
-   "hotspotIds": [
-    "bangladesh-hasina-return-protests"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-12f30fdc",
-   "title": "Trump has not lost his power to shape US politics",
-   "summary": "Even as a lame-duck president, he has the capacity to determine the future of the GOP.",
-   "url": "https://www.aljazeera.com/opinions/2026/12/27/trump-has-not-lost-his-power-to-shape-us-politics?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T07:04:44.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
    "hotspotIds": []
   },
   {
@@ -1130,65 +2090,20 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-759f3f0e",
-   "title": "One killed as two trains collide in northern Egypt",
-   "summary": "At least one person was killed and another injured after two trains collided in Egypt’s Dakahlia governorate on Saturday",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/one-killed-as-two-trains-collide-in-northern-egypt?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T06:59:13.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 30.04,
-   "lon": 31.24,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-358163ed",
-   "title": "Dr Hussam Abu Safia is the living, tortured symbol of Israeli medicide",
-   "summary": "As Dr Abu Safia faces abuse in detention, Israel continues to devastate Gaza&#039;s healthcare.",
-   "url": "https://www.aljazeera.com/opinions/2026/12/27/dr-hussam-abu-safia-is-the-living-tortured-symbol-of-israeli-medicide?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T06:58:06.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bbc-news-world-b2b63b75",
-   "title": "Hezbollah's top military commander killed in Israeli air strike",
-   "summary": "It marks the most significant Israeli attack on Hezbollah since Gadi Eisenkot became prime minister earlier this month.",
-   "url": "https://www.bbc.co.uk/news/articles/cw5yy4l24873o?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-27T06:48:17.000Z",
+   "id": "france-24-english-21657c9b",
+   "title": "Ousted PM Hasina faces arrest if she returns, Bangladesh prosecutor says",
+   "summary": "Bangladesh's chief prosecutor warned on Sunday that ousted prime minister Sheikh Hasina would be arrested immediately if she returns from exile in India. Hasina, who was sentenced to death in absentia for crimes against humanity, plans to r",
+   "url": "https://www.france24.com/en/asia-pacific/20261227-ousted-pm-hasina-faces-arrest-if-she-returns-bangladesh-prosecutor-says",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-27T06:49:40.000Z",
    "status": "Reported",
    "category": "war",
    "kind": "rss",
-   "lat": 33.8938,
-   "lon": 35.5018,
+   "lat": 0.5153,
+   "lon": 29.4731,
    "hotspotIds": [
-    "beirut-hezbollah-protests"
-   ]
-  },
-  {
-   "id": "abc-news-international-79b1c7c5",
-   "title": "Serbia votes in presidential election in the wake of deadly factory blasts",
-   "summary": "Voting is underway in Serbia's presidential election, with a student movement expected to win",
-   "url": "https://abcnews.com/International/wireStory/serbia-votes-presidential-election-wake-deadly-factory-blasts-139192629",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-27T06:27:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 44.7866,
-   "lon": 20.4489,
-   "hotspotIds": [
-    "serbia-kosovo-election"
+    "drc-ebola-outbreak",
+    "bangladesh-hasina-return-protests"
    ]
   },
   {
@@ -1221,34 +2136,19 @@
   },
   {
    "id": "france-24-english-e0991013",
-   "title": "Live: Hezbollah confirms senior commander killed in Israeli strike near Beirut",
-   "summary": "A senior Hezbollah military commander, Mohammad Ali Sharaf also known as 'Hajj Abu Issa', was killed in an Israeli strike south of Beirut, the group confirmed on Sunday. Saturday's strike in the Mount ​Lebanon area ‌was the closest to the c",
+   "title": "Live: Hezbollah says commander’s killing by Israel will have ‘dangerous consequences’",
+   "summary": "The head of Hezbollah's executive council, Ali Damoush, said Sunday that Israel's killing of the group's military commander Mohammad Ali Sharaf the previous day would have “dangerous consequences” for Lebanon and the region. Earlier, the Is",
    "url": "https://www.france24.com/en/middle-east/20261227-live-hezbollah-confirms-senior-commander-killed-in-israeli-strike-near-beirut",
    "source": "France 24 English",
    "publishedAt": "2026-12-27T06:03:18.000Z",
    "status": "Reported",
    "category": "war",
    "kind": "rss",
-   "lat": 31.5017,
-   "lon": 34.4668,
+   "lat": 33.8938,
+   "lon": 35.5018,
    "hotspotIds": [
-    "gaza-strip",
     "beirut-hezbollah-protests"
    ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-e88878ac",
-   "title": "Panic inside New Jersey shopping mall amid reports of active shooter",
-   "summary": "Boxing Day shoppers took cover after a gunman opened fire inside the American Dream Mall in New Jersey.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/panic-inside-new-jersey-shopping-mall-amid-reports-of-active-shooter?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T06:03:04.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 38.9,
-   "lon": -77.04,
-   "hotspotIds": []
   },
   {
    "id": "the-guardian-world-c6a0ac6e",
@@ -1263,22 +2163,6 @@
    "lat": -35.28,
    "lon": 149.13,
    "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-af8cce69",
-   "title": "US ambassador says Cuba is the ‘most isolated’ it has ever been",
-   "summary": "US Ambassador to the UN Mike Waltz said Cuba is ‘the most diplomatically isolated it has ever been’.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/us-ambassador-says-cuba-is-the-most-isolated-it-has-ever-been?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T05:06:12.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
   },
   {
    "id": "the-new-york-times-world-f8e33852",
@@ -1302,7 +2186,7 @@
    "summary": "Pope Leo often refers to himself by his prepapal name, blurring the boundary between spiritual leader and private individual.",
    "url": "https://www.nytimes.com/2026/12/27/world/europe/pope-leo-bob-prevost.html",
    "source": "The New York Times World",
-   "publishedAt": "2026-12-27T05:01:17.000Z",
+   "publishedAt": "2026-12-27T05:01:18.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -1316,7 +2200,7 @@
    "summary": "The city’s hardware market celebrates grit and self-made fortunes. It is also where parts for Russia’s war machine can change hands.",
    "url": "https://www.nytimes.com/2026/12/27/world/asia/china-russia-shenzhen-chips.html",
    "source": "The New York Times World",
-   "publishedAt": "2026-12-27T05:01:10.000Z",
+   "publishedAt": "2026-12-27T05:01:11.000Z",
    "status": "Reported",
    "category": "war",
    "kind": "rss",
@@ -1353,103 +2237,6 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-6ab78de4",
-   "title": "Israel releases footage of deadly airstrike in southern Syria",
-   "summary": "Israel’s military released footage on Sunday of an airstrike it says killed an individual in southern Syria.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/israel-releases-footage-of-deadly-airstrike-in-southern-syria?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T04:11:01.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 31.77,
-   "lon": 35.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-4dcc7d46",
-   "title": "Serbia heads to presidential polls in shadow of deadly factory blasts",
-   "summary": "Student-backed candidate seen as frontrunner in presidential race after deadly factory blasts disrupted campaigning.",
-   "url": "https://www.aljazeera.com/news/2026/12/27/serbia-heads-to-presidential-polls-in-shadow-of-deadly-factory-blasts?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T03:55:34.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 44.7866,
-   "lon": 20.4489,
-   "hotspotIds": [
-    "serbia-kosovo-election"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-c4704c75",
-   "title": "Protesters tear down posters of Shah Rukh Khan’s latest film",
-   "summary": "Protesters tore down posters for Bollywood star Shah Rukh Khan’s latest film ‘King’ over a controversial fight scene.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/protesters-tear-down-posters-of-shah-rukh-khans-latest-film?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T03:44:05.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-4ff3ca16",
-   "title": "Israeli strike targeting Hezbollah commander threatens “fragile” truce",
-   "summary": "An Israeli strike targeting Hezbollah commander Bilal Abu Issa threatens to break Lebanon’s fragile truce.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/israeli-strike-targeting-hezbollah-commander-threatens-fragile-truce-2?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T03:21:40.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip",
-    "beirut-hezbollah-protests"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-7868777e",
-   "title": "Targeted Israeli strike kills Hezbollah’s chief of staff near Beirut",
-   "summary": "The attack on Bilal Abu Issa was &#039;to remove an immediate threat&#039;, Israel&#039;s military says.",
-   "url": "https://www.aljazeera.com/news/2026/12/27/israel-says-hezbollahs-chief-of-staff-targeted-in-strike-near-beirut?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T03:11:59.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip",
-    "beirut-hezbollah-protests"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-a2daf5c7",
-   "title": "Could Sudan’s eastern front draw Ethiopia into a wider conflict?",
-   "summary": "Border clashes raise fears that Sudan’s war could draw Ethiopia and other regional powers into a wider confrontation.",
-   "url": "https://www.aljazeera.com/news/2026/12/27/could-sudans-eastern-front-trigger-a-wider-regional-conflict?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T02:30:37.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "ethiopia-conflict"
-   ]
-  },
-  {
    "id": "abc-news-international-a28b0c94",
    "title": "Dominican Republic seizes 70,000 gallons of diesel from ship headed to Cuba",
    "summary": "Authorities in the Dominican Republic have confiscated 70,000 gallons of diese from a ship headed to Cuba, as the Trump administration steps up a pressure campaign against the island&rsquo;s communist government",
@@ -1466,99 +2253,18 @@
    ]
   },
   {
-   "id": "al-jazeera-english-all-news-4b9fe4c8",
-   "title": "Hezbollah suspends longest sit-in after Beirut airport halts flights",
-   "summary": "Lebanon’s national carrier cancels 36 flights after Hezbollah supporters blocked roads to airport.",
-   "url": "https://www.aljazeera.com/news/2026/12/27/beirut-airport-to-suspend-flights-as-hezbollah-stages-longest-sit-in-yet?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T01:53:44.000Z",
+   "id": "bbc-news-world-6a2683a7",
+   "title": "Party people - Nigerians find ways to enjoy 'Detty December' despite economic woes",
+   "summary": "How do Nigerians enjoy the month-long season of parties without spending money they cannot afford?",
+   "url": "https://www.bbc.co.uk/news/articles/c98rrdk7p86yo?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-27T00:03:03.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
-   "lat": 33.8938,
-   "lon": 35.5018,
-   "hotspotIds": [
-    "beirut-hezbollah-protests"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-a7b2101b",
-   "title": "Clashes erupt at anti-government protests in Israel",
-   "summary": "Thousands joined anti-government protests in Tel Aviv on Saturday.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/clashes-erupt-at-anti-government-protests-in-israel?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T01:37:04.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": 23.8103,
-   "lon": 90.4125,
-   "hotspotIds": [
-    "bangladesh-hasina-return-protests"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-cb1c01da",
-   "title": "Arab bus driver attacked by group of yeshiva Jews",
-   "summary": "An Arab bus driver was injured after being attacked in an illegal Israeli settlement on Saturday.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/arab-bus-driver-attacked-by-group-of-yeshiva-jews?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T00:12:17.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 31.77,
-   "lon": 35.21,
+   "lat": 9.08,
+   "lon": 8.68,
    "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-3cc00f8",
-   "title": "Dominican Republic seizes Cuba-bound fuel shipment",
-   "summary": "Dominican authorities confiscate diesel from Comoros-flagged vessel with help from two US government agencies.",
-   "url": "https://www.aljazeera.com/news/2026/12/27/dominican-republic-seizes-cuba-bound-fuel-shipment?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T00:00:02.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-f1f0cf5b",
-   "title": "Iran war live: Tanker attacked off Saudi Arabia; ships ablaze in Hormuz",
-   "summary": "Strikes on commercial shipping continue as Iran says vessels &#039;in prohibited zone&#039; hit naval mines in key waterway.",
-   "url": "https://www.aljazeera.com/news/liveblog/2026/12/27/iran-war-live-israel-claims-killing-hezbollah-official-iraq-on-high-alert?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-27T00:00:00.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-874a9c1",
-   "title": "Iraq deploys forces, Kataib Hezbollah issues US embassy alert: What we know",
-   "summary": "Iraq deploys security forces as Kataib Hezbollah warns residents to avoid the US Embassy and banks linked to the PM.",
-   "url": "https://www.aljazeera.com/news/2026/12/26/iraq-deploys-forces-kataib-hezbollah-issues-us-embassy-alert-what-we-know?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-26T23:53:03.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 33.8938,
-   "lon": 35.5018,
-   "hotspotIds": [
-    "beirut-hezbollah-protests",
-    "baghdad-security-threats"
-   ]
   },
   {
    "id": "sky-news-world-bc12f1cf",
@@ -1577,26 +2283,26 @@
    ]
   },
   {
-   "id": "al-jazeera-english-all-news-cf295c59",
-   "title": "Netanyahu rallies thousands against Israel’s new government in Tel Aviv",
-   "summary": "Police say 31 officers were injured and 29 people arrested after protesters clashed with security forces.",
-   "url": "https://www.aljazeera.com/news/2026/12/26/netanyahu-rallies-thousands-against-israels-new-government-in-tel-aviv?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-26T23:26:07.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": 31.77,
-   "lon": 35.21,
-   "hotspotIds": []
-  },
-  {
    "id": "bbc-news-world-e0d7680f",
    "title": "Watch: Korean food is disappearing across the country - the BBC cooks some to find out why",
    "summary": "The BBC's Jake Kwon makes Korean dishes, as he explains why traditional restaurants are slowly disappearing across the country.",
    "url": "https://www.bbc.co.uk/news/videos/c62kkdd52l3go?at_medium=RSS&at_campaign=rss",
    "source": "BBC News World",
    "publishedAt": "2026-12-26T23:06:43.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bbc-news-world-e91f5d6f",
+   "title": "Korean food is having a global moment - but is struggling at home",
+   "summary": "The unique culinary traditions that have long defined Korean food are becoming harder to keep alive.",
+   "url": "https://www.bbc.co.uk/news/articles/ck987736p3v4o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-26T23:05:52.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -1667,6 +2373,22 @@
    "hotspotIds": []
   },
   {
+   "id": "france-24-english-ddf09267",
+   "title": "Thousands rally against Israel's new government, sparking clashes with police",
+   "summary": "Thousands took part in protests that led to clashes with police in Tel Aviv on Saturday night during demonstrations called by former Israeli premier Benjamin Netanyahu against his successor Gadi Eisenkot's government.",
+   "url": "https://www.france24.com/en/middle-east/20261226-thousands-rally-against-israel-s-new-govt-sparking-clashes-with-police",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-26T21:11:41.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 23.8103,
+   "lon": 90.4125,
+   "hotspotIds": [
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
    "id": "france-24-english-96edc541",
    "title": "Russian strikes on Kyiv kill 1, wound 13 after Christmas ceasefire ends",
    "summary": "Russian missile attacks on Kyiv killed one person and wounded 13 after a 48-hour US-backed Christmas ceasefire ended late Friday, Ukrainian authorities said. Two more holiday truces are planned, although President Volodymyr Zelensky claimed",
@@ -1722,7 +2444,7 @@
    "summary": "Saturday’s deaths in Riyadh were the first since 12 people were killed and over 300 injured after the Iran-allied group struck the city’s international airport in October.",
    "url": "https://www.nytimes.com/2026/12/26/world/middleeast/houthi-attack-deaths-saudi-arabia.html",
    "source": "The New York Times World",
-   "publishedAt": "2026-12-26T20:45:09.000Z",
+   "publishedAt": "2026-12-26T20:45:10.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -1773,7 +2495,7 @@
    "summary": "Secretary of State Marco Rubio promotes the conservative idea that Western nations can act only if they take pride in their histories of conquest and expansion.",
    "url": "https://www.nytimes.com/2026/12/26/us/politics/rubio-trump-history-empire.html",
    "source": "The New York Times World",
-   "publishedAt": "2026-12-26T20:18:06.000Z",
+   "publishedAt": "2026-12-26T20:18:07.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -1783,7 +2505,7 @@
   },
   {
    "id": "pbs-newshour-world-fadd8fb",
-   "title": "Israel's latest anti-government protest turns violent as new leader warns against incitement",
+   "title": "Israeli protest against new government turns violent as Eisenkot warns against incitement",
    "summary": "The demonstrations against Prime Minister Gadi Eisenkot's government have included strong anti-Arab sentiments as previous premier Benjamin Netanyahu and his allies have sought to portray Israel's Palestinian citizens as an internal threat.",
    "url": "https://www.pbs.org/newshour/world/israeli-leader-warns-against-immediate-threat-as-latest-anti-government-protest-begins",
    "source": "PBS NewsHour World",
@@ -1892,22 +2614,6 @@
    ]
   },
   {
-   "id": "france-24-english-4038b2e4",
-   "title": "Israeli strikes on Gaza kill at least 11, including child",
-   "summary": "Israeli strikes in Gaza on Saturday killed at least 11 people, including a child, bringing to at least 78 the number of Palestinians killed since Gadi Eisenkot's new government took office on December 10, according to the territory's health",
-   "url": "https://www.france24.com/en/middle-east/20261226-israeli-forces-kill-11-including-child-in-gaza-civil-defence",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T18:17:40.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip"
-   ]
-  },
-  {
    "id": "the-new-york-times-world-1679cf68",
    "title": "Russia Hammers Kyiv After Christmas Cease-Fire Ends",
    "summary": "The truce, negotiated by the Trump administration, was the first of three planned for the holiday season.",
@@ -1984,57 +2690,6 @@
    "lat": -15.79,
    "lon": -47.88,
    "hotspotIds": []
-  },
-  {
-   "id": "france-24-english-ded71249",
-   "title": "Serbia to hold presidential election",
-   "summary": "More than six million Serbians are expected to head to the polls this Sunday for a presidential election overshadowed by a deadly explosion at an arms factory just weeks ago, which killed at least 20 people. Front-runner Radomir Saičić, the",
-   "url": "https://www.france24.com/en/serbia-to-hold-presidential-election",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T17:00:48.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 44.7866,
-   "lon": 20.4489,
-   "hotspotIds": [
-    "serbia-kosovo-election"
-   ]
-  },
-  {
-   "id": "france-24-english-2a0c55d7",
-   "title": "Ukraine: One killed, 13 wounded in Kyiv as Christmas ceasefire ends",
-   "summary": "Russian ballistic missiles struck Kyiv about an hour after the 48-hour Christmas ceasefire expired, killing at least one and wounding 13 people. Explosions rocked the Ukrainian capital and residents were urged to take shelter, Kyiv Mayor Vi",
-   "url": "https://www.france24.com/en/ukraine-one-killed-13-wounded-in-kyiv-as-christmas-ceasefire-ends",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T16:58:49.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "france-24-english-1fe94dbd",
-   "title": "Boko Haram attacks kill 56 in Chad",
-   "summary": "Chad says 56 of its soldiers have been killed and another 145 wounded in an assault blamed on Boko Haram. Hundreds of attackers were also reportedly killed. The latest violence underscores the continued threat posed by jihadist groups opera",
-   "url": "https://www.france24.com/en/boko-haram-attacks-kill-56-in-chad",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T16:56:53.000Z",
-   "status": "Reported",
-   "category": "civil_war",
-   "kind": "rss",
-   "lat": 13.45,
-   "lon": 14.2,
-   "hotspotIds": [
-    "lake-chad-boko-haram"
-   ]
   },
   {
    "id": "abc-news-international-34047063",
@@ -2180,20 +2835,6 @@
    "hotspotIds": []
   },
   {
-   "id": "the-new-york-times-world-2beb13a0",
-   "title": "Japan Will Pay 50 Percent More for U.S. Troop Presence",
-   "summary": "Under heavy pressure from the Trump administration, Japan committed to a record payment increase over the next five years, despite a heavy debt load.",
-   "url": "https://www.nytimes.com/2026/12/25/world/asia/japan-us-american-military-troops.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-26T15:50:13.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 35.68,
-   "lon": 139.69,
-   "hotspotIds": []
-  },
-  {
    "id": "dw-world-rss-2-0-efc5ca9b",
    "title": "Fact check: Did you fall for these viral fakes in 2026?",
    "summary": "From election interference and AI-generated fakes to wartime propaganda and heat wave myths, DW Fact Check debunked more than 100 viral falsehoods in 2026. Here are the narratives that defined the year.",
@@ -2268,55 +2909,6 @@
    ]
   },
   {
-   "id": "bbc-news-world-76eca24a",
-   "title": "US storm continues to disrupt holiday travel",
-   "summary": "The US northeast was hardest hit on Christmas, and flight delays and cancellations continue into Saturday morning.",
-   "url": "https://www.bbc.co.uk/news/articles/ck055pjm7gyno?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-26T15:12:08.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-guardian-world-48d2bff9",
-   "title": "UK warned immigration overhaul will leave country ‘out of step’ with Europe",
-   "summary": "International Rescue Committee, led by ex-foreign secretary David Miliband, says home secretary’s reforms will put Britain outside political mainstream A humanitarian charity run by the former foreign secretary David Miliband has claimed th",
-   "url": "https://www.theguardian.com/uk-news/2026/dec/26/shabana-mahmood-immigration-uk-europe-chaity",
-   "source": "The Guardian World",
-   "publishedAt": "2026-12-26T15:00:25.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 4.8594,
-   "lon": 31.5713,
-   "hotspotIds": [
-    "south-sudan-famine"
-   ]
-  },
-  {
-   "id": "the-guardian-world-27ab4d5f",
-   "title": "Kyiv hit with missiles shortly after Christmas ceasefire ends, mayor says",
-   "summary": "One killed and at least 12 reported injured as hostilities resume after first of three holiday truces between Russia and Ukraine Russian strikes on Kyiv killed one person and injured at least 12 shortly after a 48-hour Christmas ceasefire e",
-   "url": "https://www.theguardian.com/world/2026/dec/26/kyiv-hit-missiles-after-christmas-ceasefire-ends-russia",
-   "source": "The Guardian World",
-   "publishedAt": "2026-12-26T14:39:23.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip"
-   ]
-  },
-  {
    "id": "the-new-york-times-world-aa03917d",
    "title": "In Russia, the Human Cost of Putin’s War Is Borne Far From Moscow",
    "summary": "In remote, poorer areas across Russia’s vast expanse, the deaths of thousands of soldiers sent to fight in Ukraine are leaving an indelible mark on towns and villages.",
@@ -2332,42 +2924,6 @@
     "ukraine-eastern-frontline",
     "kyiv-russian-strikes",
     "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "france-24-english-53446acc",
-   "title": "Russia restarts strikes across Ukraine",
-   "summary": "The brief Christmas ceasefire between Russia and Ukraine has come to an end, with fresh Russian attacks reported on Kyiv. Ukrainian authorities say at least one person has been killed and 13 wounded in overnight strikes on the capital. The ",
-   "url": "https://www.france24.com/en/russia-restarts-strikes-across-ukraine",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T14:18:37.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "france-24-english-f8420a6a",
-   "title": "South America is grappling with El Niño weather phenomenon",
-   "summary": "Ecuadorian officials say at least 17 people have been killed in landslides triggered by torrential rain linked to the El Niño weather phenomenon. The disaster comes as a mudslide in neighbouring Peru has claimed more than 70 lives, while th",
-   "url": "https://www.france24.com/en/video/20261226-south-america-is-grappling-with-el-ni%C3%B1o-weather-phenomenon",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T14:17:16.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 0.9592,
-   "lon": -79.6539,
-   "hotspotIds": [
-    "ecuador-esmeraldas-landslides",
-    "peru-mudslide"
    ]
   },
   {
@@ -2435,25 +2991,6 @@
    "lat": 50.4501,
    "lon": 30.5234,
    "hotspotIds": [
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "france-24-english-68256461",
-   "title": "Ukraine: Several Russian strikes reported after Christmas truce ends",
-   "summary": "Russian ballistic missiles struck Kyiv about an hour after the 48-hour Christmas ceasefire expired, killing at least one and wounding 13 people. Explosions rocked the Ukrainian capital and residents were urged to take shelter, Kyiv Mayor Vi",
-   "url": "https://www.france24.com/en/ukraine-several-russian-strikes-reported-after-christmas-truce-ends",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T12:55:31.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
     "kyiv-russian-strikes",
     "zaporizhzhia-front",
     "gaza-strip"
@@ -2538,20 +3075,6 @@
    "hotspotIds": []
   },
   {
-   "id": "the-guardian-world-5f72e4c2",
-   "title": "Economic hardship bites as Nigeria’s president ‘T-Pain’ seeks re-election",
-   "summary": "Cost of living, deteriorating security and power cuts among voters’ frustrations under Bola Tinubu’s administration On a recent Tuesday morning, Sgt Sunday flagged down a private car on the border of the Nigerian states of Rivers and Bayels",
-   "url": "https://www.theguardian.com/world/2026/dec/26/nigera-election-economic-hardship-bola-tinubu",
-   "source": "The Guardian World",
-   "publishedAt": "2026-12-26T12:00:22.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 9.08,
-   "lon": 8.68,
-   "hotspotIds": []
-  },
-  {
    "id": "npr-world-e3f2374c",
    "title": "Boko Haram attack kills dozens of Chadian soldiers",
    "summary": "Chad is one of the countries facing a heavy threat from Nigeria-based armed groups carrying out transborder attacks.",
@@ -2565,22 +3088,6 @@
    "lon": 14.2,
    "hotspotIds": [
     "lake-chad-boko-haram"
-   ]
-  },
-  {
-   "id": "france-24-english-2649de5a",
-   "title": "US warship spotted off the coast of Cuba amid mounting tensions",
-   "summary": "The US warship Hershel “Woody” Williams was spotted off the Cuban coast over the Christmas holidays by cruise ship passengers, as tensions between Washington and Havana continue to mount. The sighting comes after US President Donald Trump s",
-   "url": "https://www.france24.com/en/americas/20261226-us-warship-spotted-off-the-coast-of-cuba-amid-mounting-tensions",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T11:11:43.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
    ]
   },
   {
@@ -2658,22 +3165,6 @@
    "hotspotIds": []
   },
   {
-   "id": "france-24-english-9c8dbfc2",
-   "title": "US warship spotted off Cuban coast",
-   "summary": "A US warship has been spotted off the coast of Cuba, fuelling speculation about a possible military intervention on the communist-run island. The Navy vessel, the Hershel “Woody” Williams, was seen by passengers aboard a cruise ship around ",
-   "url": "https://www.france24.com/en/us-warship-spotted-off-cuban-coast",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T10:48:12.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
    "id": "dw-world-rss-2-0-f92b3d54",
    "title": "DR Congo: Ebola outbreak death toll tops 7,000",
    "summary": "Medical experts are concerned about a lack of surveillance and access to care in North Kivu province.",
@@ -2714,23 +3205,6 @@
    "url": "https://news.sky.com/story/more-than-7000-dead-in-dr-congo-ebola-outbreak-government-data-shows-13627472",
    "source": "Sky News World",
    "publishedAt": "2026-12-26T10:42:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": -1.6585,
-   "lon": 29.2205,
-   "hotspotIds": [
-    "eastern-drc-conflict",
-    "drc-ebola-outbreak"
-   ]
-  },
-  {
-   "id": "france-24-english-6b5775ab",
-   "title": "Ebola death toll tops 7,000 in record outbreak, government data shows",
-   "summary": "Ebola has killed more than 7,000 people in DR Congo according to government data released on Saturday, despite containment efforts. Congo's 17th outbreak, the worst so far, was declared on May 15 and is caused by a species of Ebola for whic",
-   "url": "https://www.france24.com/en/africa/20261226-ebola-death-toll-tops-7-000-in-record-outbreak-government-data-shows",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T10:12:49.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -2794,87 +3268,6 @@
    ]
   },
   {
-   "id": "france-24-english-91144da9",
-   "title": "Peru mudslide death toll rises to 73",
-   "summary": "The death toll from a mudslide linked to the El Niño weather phenomenon in southeastern Peru has risen to 73, with dozens still missing. The disaster struck on Monday night, crushing, overturning and burying vehicles along a highway around ",
-   "url": "https://www.france24.com/en/peru-mudslide-death-toll-rises-to-73",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T09:37:55.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": -13.8,
-   "lon": -70.6,
-   "hotspotIds": [
-    "peru-mudslide"
-   ]
-  },
-  {
-   "id": "france-24-english-397a642a",
-   "title": "Ex PM Hasina to return to Bangladesh on Monday",
-   "summary": "Supporters of former Bangladeshi prime minister Sheikh Hasina have taken to the streets ahead of her planned return to the country, with some demonstrators throwing Molotov cocktails. Hasina, who has spent the past two years in exile in Ind",
-   "url": "https://www.france24.com/en/ex-pm-hasina-to-return-to-bangladesh-on-monday",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T09:36:30.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": 0.5153,
-   "lon": 29.4731,
-   "hotspotIds": [
-    "drc-ebola-outbreak",
-    "bangladesh-hasina-return-protests"
-   ]
-  },
-  {
-   "id": "france-24-english-8abe71e4",
-   "title": "Vucic's SNS boycotting presidential vote",
-   "summary": "Around 6.4 million Serbians are heading to the polls this Sunday for a presidential election, just weeks after a deadly explosion at an arms factory. Radomir Saičić, a chemistry professor and candidate for the reformist Students List, is th",
-   "url": "https://www.france24.com/en/vucic-s-sns-boycotting-presidential-vote",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T09:34:27.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 44.7866,
-   "lon": 20.4489,
-   "hotspotIds": [
-    "serbia-kosovo-election"
-   ]
-  },
-  {
-   "id": "france-24-english-fbd29ad4",
-   "title": "Suspected Russian plane near Porvoo",
-   "summary": "Finland has accused Russia of violating its airspace for the second time in a week. The Finnish Defence Ministry said a Russian military aircraft was detected over the Gulf of Finland, near the southern city of Porvoo. The incident came hou",
-   "url": "https://www.france24.com/en/suspected-russian-plane-near-porvoo",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T09:31:29.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 60.05,
-   "lon": 25.6,
-   "hotspotIds": [
-    "finland-russia-airspace"
-   ]
-  },
-  {
-   "id": "france-24-english-18d4a3e6",
-   "title": "Thousands protest in Bangladesh as ousted PM Hasina set to return from exile",
-   "summary": "",
-   "url": "https://www.france24.com/en/asia-pacific/20261226-thousands-protest-in-bangladesh-as-ousted-pm-hasina-set-to-return-from-exile",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T09:27:39.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": 23.8103,
-   "lon": 90.4125,
-   "hotspotIds": [
-    "bangladesh-hasina-return-protests"
-   ]
-  },
-  {
    "id": "abc-news-international-77bd28e7",
    "title": "Ukrainian soldiers use ground robot to evacuate 4 civilians from front-line village",
    "summary": "Ukraine is using ground robots to evacuate civilians from dangerous areas near the front lines",
@@ -2907,23 +3300,6 @@
    "hotspotIds": [
     "kyiv-russian-strikes",
     "gaza-strip"
-   ]
-  },
-  {
-   "id": "france-24-english-4dcf9d4e",
-   "title": "El Nino-linked landslides kill at least 17 in Ecuador",
-   "summary": "Floods and landslides have killed at least 17 people in Ecuador’s northwestern Esmeraldas region after torrential rains linked to the El Nino weather phenomenon, government officials said on Friday.",
-   "url": "https://www.france24.com/en/americas/20261226-el-nino-linked-landslides-kill-at-least-17-in-ecuador",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T08:25:23.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 0.9592,
-   "lon": -79.6539,
-   "hotspotIds": [
-    "ecuador-esmeraldas-landslides",
-    "peru-mudslide"
    ]
   },
   {
@@ -3025,56 +3401,6 @@
    ]
   },
   {
-   "id": "france-24-english-3cff7baa",
-   "title": "Boko Haram attack kills more than 50 Chadian soldiers",
-   "summary": "A Boko Haram attack on a Chadian military patrol in the Lake Chad region killed 56 soldiers and wounded 145, the army said on Friday. Army spokesman General Chanane Issakha Acheikh said more than 200 of the group’s militants had been killed",
-   "url": "https://www.france24.com/en/africa/20261226-boko-haram-attack-kills-more-than-50-chadian-soldiers",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T07:15:13.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 13.45,
-   "lon": 14.2,
-   "hotspotIds": [
-    "lake-chad-boko-haram"
-   ]
-  },
-  {
-   "id": "bbc-news-world-5344b85e",
-   "title": "Al Jazeera network banned from operating in Pakistan",
-   "summary": "The broadcaster says the move, made in part because of its coverage of a militant attack, undermines press freedom.",
-   "url": "https://www.bbc.co.uk/news/articles/cqz00rxr929lo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-26T07:05:51.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 34.0151,
-   "lon": 71.5249,
-   "hotspotIds": [
-    "pakistan-afghanistan-border"
-   ]
-  },
-  {
-   "id": "france-24-english-8c6ef933",
-   "title": "Polish army says airspace breached by Russian drone",
-   "summary": "A Russian drone breached Polish airspace on Saturday, the Polish army said, amid rising tensions on NATO's eastern ​flank after ‌a series of similar incidents. Earlier, Russian strikes on Ukraine's capital Kyiv killed at least one person an",
-   "url": "https://www.france24.com/en/europe/20261226-ukraine-war-live-russian-missiles-hit-kyiv-after-christmas-truce-ends",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-26T06:05:34.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
    "id": "the-guardian-world-698f6846",
    "title": "At least 14 die in retirement home fire in Brazil",
    "summary": "Christmas Day blaze that injured eight others under investigation by local authorities At least 14 people were killed and eight injured in a fire at a retirement home in southern Brazil on Friday, a local government official said. The Santa",
@@ -3131,20 +3457,18 @@
    "hotspotIds": []
   },
   {
-   "id": "the-guardian-world-9009e175",
-   "title": "Iran designates Australian navy as terrorist organisation in political retaliation",
-   "summary": "Move is in response to Australia’s classification of the Islamic Revolutionary Guards Corps as a state sponsor of terrorism Get our breaking news email , free app or daily news podcast The Iranian government has declared the Royal Australia",
-   "url": "https://www.theguardian.com/australia-news/2026/dec/26/iran-designates-australian-navy-as-terrorist-organisation-in-political-retaliation-ntwnfb",
-   "source": "The Guardian World",
-   "publishedAt": "2026-12-26T02:14:08.000Z",
+   "id": "bbc-news-world-66a36205",
+   "title": "Cockroaches, memes and cricket: What got India talking in 2026",
+   "summary": "Here are some of the memes, personalities and moments that defined the Indian internet this year.",
+   "url": "https://www.bbc.co.uk/news/articles/c6x22n1gle1do?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-26T02:46:24.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
+   "lat": 28.61,
+   "lon": 77.21,
+   "hotspotIds": []
   },
   {
    "id": "pbs-newshour-world-ef075724",
@@ -3167,20 +3491,6 @@
    "url": "https://www.pbs.org/newshour/podcasts/compass-points-with-pbs-news/the-pilot-prepared-to-sacrifice-everything-on-9-11",
    "source": "PBS NewsHour World",
    "publishedAt": "2026-12-26T00:30:06.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bbc-news-world-a7355cb5",
-   "title": "Love Is Blind South Africa fuels debate over paying bride prices",
-   "summary": "While some say it is part of tradition, others argue that paying lobola can leave women feeling owned.",
-   "url": "https://www.bbc.co.uk/news/articles/c6grrygj2ndwo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-26T00:02:20.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -3223,22 +3533,6 @@
    ]
   },
   {
-   "id": "france-24-english-c50b3b23",
-   "title": "Al Jazeera slams Pakistan's 'serious escalation' against press freedom after operations ban",
-   "summary": "Qatari broadcaster Al Jazeera on Friday condemned Pakistan’s decision to halt its operations in the country, saying the move undermined “the independence of journalism”. Pakistan’s information ministry defended the decision, saying the netw",
-   "url": "https://www.france24.com/en/asia-pacific/20261225-al-jazeera-slams-pakistan-serious-escalation-against-press-freedom-after-operations-ban",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-25T22:07:57.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 34.0151,
-   "lon": 71.5249,
-   "hotspotIds": [
-    "pakistan-afghanistan-border"
-   ]
-  },
-  {
    "id": "abc-news-international-39b82142",
    "title": "Pakistan closes Al Jazeera’s Islamabad bureau over regulatory issues",
    "summary": "Pakistan has stopped Al Jazeera from operating its office in the country, citing regulatory issues",
@@ -3253,36 +3547,6 @@
    "hotspotIds": [
     "pakistan-afghanistan-border"
    ]
-  },
-  {
-   "id": "abc-news-international-75995a91",
-   "title": "Trinidad and Tobago pulls diplomats from Cuba amid fears of US military intervention",
-   "summary": "Trinidad and Tobago is to withdraw diplomatic personnel from Havana amid concerns over a potential U.S. military intervention in Cuba",
-   "url": "https://abcnews.com/International/wireStory/trinidad-tobago-pulls-diplomats-cuba-amid-fears-us-139181507",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-25T21:23:10.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "bbc-news-world-4034bbd",
-   "title": "Bruce Willis' wife calls for US dementia registry",
-   "summary": "Emma Heming Willis says it would increase research into the condition that has taken her husband's ability to say his famous movie line.",
-   "url": "https://www.bbc.co.uk/news/articles/cm4ggpd407ljo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-25T21:01:04.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
   },
   {
    "id": "pbs-newshour-world-5b02a19e",
@@ -3315,20 +3579,6 @@
    "hotspotIds": [
     "cuba-us-tensions"
    ]
-  },
-  {
-   "id": "bbc-news-world-5f55a7db",
-   "title": "South African influencer Sbahle Mpisane, 33, found dead in Johannesburg",
-   "summary": "Police say Mpisane, a fitness influencer and reality TV star, had been stabbed.",
-   "url": "https://www.bbc.co.uk/news/articles/c3ewwx2r91eko?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-25T19:26:38.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
   },
   {
    "id": "pbs-newshour-world-fe191700",
@@ -3473,20 +3723,6 @@
    ]
   },
   {
-   "id": "bbc-news-world-91f190ad",
-   "title": "Harry Potter fans and critics give their verdicts on new TV show",
-   "summary": "After years of waiting, the first two episodes of the new Harry Potter TV show are finally here.",
-   "url": "https://www.bbc.co.uk/news/articles/c6dj1vp210eeo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-25T17:42:42.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "pbs-newshour-world-bd4ca81b",
    "title": "Pope Leo XIV's Christmas message decries suffering of children in Ukraine, Gaza and Sudan",
    "summary": "The traditional message was less a list of geopolitical crises and more a reminder of where humanity is falling short.",
@@ -3508,38 +3744,6 @@
    ]
   },
   {
-   "id": "pbs-newshour-world-b3bc8db8",
-   "title": "Finnish president says it's 'highly likley' downed object was a Russian cruise missile",
-   "summary": "Finnish President Alexander Stubb identified the missile as a Kh-101, a weapon used in Russian attacks on Ukraine.",
-   "url": "https://www.pbs.org/newshour/world/finnish-president-says-its-highly-likley-downed-object-was-a-russian-cruise-missile",
-   "source": "PBS NewsHour World",
-   "publishedAt": "2026-12-25T17:12:47.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "pbs-newshour-world-54797d86",
-   "title": "At least 115 people killed in Congo during days of flooding in Kinshasa",
-   "summary": "The flooding caused by heavy rainfall began on Monday and continued throughout Thursday.",
-   "url": "https://www.pbs.org/newshour/world/at-least-115-people-killed-in-congo-during-days-of-flooding-in-kinshasa",
-   "source": "PBS NewsHour World",
-   "publishedAt": "2026-12-25T16:41:33.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": -4.32,
-   "lon": 15.31,
-   "hotspotIds": []
-  },
-  {
    "id": "abc-news-international-a0c9f74a",
    "title": "Stampede at Christmas charity event in Nigeria leaves at least 19 dead",
    "summary": "A stampede in southern Nigeria has killed at least 19 people",
@@ -3552,27 +3756,6 @@
    "lat": 9.08,
    "lon": 8.68,
    "hotspotIds": []
-  },
-  {
-   "id": "bbc-news-world-bdd3b213",
-   "title": "Pope Leo prays for children in Ukraine, Gaza and Sudan in Christmas blessing",
-   "summary": "The pontiff spoke of the darkness of ongoing conflicts, as well as that experienced by the lonely and the homeless.",
-   "url": "https://www.bbc.co.uk/news/articles/crp331wp7gnlo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-25T16:09:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip",
-    "sudan-civil-war",
-    "darfur-el-fasher"
-   ]
   },
   {
    "id": "the-new-york-times-world-27e6c227",
@@ -3603,54 +3786,6 @@
    "hotspotIds": []
   },
   {
-   "id": "bbc-news-world-5327a813",
-   "title": "China warns of global economic chaos over US chip law",
-   "summary": "Trump has acknowledged that the legislation would \"likely cause a large-scale trade war, and worse\".",
-   "url": "https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-25T14:01:20.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 24,
-   "lon": 119.5,
-   "hotspotIds": [
-    "taiwan-strait"
-   ]
-  },
-  {
-   "id": "dw-world-rss-2-0-9944f110",
-   "title": "Bangladesh braces for possible return of ex-PM Sheikh Hasina",
-   "summary": "The prospect of Hasina returning to Bangladesh has sparked protests and unrest across the country, particularly in her political stronghold of Gopalganj. DW visited the city to talk to her supporters.",
-   "url": "https://www.dw.com/en/bangladesh-braces-for-possible-return-of-ex-pm-sheikh-hasina/a-80295739?maca=en-rss-en-world-4025-xml-mrss",
-   "source": "DW World (RSS 2.0)",
-   "publishedAt": "2026-12-25T13:34:00.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": 23.8103,
-   "lon": 90.4125,
-   "hotspotIds": [
-    "bangladesh-hasina-return-protests"
-   ]
-  },
-  {
-   "id": "dw-world-rss-1-0-rdf-c25c08ff",
-   "title": "Bangladesh braces for possible return of ex-PM Sheikh Hasina",
-   "summary": "The prospect of Hasina returning to Bangladesh has sparked protests and unrest across the country, particularly in her political stronghold of Gopalganj. DW visited the city to talk to her supporters.",
-   "url": "https://www.dw.com/en/bangladesh-braces-for-possible-return-of-ex-pm-sheikh-hasina/a-80295739?maca=en-rss-en-world-4025-rdf",
-   "source": "DW World (RSS 1.0 / RDF)",
-   "publishedAt": "2026-12-25T13:34:00.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": 23.8103,
-   "lon": 90.4125,
-   "hotspotIds": [
-    "bangladesh-hasina-return-protests"
-   ]
-  },
-  {
    "id": "npr-world-7271de11",
    "title": "Pope Leo XIV laments suffering of children in Ukraine, Gaza and Sudan in Christmas message",
    "summary": "Pope Leo XIV called for an awakening of the world's conscience in his traditional Christmas Day message, lamenting \"the darkness and cold\" suffered by children in Ukraine, Gaza and Sudan.",
@@ -3670,154 +3805,6 @@
     "sudan-civil-war",
     "darfur-el-fasher"
    ]
-  },
-  {
-   "id": "abc-news-international-99beebe1",
-   "title": "Russian attack kills 2 as Moscow, Kyiv trade accusations of truce violations",
-   "summary": "Russian and Ukrainian attacks have killed and wounded civilians along the Ukraine front line, according to officials on both sides",
-   "url": "https://abcnews.com/International/wireStory/russian-attack-kills-2-moscow-kyiv-trade-accusations-139178234",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-25T12:14:08.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "abc-news-international-4d2a1bf",
-   "title": "Finnish president says downed object was likely a Russian cruise missile",
-   "summary": "Finnish President Alexander Stubb says the object shot down in Finland&rsquo;s airspace is &ldquo;highly likely&rdquo; a Russian cruise missile carrying explosives",
-   "url": "https://abcnews.com/International/wireStory/finnish-president-downed-object-russian-cruise-missile-139178340",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-25T12:12:56.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 60.05,
-   "lon": 25.6,
-   "hotspotIds": [
-    "finland-russia-airspace"
-   ]
-  },
-  {
-   "id": "npr-world-8f444724",
-   "title": "Trump says he will sign a bill curbing China's access to advanced U.S. computing chips",
-   "summary": "President Trump said that he will sign legislation that would restrict China's access to computing chips but will also use presidential discretion as allowed by the bill to decide which chips to sell.",
-   "url": "https://www.npr.org/2026/12/25/g-s1-161111/trump-us-china-computing-chips",
-   "source": "NPR World",
-   "publishedAt": "2026-12-25T10:56:42.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 24,
-   "lon": 119.5,
-   "hotspotIds": [
-    "taiwan-strait"
-   ]
-  },
-  {
-   "id": "dw-world-rss-2-0-3db42ce7",
-   "title": "Georgia&#039;s surrogacy industry is booming, but at what cost?",
-   "summary": "Georgia became a hub for surrogate pregnancies after Russia&#039;s full-scale invasion of Ukraine in 2022. DW spoke with parents, and those who wanted to become parents, about the hidden costs of a booming industry.",
-   "url": "https://www.dw.com/en/georgia-s-surrogacy-industry-is-booming-but-at-what-cost/a-79629971?maca=en-rss-en-world-4025-xml-mrss",
-   "source": "DW World (RSS 2.0)",
-   "publishedAt": "2026-12-25T10:51:00.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "drc-ebola-outbreak"
-   ]
-  },
-  {
-   "id": "dw-world-rss-1-0-rdf-bed69c9e",
-   "title": "Georgia's surrogacy industry is booming, but at what cost?",
-   "summary": "Georgia became a hub for surrogate pregnancies after Russia's full-scale invasion of Ukraine in 2022. DW spoke with parents, and those who wanted to become parents, about the hidden costs of a booming industry.",
-   "url": "https://www.dw.com/en/georgia-s-surrogacy-industry-is-booming-but-at-what-cost/a-79629971?maca=en-rss-en-world-4025-rdf",
-   "source": "DW World (RSS 1.0 / RDF)",
-   "publishedAt": "2026-12-25T10:51:00.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "drc-ebola-outbreak"
-   ]
-  },
-  {
-   "id": "the-new-york-times-world-a5fe08e0",
-   "title": "Feuds and a Fortune: A French Fry Heiress Takes the Family Firm to Court",
-   "summary": "McCain Foods, the world’s largest maker of French fries, is mired in a bitter legal dispute brought by a daughter who wants to exit the family business.",
-   "url": "https://www.nytimes.com/2026/12/25/world/canada/eleanor-mccain-court-new-brunswick.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-25T10:01:22.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 0.5153,
-   "lon": 29.4731,
-   "hotspotIds": [
-    "drc-ebola-outbreak"
-   ]
-  },
-  {
-   "id": "the-new-york-times-world-e412c680",
-   "title": "Want a Deal on a Seized Car? A Narco-Linked Hotel? This Auction Is for You.",
-   "summary": "The Mexican government put nearly 1,800 vehicles and 50 properties up for sale just before the holidays. People came to buy everything from motorcycles to office buildings.",
-   "url": "https://www.nytimes.com/2026/12/25/world/americas/mexico-narco-auction.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-25T10:01:02.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-new-york-times-world-6ed28b2a",
-   "title": "The Priest Who Became a D.J.",
-   "summary": "On Saturday night, the Rev. Guilherme Guimarães Peixoto is often moving the dance floor. On Sunday morning, he’s in the pulpit.",
-   "url": "https://www.nytimes.com/2026/12/25/world/europe/priest-dj.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-25T10:00:12.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 0.5153,
-   "lon": 29.4731,
-   "hotspotIds": [
-    "drc-ebola-outbreak"
-   ]
-  },
-  {
-   "id": "npr-world-c9595203",
-   "title": "Catherine Pollard to become first female UN secretary general, but only temporarily",
-   "summary": "The UN names its first female Secretary-General — but only for two months.",
-   "url": "https://www.npr.org/2026/12/25/nx-s1-6088789/catherine-pollard-to-become-first-woman-un-secretary-general-temporarily",
-   "source": "NPR World",
-   "publishedAt": "2026-12-25T09:47:23.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
   },
   {
    "id": "the-guardian-world-9ee36dbd",
@@ -3852,22 +3839,6 @@
    ]
   },
   {
-   "id": "bbc-news-world-a70086ea",
-   "title": "As Bangladesh's ousted leader says she'll return any minute, people fear violence",
-   "summary": "Sheikh Hasina insists she will return, in spite of being sentenced to death after she was found guilty of crimes against humanity.",
-   "url": "https://www.bbc.co.uk/news/articles/cqj33m7vg8exo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-25T00:22:28.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.8103,
-   "lon": 90.4125,
-   "hotspotIds": [
-    "bangladesh-hasina-return-protests"
-   ]
-  },
-  {
    "id": "abc-news-international-ec77ffb9",
    "title": "Cubans find little to celebrate this holiday season as hardships mount",
    "summary": "Cubans are ending a challenging year, facing shortages and a U.S. energy blockade that affects daily life",
@@ -3881,6 +3852,23 @@
    "lon": -82.3666,
    "hotspotIds": [
     "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "bbc-news-world-9e57bc3d",
+   "title": "'The silence frightens us': Ceasefire brings uneasy Christmas calm for Ukrainians",
+   "summary": "A family tells the BBC's Paul Adams how the Christmas truce brings little reprieve for the war-weary city of Sumy.",
+   "url": "https://www.bbc.co.uk/news/videos/c37004k7zk2ro?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-24T19:53:56.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip"
    ]
   },
   {
@@ -3947,20 +3935,6 @@
    "hotspotIds": []
   },
   {
-   "id": "abc-news-international-2c7326f1",
-   "title": "A lightning strike kills 6 and injures 11 at a soccer tournament in South Africa",
-   "summary": "Officials in South Africa say that a lightning strike has killed six people including amateur soccer players during a tournament in the northern part of the country",
-   "url": "https://abcnews.com/International/wireStory/lightning-strike-kills-6-injures-11-soccer-tournament-139168133",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-24T14:51:55.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "abc-news-international-f335384e",
    "title": "Thousands gather for Christmas in Bethlehem with cautious hope",
    "summary": "Thousands of people are gathering in Bethlehem&rsquo;s Manger Square for Christmas Eve celebrations, lifting spirits in Jesus' birthplace as it struggles to rebound from years of wars and conflict",
@@ -3973,22 +3947,6 @@
    "lat": null,
    "lon": null,
    "hotspotIds": []
-  },
-  {
-   "id": "abc-news-international-164f40cf",
-   "title": "Afghanistan says it struck a Pakistani intelligence facility. Pakistan denies it",
-   "summary": "Afghanistan&rsquo;s Taliban government says it carried out overnight strikes on a Pakistani intelligence facility in northwestern Pakistan",
-   "url": "https://abcnews.com/International/wireStory/afghanistan-claims-retaliatory-overnight-strikes-pakistani-intelligence-site-139162769",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-24T12:10:21.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 34.0151,
-   "lon": 71.5249,
-   "hotspotIds": [
-    "pakistan-afghanistan-border"
-   ]
   },
   {
    "id": "abc-news-international-d898b8f7",
@@ -4176,12 +4134,26 @@
    ]
   },
   {
+   "id": "international-crisis-group-rss-mixed-english-arabic-items-1ec83ccb",
+   "title": "حرب اليمن: الحوثيون يشددون حصارهم على تعز",
+   "summary": "أصبحت تعز، المدينة الواقعة في جنوب وسط اليمن، ذات التاريخ في مقاومة تمدد الحوثيين، الجبهة الرئيسية في الصراع الدائر في البلاد. ويلجأ الحوثيون إلى أساليب تلحق أضراراً بالمدنيين في المقام الأول. لذلك، ينبغي لهم تخفيف قبضتهم الخانقة على المدين",
+   "url": "https://www.crisisgroup.org/ar/cmt/middle-east-north-africa/yemen-saudi-arabia/yemen-war-houthis-tighten-their-siege-taiz",
+   "source": "International Crisis Group (RSS, mixed English/Arabic items)",
+   "publishedAt": "2026-12-27T16:43:33.403Z",
+   "status": "Verified",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
    "id": "international-crisis-group-rss-mixed-english-arabic-items-1c87b882",
    "title": "Prévenir l’enlisement de la mission militaire ougandaise en RDC",
    "summary": "Les troupes ougandaises ont délogé les jihadistes d’une partie de l’est de la RDC. Leur mission semble toutefois dépasser son périmètre initial. En coordination avec Kinshasa et les Casques bleus de l’ONU, Kampala devrait recentrer ses effo",
    "url": "https://www.crisisgroup.org/fr/rpt/africa/uganda-democratic-republic-congo/324-curbing-risk-ugandan-mission-creep-dr-congo",
    "source": "International Crisis Group (RSS, mixed English/Arabic items)",
-   "publishedAt": "2026-12-27T09:37:08.349Z",
+   "publishedAt": "2026-12-27T16:43:33.403Z",
    "status": "Verified",
    "category": "civil_war",
    "kind": "rss",
@@ -4192,18 +4164,113 @@
    ]
   },
   {
-   "id": "international-crisis-group-rss-mixed-english-arabic-items-1ec83ccb",
-   "title": "حرب اليمن: الحوثيون يشددون حصارهم على تعز",
-   "summary": "أصبحت تعز، المدينة الواقعة في جنوب وسط اليمن، ذات التاريخ في مقاومة تمدد الحوثيين، الجبهة الرئيسية في الصراع الدائر في البلاد. ويلجأ الحوثيون إلى أساليب تلحق أضراراً بالمدنيين في المقام الأول. لذلك، ينبغي لهم تخفيف قبضتهم الخانقة على المدين",
-   "url": "https://www.crisisgroup.org/ar/cmt/middle-east-north-africa/yemen-saudi-arabia/yemen-war-houthis-tighten-their-siege-taiz",
-   "source": "International Crisis Group (RSS, mixed English/Arabic items)",
-   "publishedAt": "2026-12-27T09:37:08.348Z",
+   "id": "usgs-us7000u8uh",
+   "title": "M4.5 earthquake — 68 km ESE of Maleyevsk, Kazakhstan",
+   "summary": "USGS reported a magnitude 4.5 earthquake at 68 km ESE of Maleyevsk, Kazakhstan, depth 30 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8uh",
+   "source": "USGS",
+   "publishedAt": "2026-12-27T13:59:07.547Z",
    "status": "Verified",
    "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
+   "lat": 49.5963,
+   "lon": 85.1826,
+   "kind": "usgs",
    "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u8tp",
+   "title": "M4.9 earthquake — 47 km NNE of Chamba, India",
+   "summary": "USGS reported a magnitude 4.9 earthquake at 47 km NNE of Chamba, India, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8tp",
+   "source": "USGS",
+   "publishedAt": "2026-12-27T12:29:03.508Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": 32.9329,
+   "lon": 76.3612,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "un-news-all-5b402efb",
+   "title": "‘My baby cries day and night’: Mothers go hungry as famine threatens South Sudan",
+   "summary": "As conflict, extreme weather, shrinking humanitarian assistance and challenges reaching people, deepen hunger across South Sudan, three women reveal the human cost of a crisis pushing families towards catastrophe.",
+   "url": "https://news.un.org/feed/view/en/story/2026/12/1169072",
+   "source": "UN News (All)",
+   "publishedAt": "2026-12-27T12:00:00.000Z",
+   "status": "Verified",
+   "category": "war",
+   "kind": "rss",
+   "lat": 15.5007,
+   "lon": 32.5599,
+   "hotspotIds": [
+    "sudan-civil-war",
+    "darfur-el-fasher",
+    "south-sudan-famine"
+   ]
+  },
+  {
+   "id": "usgs-us7000u8tj",
+   "title": "M5.0 earthquake — Reykjanes Ridge",
+   "summary": "USGS reported a magnitude 5.0 earthquake at Reykjanes Ridge, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8tj",
+   "source": "USGS",
+   "publishedAt": "2026-12-27T11:47:22.498Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": 57.7208,
+   "lon": -32.7721,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u8tg",
+   "title": "M4.7 earthquake — Reykjanes Ridge",
+   "summary": "USGS reported a magnitude 4.7 earthquake at Reykjanes Ridge, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8tg",
+   "source": "USGS",
+   "publishedAt": "2026-12-27T11:27:48.593Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": 57.8537,
+   "lon": -32.8488,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "reliefweb-updates-rss-a9c29bf6",
+   "title": "Statement by the United Nations Resident and Humanitarian Coordinator in Sudan, Denise Brown, on escalation of conflict in Gedaref",
+   "summary": "Country: Sudan Sources: UN Office for the Coordination of Humanitarian Affairs, UN Resident and Humanitarian Coordinator in Sudan Please refer to the attached file. (Khartoum, 27 December 2026) An apparent escalation of conflict in the Suda",
+   "url": "https://reliefweb.int/report/sudan/statement-united-nations-resident-and-humanitarian-coordinator-sudan-denise-brown-escalation-conflict-gedaref",
+   "source": "ReliefWeb Updates RSS",
+   "publishedAt": "2026-12-27T11:15:11.000Z",
+   "status": "Verified",
+   "category": "war",
+   "kind": "rss",
+   "lat": 15.5007,
+   "lon": 32.5599,
+   "hotspotIds": [
+    "sudan-civil-war",
+    "darfur-el-fasher",
+    "south-sudan-famine"
+   ]
+  },
+  {
+   "id": "reliefweb-updates-rss-34dc0ff6",
+   "title": "Afghanistan: IPC Acute Food Insecurity Analysis - September 2026 - September 2027",
+   "summary": "Country: Afghanistan Source: Integrated Food Security Phase Classification Please refer to the attached file. Overview Afghanistan continues to face worsening acute food insecurity and malnutrition. The current analysis reports the highest ",
+   "url": "https://reliefweb.int/report/afghanistan/afghanistan-ipc-acute-food-insecurity-analysis-september-2026-september-2027",
+   "source": "ReliefWeb Updates RSS",
+   "publishedAt": "2026-12-27T10:14:47.000Z",
+   "status": "Verified",
+   "category": "war",
+   "kind": "rss",
+   "lat": 4.8594,
+   "lon": 31.5713,
+   "hotspotIds": [
+    "south-sudan-famine",
+    "pakistan-afghanistan-border"
+   ]
   },
   {
    "id": "usgs-us7000u8sg",
@@ -4218,6 +4285,24 @@
    "lon": -27.9694,
    "kind": "usgs",
    "hotspotIds": []
+  },
+  {
+   "id": "reliefweb-updates-rss-102750c4",
+   "title": "Yemen SLSC Situation Update - 27 December 2026 - DTM Displacement Data",
+   "summary": "Country: Yemen Sources: CCCM Cluster, Shelter Cluster, Shelter, Land and Site Coordination Cluster, UN High Commissioner for Refugees Please refer to the attached file.",
+   "url": "https://reliefweb.int/report/yemen/yemen-slsc-situation-update-27-december-2026-dtm-displacement-data",
+   "source": "ReliefWeb Updates RSS",
+   "publishedAt": "2026-12-27T08:39:59.000Z",
+   "status": "Verified",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 13.5795,
+   "lon": 44.0209,
+   "hotspotIds": [
+    "yemen-taiz-civil-war",
+    "red-sea-bab-el-mandeb",
+    "haiti-gang-crisis"
+   ]
   },
   {
    "id": "reliefweb-updates-rss-9b82d2a0",
@@ -4608,6 +4693,20 @@
    "hotspotIds": []
   },
   {
+   "id": "usgs-us7000u8tw",
+   "title": "M4.6 earthquake — Southwest Indian Ridge",
+   "summary": "USGS reported a magnitude 4.6 earthquake at Southwest Indian Ridge, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8tw",
+   "source": "USGS",
+   "publishedAt": "2026-12-25T14:15:09.656Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -31.2039,
+   "lon": 58.5633,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
    "id": "reliefweb-updates-rss-ce1ebbe5",
    "title": "South Sudan: Public Health Situation Analysis (PHSA) (22 December 2026)",
    "summary": "Country: South Sudan Sources: Health Cluster, World Health Organization Please refer to the attached file. Summary of Crisis and Key Findings South Sudan remains one of the world's most severe humanitarian crises and hunger hotspots. Humani",
@@ -4820,6 +4919,20 @@
    ]
   },
   {
+   "id": "usgs-us7000u8tn",
+   "title": "M4.7 earthquake — Pacific-Antarctic Ridge",
+   "summary": "USGS reported a magnitude 4.7 earthquake at Pacific-Antarctic Ridge, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8tn",
+   "source": "USGS",
+   "publishedAt": "2026-12-24T20:58:06.801Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -56.3245,
+   "lon": -142.2511,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
    "id": "reliefweb-updates-rss-859c8491",
    "title": "South Sudan Humanitarian Update (1-22 December 2026)",
    "summary": "Countries: South Sudan, Democratic Republic of the Congo, Kenya Source: UN Office for the Coordination of Humanitarian Affairs Please refer to the attached file. Highlights A US$5 million allocation from the South Sudan Humanitarian Fund wi",
@@ -4952,22 +5065,6 @@
    ]
   },
   {
-   "id": "reliefweb-updates-rss-d1616cfb",
-   "title": "Haiti: GTTM/CWG - Compte rendu de la réunion ordinaire du CWG – 10 Décembre 2026",
-   "summary": "Country: Haiti Source: World Food Programme Please refer to the attached file. Le Groupe de Travail sur les Transferts Monétaires en Haïti (GTTM/CWG) est un groupe de coordination humanitaire chargé d’organiser, harmoniser et améliorer l’as",
-   "url": "https://reliefweb.int/report/haiti/gttmcwg-compte-rendu-de-la-reunion-ordinaire-du-cwg-10-decembre-2026",
-   "source": "ReliefWeb Updates RSS",
-   "publishedAt": "2026-12-24T15:52:44.000Z",
-   "status": "Verified",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 18.5392,
-   "lon": -72.335,
-   "hotspotIds": [
-    "haiti-gang-crisis"
-   ]
-  },
-  {
    "id": "usgs-us7000u8bu",
    "title": "M4.5 earthquake — western Indian-Antarctic Ridge",
    "summary": "USGS reported a magnitude 4.5 earthquake at western Indian-Antarctic Ridge, depth 10 km.",
@@ -4980,22 +5077,6 @@
    "lon": 125.5391,
    "kind": "usgs",
    "hotspotIds": []
-  },
-  {
-   "id": "reliefweb-updates-rss-e36e3087",
-   "title": "Haiti: HTI VAM. Suivi des marches Juillet-Aout 2026",
-   "summary": "Country: Haiti Source: World Food Programme Please refer to the attached files. Le Programme alimentaire mondial des Nations Unies en Haïti (PAM Haïti) présente ce rapport de suivi des marchés couvrant la période de juillet à août 2026. Fon",
-   "url": "https://reliefweb.int/report/haiti/hti-vam-suivi-des-marches-juillet-aout-2026",
-   "source": "ReliefWeb Updates RSS",
-   "publishedAt": "2026-12-24T15:13:34.000Z",
-   "status": "Verified",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 18.5392,
-   "lon": -72.335,
-   "hotspotIds": [
-    "haiti-gang-crisis"
-   ]
   },
   {
    "id": "usgs-us7000u8bl",
@@ -5037,20 +5118,6 @@
    "lat": -2.1893,
    "lon": 98.8987,
    "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
-   "id": "reliefweb-updates-rss-eabb39b8",
-   "title": "India: Financing, Learning and Inclusive Heat Action in Asia: From Local Innovation to Scaled Resilience, Southasiadisasters.net, Issue No. 236 | November 2026",
-   "summary": "Country: India Source: All India Disaster Mitigation Institute Please refer to the attached file. The All India Disaster Mitigation Institute (AIDMI) launched Issue No. 236 of southasiadisasters.net , titled “Financing, Learning and Inclusi",
-   "url": "https://reliefweb.int/report/india/financing-learning-and-inclusive-heat-action-asia-local-innovation-scaled-resilience-southasiadisastersnet-issue-no-236-november-2026",
-   "source": "ReliefWeb Updates RSS",
-   "publishedAt": "2026-12-24T14:00:43.000Z",
-   "status": "Verified",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 28.61,
-   "lon": 77.21,
    "hotspotIds": []
   },
   {
@@ -5981,24 +6048,6 @@
    ]
   },
   {
-   "id": "un-news-all-63427a2a",
-   "title": "Famine projected in three areas of South Sudan by March",
-   "summary": "Famine is projected to take hold in three areas of South Sudan’s Jonglei State by the end of March 2027, UN agencies warned on Monday, calling for an immediate increase in funding and unhindered humanitarian access.&nbsp;",
-   "url": "https://news.un.org/feed/view/en/story/2026/12/1169040",
-   "source": "UN News (All)",
-   "publishedAt": "2026-12-21T12:00:00.000Z",
-   "status": "Verified",
-   "category": "war",
-   "kind": "rss",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "south-sudan-famine"
-   ]
-  },
-  {
    "id": "usgs-us7000u7kb",
    "title": "M5.0 earthquake — 8 km NE of La Cocha, Argentina",
    "summary": "USGS reported a magnitude 5.0 earthquake at 8 km NE of La Cocha, Argentina, depth 10 km.",
@@ -6069,78 +6118,6 @@
    "hotspotIds": [
     "ecuador-esmeraldas-landslides"
    ]
-  },
-  {
-   "id": "usgs-us7000u7fm",
-   "title": "M4.5 earthquake — 101 km W of El Aguilar, Argentina",
-   "summary": "USGS reported a magnitude 4.5 earthquake at 101 km W of El Aguilar, Argentina, depth 203 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7fm",
-   "source": "USGS",
-   "publishedAt": "2026-12-20T14:41:03.591Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -23.2648,
-   "lon": -66.6695,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
-   "id": "usgs-us7000u7fl",
-   "title": "M4.6 earthquake — 117 km SSE of Kūh Sefīd, Iran",
-   "summary": "USGS reported a magnitude 4.6 earthquake at 117 km SSE of Kūh Sefīd, Iran, depth 10 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7fl",
-   "source": "USGS",
-   "publishedAt": "2026-12-20T14:37:03.001Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": 28.2863,
-   "lon": 57.2327,
-   "kind": "usgs",
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "usgs-us7000u7f6",
-   "title": "M5.2 earthquake — 185 km NE of Neiafu, Tonga",
-   "summary": "USGS reported a magnitude 5.2 earthquake at 185 km NE of Neiafu, Tonga, depth 10 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7f6",
-   "source": "USGS",
-   "publishedAt": "2026-12-20T13:09:25.881Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -17.6194,
-   "lon": -172.5998,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
-   "id": "usgs-us7000u7ep",
-   "title": "M4.7 earthquake — 60 km E of Madang, Papua New Guinea",
-   "summary": "USGS reported a magnitude 4.7 earthquake at 60 km E of Madang, Papua New Guinea, depth 144 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7ep",
-   "source": "USGS",
-   "publishedAt": "2026-12-20T10:40:22.785Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -5.2479,
-   "lon": 146.3345,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
-   "id": "usgs-us7000u7eh",
-   "title": "M4.7 earthquake — southern Mid-Atlantic Ridge",
-   "summary": "USGS reported a magnitude 4.7 earthquake at southern Mid-Atlantic Ridge, depth 10 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7eh",
-   "source": "USGS",
-   "publishedAt": "2026-12-20T09:44:15.524Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -43.9571,
-   "lon": -16.2558,
-   "kind": "usgs",
-   "hotspotIds": []
   },
   {
    "id": "usgs-us7000u7bn",
@@ -6551,44 +6528,60 @@
    "hotspotIds": []
   },
   {
-   "id": "gdelt-ev-1339831306",
-   "title": "Fight reported near Lady Reading Hospital, North-West Frontier, Pakistan",
-   "summary": "GDELT 2.0 coded a fight event at Lady Reading Hospital, North-West Frontier, Pakistan.",
-   "url": "https://www.journalismpakistan.com/swabi-press-club-seeks-protection-after-attack-on-journalist",
-   "source": "journalismpakistan.com",
-   "publishedAt": "2026-12-27T09:45:00.000Z",
+   "id": "gdelt-ev-1339862624",
+   "title": "Fight reported near Qambar Khel, Federally Administered Tribal Areas, Pakistan",
+   "summary": "GDELT 2.0 coded a fight event at Qambar Khel, Federally Administered Tribal Areas, Pakistan.",
+   "url": "https://www.khaama.com/drone-attacks-kill-two-khyber-pakhtunkhwa/",
+   "source": "khaama.com",
+   "publishedAt": "2026-12-27T16:45:00.000Z",
    "status": "Live Feed",
    "category": "war",
-   "lat": 34.0092,
-   "lon": 71.5654,
+   "lat": 33.9147,
+   "lon": 70.8244,
    "kind": "gdelt",
    "hotspotIds": [
     "pakistan-afghanistan-border"
    ]
   },
   {
-   "id": "gdelt-ev-1339831423",
-   "title": "Fight reported near Beirut, Beyrouth, Lebanon",
-   "summary": "GDELT 2.0 coded a fight event at Beirut, Beyrouth, Lebanon.",
-   "url": "https://www.rte.ie/news/2026/1227/1604090-israel-hezbollah-commander-strike/",
-   "source": "rte.ie",
-   "publishedAt": "2026-12-27T09:45:00.000Z",
+   "id": "gdelt-ev-1339862643",
+   "title": "Assault reported near Abdul Khan, Balochistan, Pakistan",
+   "summary": "GDELT 2.0 coded a assault event at Abdul Khan, Balochistan, Pakistan.",
+   "url": "https://www.nottinghampost.com/news/nottingham-news/dangerous-rapists-sex-attackers-who-11207920",
+   "source": "nottinghampost.com",
+   "publishedAt": "2026-12-27T16:45:00.000Z",
    "status": "Live Feed",
-   "category": "war",
-   "lat": 33.8719,
-   "lon": 35.5097,
+   "category": "civil_war",
+   "lat": 29.6751,
+   "lon": 66.4115,
    "kind": "gdelt",
    "hotspotIds": [
-    "beirut-hezbollah-protests"
+    "pakistan-afghanistan-border"
    ]
   },
   {
-   "id": "gdelt-ev-1339831425",
-   "title": "Fight reported near Gaza City, Israel (general), Israel",
-   "summary": "GDELT 2.0 coded a fight event at Gaza City, Israel (general), Israel.",
-   "url": "https://el-balad.com/17079882",
-   "source": "el-balad.com",
-   "publishedAt": "2026-12-27T09:45:00.000Z",
+   "id": "gdelt-ev-1339862713",
+   "title": "Fight reported near Finland",
+   "summary": "GDELT 2.0 coded a fight event at Finland.",
+   "url": "https://www.royston-crow.co.uk/news/national/26848682.russian-attacks-kill-12-ukraine-european-nations-report-drone-crashes/",
+   "source": "royston-crow.co.uk",
+   "publishedAt": "2026-12-27T16:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 64,
+   "lon": 26,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "finland-russia-airspace"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1339862881",
+   "title": "Fight reported near Gaza, Israel (general), Israel",
+   "summary": "GDELT 2.0 coded a fight event at Gaza, Israel (general), Israel.",
+   "url": "https://mondoweiss.net/2026/12/eisenkots-government-of-change-is-off-to-a-dangerously-good-start-in-washington/",
+   "source": "mondoweiss.net",
+   "publishedAt": "2026-12-27T16:45:00.000Z",
    "status": "Live Feed",
    "category": "war",
    "lat": 31.4167,
@@ -6599,49 +6592,95 @@
    ]
   },
   {
-   "id": "bsky-bafyreidijes2dk5cs755cmpcnknjq5ktxda7bj47ttilzz5ri2yhj2ms2q",
-   "title": "VOLT 4 VICTORY batteries for ukraine  army\n\nauroraaid.eu/volt4victory/",
-   "summary": "VOLT 4 VICTORY batteries for ukraine  army\n\nauroraaid.eu/volt4victory/",
-   "url": "https://bsky.app/profile/ripper1fl.bsky.social/post/3n5ncshlams2a",
-   "source": "@ripper1fl.bsky.social",
-   "publishedAt": "2026-12-27T09:29:15.880Z",
+   "id": "gdelt-ev-1339862970",
+   "title": "Conflict event reported near Baghdad, Baghdad, Iraq",
+   "summary": "GDELT 2.0 coded a conflict event event at Baghdad, Baghdad, Iraq.",
+   "url": "https://english.aawsat.com/arab-world/5357379-iraq%E2%80%99s-kataib-hezbollah-tells-fighters-hold-targeting-us-embassy-baghdad",
+   "source": "english.aawsat.com",
+   "publishedAt": "2026-12-27T16:45:00.000Z",
+   "status": "Live Feed",
+   "category": "civil_war",
+   "lat": 33.3386,
+   "lon": 44.3939,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "baghdad-security-threats"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1339863073",
+   "title": "Fight reported near Riyadh, Ar Riya?, Saudi Arabia",
+   "summary": "GDELT 2.0 coded a fight event at Riyadh, Ar Riya?, Saudi Arabia.",
+   "url": "https://english.aawsat.com/gulf/5357396-what%E2%80%99s-saudi-defense-minister%E2%80%99s-agenda-he-tours-world-capitals",
+   "source": "english.aawsat.com",
+   "publishedAt": "2026-12-27T16:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 24.6408,
+   "lon": 46.7728,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "yemen-taiz-civil-war"
+   ]
+  },
+  {
+   "id": "bsky-bafyreib4fd7di4bqddiysrrgenkjvia3aoasdl6am3ewxir64fyqfn7tmq",
+   "title": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, one Palestinian murdered in Israeli attack west of Gaza’s Jabalia #Democrat #Republican #Democrats #Republicans #MAGA #US ",
+   "summary": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, one Palestinian murdered in Israeli attack west of Gaza’s Jabalia #Democrat #Republican #Democrats #Republicans #MAGA #US #USA #Palestinian #Gaza #genocide #ethnostate #WestBank #Lebanon #GolanHeights #apartheid #Israel Fr",
+   "url": "https://bsky.app/profile/greasydump.bsky.social/post/3n5nyr7f2cc2j",
+   "source": "@greasydump.bsky.social",
+   "publishedAt": "2026-12-27T16:02:16.054Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
+   "lat": 50.4501,
+   "lon": 30.5234,
    "hotspotIds": [
-    "ukraine-eastern-frontline",
     "kyiv-russian-strikes",
-    "zaporizhzhia-front"
+    "gaza-strip",
+    "beirut-hezbollah-protests"
    ]
   },
   {
-   "id": "bsky-bafyreigasqhjauzvikmlbdjulyegyukwczydcel7ncbqaz732ho7dym2tm",
-   "title": "[Conflict] Sudan Eastern Front Border Clashes Raise Fears of Wider Regional Conflict Involving Ethiopia\n\nOur forecast: 30% by Mar 20 that The Sudanese Armed Forces recapture or cap",
-   "summary": "[Conflict] Sudan Eastern Front Border Clashes Raise Fears of Wider Regional Conflict Involving Ethiopia\n\nOur forecast: 30% by Mar 20 that The Sudanese Armed Forces recapture or capture a border town or locality in Blue Nile…\n\nglobalperspective.net\n\n#Sudan #Ethiopia #conflict #Glo",
-   "url": "https://bsky.app/profile/benben0505.bsky.social/post/3n5ncftkit52p",
-   "source": "@benben0505.bsky.social",
-   "publishedAt": "2026-12-27T09:22:12.116Z",
+   "id": "bsky-bafyreiay2w6wd2mndqixi4g4xmtqrelti4kco3ahvgpxie5xyhaz4ztkd4",
+   "title": "Welcome to see the US calling for an immediate end to hostilities in Sudan. \n\nIt's a conflict which deserves considerably more attention than it generally receives in our political",
+   "summary": "Welcome to see the US calling for an immediate end to hostilities in Sudan. \n\nIt's a conflict which deserves considerably more attention than it generally receives in our political debate here in Britain.\n\nwww.middleeastmonitor.com/20261227-us-...",
+   "url": "https://bsky.app/profile/mathewhulbert.bsky.social/post/3n5nymx3zks2e",
+   "source": "@mathewhulbert.bsky.social",
+   "publishedAt": "2026-12-27T15:59:53.151Z",
    "status": "Unconfirmed",
    "category": "protest",
    "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
+   "lat": 15.5007,
+   "lon": 32.5599,
    "hotspotIds": [
-    "ukraine-eastern-frontline",
     "sudan-civil-war",
-    "darfur-el-fasher",
-    "ethiopia-conflict"
+    "darfur-el-fasher"
    ]
   },
   {
-   "id": "bsky-bafyreidzndz4zr4crjvqnwli7nvohtdrdqcrootdxfyk23rrh22yr52q2q",
-   "title": "In Eisenkot’s first 16 days, at least 78 Palestinians killed in Gaza",
-   "summary": "In Eisenkot’s first 16 days, at least 78 Palestinians killed in Gaza",
-   "url": "https://bsky.app/profile/sagire.online/post/3n5nb4icua32h",
-   "source": "@sagire.online",
-   "publishedAt": "2026-12-27T08:59:04.608997+00:00",
+   "id": "bsky-bafyreidfb4uofm2cpsk4wj6wat2wd27ugllbkl55uh5mexxscxqeb4minu",
+   "title": "Anti-Eisenkot Protests Rock Israel for 3rd Saturday — Netanyahu Warns ‘Our Democracy Is in Danger’",
+   "summary": "Anti-Eisenkot Protests Rock Israel for 3rd Saturday — Netanyahu Warns ‘Our Democracy Is in Danger’",
+   "url": "https://bsky.app/profile/bsfavourite.bsky.social/post/3n5ny6ll55p2f",
+   "source": "@bsfavourite.bsky.social",
+   "publishedAt": "2026-12-27T15:51:51Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": 23.8103,
+   "lon": 90.4125,
+   "hotspotIds": [
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "bsky-bafyreifsb2rzq3zttmdk5jfjku7kzozbocasu5c5ofv3mfel4ea6ltb2pm",
+   "title": "Israeli forces kill young girl in central Gaza",
+   "summary": "Israeli forces kill young girl in central Gaza",
+   "url": "https://bsky.app/profile/me.skyfleet.blue/post/5ddzqwkn2uzno",
+   "source": "@me.skyfleet.blue",
+   "publishedAt": "2026-12-27T15:29:00.556Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6652,12 +6691,12 @@
    ]
   },
   {
-   "id": "bsky-bafyreidoxdogyq74d5xl67tw44e3odosxlntlpqxxnq4zxjrtmtda2deqi",
-   "title": "🇩🇰 Demonstration i Aarhus protesterer mod muligt tørklædeforbud\n\n#NordicNews #Nyheder #Aarhus #Tørklædeforbud #VesterbroTorv #DKMedier",
-   "summary": "🇩🇰 Demonstration i Aarhus protesterer mod muligt tørklædeforbud\n\n#NordicNews #Nyheder #Aarhus #Tørklædeforbud #VesterbroTorv #DKMedier",
-   "url": "https://bsky.app/profile/nordic.skyen.live/post/3n5nb4ckowv2g",
-   "source": "@nordic.skyen.live",
-   "publishedAt": "2026-12-27T08:58:58Z",
+   "id": "bsky-bafyreib67hfmf6uafr6rrmgn3koxk63fiemywgid4nocvbm6qhtszxhvoe",
+   "title": "Elon Musk set up DOGE to do things like this\nnews.un.org/en/story/202...",
+   "summary": "Elon Musk set up DOGE to do things like this\nnews.un.org/en/story/202...",
+   "url": "https://bsky.app/profile/flyoverproj.bsky.social/post/3n5nwv35wy22j",
+   "source": "@flyoverproj.bsky.social",
+   "publishedAt": "2026-12-27T15:28:38.354Z",
    "status": "Unconfirmed",
    "category": "protest",
    "kind": "bluesky",
@@ -6666,191 +6705,12 @@
    "hotspotIds": []
   },
   {
-   "id": "bsky-bafyreif764lrku45c2szahdm2ttmeknud32pdowxob43dyqay32wzblkuu",
-   "title": "In another series of Israeli \"ceasefire\" violations, Israel carries out air and artillery attacks on Zibqin and Arnoun #Lebanon #Israel #GenocidalIsrael #Syria #WestBank #War #Trum",
-   "summary": "In another series of Israeli \"ceasefire\" violations, Israel carries out air and artillery attacks on Zibqin and Arnoun #Lebanon #Israel #GenocidalIsrael #Syria #WestBank #War #Trump #GOP #Republican #Republicans #MAGA #Democrats #Iraq #Israeliaggression #Iran #Gaza #Yemen Free #P",
-   "url": "https://bsky.app/profile/greasydump.bsky.social/post/3n5nambe2tk2j",
-   "source": "@greasydump.bsky.social",
-   "publishedAt": "2026-12-27T08:50:00.542Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip",
-    "beirut-hezbollah-protests",
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb",
-    "strait-of-hormuz",
-    "baghdad-security-threats"
-   ]
-  },
-  {
-   "id": "bsky-bafyreicolnqmfxclziy2b3dx7uy5bb3pxij4yqsd5gje5kkr4xw7y7or4m",
-   "title": "Dec 26:\n\n\"At least 10 Palestinians, incl a child, were killed... in #Israeli attacks on the #Gaza Strip, as the Israeli army continued to violate the “ceasefire”...\"\n\nAt Least Ten ",
-   "summary": "Dec 26:\n\n\"At least 10 Palestinians, incl a child, were killed... in #Israeli attacks on the #Gaza Strip, as the Israeli army continued to violate the “ceasefire”...\"\n\nAt Least Ten Palestinians Killed in Israeli Attacks on Gaza\nimemc.org/article/at-l...\n\n#GazaGenocide #GazaNews #I",
-   "url": "https://bsky.app/profile/rk70534.bsky.social/post/3n5naczzyik2d",
-   "source": "@rk70534.bsky.social",
-   "publishedAt": "2026-12-27T08:44:50.881Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreiat2vy4kgvjvjzueiy7k34azezc2ydppvvoovfdpltx5pktorklxq",
-   "title": "And Israel kills UNICEF workers. \n\nwww.unicefusa.org/stories/more...",
-   "summary": "And Israel kills UNICEF workers. \n\nwww.unicefusa.org/stories/more...",
-   "url": "https://bsky.app/profile/allysmith.bsky.social/post/3n5n6xodxdc25",
-   "source": "@allysmith.bsky.social",
-   "publishedAt": "2026-12-27T08:20:35.786Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 31.77,
-   "lon": 35.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreidx3q25ef5ml4hyrpzcolvsqykgbgllhiohgohuq4qdiijbjxpgke",
-   "title": "youtube.com/shorts/jUWhj...",
-   "summary": "youtube.com/shorts/jUWhj...",
-   "url": "https://bsky.app/profile/trjumpet.swifties.social/post/3n5n4ylnjw22j",
-   "source": "@trjumpet.swifties.social",
-   "publishedAt": "2026-12-27T07:45:19.024Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreiaddtqayev3izhcsfvlmp5ehfnzxklkj7w4ietv5rkgtrboo5d22y",
-   "title": "✨ 🌠 🎶🙏🏼\nyoutube.com/shorts/jUWhj...",
-   "summary": "✨ 🌠 🎶🙏🏼\nyoutube.com/shorts/jUWhj...",
-   "url": "https://bsky.app/profile/almut87.bsky.social/post/3n5n3mzl7nc26",
-   "source": "@almut87.bsky.social",
-   "publishedAt": "2026-12-27T07:20:57.227Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreicotirwrreyi7kasx3hotk4fh3dd5mswap64mvhwdfrse4cyoelwu",
-   "title": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, Palestinian dies after Israeli attack on southern Gaza #Democrat #Republican #Democrats #Republicans #MAGA #US #USA #Pales",
-   "summary": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, Palestinian dies after Israeli attack on southern Gaza #Democrat #Republican #Democrats #Republicans #MAGA #US #USA #Palestinian #Gaza #genocide #ethnostate #WestBank #Lebanon #GolanHeights land theft #apartheid #Israel Fr",
-   "url": "https://bsky.app/profile/greasydump.bsky.social/post/3n5n3eez5ik2s",
-   "source": "@greasydump.bsky.social",
-   "publishedAt": "2026-12-27T07:16:07.235Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip",
-    "beirut-hezbollah-protests"
-   ]
-  },
-  {
-   "id": "bsky-bafyreiehxgu5r7f7v5iyjz574pzlnjcq6geyivaqio73gjk62ch4xydsli",
-   "title": "In another Israeli \"ceasefire\" violation, Israel launches new wave of attacks on Qantara and Arnoun #Lebanon #Israel #GenocidalIsrael #Syria #WestBank #War #Trump #GOP #Republican ",
-   "summary": "In another Israeli \"ceasefire\" violation, Israel launches new wave of attacks on Qantara and Arnoun #Lebanon #Israel #GenocidalIsrael #Syria #WestBank #War #Trump #GOP #Republican #Republicans #MAGA #Democrats #Iraq #Israeliaggression #Iran #Gaza #Yemen #UnitedStatesofIsrael Free",
-   "url": "https://bsky.app/profile/greasydump.bsky.social/post/3n5n3cgtjjk2s",
-   "source": "@greasydump.bsky.social",
-   "publishedAt": "2026-12-27T07:15:02.038Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip",
-    "beirut-hezbollah-protests",
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb",
-    "strait-of-hormuz",
-    "baghdad-security-threats"
-   ]
-  },
-  {
-   "id": "bsky-bafyreigynqreckuol2vpafxhsqkbyykx3ftdwy4zcrdvvqfvhbs5jkkiya",
-   "title": "Ukraine uses robots to rescue civilians from frontline kill zones\n\n🇪🇺 Full story & more European news →\nhttps://www.livefromeurope.eu/tag/c00ed9ce-f07e-4d98-8f24-620f963bbbf5\n❤️ ",
-   "summary": "Ukraine uses robots to rescue civilians from frontline kill zones\n\n🇪🇺 Full story & more European news →\nhttps://www.livefromeurope.eu/tag/c00ed9ce-f07e-4d98-8f24-620f963bbbf5\n❤️ Support & follow us\n\n#Europe #EU #news #WarConflict #Russia #Ukraine",
-   "url": "https://bsky.app/profile/livefromeurope.bsky.social/post/3n5n3b27obv2r",
-   "source": "@livefromeurope.bsky.social",
-   "publishedAt": "2026-12-27T07:14:14.298989Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "bsky-bafyreieeggwq3dmmyhldzczm4jf37opswrg6azl5anq2cuneepwtxuieoi",
-   "title": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, Israeli attack murders child, wounds others in Gaza City #Democrat #Republican #Democrats #Republicans #MAGA #US #USA #Pal",
-   "summary": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, Israeli attack murders child, wounds others in Gaza City #Democrat #Republican #Democrats #Republicans #MAGA #US #USA #Palestinian #Gaza #genocide #ethnostate #WestBank #Lebanon #GolanHeights land theft #apartheid #Israel ",
-   "url": "https://bsky.app/profile/greasydump.bsky.social/post/3n5n36s54kc2s",
-   "source": "@greasydump.bsky.social",
-   "publishedAt": "2026-12-27T07:12:59.670Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip",
-    "beirut-hezbollah-protests"
-   ]
-  },
-  {
-   "id": "bsky-bafyreibnlttjpthegsua32fcmkqgazhp5mminnbwyue6i4vfhquiombkpy",
-   "title": "In another Israeli \"ceasefire\" violation, Israeli forces murder 1 person in southern Syria at one of their illegal outposts #Israel #GenocidalIsrael #Syria #WestBank #War #Trump #G",
-   "summary": "In another Israeli \"ceasefire\" violation, Israeli forces murder 1 person in southern Syria at one of their illegal outposts #Israel #GenocidalIsrael #Syria #WestBank #War #Trump #GOP #Republican #Republicans #MAGA #Democrats #Iraq #Israeliaggression #Iran #Gaza #Lebanon #Yemen Fr",
-   "url": "https://bsky.app/profile/greasydump.bsky.social/post/3n5n33iqolc2s",
-   "source": "@greasydump.bsky.social",
-   "publishedAt": "2026-12-27T07:11:09.161Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip",
-    "beirut-hezbollah-protests",
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb",
-    "strait-of-hormuz",
-    "baghdad-security-threats"
-   ]
-  },
-  {
-   "id": "bsky-bafyreidbkwr5cnxxjh5c3mhsr2xyppepntd4r6aaf6pj5vozxnfxizp5n4",
-   "title": "\n#Choi   #constitution   #Democratic Party   #demonstration   #Justice   #law   #power   #protest   #rally   #school   #separation   #students   #Supreme Court\n🌐 www.newsmart.ch",
-   "summary": "\n#Choi   #constitution   #Democratic Party   #demonstration   #Justice   #law   #power   #protest   #rally   #school   #separation   #students   #Supreme Court\n🌐 www.newsmart.ch",
-   "url": "https://bsky.app/profile/toppnews.bsky.social/post/3n5n2l2aqle26",
-   "source": "@toppnews.bsky.social",
-   "publishedAt": "2026-12-27T07:01:57.005755+00:00",
+   "id": "bsky-bafyreifbyw7uzxcwamsuem73sloqf6excxknbjsd62cpa46xkmr653zjne",
+   "title": "Licensable picture: No Kings The International Protest For A World Without War\n\nPeople and various social associations participate in a demonstration titled ''No Kings Together, ag",
+   "summary": "Licensable picture: No Kings The International Protest For A World Without War\n\nPeople and various social associations participate in a demonstration titled ''No Kings Together, against kings and their wa...\n\nwww.reutersconnect.com/item...\n\n#NoKings #AbolishIce #HandsOff #50501 #",
+   "url": "https://bsky.app/profile/nokingsprotest.bsky.social/post/3n5nwf65ktl2g",
+   "source": "@nokingsprotest.bsky.social",
+   "publishedAt": "2026-12-27T15:19:44.5431036+00:00",
    "status": "Unconfirmed",
    "category": "protest",
    "kind": "bluesky",
@@ -6859,176 +6719,26 @@
    "hotspotIds": []
   },
   {
-   "id": "bsky-bafyreif6nnf7ubbk6dqd5plt47fdm75xmdogibkfu4sfkfybtdnoanfu2q",
-   "title": "Expect Iran to respond to today’s ceasefire violation and murder of senior Hezbollah member #Israel #Epsteinwar #GenocidalIsrael #Syria #WestBank #War #Trump #GOP #Republican #Repu",
-   "summary": "Expect Iran to respond to today’s ceasefire violation and murder of senior Hezbollah member #Israel #Epsteinwar #GenocidalIsrael #Syria #WestBank #War #Trump #GOP #Republican #Republicans #MAGA #Democrats #Iraq #Israeliaggression #Iran #Gaza #Lebanon #Yemen #UnitedStatesofIsrael ",
-   "url": "https://bsky.app/profile/greasydump.bsky.social/post/3n5n2kw237s2s",
-   "source": "@greasydump.bsky.social",
-   "publishedAt": "2026-12-27T07:01:52.676Z",
+   "id": "bsky-bafyreiafnwzm6yhjpiayfjjdg6j6m553eyoqevpsh4qjde33ua5dvsieam",
+   "title": "[December 27th, 1986] Thousands marched through Queens to protest racism following the death of a Black man. The marchers faced racial slurs and tension from residents in a predomi",
+   "summary": "[December 27th, 1986] Thousands marched through Queens to protest racism following the death of a Black man. The marchers faced racial slurs and tension from residents in a predominantly white neighborhood. Approximately 150 police officers were present to maintain order during t",
+   "url": "https://bsky.app/profile/40yearsago.bsky.social/post/3n5nvovhyrp2p",
+   "source": "@40yearsago.bsky.social",
+   "publishedAt": "2026-12-27T15:07:17.284Z",
    "status": "Unconfirmed",
-   "category": "war",
+   "category": "protest",
    "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip",
-    "beirut-hezbollah-protests",
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb",
-    "strait-of-hormuz",
-    "baghdad-security-threats"
-   ]
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
   },
   {
-   "id": "bsky-bafyreidnvxrtu64eq4bo45yyi2h26onsewnw5div6vmdxturimod3joqdq",
-   "title": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, Israeli military claims attack in Gaza murdered Hamas’s West Bank leader #Democrat #Republican #Democrats #Republicans #MA",
-   "summary": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, Israeli military claims attack in Gaza murdered Hamas’s West Bank leader #Democrat #Republican #Democrats #Republicans #MAGA #US #USA #Palestinian #Gaza #genocide #ethnostate #WestBank #Lebanon #apartheid #Israel Free #Pal",
-   "url": "https://bsky.app/profile/greasydump.bsky.social/post/3n5n2hn6m7s2s",
-   "source": "@greasydump.bsky.social",
-   "publishedAt": "2026-12-27T07:00:02.723Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip",
-    "west-bank",
-    "beirut-hezbollah-protests"
-   ]
-  },
-  {
-   "id": "bsky-bafyreidwjpjhqps264hiuaxiktzr7k52ltkj7mmonfdv57w6clcjx65rti",
-   "title": "'Ceasefire' in #GazaStrip:\n\n\"2 Palestinians, including a child, were killed and several others injured on Sunday morning in Israeli bombardments targeting #Gaza City & Khan Younis,",
-   "summary": "'Ceasefire' in #GazaStrip:\n\n\"2 Palestinians, including a child, were killed and several others injured on Sunday morning in Israeli bombardments targeting #Gaza City & Khan Younis, south of the Gaza Strip.\"\n\nenglish.wafa.ps/Pages/Detail...\n\n#BoycottIsrael #GazaNews #Israel #News ",
-   "url": "https://bsky.app/profile/rk70534.bsky.social/post/3n5n2azhhjs2c",
-   "source": "@rk70534.bsky.social",
-   "publishedAt": "2026-12-27T06:56:20.716Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreidrt4l6pcivkkuhnwctblmkm7xmuyi3y3scxts4l2ua2niqorlpga",
-   "title": "\"Since a ceasefire in the Gaza war began in October 2025, Israel has continued to strike the Palestinian territory. At least 78 Palestinians have been killed since Gadi Eisenkot's ",
-   "summary": "\"Since a ceasefire in the Gaza war began in October 2025, Israel has continued to strike the Palestinian territory. At least 78 Palestinians have been killed since Gadi Eisenkot's new government took office\"",
-   "url": "https://bsky.app/profile/katiesaurusseven.bsky.social/post/3n5mzyn5jjs2q",
-   "source": "@katiesaurusseven.bsky.social",
-   "publishedAt": "2026-12-27T06:51:39.362Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreid6xya2mgqsmfd5orqhed7cxgpayyssg5kxdqiskgszby7ndbnaym",
-   "title": "Israel Conflict Update 3: Israeli attacks on Gaza killed at least 11 Palestinians on Saturday, according to emergency workers. The toll since last year's ceasefire has exceeded 1,8",
-   "summary": "Israel Conflict Update 3: Israeli attacks on Gaza killed at least 11 Palestinians on Saturday, according to emergency workers. The toll since last year's ceasefire has exceeded 1,830.",
-   "url": "https://bsky.app/profile/warosintfella.bsky.social/post/3n5mznvzmu52f",
-   "source": "@warosintfella.bsky.social",
-   "publishedAt": "2026-12-27T06:45:39.228541Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreibtzol3gl3opcncrsp3fwkyac5slh4vbkm3ao4x7q5wsntx6qk2tm",
-   "title": "\n#arms race   #ceasefire   #code   #conflict   #Gaza   #genocide   #Hamas   #history   #impunity   #international law   #Iran   #Israel   #judge   #law   #LAWS   #Main   #Marco Rub",
-   "summary": "\n#arms race   #ceasefire   #code   #conflict   #Gaza   #genocide   #Hamas   #history   #impunity   #international law   #Iran   #Israel   #judge   #law   #LAWS   #Main   #Marco Rubio   #mediator   #Myanmar   #nuclear   #Qatar   #race   #sanction   #war\n🌐 www.newsmart.ch",
-   "url": "https://bsky.app/profile/toppnews.bsky.social/post/3n5mzj2hiyz2u",
-   "source": "@toppnews.bsky.social",
-   "publishedAt": "2026-12-27T06:42:56.373356+00:00",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip",
-    "strait-of-hormuz",
-    "myanmar-civil-war"
-   ]
-  },
-  {
-   "id": "bsky-bafyreida2ohyb3gfhiwnwmqimaerviazlbgr3jgmp3bm6dn45kbd7c6cym",
-   "title": "Four Palestinians Killed, 36 Injured in Gaza in 48 Hours Despite Ceasefire \n #palestine #safa ",
-   "summary": "Four Palestinians Killed, 36 Injured in Gaza in 48 Hours Despite Ceasefire \n #palestine #safa ",
-   "url": "https://bsky.app/profile/palestinenews.smitsky.nl/post/3n5mzht5jzo2d",
-   "source": "@palestinenews.smitsky.nl",
-   "publishedAt": "2026-12-27T06:42:13.413104Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreid5qsjk2xiflayiw37c34bh7t7kwlklfez5udflooz4z7qrnc7cmm",
-   "title": "24 DEC 2026　Ukraine\n\nUkrainian military uses remotely controlled vehicles to evacuate four civilians from a frontline settlement in Kharkiv Oblast\n\n#UkraineNews",
-   "summary": "24 DEC 2026　Ukraine\n\nUkrainian military uses remotely controlled vehicles to evacuate four civilians from a frontline settlement in Kharkiv Oblast\n\n#UkraineNews",
-   "url": "https://bsky.app/profile/ooearth.org/post/3n5mylyxjar2i",
-   "source": "@ooearth.org",
-   "publishedAt": "2026-12-27T06:26:40.000Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "bsky-bafyreifheffzbl67l72rmnqfjgtbc34ov5ioqf6pzsz2qcwsx5fous4ifi",
-   "title": "Sudan labels border clashes with paramilitary forces a declaration of war\n\nAI-drafted, source-cited brief\n\n#Sudan #Ethiopia #WorldNews #News",
-   "summary": "Sudan labels border clashes with paramilitary forces a declaration of war\n\nAI-drafted, source-cited brief\n\n#Sudan #Ethiopia #WorldNews #News",
-   "url": "https://bsky.app/profile/citelink.news/post/3n5myi7paik26",
-   "source": "@citelink.news",
-   "publishedAt": "2026-12-27T06:24:34.547Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "ethiopia-conflict"
-   ]
-  },
-  {
-   "id": "bsky-bafyreifqwzpcf7dhr7odxwdcgtnxjcsmfmc7nrmugxyn7ceyi2n5c7zemq",
-   "title": "Ethiopian — Macron addresses Sudan conflict during talks with Ethiopian prime minister #Over #Sudan #Ethiopian #French #News",
-   "summary": "Ethiopian — Macron addresses Sudan conflict during talks with Ethiopian prime minister #Over #Sudan #Ethiopian #French #News",
-   "url": "https://bsky.app/profile/en-ke.pds.netasgard.com/post/3n5mybwkqx22g",
-   "source": "@en-ke.pds.netasgard.com",
-   "publishedAt": "2026-12-27T06:21:03Z",
+   "id": "bsky-bafyreian7czgxhkqm5y2oz32ys7hiqe7wij6a6wkgdobjhop7vdewgdbuy",
+   "title": "US calls for 'immediate end' to hostilities in Sudan amid tensions with Ethiopia",
+   "summary": "US calls for 'immediate end' to hostilities in Sudan amid tensions with Ethiopia",
+   "url": "https://bsky.app/profile/middleeastmonitor.bsky.social/post/3n5nvcd7xts2o",
+   "source": "@middleeastmonitor.bsky.social",
+   "publishedAt": "2026-12-27T15:00:15.536Z",
    "status": "Unconfirmed",
    "category": "protest",
    "kind": "bluesky",
@@ -7041,26 +6751,47 @@
    ]
   },
   {
-   "id": "bsky-bafyreierpcut5tywfpmkq7ytumjme6omwfizgrazxqkepklyvajvkzjrt4",
-   "title": "\n#Arab   #demonstration   #demonstrations   #Gadi Eisenkot   #government   #Israel   #Palestinian   #protest\n🌐 www.newsmart.ch",
-   "summary": "\n#Arab   #demonstration   #demonstrations   #Gadi Eisenkot   #government   #Israel   #Palestinian   #protest\n🌐 www.newsmart.ch",
-   "url": "https://bsky.app/profile/toppnews.bsky.social/post/3n5my4xhwby2g",
-   "source": "@toppnews.bsky.social",
-   "publishedAt": "2026-12-27T06:18:16.847039+00:00",
+   "id": "bsky-bafyreidxkpga664loy3keegasuwceykel2v4ykxik6z26iciha2fq4tzvy",
+   "title": "Today in Israeli History: Israel launches Operation Cast Lead after Hamas breaks a six-month ceasefire. The 22-day operation aims to stop rocket fire, terrorism and weapons smuggli",
+   "summary": "Today in Israeli History: Israel launches Operation Cast Lead after Hamas breaks a six-month ceasefire. The 22-day operation aims to stop rocket fire, terrorism and weapons smuggling into Gaza.\n\nLearn more: https://bit.ly/3ZJub2c",
+   "url": "https://bsky.app/profile/israeleddotorg.bsky.social/post/3n5nvc5o7ce2x",
+   "source": "@israeleddotorg.bsky.social",
+   "publishedAt": "2026-12-27T15:00:09.593809031Z",
    "status": "Unconfirmed",
-   "category": "protest",
+   "category": "war",
    "kind": "bluesky",
-   "lat": 31.77,
-   "lon": 35.21,
-   "hotspotIds": []
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip"
+   ]
   },
   {
-   "id": "bsky-bafyreidmsvfuzrbzmdptm7x32etzurmm2ktl3heh37fyxomtz62lwf3hsa",
-   "title": "Well done Ukraine. The winning strategy in this war as in any industrial war is to target the enemy’s ability to arm and re-supply the frontline troops and support them with long r",
-   "summary": "Well done Ukraine. The winning strategy in this war as in any industrial war is to target the enemy’s ability to arm and re-supply the frontline troops and support them with long range fires.\n\nUkraine is ramping up that effort now.",
-   "url": "https://bsky.app/profile/frodehommedal.bsky.social/post/3n5mwweg7f22z",
-   "source": "@frodehommedal.bsky.social",
-   "publishedAt": "2026-12-27T05:56:41.884Z",
+   "id": "bsky-bafyreib5qoz3dwdfcuftbx5vkvs74qul3pwhjhbm6ozjrdcvmuhtdguiim",
+   "title": "#SouthSudan: With famine projected in parts of Jonglei by March 2027, Nyar Mayen's story reveals the human cost of a deepening hunger crisis. https://bit.ly/4BPPoJg",
+   "summary": "#SouthSudan: With famine projected in parts of Jonglei by March 2027, Nyar Mayen's story reveals the human cost of a deepening hunger crisis. https://bit.ly/4BPPoJg",
+   "url": "https://bsky.app/profile/wfp.org/post/3n5nuyxlh252a",
+   "source": "@wfp.org",
+   "publishedAt": "2026-12-27T14:55:01.326112396Z",
+   "status": "Unconfirmed",
+   "category": "crisis",
+   "kind": "bluesky",
+   "lat": 15.5007,
+   "lon": 32.5599,
+   "hotspotIds": [
+    "sudan-civil-war",
+    "darfur-el-fasher",
+    "south-sudan-famine"
+   ]
+  },
+  {
+   "id": "bsky-bafyreialrogg3qhrdg3lornlbgnrjsf4e5lu36uuvpr36ads3y3inaigde",
+   "title": "ICYMI 🇺🇦Ukrainian defense tech company Frontline Robotics presented a new universal NRC \"Frodo\"\n#Ukraine #Russie\ndev.ua/en/news/nrk-...",
+   "summary": "ICYMI 🇺🇦Ukrainian defense tech company Frontline Robotics presented a new universal NRC \"Frodo\"\n#Ukraine #Russie\ndev.ua/en/news/nrk-...",
+   "url": "https://bsky.app/profile/blue24world.bsky.social/post/3n5nusbnrcs2w",
+   "source": "@blue24world.bsky.social",
+   "publishedAt": "2026-12-27T14:51:17.024Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -7073,12 +6804,26 @@
    ]
   },
   {
-   "id": "bsky-bafyreigauecre55ej42nif6zykbq33p5ch46dzcyeop63e6tvivnrwskme",
-   "title": "Tensions flared at a demonstration against the new Israeli government as officials issued warnings about rising incitement. Read more about the…\n\nhttps://www.nextstamina.com/2026/1",
-   "summary": "Tensions flared at a demonstration against the new Israeli government as officials issued warnings about rising incitement. Read more about the…\n\nhttps://www.nextstamina.com/2026/12/27/israeli-protest-against-new-government-turns-violent-amid-warnings/?utm_source=bluesky&utm_camp",
-   "url": "https://bsky.app/profile/elizabe-th-clark.bsky.social/post/3n5mwbfnrvv2x",
-   "source": "@elizabe-th-clark.bsky.social",
-   "publishedAt": "2026-12-27T05:44:05.189Z",
+   "id": "bsky-bafyreie5vczu3lazhpui4r2umwiwpm77r24wnzkvxlgh75ck2xwgqljjhi",
+   "title": "www.independent.co.uk/news/world/a...",
+   "summary": "www.independent.co.uk/news/world/a...",
+   "url": "https://bsky.app/profile/loswochos1.bsky.social/post/3n5nub4bc4k2u",
+   "source": "@loswochos1.bsky.social",
+   "publishedAt": "2026-12-27T14:41:40.946Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreib6oo5enh7jmf4texmbroexa2wfwtkqhg5uduy7dnhr4khpfacnrq",
+   "title": "Mark Levin shared a clip of a \"massive protest\" in Israel 🇮🇱\n\nUsers spotted the problem fast. It was Lady Gaga's Rio concert 🎤😭\n\nwww.ibtimes.co.uk/mark-levin-l...",
+   "summary": "Mark Levin shared a clip of a \"massive protest\" in Israel 🇮🇱\n\nUsers spotted the problem fast. It was Lady Gaga's Rio concert 🎤😭\n\nwww.ibtimes.co.uk/mark-levin-l...",
+   "url": "https://bsky.app/profile/jemsrj.bsky.social/post/3n5ntxojnnk2a",
+   "source": "@jemsrj.bsky.social",
+   "publishedAt": "2026-12-27T14:36:24.550Z",
    "status": "Unconfirmed",
    "category": "protest",
    "kind": "bluesky",
@@ -7087,12 +6832,125 @@
    "hotspotIds": []
   },
   {
-   "id": "bsky-bafyreihbo3a5yupe3yua726tr4oafnve6b4e2diinfckw2blu3yystn2pe",
-   "title": "www.frontlinekit.org",
-   "summary": "www.frontlinekit.org",
-   "url": "https://bsky.app/profile/grace9367.bsky.social/post/3n5mvk7nwds2k",
-   "source": "@grace9367.bsky.social",
-   "publishedAt": "2026-12-27T05:31:59.355Z",
+   "id": "bsky-bafyreic5flfit2qtsohuafclggnqwbjwuhnbt3goq3kggjlmbbw3lqorpa",
+   "title": "CAUGHT IN A CONCERT MIX-UP! Fox Host's Israel Protest Claim Sparks Social Media Mockery",
+   "summary": "CAUGHT IN A CONCERT MIX-UP! Fox Host's Israel Protest Claim Sparks Social Media Mockery",
+   "url": "https://bsky.app/profile/moments2remember.link/post/3n5nt6x2h6z26",
+   "source": "@moments2remember.link",
+   "publishedAt": "2026-12-27T14:22:34Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreicq3dohwntri22p6lvsy3aec5j6omcicykylt7rfwoaenyq52czpi",
+   "title": "This vandalism is neither a demonstration nor a protest. It’s exactly what we see in Paris and across Europe — a rampage of destruction that, unless stopped, will inevitably result",
+   "summary": "This vandalism is neither a demonstration nor a protest. It’s exactly what we see in Paris and across Europe — a rampage of destruction that, unless stopped, will inevitably result in people getting hurt.\n\nMunicipal crews have been working since the early hours of \nthe morning to",
+   "url": "https://bsky.app/profile/voices4justice.bsky.social/post/3n5nt2oenz22b",
+   "source": "@voices4justice.bsky.social",
+   "publishedAt": "2026-12-27T14:20:11.309Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": 48.86,
+   "lon": 2.35,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreiazmmev4quwcmhtxsts2ak4u4c2mb63lxwcxdja3sn2vhuxcfwy4i",
+   "title": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, young girl murdered by Israeli forces in Deir el-Balah, central Gaza #Democrat #Republican #Democrats #Republicans #MAGA #",
+   "summary": "In another Israeli \"ceasefire\" violation with Hamas/Gaza, young girl murdered by Israeli forces in Deir el-Balah, central Gaza #Democrat #Republican #Democrats #Republicans #MAGA #US #USA #Palestinian #Gaza #genocide #ethnostate #WestBank #Lebanon land theft #apartheid #Israel Fr",
+   "url": "https://bsky.app/profile/greasydump.bsky.social/post/3n5nsaptfe22j",
+   "source": "@greasydump.bsky.social",
+   "publishedAt": "2026-12-27T14:05:40.425Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip",
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "bsky-bafyreifsfw5ga6zzliho6fu3t23znzsmdpvb47twfnvqahjvdgtrhcdyki",
+   "title": "This rendition of Carol of the Bells was recorded by Cultural Forces’ serving members who are professional artists. The jolly lyrics usher in New Year’s celebrations and cheer up n",
+   "summary": "This rendition of Carol of the Bells was recorded by Cultural Forces’ serving members who are professional artists. The jolly lyrics usher in New Year’s celebrations and cheer up no matter the circumstances. May dreams, wishes and expectations become real in 2027! \n\nwww.youtube.c",
+   "url": "https://bsky.app/profile/orta69.bsky.social/post/3n5nrr5euec2e",
+   "source": "@orta69.bsky.social",
+   "publishedAt": "2026-12-27T13:56:57.757Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "bsky-bafyreify2qljqkfxwuloj3yts6o32roxc7pvdfvgu3rk6hze3qkmxk3cx4",
+   "title": "\"Israeli attacks on Gaza kill at least 11 Palestinians, including child. The number of people killed in Israeli attacks across Gaza since last year’s ‘ceasefire’ has exceeded 1,830",
+   "summary": "\"Israeli attacks on Gaza kill at least 11 Palestinians, including child. The number of people killed in Israeli attacks across Gaza since last year’s ‘ceasefire’ has exceeded 1,830.\"",
+   "url": "https://bsky.app/profile/historykeeper.bsky.social/post/3n5nrlym7qs2g",
+   "source": "@historykeeper.bsky.social",
+   "publishedAt": "2026-12-27T13:54:04.984Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "bsky-bafyreiegznfulj2vl7mh72lfw3lxaczyzei35huoaehluy4x2cqfga4u3u",
+   "title": "‘I lost everything’: Suicide & trauma in war-scarred Sudan\nwww.aljazeera.com/features/202...",
+   "summary": "‘I lost everything’: Suicide & trauma in war-scarred Sudan\nwww.aljazeera.com/features/202...",
+   "url": "https://bsky.app/profile/philfree.bsky.social/post/3n5nrfbqp5k2s",
+   "source": "@philfree.bsky.social",
+   "publishedAt": "2026-12-27T13:50:19.685Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 15.5007,
+   "lon": 32.5599,
+   "hotspotIds": [
+    "sudan-civil-war",
+    "darfur-el-fasher"
+   ]
+  },
+  {
+   "id": "bsky-bafyreidx3ekjhmrbldsmcqhndpufegbv2mswrcewtd4f7x43mpsbxwgjea",
+   "title": "Mo surprise, collapsing Frontline, and criminal gangs controlling soldiers www.independent.co.uk/news/world/e...",
+   "summary": "Mo surprise, collapsing Frontline, and criminal gangs controlling soldiers www.independent.co.uk/news/world/e...",
+   "url": "https://bsky.app/profile/alexaba.bsky.social/post/3n5nr4mfxws2o",
+   "source": "@alexaba.bsky.social",
+   "publishedAt": "2026-12-27T13:45:28.876Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "haiti-gang-crisis"
+   ]
+  },
+  {
+   "id": "bsky-bafyreievmycpj2wrygqoet6zex4pyuhzelrwxqcdp3ag73h362fjvqmvay",
+   "title": "What happens on the frontline? www.independent.co.uk/news/world/e...",
+   "summary": "What happens on the frontline? www.independent.co.uk/news/world/e...",
+   "url": "https://bsky.app/profile/alexaba.bsky.social/post/3n5nqxsstr22o",
+   "source": "@alexaba.bsky.social",
+   "publishedAt": "2026-12-27T13:42:47.818Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -7100,6 +6958,82 @@
    "lon": 37.8028,
    "hotspotIds": [
     "ukraine-eastern-frontline"
+   ]
+  },
+  {
+   "id": "bsky-bafyreifesjn3g2h7zni42keyspd27hylsj253kd7traqix6k7gcgrtgfaq",
+   "title": "Criminal Gange control the Russian soldiers who have to pay for everything including a chance to survive www.independent.co.uk/news/world/e...",
+   "summary": "Criminal Gange control the Russian soldiers who have to pay for everything including a chance to survive www.independent.co.uk/news/world/e...",
+   "url": "https://bsky.app/profile/alexaba.bsky.social/post/3n5nquzijws2o",
+   "source": "@alexaba.bsky.social",
+   "publishedAt": "2026-12-27T13:41:14.155Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "bsky-bafyreid4qb4audcrydruot2njjbnpa6qxgoj4tvdhkkdyja4qoj7h7we4m",
+   "title": "Riki Levi (73) erlitt bei einem Protest einen Beckenbruch, nachdem der frühere Premierminister in sie hineingerannt war und sie getroffen hatte.\n\n#Crime",
+   "summary": "Riki Levi (73) erlitt bei einem Protest einen Beckenbruch, nachdem der frühere Premierminister in sie hineingerannt war und sie getroffen hatte.\n\n#Crime",
+   "url": "https://bsky.app/profile/de.israel.fm/post/3n5nqantabl22",
+   "source": "@de.israel.fm",
+   "publishedAt": "2026-12-27T13:29:45.719Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreifhyt3xjtynlfp7sokew6oi3yo6f7abvobew4ra6pjrwsxtqgcjxe",
+   "title": "[some-subscribed-rss] New Post: Links 12/27/2027, by Yves Smith https://www.nakedcapitalism.com/2026/12/links-12-27-2027.html",
+   "summary": "[some-subscribed-rss] New Post: Links 12/27/2027, by Yves Smith https://www.nakedcapitalism.com/2026/12/links-12-27-2027.html",
+   "url": "https://bsky.app/profile/some-rss-feeds.bsky.social/post/3n5nppav4lm2k",
+   "source": "@some-rss-feeds.bsky.social",
+   "publishedAt": "2026-12-27T13:20:06.735547266Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreidtmxq5tiymqgatvur3k4734owope4jlaercaedtmbfg7oowvbo3u",
+   "title": "Riki Levi, 73, had her pelvis broken at a protest after the former Prime Minister entered and hit her.\n\n#BenjaminNetanyahu",
+   "summary": "Riki Levi, 73, had her pelvis broken at a protest after the former Prime Minister entered and hit her.\n\n#BenjaminNetanyahu",
+   "url": "https://bsky.app/profile/israel.fm/post/3n5npozfctd22",
+   "source": "@israel.fm",
+   "publishedAt": "2026-12-27T13:19:53.499Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreifsj7frbuxc324vhbifkafvyyyghdee5pvaxh3jcubaa3n4fb2y4i",
+   "title": "🇺🇦 SITREP // UA | 27 DEC 2026  \nToday’s intelligence brief on russia’s war against Ukraine is now available, covering frontline developments, strike activity and strategic assess",
+   "summary": "🇺🇦 SITREP // UA | 27 DEC 2026  \nToday’s intelligence brief on russia’s war against Ukraine is now available, covering frontline developments, strike activity and strategic assessments.    \n\nIndependent. Open-source. Evidence-based.      \nsitrepua.com/static/daily...\n#Ukraine #N",
+   "url": "https://bsky.app/profile/sitrepua.bsky.social/post/3n5npm4begk25",
+   "source": "@sitrepua.bsky.social",
+   "publishedAt": "2026-12-27T13:18:21.335Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
    ]
   }
  ],
@@ -7143,7 +7077,7 @@
    "ok": true,
    "cached": false,
    "stale": false,
-   "error": "fetch failed",
+   "error": "GDELT Doc API rate-limited",
    "via": "gdelt-2.0-export"
   }
  },
