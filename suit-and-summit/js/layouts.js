@@ -228,7 +228,7 @@
     arc(c, 50, 70, 30, 34, 200, 340, 9, 1, true);
     arc(c, 50, 70, 19, 22, 210, 330, 6, 2, true);
     c.push(C(50, 52, 0, 3, true));
-    c.push(C(42, 60, -12, 3)); c.push(C(58, 60, 12, 3));
+    c.push(C(40, 60, -12, 3)); c.push(C(60, 60, 12, 3)); // spaced off the buried Compass token so both start exposed
     L.push({ name: 'Taj Mahal Lotus', wonder: 'taj-mahal', cards: c });
 
     // L12 Marble Minarets (30) + 1 token
@@ -348,10 +348,14 @@
     return L;
   }
 
+  // Overlap test shrink: each card rectangle is inset to 97% so borders that
+  // merely kiss (or rounded-corner slivers) don't false-block, while any real
+  // visual overlap still counts.
+  var OVERLAP_INSET = 0.99;
   function corners(card) {
-    var a = card.angle * Math.PI / 180;
+    var a = uprightAngle(card.angle) * Math.PI / 180;
     var cs = Math.cos(a), sn = Math.sin(a);
-    var hw = CARD_W / 2 * 0.9, hh = CARD_H / 2 * 0.9;
+    var hw = CARD_W / 2 * OVERLAP_INSET, hh = CARD_H / 2 * OVERLAP_INSET;
     return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(function (p) {
       // work in width-percent units; y percent -> width units via aspect
       var px = p[0], py = p[1] / STAGE_ASPECT;
@@ -368,18 +372,44 @@
         var minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
         A.forEach(function (q) { var d = q[0] * ax + q[1] * ay; minA = Math.min(minA, d); maxA = Math.max(maxA, d); });
         B.forEach(function (q) { var d = q[0] * ax + q[1] * ay; minB = Math.min(minB, d); maxB = Math.max(maxB, d); });
-        if (maxA <= minB + 0.3 || maxB <= minA + 0.3) return false;
+        if (maxA <= minB + 1e-6 || maxB <= minA + 1e-6) return false;
       }
     }
     return true;
   }
+
+  /* Strict visual paint order shared by the blocking rules and the renderer.
+     Historically each sculpted card got z-index = 10 + layer*10 + (index % 9),
+     ties broken by DOM order (layer, then index). The "% 9" made later cards in
+     a crowded layer paint UNDER earlier ones, so "on top" is defined by that
+     exact legacy key. paintOrder() returns slot indices from bottom to top;
+     the renderer assigns z-index = 10 + position, which reproduces the same
+     stacking exactly while making z-index strictly increase with paint order. */
+  function legacyPaintKey(card, idx) {
+    return 10 + (card.layer || 0) * 10 + (idx % 9);
+  }
+  function paintOrder(cards) {
+    return cards.map(function (_, i) { return i; }).sort(function (a, b) {
+      return (legacyPaintKey(cards[a], a) - legacyPaintKey(cards[b], b)) ||
+        ((cards[a].layer || 0) - (cards[b].layer || 0)) || (a - b);
+    });
+  }
+  function paintRanks(cards) {
+    var order = paintOrder(cards);
+    var ranks = [];
+    order.forEach(function (idx, r) { ranks[idx] = r; });
+    return ranks;
+  }
+  // coveredBy[i] = every card painted ABOVE card i whose rotated rectangle
+  // visually overlaps it (any layer, including the same layer).
   function computeCoveredBy(cards) {
     var polys = cards.map(corners);
+    var ranks = paintRanks(cards);
     return cards.map(function (card, i) {
       var by = [];
       cards.forEach(function (other, j) {
         if (i === j) return;
-        if (other.layer > card.layer && polysOverlap(polys[i], polys[j])) by.push(j);
+        if (ranks[j] > ranks[i] && polysOverlap(polys[i], polys[j])) by.push(j);
       });
       return by;
     });
@@ -427,6 +457,9 @@
     getSculptedLevel: getSculptedLevel,
     uprightAngle: uprightAngle,
     computeCoveredBy: computeCoveredBy,
+    paintOrder: paintOrder,
+    paintRanks: paintRanks,
+    cardsOverlap: function (a, b) { return polysOverlap(corners(a), corners(b)); },
     STAGE_ASPECT: STAGE_ASPECT,
     CARD_W: CARD_W,
     CARD_H: CARD_H

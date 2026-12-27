@@ -3152,3 +3152,107 @@ body.reduced-motion .dock-compass.btn-compass.armed { animation: none; }
 body.reduced-motion .title-backdrop,
 body.reduced-motion .title-lockup,
 body.reduced-motion .title-menu { animation: none; }
+
+/* ===== Back & Return to Menu buttons ===== */
+.top-bar.clean-hud {
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
+}
+.top-bar.clean-hud > #btn-top-return-menu { grid-column: 5; }
+.top-bar.clean-hud > .menu-btn { grid-column: 6; }
+.hud-return-menu {
+  min-height: 40px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--gold-bright, #f6e2a4);
+  background: rgba(7, 19, 14, 0.72);
+  border: 1px solid rgba(229, 186, 112, 0.45);
+  flex: 0 0 auto;
+}
+.hud-return-menu:hover, .hud-return-menu:focus-visible {
+  background: rgba(229, 186, 112, 0.18);
+  outline: none;
+}
+.hud-return-menu:focus-visible { box-shadow: 0 0 0 2px var(--gold-bright, #f6e2a4); }
+.hud-return-menu:active { transform: scale(0.96); }
+.hud-return-short { display: none; }
+
+/* Modal nav: clear ← Back at the left of the header, Return to Menu when opened mid-game */
+.modal-header:has(> .modal-nav) { align-items: center; }
+.modal-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  order: -1;
+}
+.modal-header:has(> .modal-nav) > div:not(.modal-nav) { flex: 1 1 auto; min-width: 0; }
+.modal-back-btn,
+.modal-return-menu {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--gold-bright, #f6e2a4);
+  background: rgba(229, 186, 112, 0.12);
+  border: 1px solid rgba(229, 186, 112, 0.55);
+}
+.modal-back-btn:hover, .modal-return-menu:hover,
+.modal-back-btn:focus-visible, .modal-return-menu:focus-visible {
+  background: rgba(229, 186, 112, 0.24);
+}
+.modal-footer .modal-back-btn { border-radius: 12px; }
+#btn-training-exit {
+  font-weight: 700;
+  color: var(--gold-bright, #f6e2a4);
+  border: 1px solid rgba(229, 186, 112, 0.55);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .hud-return-long { display: none; }
+  .hud-return-short { display: inline; }
+  .hud-return-menu { height: 38px; min-height: 38px; padding: 0 10px; font-size: 0.8rem; }
+}
+@media (max-width: 560px) {
+  .top-bar.clean-hud, .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) { gap: 3px; }
+  .hud-return-menu { height: 36px; min-height: 36px; padding: 0 8px; font-size: 0.74rem; }
+  /* Make room for ← Menu: trim the music pill a little (ticker stays visible). */
+  .top-bar.clean-hud .hud-now-playing { width: 44px; }
+  .top-bar.clean-hud .hud-music-volume { width: 40px; }
+  .top-bar.clean-hud .menu-btn { width: 38px; min-width: 38px; }
+  .top-bar.clean-hud .hud-return-menu { padding: 0 6px; }
+  .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) .hud-now-playing { width: 26px; }
+  .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) .hud-music-btn { width: 21px; min-width: 21px; }
+  .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) .hud-music-volume { width: 32px; }
+  .top-bar.clean-hud:has(> .streak-chip:not(.hidden)) .hud-return-menu { padding: 0 5px; font-size: 0.7rem; }
+}
+@media (max-width: 380px) {
+  .top-bar.clean-hud .hud-now-playing { width: 30px; }
+  .top-bar.clean-hud .hud-music-volume { display: none; }
+}
+@media (max-width: 560px) {
+  .modal-nav { gap: 6px; }
+  .modal-back-btn, .modal-return-menu { min-height: 40px; padding: 6px 11px; font-size: 0.82rem; }
+  .modal-header:has(> .modal-nav) { gap: 8px; }
+  .modal-header:has(> .modal-nav) .modal-title { font-size: 1.2rem; }
+}
+/* Narrow screens: Back / Return to Menu get their own row above the modal title so the title never squeezes */
+@media (max-width: 560px) {
+  .modal-header:has(> .modal-nav) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 10px; }
+  .modal-header:has(> .modal-nav) > .modal-nav { grid-column: 1 / -1; }
+  .modal-header:has(> .modal-nav) > .btn-close-modal { justify-self: end; }
+}
+.menu-list > #btn-back-home.menu-return-home {
+  font-weight: 800;
+  color: var(--gold-bright, #f6e2a4);
+  border-color: rgba(229, 186, 112, 0.6);
+  background: rgba(229, 186, 112, 0.12);
+}

@@ -1358,9 +1358,12 @@
   function renderSculptedBoard(tableau, deckId) {
     tableau.classList.add('sculpted-board');
     tableau.setAttribute('aria-label', 'Sculpted board ' + gameState.sculptedLevel + ' ' + gameState.sculptedName);
-    var order = gameState.board.map(function (_, i) { return i; }).sort(function (a, b) {
+    // Same strict visual paint order the blocking rules use (Layouts.paintOrder).
+    var order = Layouts.paintOrder ? Layouts.paintOrder(gameState.board) : gameState.board.map(function (_, i) { return i; }).sort(function (a, b) {
       return (gameState.board[a].layer - gameState.board[b].layer) || (a - b);
     });
+    var paintRank = {};
+    order.forEach(function (idx, r) { paintRank[idx] = r; });
     order.forEach(function (idx) {
       var slot = gameState.board[idx];
       if (slot.removed) return;
@@ -1370,7 +1373,7 @@
       btn.className = 'card-el sculpted-card' + (open ? ' exposed' : '') + (slot.token ? ' compass-token' : '') + (idx === gamepadFocusCol ? ' gamepad-focus' : '');
       btn.style.left = slot.x + '%';
       btn.style.top = (slot.token && !open ? (slot.y + 3.2) : slot.y) + '%';
-      btn.style.zIndex = String(10 + slot.layer * 10 + (idx % 9));
+      btn.style.zIndex = String(10 + paintRank[idx]);
       var faceAngle = (Layouts.uprightAngle ? Layouts.uprightAngle(slot.angle) : slot.angle);
       btn.style.transform = 'translate(-50%, -50%) rotate(' + faceAngle + 'deg)';
       btn.dataset.angle = String(faceAngle);
@@ -2325,7 +2328,7 @@
     var nextLabel = nextStage === 0 ? 'Classic Columns' : ('Sculpted ' + nextStage + ' · ' + Layouts.getSculptedLevel(nextStage).name);
     $('btn-result-next').textContent = isWin ? ('Next: ' + nextLabel) : 'Retry Level';
     $('btn-result-shop').textContent = isWin ? 'Visit Shop' : 'Visit Store';
-    $('btn-result-home').textContent = isWin ? 'Home' : 'Main Menu';
+    $('btn-result-home').textContent = 'Return to Menu';
     var reshBtn = $('btn-result-reshuffle');
     var compBtn = $('btn-result-compass');
     if (reshBtn) {
@@ -2766,7 +2769,30 @@
     if (gotIt) setTimeout(function () { try { gotIt.focus(); } catch (e) {} }, 30);
   }
 
+  function syncModalNavButtons() {
+    var inGame = $('game-screen').classList.contains('active');
+    document.querySelectorAll('[data-return-menu]').forEach(function (btn) {
+      btn.classList.toggle('hidden', !inGame);
+    });
+  }
+
+  /* Return to the opening title screen, keeping the active save (Continue stays ready). */
+  function returnToMenu() {
+    closeGameMenu();
+    document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach(function (m) {
+      m.classList.add('hidden');
+    });
+    if (trainingCtrl && trainingCtrl.isActive && trainingCtrl.isActive()) trainingCtrl.stop();
+    if ($('training-banner')) $('training-banner').classList.add('hidden');
+    hideTrainingPointer();
+    if (gameState && gameState.status !== 'won' && outOfMovesShown && !gameState.isTraining) recordLossOnce();
+    outOfMovesShown = false;
+    gameOverFromStore = false;
+    showScreen('home');
+  }
+
   function openModal(id) {
+    syncModalNavButtons();
     $(id).classList.remove('hidden');
   }
 
@@ -2932,7 +2958,11 @@
       if (e.target === $('game-menu')) closeGameMenu();
     });
 
-    $('btn-back-home').addEventListener('click', function () { closeGameMenu(); showScreen('home'); });
+    $('btn-back-home').addEventListener('click', function () { returnToMenu(); });
+    if ($('btn-top-return-menu')) $('btn-top-return-menu').addEventListener('click', function () { returnToMenu(); });
+    document.querySelectorAll('[data-return-menu]').forEach(function (btn) {
+      btn.addEventListener('click', function () { returnToMenu(); });
+    });
     $('btn-wonder-picker').addEventListener('click', function () { closeGameMenu(); openCollectionModal('tab-wonders'); });
     $('btn-game-training').addEventListener('click', function () { closeGameMenu(); startRound({ training: true }); });
     $('btn-game-collection').addEventListener('click', function () { closeGameMenu(); openCollectionModal('tab-decks'); });
@@ -3046,12 +3076,7 @@
         }
       });
     });
-    $('btn-result-home').addEventListener('click', function () {
-      closeModal('modal-result');
-      if (gameState && gameState.status !== 'won' && outOfMovesShown && !gameState.isTraining) recordLossOnce();
-      outOfMovesShown = false;
-      showScreen('home');
-    });
+    $('btn-result-home').addEventListener('click', function () { returnToMenu(); });
 
     if ($('btn-master-reset')) {
       $('btn-master-reset').addEventListener('click', function () {
@@ -3076,7 +3101,7 @@
     // Training buttons
     $('btn-training-exit').addEventListener('click', function () {
       if (trainingCtrl) trainingCtrl.stop();
-      renderGame();
+      returnToMenu();
     });
     $('btn-training-keep-playing').addEventListener('click', function () {
       if (trainingCtrl) trainingCtrl.stop();
