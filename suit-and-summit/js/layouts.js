@@ -67,8 +67,22 @@
   var CARD_W = 9;
   var CARD_H = CARD_W * STAGE_ASPECT * 1.4;
 
+  // Keep every card face right-side up. A rectangle rotated by 180° has the
+  // same footprint, so fold the angle into (-90°, 90°) by ±180°. Exact ±90°
+  // is sideways (the top points left or right); ease those to ±75° so the
+  // top of the face stays clearly upward while the card stays mostly tangent.
+  function uprightAngle(angle) {
+    var ang = Number(angle) || 0;
+    ang = ((ang % 360) + 360) % 360;
+    if (ang > 180) ang -= 360;
+    while (ang > 90) ang -= 180;
+    while (ang < -90) ang += 180;
+    if (ang >= 85) ang = 75;
+    if (ang <= -85) ang = -75;
+    return Math.round(ang);
+  }
   function C(x, y, angle, layer, token) {
-    var c = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, angle: Math.round(angle || 0), layer: layer || 0 };
+    var c = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, angle: uprightAngle(angle), layer: layer || 0 };
     if (token) c.token = true;
     return c;
   }
@@ -82,8 +96,6 @@
       var x = cx + rx * Math.cos(a);
       var y = cy + ry * Math.sin(a);
       var ang = tilt ? (a0 + (a1 - a0) * t + 90) : 0;
-      if (ang > 90) ang -= 180;
-      if (ang < -90) ang += 180;
       list.push(C(x, y, ang, layer));
     }
   }
@@ -386,7 +398,7 @@
         if (!tk.token || cov[ti].length) return;
         var maxLayer = 0;
         cards.forEach(function (o) { if (o.layer > maxLayer) maxLayer = o.layer; });
-        cards.push({ id: cards.length, x: tk.x, y: Math.round((tk.y - 3) * 10) / 10, angle: (tk.angle || 0) + 12, layer: tk.layer + 1 });
+        cards.push({ id: cards.length, x: tk.x, y: Math.round((tk.y - 3) * 10) / 10, angle: uprightAngle((tk.angle || 0) + 12), layer: tk.layer + 1 });
       });
       return {
         level: idx + 1,
@@ -413,6 +425,7 @@
     proportionalCounts: proportionalCounts,
     getSculptedLevels: getSculptedLevels,
     getSculptedLevel: getSculptedLevel,
+    uprightAngle: uprightAngle,
     computeCoveredBy: computeCoveredBy,
     STAGE_ASPECT: STAGE_ASPECT,
     CARD_W: CARD_W,

@@ -1113,7 +1113,9 @@
       btn.style.left = slot.x + '%';
       btn.style.top = (slot.token && !open ? (slot.y + 3.2) : slot.y) + '%';
       btn.style.zIndex = String(10 + slot.layer * 10 + (idx % 9));
-      btn.style.transform = 'translate(-50%, -50%) rotate(' + slot.angle + 'deg)';
+      var faceAngle = (Layouts.uprightAngle ? Layouts.uprightAngle(slot.angle) : slot.angle);
+      btn.style.transform = 'translate(-50%, -50%) rotate(' + faceAngle + 'deg)';
+      btn.dataset.angle = String(faceAngle);
       btn.dataset.col = String(idx);
       btn.dataset.slot = String(idx);
       if (slot.token) {
