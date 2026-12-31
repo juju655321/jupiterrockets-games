@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30T18:50:45.993Z",
+ "updatedAt": "2026-12-31T00:13:36.831Z",
  "headline": "Cuba–US Tensions and Energy Crisis: A US warship was spotted off Cuba amid mounting tensions and talk of possible US military action, while Cubans face mounting hardship under sanctions and a US energy blockade.",
  "hotspots": [
   {
@@ -27,9 +27,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 31,
-   "latestTitle": "Ukrainians hope for respite ahead of new year ceasefire",
-   "latestAt": "2026-12-30T18:33:47.000Z"
+   "eventCount": 28,
+   "latestTitle": "News Wrap: Ukraine and Russia swap prisoners ahead of 2nd holiday ceasefire",
+   "latestAt": "2026-12-30T23:40:09.000Z"
   },
   {
    "id": "kyiv-russian-strikes",
@@ -56,9 +56,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 32,
-   "latestTitle": "Ukrainians hope for respite ahead of new year ceasefire",
-   "latestAt": "2026-12-30T18:33:47.000Z"
+   "eventCount": 36,
+   "latestTitle": "News Wrap: Ukraine and Russia swap prisoners ahead of 2nd holiday ceasefire",
+   "latestAt": "2026-12-30T23:40:09.000Z"
   },
   {
    "id": "zaporizhzhia-front",
@@ -84,8 +84,8 @@
    "curated": true,
    "live": false,
    "eventCount": 28,
-   "latestTitle": "Ukrainians hope for respite ahead of new year ceasefire",
-   "latestAt": "2026-12-30T18:33:47.000Z"
+   "latestTitle": "News Wrap: Ukraine and Russia swap prisoners ahead of 2nd holiday ceasefire",
+   "latestAt": "2026-12-30T23:40:09.000Z"
   },
   {
    "id": "finland-russia-airspace",
@@ -112,9 +112,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 3,
-   "latestTitle": "Putin Apologized For Missile Over Finland. Here’s What We Know",
-   "latestAt": "2026-12-29T19:39:46.000Z"
+   "eventCount": 1,
+   "latestTitle": "Putin admits Russian missile crossed into Finland",
+   "latestAt": "2026-12-28T18:39:00.000Z"
   },
   {
    "id": "serbia-kosovo-election",
@@ -170,9 +170,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 16,
-   "latestTitle": "Ukrainians hope for respite ahead of new year ceasefire",
-   "latestAt": "2026-12-30T18:33:47.000Z"
+   "eventCount": 23,
+   "latestTitle": "News Wrap: Ukraine and Russia swap prisoners ahead of 2nd holiday ceasefire",
+   "latestAt": "2026-12-30T23:40:09.000Z"
   },
   {
    "id": "west-bank",
@@ -229,8 +229,8 @@
    "curated": true,
    "live": false,
    "eventCount": 8,
-   "latestTitle": "How close is Iraq to gaining control over Iran-aligned Kataib Hezbollah?",
-   "latestAt": "2026-12-30T15:56:32.000Z"
+   "latestTitle": "Israeli strike in Tripoli marks first attack in northern Lebanon since June",
+   "latestAt": "2026-12-30T20:40:36.000Z"
   },
   {
    "id": "yemen-taiz-civil-war",
@@ -258,8 +258,8 @@
    "curated": true,
    "live": false,
    "eventCount": 8,
-   "latestTitle": "‘Houthis of the Caribbean’: Could Cuba threaten shipping as the US claims?",
-   "latestAt": "2026-12-30T13:51:50.000Z"
+   "latestTitle": "World: ACNUR insta a actuar: aunque las llegadas por mar disminuyen, las muertes aumentan en algunos lugares",
+   "latestAt": "2026-12-30T19:33:04.000Z"
   },
   {
    "id": "red-sea-bab-el-mandeb",
@@ -285,9 +285,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 7,
-   "latestTitle": "Dozens Killed in Saudi Strikes on Red Sea Port City in Yemen, Houthis Say",
-   "latestAt": "2026-12-29T16:47:43.000Z"
+   "eventCount": 8,
+   "latestTitle": "World: ACNUR insta a actuar: aunque las llegadas por mar disminuyen, las muertes aumentan en algunos lugares",
+   "latestAt": "2026-12-30T19:33:04.000Z"
   },
   {
    "id": "strait-of-hormuz",
@@ -314,9 +314,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 12,
-   "latestTitle": "Trump overturns Obama's openings to Iran and Cuba",
-   "latestAt": "2026-12-30T16:35:02.000Z"
+   "eventCount": 11,
+   "latestTitle": "Iran war live: More tankers catch fire after hitting Strait of Hormuz mines",
+   "latestAt": "2026-12-31T00:00:00.000Z"
   },
   {
    "id": "baghdad-security-threats",
@@ -342,7 +342,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 5,
+   "eventCount": 4,
    "latestTitle": "Greetings from Iraq's central marshes, where water is returning after drought",
    "latestAt": "2026-12-30T17:31:40.000Z"
   },
@@ -371,9 +371,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 12,
-   "latestTitle": "Sudan’s FM: Ethiopia has allowed its territory to be used by rebel groups",
-   "latestAt": "2026-12-30T15:25:56.000Z"
+   "eventCount": 16,
+   "latestTitle": "Why does Gadarif matter in Sudan’s war?",
+   "latestAt": "2026-12-31T00:06:23.000Z"
   },
   {
    "id": "darfur-el-fasher",
@@ -399,9 +399,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 12,
-   "latestTitle": "Sudan’s FM: Ethiopia has allowed its territory to be used by rebel groups",
-   "latestAt": "2026-12-30T15:25:56.000Z"
+   "eventCount": 16,
+   "latestTitle": "Why does Gadarif matter in Sudan’s war?",
+   "latestAt": "2026-12-31T00:06:23.000Z"
   },
   {
    "id": "south-sudan-famine",
@@ -427,7 +427,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 19,
+   "eventCount": 14,
    "latestTitle": "Record crises, eroding rules: Is the world becoming more unstable?",
    "latestAt": "2026-12-30T17:00:00.000Z"
   },
@@ -484,9 +484,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 27,
-   "latestTitle": "Philomena Lee, Who Helped Drive a Reckoning Over Ireland’s Forced Adoptions, Dies at 93",
-   "latestAt": "2026-12-30T17:00:39.000Z"
+   "eventCount": 33,
+   "latestTitle": "Cuba’s foreign minister criticizes Trump’s ‘Shield of Americas’ meeting as ‘buying complicity’ – as it happened",
+   "latestAt": "2026-12-30T22:27:55.000Z"
   },
   {
    "id": "lake-chad-boko-haram",
@@ -540,9 +540,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 3,
-   "latestTitle": "UN upholds commitment to Lebanon as peacekeeping force prepares to withdraw",
-   "latestAt": "2026-12-30T12:00:00.000Z"
+   "eventCount": 5,
+   "latestTitle": "Trump Blocks Somalis From Sending Money Home?",
+   "latestAt": "2026-12-30T23:24:58.000Z"
   },
   {
    "id": "mozambique-cabo-delgado",
@@ -568,9 +568,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 5,
-   "latestTitle": "How close is Iraq to gaining control over Iran-aligned Kataib Hezbollah?",
-   "latestAt": "2026-12-30T15:56:32.000Z"
+   "eventCount": 2,
+   "latestTitle": "Cholera outbreak kills at least 9, infects over 700 in northern Mozambique",
+   "latestAt": "2026-12-30T19:22:27.000Z"
   },
   {
    "id": "ethiopia-conflict",
@@ -597,8 +597,8 @@
    "curated": true,
    "live": false,
    "eventCount": 5,
-   "latestTitle": "Sudan’s FM: Ethiopia has allowed its territory to be used by rebel groups",
-   "latestAt": "2026-12-30T15:25:56.000Z"
+   "latestTitle": "Sudan presents UN with evidence of drone attacks from Ethiopia",
+   "latestAt": "2026-12-30T21:48:32.000Z"
   },
   {
    "id": "myanmar-civil-war",
@@ -625,7 +625,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 1,
+   "eventCount": 5,
    "latestTitle": "K-pop star Rain faces calls to cancel planned New Year performance in Myanmar",
    "latestAt": "2026-12-30T14:54:00.000Z"
   },
@@ -654,7 +654,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 10,
+   "eventCount": 11,
    "latestTitle": "Nigeria police launch manhunt for Afrobeats star after 3 die in concert unrest",
    "latestAt": "2026-12-30T13:06:29.000Z"
   },
@@ -683,7 +683,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 11,
+   "eventCount": 13,
    "latestTitle": "Pakistan&#039;s music finds listeners beyond political borders",
    "latestAt": "2026-12-30T12:51:00.000Z"
   },
@@ -713,8 +713,8 @@
    "curated": true,
    "live": false,
    "eventCount": 6,
-   "latestTitle": "South Korea set to end year with no foreign adoptions, for first time in 70 years",
-   "latestAt": "2026-12-30T08:25:19.000Z"
+   "latestTitle": "After U.S. Strike on Cuba, Kim Jong-un Vows North Korea Will Deploy More Long-Range Missiles",
+   "latestAt": "2026-12-30T21:25:28.000Z"
   },
   {
    "id": "taiwan-strait",
@@ -741,9 +741,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 22,
-   "latestTitle": "Pentagon says China has advanced its military capabilities as concerns grow over Taiwan",
-   "latestAt": "2026-12-30T14:45:41.000Z"
+   "eventCount": 17,
+   "latestTitle": "Will the US strike on Cuba bolster China’s claim on Taiwan?",
+   "latestAt": "2026-12-30T21:00:10.000Z"
   },
   {
    "id": "haiti-gang-crisis",
@@ -769,7 +769,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 12,
+   "eventCount": 8,
    "latestTitle": "Ivory Coast starts sending 750 troops to fight gangs in Haiti",
    "latestAt": "2026-12-29T14:42:17.000Z"
   },
@@ -798,9 +798,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 65,
-   "latestTitle": "Analysis: Vance and Rubio navigate 2028 election tightrope after Cuba attack",
-   "latestAt": "2026-12-30T18:49:24.000Z"
+   "eventCount": 71,
+   "latestTitle": "Global criticism grows after U.S. strikes on Cuba as Trump doubles down on decision",
+   "latestAt": "2026-12-30T23:50:45.000Z"
   },
   {
    "id": "ecuador-esmeraldas-landslides",
@@ -826,9 +826,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 6,
-   "latestTitle": "Global temperatures rise again as record-breaking El Niño wreaks havoc",
-   "latestAt": "2026-12-30T16:02:15.000Z"
+   "eventCount": 7,
+   "latestTitle": "A Cyberattack on Ecuador Raises Fears of a Turbulent Future of Hacks",
+   "latestAt": "2026-12-30T22:31:23.000Z"
   },
   {
    "id": "peru-mudslide",
@@ -856,19 +856,66 @@
    "live": false,
    "eventCount": 6,
    "latestTitle": "Global temperatures rise again as record-breaking El Niño wreaks havoc",
-   "latestAt": "2026-12-30T16:02:15.000Z"
+   "latestAt": "2026-12-30T19:50:05.000Z"
   }
  ],
  "items": [
   {
-   "id": "bbc-news-world-43f3a8c2",
-   "title": "Analysis: Vance and Rubio navigate 2028 election tightrope after Cuba attack",
-   "summary": "The two potential presidential contenders have to balance Trump’s legacy-defining ambitions with a frustrated Republican base.",
-   "url": "https://www.bbc.co.uk/news/articles/c9gkkg7pr32no?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-30T18:49:24.000Z",
+   "id": "al-jazeera-english-all-news-5264b1d0",
+   "title": "Why does Gadarif matter in Sudan’s war?",
+   "summary": "Its farms, grain reserves and border location give Gadarif major economic and military importance.",
+   "url": "https://www.aljazeera.com/news/2026/12/31/why-does-gadarif-matter-in-sudans-war?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-31T00:06:23.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 15.5007,
+   "lon": 32.5599,
+   "hotspotIds": [
+    "sudan-civil-war",
+    "darfur-el-fasher"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-a82c64e",
+   "title": "Hong Kong lights up skies with its largest-ever drone show",
+   "summary": "Hong Kong staged a record 5,000 drones over the skies at Victoria Harbour waterfront.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/31/hong-kong-lights-up-skies-with-its-largest-ever-drone-show?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-31T00:00:45.000Z",
    "status": "Reported",
    "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-c1e4e386",
+   "title": "Iran war live: More tankers catch fire after hitting Strait of Hormuz mines",
+   "summary": "More tankers catch fire after hitting mines in the Strait of Hormuz as Trump prepares to meet his team on Iran combat.",
+   "url": "https://www.aljazeera.com/news/liveblog/2026/12/31/iran-war-live-more-tankers-catch-fire-after-hitting-strait-of-hormuz-mines?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-31T00:00:00.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "pbs-newshour-world-7723ec6d",
+   "title": "Global criticism grows after U.S. strikes on Cuba as Trump doubles down on decision",
+   "summary": "A tense calm prevailed in Havana on Wednesday as Cubans prepared for the new year following the American airstrikes on Monday. Global criticism continued, most notably from Pope Leo, but President Trump further defended his decision to atta",
+   "url": "https://www.pbs.org/newshour/show/global-criticism-grows-after-u-s-strikes-on-cuba-as-trump-doubles-down-on-decision",
+   "source": "PBS NewsHour World",
+   "publishedAt": "2026-12-30T23:50:45.000Z",
+   "status": "Reported",
+   "category": "war",
    "kind": "rss",
    "lat": 23.1136,
    "lon": -82.3666,
@@ -877,12 +924,28 @@
    ]
   },
   {
-   "id": "bbc-news-world-69b09472",
-   "title": "Ukrainians hope for respite ahead of new year ceasefire",
-   "summary": "Russia and Ukraine have traded deadly strikes before a two-day ceasefire comes into effect to mark the new year.",
-   "url": "https://www.bbc.co.uk/news/videos/c6233085kvjpo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-30T18:33:47.000Z",
+   "id": "pbs-newshour-world-c0b4e410",
+   "title": "Inside Cuba, reporter describes reaction to U.S. strikes",
+   "summary": "For a closer look at what's happening in Cuba in the days after the American airstrikes, William Brangham spoke with Cristiana Mesquita in Havana. She's The Associated Press's regional editor for Cuba and the Caribbean.",
+   "url": "https://www.pbs.org/newshour/show/inside-cuba-reporter-describes-reaction-to-u-s-strikes",
+   "source": "PBS NewsHour World",
+   "publishedAt": "2026-12-30T23:45:54.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "pbs-newshour-world-bc811275",
+   "title": "News Wrap: Ukraine and Russia swap prisoners ahead of 2nd holiday ceasefire",
+   "summary": "In our news wrap Wednesday, Ukraine and Russia swapped an additional 350 prisoners each ahead of a second holiday ceasefire, a federal judge says President Trump likely violated the Constitution by selling a subscription service giving earl",
+   "url": "https://www.pbs.org/newshour/show/news-wrap-ukraine-and-russia-swap-prisoners-ahead-of-2nd-holiday-ceasefire",
+   "source": "PBS NewsHour World",
+   "publishedAt": "2026-12-30T23:40:09.000Z",
    "status": "Reported",
    "category": "war",
    "kind": "rss",
@@ -896,12 +959,766 @@
    ]
   },
   {
+   "id": "pbs-newshour-world-dd835234",
+   "title": "Ant&oacute;nio Guterres reflects on decade leading UN and global challenges that remain",
+   "summary": "United Nations Secretary-General António Guterres leaves office on Thursday. Over the decade, Guterres has often dealt with a world that seems on fire. For his last interview while in office, the Secretary-General spoke with William Brangha",
+   "url": "https://www.pbs.org/newshour/show/antonio-guterres-reflects-on-decade-leading-un-and-global-challenges-that-remain",
+   "source": "PBS NewsHour World",
+   "publishedAt": "2026-12-30T23:35:57.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-82e262d4",
+   "title": "Israeli president condemns racism after attacks on Palestinian citizens",
+   "summary": "Herzog tells Palestinian citizens of Israel that there is ‘zero tolerance’ for racism in any form.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/israeli-president-condemns-racism-after-attacks-on-palestinian-citizens?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T23:29:19.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-new-york-times-world-39424601",
+   "title": "Trump Blocks Somalis From Sending Money Home?",
+   "summary": "President Trump announced plans to ban U.S. cash transfers to Somalia, arguing without evidence that the money benefited terrorists.",
+   "url": "https://www.nytimes.com/2026/12/30/world/africa/somalia-trump-remittances-cash.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-30T23:24:58.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 2.0469,
+   "lon": 45.3182,
+   "hotspotIds": [
+    "somalia-insurgency"
+   ]
+  },
+  {
+   "id": "abc-news-international-679fff05",
+   "title": "Rio de Janeiro residents face scorching heat and power cuts in lead up to New Year's Eve festivities",
+   "summary": "Rio de Janeiro is experiencing a severe heat wave, causing power cuts across the city as it prepares for New Year's Eve celebrations",
+   "url": "https://abcnews.com/International/wireStory/rio-de-janeiro-residents-face-scorching-heat-power-139270183",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-30T23:24:39.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "abc-news-international-3bd88f40",
+   "title": "Brazil's Lula taps Jorge Viana as environment minister, snubbing calls to bring back Marina Silva",
+   "summary": "Brazil's President Luiz In&aacute;cio Lula da Silva has appointed Jorge Viana as Environment Minister in his fourth term",
+   "url": "https://abcnews.com/International/wireStory/brazils-lula-taps-jorge-viana-environment-minister-snubbing-139270264",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-30T23:24:38.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": -15.79,
+   "lon": -47.88,
+   "hotspotIds": []
+  },
+  {
+   "id": "abc-news-international-cb57aae7",
+   "title": "Man fatally shoots 9-year-old Roma girl in Hungary after alleged racist threats",
+   "summary": "A 56-year-old man has shot and killed a 9-year-old Roma girl in southwestern Hungary",
+   "url": "https://abcnews.com/International/wireStory/man-fatally-shoots-9-year-roma-girl-hungary-139270268",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-30T23:24:36.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-guardian-world-7d8eb0d4",
+   "title": "Ukraine hit by huge missile and drone attack shortly before start of ceasefire",
+   "summary": "Russian attacks came as Trump said call with Putin had left him with ‘strong feeling’ that Moscow wanted to end war Russia has launched a huge missile and drone attack on Ukraine, shortly before the second of three short ceasefires marking ",
+   "url": "https://www.theguardian.com/world/2026/dec/30/ukraine-hit-by-huge-missile-and-drone-attack-on-eve-of-new-year-ceasefire",
+   "source": "The Guardian World",
+   "publishedAt": "2026-12-30T23:18:16.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front",
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "bbc-news-world-557ed146",
+   "title": "The 'quiet' Indian films that made a mark in 2026",
+   "summary": "Indian cinema saw many smaller films win over audiences in unexpected ways this year.",
+   "url": "https://www.bbc.co.uk/news/articles/c9vgg16xdmm1o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-30T23:17:53.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 28.61,
+   "lon": 77.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "npr-world-14eeace4",
+   "title": "Cuban dissidents and human rights groups say government is cracking down",
+   "summary": "Cuba's President says his country would not \"kneel before the empire,\" while President Trump says the U.S. is not done with with Cuba and the communist nation will \"be free soon.\"",
+   "url": "https://www.npr.org/2026/12/30/nx-s1-6096087/cuban-dissidents-and-human-rights-groups-say-government-is-cracking-down",
+   "source": "NPR World",
+   "publishedAt": "2026-12-30T23:11:23.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-115633be",
+   "title": "Liverpool come back to rout 10-man Aston Villa 5-2 in thriller",
+   "summary": "Liverpool were 2-0 down at Villa Park after 26 minutes but were revitalised by Mings&#039;s dismissal late in the first half.",
+   "url": "https://www.aljazeera.com/sports/2026/12/30/liverpool-come-back-to-rout-10-man-aston-villa-5-2-in-thriller?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T22:46:57.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-e5b192b9",
+   "title": "How are Cubans reacting to the US attack on Havana?",
+   "summary": "Cuban leaders rally against US attacks, call for unity as uncertainty lingers over capital.",
+   "url": "https://www.aljazeera.com/news-analysis/2026/12/30/how-are-cubans-reacting-to-the-us-attack-on-havana?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T22:42:02.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-a5033098",
+   "title": "A Cyberattack on Ecuador Raises Fears of a Turbulent Future of Hacks",
+   "summary": "Officials denied that any data was stolen in a cyberattack that halted Ecuador’s ID and passport services. But amid a surge in A.I.-driven hacks, lawmakers and security firms raised alarms.",
+   "url": "https://www.nytimes.com/2026/12/30/world/americas/ecuador-cyberattack.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-30T22:31:23.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.9592,
+   "lon": -79.6539,
+   "hotspotIds": [
+    "ecuador-esmeraldas-landslides"
+   ]
+  },
+  {
    "id": "the-guardian-world-208f75f1",
-   "title": "Cuba’s president vows defiance against Trump administration pressure and casts doubt on US reason for attack – live",
-   "summary": "Miguel Díaz-Canel claimed many of the drones in images presented by US showed commercial models Images of alleged Cuban drones leave experts skeptical over threat to US in Miami When Crystyan Hernandez fled Cuba for Miami in 2015, he aspire",
+   "title": "Cuba’s foreign minister criticizes Trump’s ‘Shield of Americas’ meeting as ‘buying complicity’ – as it happened",
+   "summary": "This live blog is now closed. You can read our latest full report here: Cuban president vows never to surrender The Castros who could be key to how Cuba crisis plays out in Miami When Crystyan Hernandez fled Cuba for Miami in 2015, he aspir",
    "url": "https://www.theguardian.com/world/live/2026/dec/30/cuba-strikes-us-donald-trump-marco-rubio-latest-news-updates",
    "source": "The Guardian World",
-   "publishedAt": "2026-12-30T18:23:24.000Z",
+   "publishedAt": "2026-12-30T22:27:55.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-d9684348",
+   "title": "Sudan presents UN with evidence of drone attacks from Ethiopia",
+   "summary": "Sudan&#039;s foreign minister has accused Ethiopia of allowing its territory to be used for attacks.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/30-12-clip-sudan-accuses-ethiopia-rsf-attacks?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T21:48:32.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 15.5007,
+   "lon": 32.5599,
+   "hotspotIds": [
+    "sudan-civil-war",
+    "darfur-el-fasher",
+    "ethiopia-conflict"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-2563882b",
+   "title": "After U.S. Strike on Cuba, Kim Jong-un Vows North Korea Will Deploy More Long-Range Missiles",
+   "summary": "The North Korean leader said the American attack on Cuba provided his country with a fresh incentive to defend his country with a nuclear arsenal against U.S. “savagery.”",
+   "url": "https://www.nytimes.com/2026/12/29/world/asia/north-korea-missiles-trump-cuba.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-30T21:25:28.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 37.956,
+   "lon": 126.677,
+   "hotspotIds": [
+    "korean-peninsula",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-99310d40",
+   "title": "Russian Missiles Pound Kyiv and Ukrainian Cities Hours Before Truce",
+   "summary": "At least nine regions of Ukraine reported major power cuts as Russia tried to break the backs of cities by shutting off heat and electricity.",
+   "url": "https://www.nytimes.com/2026/12/30/world/europe/ukraine-russia-strikes-kyiv-cease-fire.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-30T21:07:09.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bbc-news-world-4658fa6a",
+   "title": "Second 48-hour ceasefire between Ukraine and Russia takes effect",
+   "summary": "The New Year truce, which is due to remain in place until the evening of 1 January, follows deadly strikes from both sides.",
+   "url": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-30T21:03:27.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front",
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-dbf8b2b6",
+   "title": "‘A sad, sick joke’: Schumer picks pro-Israel Fetterman for top Senate panel",
+   "summary": "The Democrat&#039;s appointment to the Foreign Relations Committee highlights party divisions over Israel and Gaza.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/a-sad-sick-joke-schumer-picks-pro-israel-fetterman-for-top-senate-panel?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T21:02:50.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-a1c8361e",
+   "title": "Will the US strike on Cuba bolster China’s claim on Taiwan?",
+   "summary": "Trump seems to have thrown his weight behind Beijing on the issue.",
+   "url": "https://www.aljazeera.com/video/inside-story/2026/12/30/will-the-us-strike-on-cuba-bolster-chinas-claim-on-taiwan?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T21:00:10.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 24,
+   "lon": 119.5,
+   "hotspotIds": [
+    "taiwan-strait",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "abc-news-international-58bcb9c",
+   "title": "Uganda to begin pumping crude oil exports in January, president says",
+   "summary": "Uganda expects to start pumping crude oil for export in January, the president announced late Wednesday, a major milestone for the East African country that first discovered commercially viable deposits two decades ago",
+   "url": "https://abcnews.com/International/wireStory/uganda-begin-pumping-crude-oil-exports-january-president-139268629",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-30T20:57:16.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-65664852",
+   "title": "Lawmakers call on Israel to release Palestinian US citizen Hatem Mohtaseb",
+   "summary": "Democratic representatives say that Israel must release US citizen detained without charge while visiting family.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/lawmakers-call-on-israel-to-release-palestinian-us-citizen-hatem-mohtaseb?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T20:55:39.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "pbs-newshour-world-279eba2d",
+   "title": "Social media ban for children under 15 goes into effect in Greece on New Year's Day",
+   "summary": "Children under 15 in Greece will no longer be able to hold social media accounts as of Jan. 1, with the country set to become the European Union's first to implement a nationwide social media ban for kids.",
+   "url": "https://www.pbs.org/newshour/world/social-media-ban-for-children-under-15-goes-into-effect-in-greece-on-new-years-day",
+   "source": "PBS NewsHour World",
+   "publishedAt": "2026-12-30T20:48:30.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-new-york-times-world-a08f87ad",
+   "title": "Long Before Castro, Dictators Ruled Cuba",
+   "summary": "The U.S. strike on Cuba was celebrated by some Cuban Americans who recalled a time before the rise of the Communist government. Historians say those days were not great for many Cubans.",
+   "url": "https://www.nytimes.com/2026/12/29/world/americas/castro-batista-dictator-cuba.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-30T20:43:14.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-d651c607",
+   "title": "Three Colombian soldiers killed in drone attacks blamed on rebel group",
+   "summary": "President Abelardo de la Espriella has blamed Cuba for supporting groups allegedly behind a series of attacks.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/three-colombian-soldiers-killed-in-drone-attacks-blamed-on-rebel-group?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T20:41:40.000Z",
+   "status": "Reported",
+   "category": "civil_war",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-4c9a1e28",
+   "title": "Israeli strike in Tripoli marks first attack in northern Lebanon since June",
+   "summary": "The Israeli military said it targeted an arms shipment for Hezbollah, but the Lebanese army said no weapons were found.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/israeli-strike-in-tripoli-marks-first-attack-in-northern-lebanon-since-june?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T20:40:36.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip",
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-cc622466",
+   "title": "The Lives They Lived",
+   "summary": "Remembering six people we lost in 2026 who changed how we see, hear and live.",
+   "url": "https://www.nytimes.com/2026/12/30/world/notable-deaths-2026-cuba-north-korea.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-30T20:39:53.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-f0c071a8",
+   "title": "Behind Trump’s Western Hemisphere Power Play",
+   "summary": "The Monroe Doctrine once aimed to keep European powers out of the Americas. David E. Sanger, our White House and national security correspondent, explains how President Trump’s “Donroe Doctrine” expands that rationale to justify U.S. milita",
+   "url": "https://www.nytimes.com/video/world/americas/100000011368705/behind-trumps-western-hemisphere-power-play.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-30T20:39:46.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 38.9,
+   "lon": -77.04,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-a3f82392",
+   "title": "Greece to enforce social media ban for under-15s from January 1",
+   "summary": "Countries including Australia, the UK, Italy, France and Norway have already adopted or announced bans on social media.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/greece-to-enforce-social-media-ban-for-under-15s-from-january-1?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T20:35:04.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": -35.28,
+   "lon": 149.13,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-a03edc52",
+   "title": "New Ukraine peace talks possible in January, Kremlin says",
+   "summary": "President Vladimir Putin called President Trump to tell him he wants a &#039;comprehensive&#039; settlement, not just a pause.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/new-ukraine-peace-talks-possible-in-january-kremlin-says?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T20:26:15.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "france-24-english-290d695a",
+   "title": "A look back at those we lost in 2026, from Dolly Parton to Jesse Jackson and Clint Eastwood",
+   "summary": "A number of iconic personalities passed away in 2026, including political activists, legendary entertainers and long-serving political figures. From Dolly Parton to Jesse Jackson and from Gloria Steinem to Clint Eastwood, FRANCE 24 looks ba",
+   "url": "https://www.france24.com/en/culture/20261230-look-back-at-those-we-lost-in-2026-from-dolly-parton-to-jesse-jackson-and-clint-eastwood",
+   "source": "France 24 English",
+   "publishedAt": "2026-12-30T20:22:05.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 48.86,
+   "lon": 2.35,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-new-york-times-world-b523c8d2",
+   "title": "FlyDubai Pilot Faces Trial on Terrorism Charges for Attack in Flight to Tel Aviv",
+   "summary": "The co-pilot who attacked the captain in the cockpit was inspired by Al Qaeda to try to hijack the plane, the Emirati authorities say.",
+   "url": "https://www.nytimes.com/2026/12/30/world/middleeast/flydubai-pilot-israel-terrorism-charges.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-30T20:05:08.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-6ae0fd94",
+   "title": "Turkey, Seeking U.S. Stealth Jets, Says It Rid Itself of Russian Missiles",
+   "summary": "The Turkish government has long coveted the American-made F-35 fighter, but was forbidden to acquire it while the Russian weapons were on its soil.",
+   "url": "https://www.nytimes.com/2026/12/30/world/europe/turkey-russia-missiles-f-35.html",
+   "source": "The New York Times World",
+   "publishedAt": "2026-12-30T19:59:42.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 38.9,
+   "lon": -77.04,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-eaa14b43",
+   "title": "In Lebanon’s capital, one crisis bleeds into the next",
+   "summary": "Ali Hashem was hoping for a quiet evening. The chaos that unfolded highlighted the country Lebanon has turned into.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/in-lebanons-capital-one-crisis-bleeds-into-the-next?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T19:59:29.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "hotspotIds": [
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "bbc-news-world-3b4ded7d",
+   "title": "Watch: On the ground in Cuba after US strikes",
+   "summary": "The BBC's Will Grant has landed on the island just days after the US attacked a warehouse in the Port of Havana, claiming it was an \"attack drone\" facility.",
+   "url": "https://www.bbc.co.uk/news/videos/c83vv9ry3v1ro?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-30T19:59:03.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "the-guardian-world-fa2f6e87",
+   "title": "‘The focus on the family is intentional’: the Castros who could be key to how Cuba crisis plays out",
+   "summary": "Former president Raúl is still a powerful figure, while his grandson was phoned by Marco Rubio hours after the attack Full report: Cuban president vows never to surrender In the hours after US fighter jets sent bombs into a Cuban military b",
+   "url": "https://www.theguardian.com/world/2026/dec/30/the-focus-on-the-family-is-intentional-the-castros-who-could-be-key-to-how-cuba-crisis-plays-out",
+   "source": "The Guardian World",
+   "publishedAt": "2026-12-30T19:58:33.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "abc-news-international-47262bea",
+   "title": "Somali pirates hijack a fishing vessel as piracy resurges",
+   "summary": "Eight Somali pirates have hijacked a fishing vessel off northeastern Somalia and taken it toward the Indian Ocean amid a resurgence of piracy in the region",
+   "url": "https://abcnews.com/International/wireStory/somali-pirates-hijack-fishing-vessel-piracy-resurges-139267281",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-30T19:57:22.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 2.0469,
+   "lon": 45.3182,
+   "hotspotIds": [
+    "somalia-insurgency"
+   ]
+  },
+  {
+   "id": "pbs-newshour-world-2575bab2",
+   "title": "Cuba detains and harasses dissenters after U.S. strike, rights groups say, fueling fear of a crackdown",
+   "summary": "Government crackdowns are common in moments of political turmoil in Cuba, but the tactics have fueled concern about a possible wider wave of detentions as the threat of further U.S. action hangs over the communist-led nation.",
+   "url": "https://www.pbs.org/newshour/world/cuba-seeks-to-intimidate-dissenters-in-wake-of-u-s-strike-fueling-fear-of-a-wider-crackdown",
+   "source": "PBS NewsHour World",
+   "publishedAt": "2026-12-30T19:52:28.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "the-guardian-world-fe9f6a5a",
+   "title": "Global temperatures rise again as record-breaking El Niño wreaks havoc",
+   "summary": "Deadly floods, mudslides and costly droughts devastate countries on both sides of the Pacific Global temperatures have returned to more than 2C above preindustrial levels as the latest, record-breaking El Niño shows no sign of fading. Worst",
+   "url": "https://www.theguardian.com/environment/2026/dec/30/temperatures-rise-again-el-nino-wreaks-havoc-pacific",
+   "source": "The Guardian World",
+   "publishedAt": "2026-12-30T19:50:05.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.9592,
+   "lon": -79.6539,
+   "hotspotIds": [
+    "ecuador-esmeraldas-landslides",
+    "peru-mudslide"
+   ]
+  },
+  {
+   "id": "pbs-newshour-world-ffc04b42",
+   "title": "UN enters 2027 in uncharted waters with a caretaker chief and deeply divided major powers",
+   "summary": "The United Nations rumbles into 2027 navigating unexplored waters, led by a caretaker secretary-general for the first time in 65 years because of the deadlock of major powers whose deepening divisions have raised serious questions about the",
+   "url": "https://www.pbs.org/newshour/world/un-enters-2027-in-uncharted-waters-with-a-caretaker-chief-and-deeply-divided-major-powers",
+   "source": "PBS NewsHour World",
+   "publishedAt": "2026-12-30T19:40:00.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-80fc2c0a",
+   "title": "Jerusalem Daily: Israel joins UNICEF after killing children in Gaza",
+   "summary": "Israel is set to join UNICEF’s Executive Board despite its military killing more than 20,000 Palestinian children in Gaz",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/aje-onl-nf_music-dnrbltn-261230-takieddiner-jerusalem_daily-301226?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T19:32:35.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "the-guardian-world-37276581",
+   "title": "Cuban president vows never to surrender as world leaders condemn Trump’s airstrikes",
+   "summary": "Miguel Díaz-Canel says attack on Havana was ‘ridiculous’ because his country poses no threat to the US The Castros who could be key to how Cuba crisis plays out Cuba’s leaders have vowed never to “kneel before the empire” and poured scorn o",
+   "url": "https://www.theguardian.com/world/2026/dec/30/cuban-president-vows-never-to-surrender-as-world-leaders-condemn-trumps-airstrike",
+   "source": "The Guardian World",
+   "publishedAt": "2026-12-30T19:22:49.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "abc-news-international-8cd6672b",
+   "title": "Cholera outbreak kills at least 9, infects over 700 in northern Mozambique",
+   "summary": "A cholera outbreak has killed nine people and infected over 700 others in Mozambique&rsquo;s northern province of Nampula, according to health authorities",
+   "url": "https://abcnews.com/International/wireStory/cholera-outbreak-kills-9-infects-700-northern-mozambique-139266654",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-30T19:22:27.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak",
+    "mozambique-cabo-delgado"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-6d8ef2a5",
+   "title": "Trump’s proposed Somalia remittance ban threatens a vital lifeline",
+   "summary": "Somalia received $3.13 billion in remittances in 2025, supporting families through decades of conflict.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/trump-us-remittance-ban-somalia?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T19:21:54.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 2.0469,
+   "lon": 45.3182,
+   "hotspotIds": [
+    "somalia-insurgency"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-4ee4564b",
+   "title": "Snap agrees to pay up to $500m over teen safety and usage limits",
+   "summary": "Snapchat&#039;s parent company agrees to multi-million dollar settlement and introduces new safeguards.",
+   "url": "https://www.aljazeera.com/economy/2026/12/30/snap-agrees-to-pay-up-to-500m-over-teen-safety-and-usage-limits?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T19:21:53.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bbc-news-world-356a194a",
+   "title": "Bonding at Bite Club: The shark attack survivor group you hope to never join",
+   "summary": "Dave Pearson founded the unusual club 15 years ago after finding it difficult to cope with his experience.",
+   "url": "https://www.bbc.co.uk/news/articles/cmwy07x8xn96o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-30T19:17:46.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "abc-news-international-b46c2cba",
+   "title": "Anglo American establishes $100M fund for those affected by Chile toxic spills",
+   "summary": "Anglo American has announced a $100 million fund to support those affected by toxic discharges from Chile's Los Bronces copper mine",
+   "url": "https://abcnews.com/International/wireStory/anglo-american-establishes-100-million-fund-directly-affected-139266479",
+   "source": "ABC News International",
+   "publishedAt": "2026-12-30T19:14:29.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 38.9,
+   "lon": -77.04,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-5b510467",
+   "title": "Netanyahu denies knowledge of Israel intel-sharing on Iran drones in Cuba",
+   "summary": "A report says Israel shared intelligence with Trump in June 2025, indicating that Iran had provided drones to Cuba.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/netanyahu-denies-knowledge-of-israel-intel-sharing-on-iran-drones-in-cuba?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T19:08:05.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-7f13b56c",
+   "title": "Trump says the US made billions in Venezuela. Is Cuba next?",
+   "summary": "Havana&#039;s state-owned cobalt and nickel reserves are among the resources Trump could target for investment.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/trump-says-the-us-made-billions-in-venezuela-is-cuba-next?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2026-12-30T18:56:01.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "bbc-news-world-43f3a8c2",
+   "title": "Analysis: Vance and Rubio navigate 2028 election tightrope after Cuba attack",
+   "summary": "The two potential presidential contenders have to balance Trump’s legacy-defining ambitions with a frustrated Republican base.",
+   "url": "https://www.bbc.co.uk/news/articles/c9gkkg7pr32no?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2026-12-30T18:49:24.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -996,25 +1813,6 @@
    "hotspotIds": []
   },
   {
-   "id": "bbc-news-world-a0d4c01d",
-   "title": "Russia and Ukraine carry out deadly strikes ahead of new year ceasefire",
-   "summary": "The attacks took place as a large prisoner exchange between Moscow and Kyiv was due to be carried out.",
-   "url": "https://www.bbc.co.uk/news/articles/cm4gg0113lwwo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-30T17:46:28.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip"
-   ]
-  },
-  {
    "id": "al-jazeera-english-all-news-57e5858f",
    "title": "Spain’s king nominates right-wing leader to face parliamentary PM vote",
    "summary": "The leader of the far-right Vox party has pledged its full support for the right-wing People’s Party&#039;s candidate.",
@@ -1092,8 +1890,8 @@
   },
   {
    "id": "al-jazeera-english-all-news-82ef0e1c",
-   "title": "Aston Villa vs Liverpool LIVE: Premier League",
-   "summary": "Follow updates from the Premier League clash, including the build-up, analysis, and live text commentary of the game.",
+   "title": "Aston Villa 2-5 Liverpool: Premier League – as it happened",
+   "summary": "All the updates as Liverpool hit back from two goals down at Villa Park to win comfortably and move up to fourth.",
    "url": "https://www.aljazeera.com/sports/liveblog/2026/12/30/aston-villa-vs-liverpool-live-premier-league?traffic_source=rss",
    "source": "Al Jazeera English (All News)",
    "publishedAt": "2026-12-30T17:15:00.000Z",
@@ -1167,22 +1965,6 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-e2ce41b7",
-   "title": "Switzerland offers to negotiate US-Cuba crisis as European criticism grows",
-   "summary": "Switzerland has a long history of acting as a diplomatic intermediary between Washington ‌and Havana ​under a mandate.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/switzerland-offers-to-negotiate-us-cuba-crisis-as-european-criticism-grows?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T16:51:37.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
    "id": "the-guardian-world-b20ac86e",
    "title": "Trump signals ‘extremely good talks’ between Rubio and unnamed Cuban officials",
    "summary": "However, US president said his patience with Cuba is ‘not unlimited’ as secretary of state refused to divulge details of discussions Donald Trump boasted that Marco Rubio , his secretary of state, is having “extremely good talks” with unnam",
@@ -1195,23 +1977,6 @@
    "lat": 23.1136,
    "lon": -82.3666,
    "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "the-new-york-times-world-a08f87ad",
-   "title": "Long Before Castro, Dictators Ruled Cuba",
-   "summary": "The U.S. strike on Cuba was celebrated by some Cuban Americans who recalled a time before the rise of the Communist government. Historians say those days were not great for many Cubans.",
-   "url": "https://www.nytimes.com/2026/12/29/world/americas/castro-batista-dictator-cuba.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-30T16:39:11.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 0.5153,
-   "lon": 29.4731,
-   "hotspotIds": [
-    "drc-ebola-outbreak",
     "cuba-us-tensions"
    ]
   },
@@ -1239,38 +2004,6 @@
    "url": "https://www.bbc.co.uk/news/articles/c68jj04n48meo?at_medium=RSS&at_campaign=rss",
    "source": "BBC News World",
    "publishedAt": "2026-12-30T16:27:31.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-new-york-times-world-99310d40",
-   "title": "Russian Missiles Pound Kyiv and Ukrainian Cities Hours Before Truce",
-   "summary": "At least nine regions of Ukraine reported major power cuts as Russia tried to break the backs of cities by shutting off heat and electricity.",
-   "url": "https://www.nytimes.com/2026/12/30/world/europe/ukraine-russia-strikes-kyiv-cease-fire.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-30T16:27:15.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-c85718ca",
-   "title": "South Korean regulator blocks Naver’s $11b purchase of crypto exchange",
-   "summary": "The deal would have given Naver control over the issuance, distribution and payments of stablecoins, the regulator said.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/south-korean-regulator-blocks-navers-11b-purchase-of-crypto-exchange?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T16:23:27.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -1376,60 +2109,6 @@
    ]
   },
   {
-   "id": "the-guardian-world-7d8eb0d4",
-   "title": "Ukraine hit by huge missile and drone attack as Trump says Putin wants peace",
-   "summary": "Attacks came as US president said fresh call with Russian counterpart had left him with ‘strong feeling’ that Moscow wanted to end war Russia has launched a massive missile and drone attack on Ukraine, on the eve of the second of three shor",
-   "url": "https://www.theguardian.com/world/2026/dec/30/ukraine-hit-by-huge-missile-and-drone-attack-on-eve-of-new-year-ceasefire",
-   "source": "The Guardian World",
-   "publishedAt": "2026-12-30T16:02:46.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "the-guardian-world-fe9f6a5a",
-   "title": "Global temperatures rise again as record-breaking El Niño wreaks havoc",
-   "summary": "Deadly floods, mudslides and costly droughts devastate countries on both sides of the Pacific Global temperatures have returned to more than 2C above preindustrial levels as the latest, record-breaking El Niño shows no sign of fading. Worst",
-   "url": "https://www.theguardian.com/environment/2026/dec/30/temperatures-rise-again-el-nino-wreaks-havoc-pacific",
-   "source": "The Guardian World",
-   "publishedAt": "2026-12-30T16:02:15.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 0.9592,
-   "lon": -79.6539,
-   "hotspotIds": [
-    "ecuador-esmeraldas-landslides",
-    "peru-mudslide"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-b4a409dc",
-   "title": "How close is Iraq to gaining control over Iran-aligned Kataib Hezbollah?",
-   "summary": "Baghdad and Kataib Hezbollah advance disarmament talks, signalling progress to bring militias under state control.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/how-close-iraq-getting-control-over-iran-aligned-kataib-hezbollah?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T15:56:32.000Z",
-   "status": "Reported",
-   "category": "civil_war",
-   "kind": "rss",
-   "lat": 33.8938,
-   "lon": 35.5018,
-   "hotspotIds": [
-    "beirut-hezbollah-protests",
-    "strait-of-hormuz",
-    "baghdad-security-threats",
-    "mozambique-cabo-delgado"
-   ]
-  },
-  {
    "id": "france-24-english-e3890500",
    "title": "CEO of Gucci owner Kering calls clients 'crazies' to 'milk like cows'",
    "summary": "Kering CEO Luca de Meo apologised Wednesday for telling Gucci employees that big-spending luxury consumers were milked “like cows” as the luxury group scrambles to contain a controversy that sent its shares tumbling and threatens to derail ",
@@ -1457,22 +2136,6 @@
    "lon": -79.6539,
    "hotspotIds": [
     "ecuador-esmeraldas-landslides"
-   ]
-  },
-  {
-   "id": "the-guardian-world-3ba312eb",
-   "title": "DSA praise of Cuba’s ‘alternative to US capitalism’ draws criticism from some Democrats",
-   "summary": "Democratic socialist group extolled the Cuban government while condemning the US’s illegal military strike A statement by the Democratic Socialists of America (DSA) extolling the virtues of Cuba’s communist government as an alternative to “",
-   "url": "https://www.theguardian.com/us-news/2026/dec/30/dsa-statement-cuba-democrats-criticism",
-   "source": "The Guardian World",
-   "publishedAt": "2026-12-30T15:37:27.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
    ]
   },
   {
@@ -1506,55 +2169,6 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-d30d8a3f",
-   "title": "Russia strikes Kyiv, damaging kindergarten ahead of New Year ceasefire",
-   "summary": "Russian strikes damaged at least three high-rise buildings and a kindergarten in Kyiv.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/30-12-clip-russia-strikes-kyiv-kindergarten-ceasefire?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T15:31:35.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "the-new-york-times-world-f0c071a8",
-   "title": "Behind Trump’s Western Hemisphere Power Play",
-   "summary": "The Monroe Doctrine once aimed to keep European powers out of the Americas. David E. Sanger, our White House and national security correspondent, explains how President Trump’s “Donroe Doctrine” expands that rationale to justify U.S. milita",
-   "url": "https://www.nytimes.com/video/world/americas/100000011368705/behind-trumps-western-hemisphere-power-play.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-30T15:30:20.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 38.9,
-   "lon": -77.04,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-c73d3be8",
-   "title": "Sudan’s FM: Ethiopia has allowed its territory to be used by rebel groups",
-   "summary": "Sudan&#039;s foreign minister told Al Jazeera that they have &#039;neutralised&#039; the group that attacked its border with Ethiopia.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/sudans-fm-ethiopia-has-allowed-its-territory-to-be-used-by-rebel-groups?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T15:25:56.000Z",
-   "status": "Reported",
-   "category": "civil_war",
-   "kind": "rss",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "ethiopia-conflict"
-   ]
-  },
-  {
    "id": "dw-world-rss-2-0-32ccff19",
    "title": "India&#039;s astrologers losing customers to AI apps",
    "summary": "ChatGPT and AI-powered astrology apps are challenging India&#039;s traditional astrologers. But can technology replace the human trust at the heart of a centuries-old practice?",
@@ -1580,50 +2194,6 @@
    "kind": "rss",
    "lat": 28.61,
    "lon": 77.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-75fe97a",
-   "title": "Indian airline SpiceJet extends flight suspensions as financial woes deepen",
-   "summary": "SpiceJet has cancelled all flights from December 5 until January 21, but cofounder says talks are ongoing to save it.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/indian-airline-spicejet-extends-flight-suspensions-as-financial-woes-deepen?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T15:08:04.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 28.61,
-   "lon": 77.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-b7d22c8c",
-   "title": "Germany questions legality of US strikes on Cuba",
-   "summary": "Germany has said the US strikes on Cuba have no basis in international law.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/germany-questions-legality-of-us-strikes-on-cuba?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T15:02:12.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-283ff232",
-   "title": "Expedition to Chernobyl: A Cultural Journey into the Exclusion Zone",
-   "summary": "Forty years after nuclear disaster, a man returns to the exclusion zone to preserve a disappearing culture amid war.",
-   "url": "https://www.aljazeera.com/video/witness/2026/12/30/expedition-to-chernobyl-a-cultural-journey-into-the-exclusion-zone-2?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T15:00:00.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
    "hotspotIds": []
   },
   {
@@ -1671,20 +2241,6 @@
    "hotspotIds": [
     "taiwan-strait"
    ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-effc3c8a",
-   "title": "Trump’s tariffs have been ‘abject failure’ in achieving any goals: Experts",
-   "summary": "After nearly two years of tariffs, none of the stated goals of more manufacturing, jobs and tax revenue have come true.",
-   "url": "https://www.aljazeera.com/economy/2026/12/30/trumps-tariffs-have-been-abject-failure-in-achieving-any-goals-experts?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T14:26:40.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
   },
   {
    "id": "pbs-newshour-world-cbd9b973",
@@ -1757,36 +2313,6 @@
    ]
   },
   {
-   "id": "al-jazeera-english-all-news-8fefbea8",
-   "title": "Tourist bypasses security and parachutes from Tower of Pisa",
-   "summary": "A man used a standard admission ticket to enter the Leaning Tower of Pisa before",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/tourist-bypasses-security-and-parachutes-from-tower-of-pisa?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T14:05:55.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-b3686b4c",
-   "title": "Which countries support US aggression towards Cuba, and why?",
-   "summary": "Latin American support for Trump&#039;s strike on Cuba is down to transactional interests, observers say.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/which-countries-support-us-aggression-towards-cuba-and-why?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T14:02:56.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
    "id": "the-guardian-world-1c85f6ac",
    "title": "Australia’s arts sector sounds alarm on AI copyright plans after invite-only government briefing",
    "summary": "Attorney general Michelle Rowland tries to convince creative industry that Labor’s plans will be ‘AI the Australian way’ Get our breaking news email , free app or daily news podcast Australia’s arts sector has sounded the alarm in response ",
@@ -1814,51 +2340,6 @@
    "lon": 29.4731,
    "hotspotIds": [
     "drc-ebola-outbreak"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-5d98760b",
-   "title": "Ben-Gvir’s appointment as head of Knesset child rights body draws criticism",
-   "summary": "Yair Fink, a Democrats party lawmaker, says appointment of &#039;convicted terrorist&#039; as head of committee &#039;makes no sense&#039;.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/ben-gvir-appointment-head-of-knesset-child-rights-body-draws-criticism?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T13:59:10.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-1a0fc55c",
-   "title": "Israel joining UNICEF board despite killing more than 20,000 children",
-   "summary": "Israel will join UNICEF’s executive board from January 1st, despite killing nearly 22,000 Palestinian children.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/israel-joining-unicef-board-despite-killing-more-than-20000-children?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T13:56:46.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 31.77,
-   "lon": 35.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-4d1e2127",
-   "title": "‘Houthis of the Caribbean’: Could Cuba threaten shipping as the US claims?",
-   "summary": "Experts say Cuba likely possesses some capability to disrupt shipping lanes but lacks the will to do so.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/houthis-of-the-caribbean-could-cuba-threaten-shipping-as-the-us-claims?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T13:51:50.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 13.5795,
-   "lon": 44.0209,
-   "hotspotIds": [
-    "yemen-taiz-civil-war",
-    "cuba-us-tensions"
    ]
   },
   {
@@ -2044,34 +2525,6 @@
    ]
   },
   {
-   "id": "al-jazeera-english-all-news-aa6c4c7f",
-   "title": "Train crashes into SUV stuck on railway tracks in New York",
-   "summary": "Footage captures the moment a train slams into an SUV stuck on a railway track in New York.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/train-crashes-into-suv-stuck-on-railway-tracks-in-new-york?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T13:13:07.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-7c36e593",
-   "title": "Santos goalkeeper Diogenes dies aged 25 after speedboat accident in Brazil",
-   "summary": "Diogenes became a regular starter in 2026, making 14 ‌league appearances during the season.",
-   "url": "https://www.aljazeera.com/sports/2026/12/30/santos-goalkeeper-diogenes-missing-speedboat-accident-rio?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T13:10:22.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": -15.79,
-   "lon": -47.88,
-   "hotspotIds": []
-  },
-  {
    "id": "abc-news-international-190ecd38",
    "title": "Nigeria police launch manhunt for Afrobeats star after 3 die in concert unrest",
    "summary": "Nigerian police have opened an investigation into the deaths of three people during unrest at a concert after Afrobeats star Seyi Vibez failed to appear",
@@ -2104,22 +2557,6 @@
    ]
   },
   {
-   "id": "the-guardian-world-68b46c54",
-   "title": "Pope Leo urges US and Cuba to open ‘sincere dialogue’ after Havana strike",
-   "summary": "First US pope says wellbeing of Cuban people should be prioritised, in first public response to strike on naval shipyard US attack on Cuba – latest updates Pope Leo has expressed concern over the welfare of Cuban people in the aftermath of ",
-   "url": "https://www.theguardian.com/world/2026/dec/30/pope-concern-welfare-cuba-us-attack",
-   "source": "The Guardian World",
-   "publishedAt": "2026-12-30T13:02:45.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
    "id": "bbc-news-world-a224663d",
    "title": "Watch: Combining life on Kyiv's front line and backstage at the ballet",
    "summary": "Oleh Tokar divides his days and nights between working backstage and hunting down Russian drones bound for the capital.",
@@ -2142,20 +2579,6 @@
    "url": "https://www.nytimes.com/2026/12/30/world/europe/drug-abuse-treatment-portugual.html",
    "source": "The New York Times World",
    "publishedAt": "2026-12-30T12:55:52.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-ec17c3f6",
-   "title": "How 2027 will be ‘year of the machines’ with fewer jobs for Brits: Report",
-   "summary": "Rising costs, inflation and the advance of AI mark 2027 as a challenging year for UK households and workers.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/how-2027-will-be-year-of-the-machines-with-fewer-jobs-for-brits-report?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T12:53:38.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -2212,20 +2635,6 @@
    ]
   },
   {
-   "id": "al-jazeera-english-all-news-889c7fba",
-   "title": "German police suspect Leverkusen explosion that killed eight was deliberate",
-   "summary": "A 56-year-old suspect was seriously injured during the incident and remains in a critical condition.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/german-police-suspect-leverkusen-explosion-that-killed-eight-was-deliberate?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T12:49:36.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "npr-world-d78f6e00",
    "title": "Lawmakers question Cuba's drone threat. And, Trump's D.C. projects",
    "summary": "Lawmakers are questioning whether Cuba posed an imminent threat to the U.S. And, a lawsuit could block federal approval of Trump's construction projects in D.C.",
@@ -2270,22 +2679,6 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-86d5393a",
-   "title": "Why is Israel joining UNICEF’s board despite killing 21,000 children?",
-   "summary": "Israel joins executive board of UN children&#039;s division, sparking outrage over grave violations against children in Gaza.",
-   "url": "https://www.aljazeera.com/news/2026/12/30/why-is-israel-joining-unicefs-board-despite-killing-21000-children?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T12:23:20.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip"
-   ]
-  },
-  {
    "id": "npr-world-d322f7c5",
    "title": "Trump promises a 'free Cuba' at meeting of Latin American allies",
    "summary": "President Trump vowed to \"drive Communism out of our hemisphere,\" at a meeting of Latin American allies on Tuesday evening, a day after the U.S. launched strikes on Cuba.",
@@ -2299,23 +2692,6 @@
    "lon": -82.3666,
    "hotspotIds": [
     "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-83d67199",
-   "title": "Tensions flare in Beirut as Hezbollah supporters block major roads",
-   "summary": "Major roads in Beirut have reopened following renewed protests by Hezbollah supporters.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/tensions-flare-in-beirut-as-hezbollah-supporters-block-major-roads?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2026-12-30T12:18:53.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": 33.8938,
-   "lon": 35.5018,
-   "hotspotIds": [
-    "beirut-hezbollah-protests",
-    "bangladesh-hasina-return-protests"
    ]
   },
   {
@@ -2568,20 +2944,6 @@
    "kind": "rss",
    "lat": null,
    "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "france-24-english-be8d4596",
-   "title": "Turkey removes Russian S-400s in major step towards ending US dispute",
-   "summary": "In a major step to mend diplomatic relations with the US, Turkey on Wednesday confirmed it had removed the Russian-made S-400 missile defence system from the country. Ankara has long sought to offload the Russian-made weapons, whose 2017 pu",
-   "url": "https://www.france24.com/en/europe/20261230-turkey-removes-russian-s-400s-in-major-step-towards-ending-us-dispute",
-   "source": "France 24 English",
-   "publishedAt": "2026-12-30T10:57:47.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 55.75,
-   "lon": 37.62,
    "hotspotIds": []
   },
   {
@@ -2840,23 +3202,6 @@
    ]
   },
   {
-   "id": "the-new-york-times-world-49d3d50",
-   "title": "Ripple Effects From the Cuba Strikes",
-   "summary": "President Trump is claiming the U.S. right to dominate the Western Hemisphere. Experts say that could embolden China to assert its power in Asia.",
-   "url": "https://www.nytimes.com/2026/12/29/world/cuba-strikes-taiwan-china-iran.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-30T06:26:08.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 24,
-   "lon": 119.5,
-   "hotspotIds": [
-    "taiwan-strait",
-    "cuba-us-tensions"
-   ]
-  },
-  {
    "id": "bbc-news-world-d54d0682",
    "title": "Cuba should have 'democracy at all costs', Fidel Castro's exiled daughter tells BBC",
    "summary": "Alina Fernández, who lives in the US, says she hopes that military action against Cuba will help bring political change in her homeland.",
@@ -2903,23 +3248,6 @@
    "lon": 119.5,
    "hotspotIds": [
     "taiwan-strait"
-   ]
-  },
-  {
-   "id": "the-new-york-times-world-2563882b",
-   "title": "After U.S. Strike on Cuba, Kim Jong-un Vows North Korea Will Deploy More Long-Range Missiles",
-   "summary": "The North Korean leader said the American attack on Cuba provided his country with a fresh incentive to defend his country with a nuclear arsenal against U.S. “savagery.”",
-   "url": "https://www.nytimes.com/2026/12/29/world/asia/north-korea-missiles-trump-cuba.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-30T03:59:06.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 37.956,
-   "lon": 126.677,
-   "hotspotIds": [
-    "korean-peninsula",
-    "cuba-us-tensions"
    ]
   },
   {
@@ -3081,20 +3409,6 @@
    "hotspotIds": []
   },
   {
-   "id": "the-new-york-times-world-93c7a159",
-   "title": "The Pope Got a Surprise Present: A Puppy",
-   "summary": "An anonymous donor gave Pope Leo XIV the 6-month-old chow chow. The Vatican said the puppy will be raised by the entire papal household.",
-   "url": "https://www.nytimes.com/2026/12/29/world/europe/pope-dog-vatican-max-chow-chow.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-29T22:46:05.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "the-new-york-times-world-b0fe16ae",
    "title": "The U.S. strike on Cuba is roundly criticized at an emergency meeting of the U.N. Security Council.",
    "summary": "",
@@ -3223,7 +3537,7 @@
   {
    "id": "dw-world-rss-2-0-5bf26cc8",
    "title": "After sweeping victories, Serbia&#039;s Student List must now get to work",
-   "summary": "Chemistry academic Radomir Saicic was the clear winner of Serbia&#039;s presidential election. Now, the student-led protest movement faces its first real test: government.",
+   "summary": "Chemistry professor Radomir Saicic won a decisive victory in Serbia&#039;s presidential election. Now, the student-led protest movement faces its first real test: governing.",
    "url": "https://www.dw.com/en/after-sweeping-victories-serbia-s-student-list-must-now-get-to-work/a-80317128?maca=en-rss-en-world-4025-xml-mrss",
    "source": "DW World (RSS 2.0)",
    "publishedAt": "2026-12-29T20:04:00.000Z",
@@ -3239,7 +3553,7 @@
   {
    "id": "dw-world-rss-1-0-rdf-471ac057",
    "title": "After sweeping victories, Serbia's Student List must now get to work",
-   "summary": "Chemistry academic Radomir Saicic was the clear winner of Serbia's presidential election. Now, the student-led protest movement faces its first real test: government.",
+   "summary": "Chemistry professor Radomir Saicic won a decisive victory in Serbia's presidential election. Now, the student-led protest movement faces its first real test: governing.",
    "url": "https://www.dw.com/en/after-sweeping-victories-serbia-s-student-list-must-now-get-to-work/a-80317128?maca=en-rss-en-world-4025-rdf",
    "source": "DW World (RSS 1.0 / RDF)",
    "publishedAt": "2026-12-29T20:04:00.000Z",
@@ -3267,20 +3581,6 @@
    "hotspotIds": []
   },
   {
-   "id": "the-new-york-times-world-a2bbb076",
-   "title": "Dirtier Air, Dirtier Water",
-   "summary": "The final Climate Forward newsletter of 2026 highlights our yearlong series on pollution, plus some positive news.",
-   "url": "https://www.nytimes.com/2026/12/29/climate/dirtier-air-dirtier-water.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-29T19:53:49.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "pbs-newshour-world-b238ca12",
    "title": "Taiwan pushes back against Trump's suggestions the island is part of China",
    "summary": "Taiwan has pushed back against U.S. President Donald Trump's repeated suggestions that the self-ruled island is part of China.",
@@ -3294,22 +3594,6 @@
    "lon": 119.5,
    "hotspotIds": [
     "taiwan-strait"
-   ]
-  },
-  {
-   "id": "the-new-york-times-world-de6c83f2",
-   "title": "Putin Apologized For Missile Over Finland. Here’s What We Know",
-   "summary": "A downed missile and a rare apology from President Vladimir V. Putin of Russia have unsettled Finland at a time when Europe is already on edge.",
-   "url": "https://www.nytimes.com/2026/12/29/world/europe/finland-russia-missile-putin-apology.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-29T19:39:46.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 60.05,
-   "lon": 25.6,
-   "hotspotIds": [
-    "finland-russia-airspace"
    ]
   },
   {
@@ -3360,68 +3644,6 @@
     "ukraine-eastern-frontline",
     "kyiv-russian-strikes",
     "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "pbs-newshour-world-16d3991c",
-   "title": "Mongolia enthrones an 11-year-old boy as the country's spiritual leader, drawing China's criticism",
-   "summary": "The selection of leaders in Tibetan Buddhism is a closely contested political issue, with China on one side and the Dalai Lama on the other.",
-   "url": "https://www.pbs.org/newshour/world/mongolia-enthrones-an-11-year-old-boy-as-the-countrys-spiritual-leader-drawing-chinas-criticism",
-   "source": "PBS NewsHour World",
-   "publishedAt": "2026-12-29T18:00:44.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 24,
-   "lon": 119.5,
-   "hotspotIds": [
-    "taiwan-strait"
-   ]
-  },
-  {
-   "id": "bbc-news-world-7fb5ae60",
-   "title": "Hawaii volcano breaks record with 59th eruption since 2024",
-   "summary": "Kilauea volcano on Hawaii’s Big Island erupted for the 59th time since 2024 on 28 December. The lava fountains lasted around two hours.",
-   "url": "https://www.bbc.co.uk/news/videos/cjy55nglq72vo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-29T17:48:33.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "pbs-newshour-world-697c65d9",
-   "title": "Lethal drones or a 'garage experiment'? Experts question U.S. claims about Cuban weapons",
-   "summary": "Many of the advances in drone warfare have come as much of Cuba's air force and navy is grounded due to a lack of fuel, spare parts and maintenance.",
-   "url": "https://www.pbs.org/newshour/world/lethal-drones-or-a-garage-experiment-experts-question-u-s-claims-about-cuban-weapons",
-   "source": "PBS NewsHour World",
-   "publishedAt": "2026-12-29T17:37:22.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "npr-world-4661c8b3",
-   "title": "Mongolia enthrones 11-year-old boy as new spiritual leader, drawing China's criticism",
-   "summary": "The selection of leaders in Tibetan Buddhism is a closely contested political issue, with China on one side and the Dalai Lama on the other.",
-   "url": "https://www.npr.org/2026/12/29/g-s1-161551/mongolia-enthrones-11-year-old-boy-as-new-spiritual-leader-drawing-chinas-criticism",
-   "source": "NPR World",
-   "publishedAt": "2026-12-29T17:36:55.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 24,
-   "lon": 119.5,
-   "hotspotIds": [
-    "taiwan-strait"
    ]
   },
   {
@@ -3487,103 +3709,6 @@
    "lat": 52.52,
    "lon": 13.4,
    "hotspotIds": []
-  },
-  {
-   "id": "pbs-newshour-world-71f18369",
-   "title": "The latest on U.S. strikes on Cuba",
-   "summary": "Trump insists the airstrikes were necessary to thwart a threat, but he has provided scant evidence to support his claims.",
-   "url": "https://www.pbs.org/newshour/world/the-latest-on-u-s-strikes-on-cuba",
-   "source": "PBS NewsHour World",
-   "publishedAt": "2026-12-29T17:00:41.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "pbs-newshour-world-b59eaddd",
-   "title": "Vatican confirms chow chow puppy is part of Pope Leo's household",
-   "summary": "The Vatican confirmed Tuesday that Max, a fluffy, white 6-month-old chow chow puppy, was given to Leo as a gift and is being cared for by members of the papal household.",
-   "url": "https://www.pbs.org/newshour/world/vatican-confirms-chow-chow-puppy-is-part-of-pope-leos-household",
-   "source": "PBS NewsHour World",
-   "publishedAt": "2026-12-29T16:50:18.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-new-york-times-world-a022dbd5",
-   "title": "Dozens Killed in Saudi Strikes on Red Sea Port City in Yemen, Houthis Say",
-   "summary": "Saudi Arabia has not commented on the Iran-backed militia’s claims. The Yemeni government began an operation months ago to retake the city, Mokha, from the Houthis, with Saudi support.",
-   "url": "https://www.nytimes.com/2026/12/29/world/middleeast/saudi-strikes-mokha-yemen-houthis.html",
-   "source": "The New York Times World",
-   "publishedAt": "2026-12-29T16:47:43.000Z",
-   "status": "Reported",
-   "category": "civil_war",
-   "kind": "rss",
-   "lat": 13.5795,
-   "lon": 44.0209,
-   "hotspotIds": [
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb",
-    "strait-of-hormuz",
-    "mozambique-cabo-delgado"
-   ]
-  },
-  {
-   "id": "bbc-news-world-8e57578e",
-   "title": "Finland's president tells BBC how Putin apologised for downed Russian missile",
-   "summary": "Alexander Stubb said it is \"quite rare\" for Vladimir Putin to issue such an apology.",
-   "url": "https://www.bbc.co.uk/news/videos/c64gg0w0x2j3o?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-29T16:44:33.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 60.05,
-   "lon": 25.6,
-   "hotspotIds": [
-    "finland-russia-airspace"
-   ]
-  },
-  {
-   "id": "pbs-newshour-world-7a330636",
-   "title": "Drones and Monroe Doctrine among reasons Trump and officials give to justify Cuban airstrikes",
-   "summary": "President Donald Trump and top administration officials have offered a range of justifications for the administration's strike on a naval shipyard in Cuba, leaning heavily on allegations that the impoverished island nation was building a dr",
-   "url": "https://www.pbs.org/newshour/politics/drones-and-monroe-doctrine-among-reasons-trump-and-officials-give-to-justify-cuban-airstrikes",
-   "source": "PBS NewsHour World",
-   "publishedAt": "2026-12-29T16:27:04.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "pbs-newshour-world-1febb5b0",
-   "title": "WATCH: U.S. and Cuban diplomats spar at emergency United Nations Security Council meeting",
-   "summary": "A top Cuban diplomat on Tuesday forcefully rejected claims that his country posed a direct threat to the U.S. homeland, drawing a rebuke at an emergency United Nations meeting from a senior Trump administration official who said: \"I will no",
-   "url": "https://www.pbs.org/newshour/world/watch-live-united-nations-security-council-holds-emergency-meeting-on-u-s-strike-in-cuba",
-   "source": "PBS NewsHour World",
-   "publishedAt": "2026-12-29T16:03:13.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 0.5153,
-   "lon": 29.4731,
-   "hotspotIds": [
-    "drc-ebola-outbreak"
-   ]
   },
   {
    "id": "the-new-york-times-world-4d689a02",
@@ -3743,66 +3868,6 @@
    "hotspotIds": []
   },
   {
-   "id": "abc-news-international-362bb24c",
-   "title": "Trump’s proposed remittance ban threatens lifeline for Somali families facing hunger",
-   "summary": "Somali families already struggling with widespread hunger and cuts to international aid face the prospect of losing a financial lifeline after U.S. President Donald Trump announced plans to ban money transfers from the United States to Soma",
-   "url": "https://abcnews.com/International/wireStory/trumps-proposed-remittance-ban-threatens-lifeline-somali-families-139228898",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-29T13:38:22.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 38.9,
-   "lon": -77.04,
-   "hotspotIds": []
-  },
-  {
-   "id": "abc-news-international-62ff3a0d",
-   "title": "Plane crashes in Nigeria, killing 4",
-   "summary": "A plane crash in southeastern Nigeria has killed four people and injured one",
-   "url": "https://abcnews.com/International/wireStory/plane-crashes-nigeria-killing-4-139227146",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-29T13:38:13.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 9.08,
-   "lon": 8.68,
-   "hotspotIds": []
-  },
-  {
-   "id": "abc-news-international-b6b2c2f1",
-   "title": "For first time in decades, South Korea’s foreign adoptions are at zero",
-   "summary": "South Korea is set to end 2026 without sending a single child abroad for adoption, a first in seven decades",
-   "url": "https://abcnews.com/International/wireStory/time-decades-south-koreas-foreign-adoptions-zero-139228043",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-29T13:14:22.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 37.956,
-   "lon": 126.677,
-   "hotspotIds": [
-    "korean-peninsula"
-   ]
-  },
-  {
-   "id": "abc-news-international-536dbf5f",
-   "title": "Taiwan pushes back against Trump’s repeated suggestions the island is part of China",
-   "summary": "Taiwan has pushed back against U.S. President Donald Trump&rsquo;s repeated suggestions that the self-ruled island is part of China",
-   "url": "https://abcnews.com/International/wireStory/taiwan-pushes-back-trumps-repeated-suggestions-island-part-139228994",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-29T13:14:19.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 24,
-   "lon": 119.5,
-   "hotspotIds": [
-    "taiwan-strait"
-   ]
-  },
-  {
    "id": "the-new-york-times-world-91cb1d5f",
    "title": "Many Cubans Worry More About Daily Survival Than Further Attacks",
    "summary": "Some were shocked and some were thrilled by the U.S. military action. But afterward, it was day-to-day worries that preoccupied people in Havana.",
@@ -3817,20 +3882,6 @@
    "hotspotIds": [
     "cuba-us-tensions"
    ]
-  },
-  {
-   "id": "abc-news-international-d4a6d249",
-   "title": "Crash in northern Nigeria leaves at least 41 people dead and 71 injured",
-   "summary": "Authorities say at least 41 people have been killed and 71 injured in a road accident in northern Nigeria",
-   "url": "https://abcnews.com/International/wireStory/road-crash-northern-nigeria-leaves-41-people-dead-139229002",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-29T12:50:16.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 9.08,
-   "lon": 8.68,
-   "hotspotIds": []
   },
   {
    "id": "dw-world-rss-2-0-41f8a76d",
@@ -3915,36 +3966,6 @@
    ]
   },
   {
-   "id": "abc-news-international-dacfed3e",
-   "title": "Mongolia enthrones an 11-year-old boy as its new spiritual leader",
-   "summary": "Mongolia has welcomed an 11-year old-boy as the country&rsquo;s spiritual leader",
-   "url": "https://abcnews.com/International/wireStory/mongolia-enthrones-11-year-boy-new-spiritual-leader-139228708",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-29T11:14:20.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "pbs-newshour-world-ee5f398d",
-   "title": "Trump defends Cuba strikes, but critics question evidence of weapons threat",
-   "summary": "President Trump ordered airstrikes on military facilities in Cuba to destroy what he called a \"direct threat\" to U.S. national security. The president said the Cuban government was stockpiling offensive drones and torpedoes, but offered lit",
-   "url": "https://www.pbs.org/newshour/show/trump-defends-cuba-strikes-but-critics-question-evidence-of-weapons-threat",
-   "source": "PBS NewsHour World",
-   "publishedAt": "2026-12-28T23:55:12.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
    "id": "sky-news-world-6182cbb3",
    "title": "Putin admits Russian missile crossed into Finland",
    "summary": "Russia’s President Vladimir Putin confirmed that a Russian cruise missile \"unintentionally\" crossed into Finnish airspace last week.",
@@ -3958,22 +3979,6 @@
    "lon": 25.6,
    "hotspotIds": [
     "finland-russia-airspace"
-   ]
-  },
-  {
-   "id": "abc-news-international-495abd1f",
-   "title": "Gunmen kill at least 8 in Christmas Day attack on Mozambique market, police say",
-   "summary": "Gunmen have killed at least eight people, including four security force members, at a market in Mozambique's Cabo Delgado province",
-   "url": "https://abcnews.com/International/wireStory/gunmen-kill-8-christmas-day-attack-mozambique-market-139208728",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-28T15:54:21.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": -12.973,
-   "lon": 40.5178,
-   "hotspotIds": [
-    "mozambique-cabo-delgado"
    ]
   },
   {
@@ -4148,7 +4153,7 @@
    "summary": "长期以来，澳大利亚一直仰赖地理上的孤立，以及“ 伟大而强大的朋友”（近年来即指美国）来抵御外部威胁。中国的崛 起正在改变这一战略考量。在构建更广泛的伙伴关系网络之际，坎培 拉也应着手提升自身的韧性。",
    "url": "https://www.crisisgroup.org/zh-hans/rpt/asia-pacific/australia-china-united-states/361-australias-evolving-strategic-personality",
    "source": "International Crisis Group (RSS, mixed English/Arabic items)",
-   "publishedAt": "2026-12-30T18:50:36.057Z",
+   "publishedAt": "2026-12-31T00:13:26.883Z",
    "status": "Verified",
    "category": "crisis",
    "kind": "rss",
@@ -4162,12 +4167,159 @@
    "summary": "أصبحت تعز، المدينة الواقعة في جنوب وسط اليمن، ذات التاريخ في مقاومة تمدد الحوثيين، الجبهة الرئيسية في الصراع الدائر في البلاد. ويلجأ الحوثيون إلى أساليب تلحق أضراراً بالمدنيين في المقام الأول. لذلك، ينبغي لهم تخفيف قبضتهم الخانقة على المدين",
    "url": "https://www.crisisgroup.org/ar/cmt/middle-east-north-africa/yemen-saudi-arabia/yemen-war-houthis-tighten-their-siege-taiz",
    "source": "International Crisis Group (RSS, mixed English/Arabic items)",
-   "publishedAt": "2026-12-30T18:50:36.057Z",
+   "publishedAt": "2026-12-31T00:13:26.883Z",
    "status": "Verified",
    "category": "crisis",
    "kind": "rss",
    "lat": null,
    "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u9fv",
+   "title": "M4.6 earthquake — central Mid-Atlantic Ridge",
+   "summary": "USGS reported a magnitude 4.6 earthquake at central Mid-Atlantic Ridge, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9fv",
+   "source": "USGS",
+   "publishedAt": "2026-12-30T21:24:59.949Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -0.1716,
+   "lon": -18.1903,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u9fb",
+   "title": "M4.5 earthquake — 5 km N of Ahuehuepan, Mexico",
+   "summary": "USGS reported a magnitude 4.5 earthquake at 5 km N of Ahuehuepan, Mexico, depth 73 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9fb",
+   "source": "USGS",
+   "publishedAt": "2026-12-30T20:41:46.170Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": 18.0594,
+   "lon": -99.496,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u9f6",
+   "title": "M5.4 earthquake — 62 km NNE of Hihifo, Tonga",
+   "summary": "USGS reported a magnitude 5.4 earthquake at 62 km NNE of Hihifo, Tonga, depth 106 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9f6",
+   "source": "USGS",
+   "publishedAt": "2026-12-30T20:25:18.091Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -15.3972,
+   "lon": -173.6792,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u9ey",
+   "title": "M5.1 earthquake — South Indian Ocean",
+   "summary": "USGS reported a magnitude 5.1 earthquake at South Indian Ocean, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ey",
+   "source": "USGS",
+   "publishedAt": "2026-12-30T19:56:50.098Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -12.6749,
+   "lon": 88.2862,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "reliefweb-updates-rss-53414188",
+   "title": "World: ACNUR insta a actuar: aunque las llegadas por mar disminuyen, las muertes aumentan en algunos lugares",
+   "summary": "Countries: World, Afghanistan, Algeria, Bangladesh, Djibouti, Greece, Guinea, Mali, Morocco, Myanmar, Sudan, Yemen Source: UN High Commissioner for Refugees GINEBRA – A pesar del descenso en las llegadas por vía marítima, las muertes en el ",
+   "url": "https://reliefweb.int/report/world/acnur-insta-actuar-aunque-las-llegadas-por-mar-disminuyen-las-muertes-aumentan-en-algunos-lugares",
+   "source": "ReliefWeb Updates RSS",
+   "publishedAt": "2026-12-30T19:33:04.000Z",
+   "status": "Verified",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 13.5795,
+   "lon": 44.0209,
+   "hotspotIds": [
+    "yemen-taiz-civil-war",
+    "red-sea-bab-el-mandeb",
+    "sudan-civil-war",
+    "darfur-el-fasher",
+    "myanmar-civil-war",
+    "bangladesh-hasina-return-protests",
+    "pakistan-afghanistan-border"
+   ]
+  },
+  {
+   "id": "reliefweb-updates-rss-bf210786",
+   "title": "Mexico: Protection Monitoring (July – September 2026)",
+   "summary": "Countries: Mexico, Cuba, El Salvador, Haiti, Honduras, Venezuela (Bolivarian Republic of) Sources: UN Children's Fund, UN High Commissioner for Refugees, World Food Programme Please refer to the attached Infographic.",
+   "url": "https://reliefweb.int/report/mexico/mexico-protection-monitoring-july-september-2026",
+   "source": "ReliefWeb Updates RSS",
+   "publishedAt": "2026-12-30T19:03:33.000Z",
+   "status": "Verified",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 18.5392,
+   "lon": -72.335,
+   "hotspotIds": [
+    "haiti-gang-crisis",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "reliefweb-updates-rss-a756c993",
+   "title": "World: Le HCR appelle à agir : malgré la baisse des arrivées par la mer, les décès augmentent sur certaines routes | HCR",
+   "summary": "Countries: World, Afghanistan, Algeria, Bangladesh, Djibouti, Egypt, Greece, Guinea, Libya, Mali, Morocco, Myanmar, Sudan, Yemen Source: UN High Commissioner for Refugees GENÈVE – Malgré le recul des arrivées par voie maritime, les décès en",
+   "url": "https://reliefweb.int/report/world/le-hcr-appelle-agir-malgre-la-baisse-des-arrivees-par-la-mer-les-deces-augmentent-sur-certaines-routes-hcr",
+   "source": "ReliefWeb Updates RSS",
+   "publishedAt": "2026-12-30T19:03:14.000Z",
+   "status": "Verified",
+   "category": "civil_war",
+   "kind": "rss",
+   "lat": 13.5795,
+   "lon": 44.0209,
+   "hotspotIds": [
+    "yemen-taiz-civil-war",
+    "red-sea-bab-el-mandeb",
+    "sudan-civil-war",
+    "darfur-el-fasher",
+    "myanmar-civil-war",
+    "bangladesh-hasina-return-protests",
+    "pakistan-afghanistan-border"
+   ]
+  },
+  {
+   "id": "reliefweb-updates-rss-615125f4",
+   "title": "World: Global Weather Hazards Summary, December 31, 2026 - January 06, 2027",
+   "summary": "Country: World Source: Famine Early Warning System Network Please refer to the attached file. Global Overview: El Niño is present. Hot and dry conditions persist in Southern Africa; dryness continues in Central America and Hispaniola. Wet a",
+   "url": "https://reliefweb.int/report/world/global-weather-hazards-summary-december-31-2026-january-06-2027",
+   "source": "ReliefWeb Updates RSS",
+   "publishedAt": "2026-12-30T19:03:05.000Z",
+   "status": "Verified",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 4.8594,
+   "lon": 31.5713,
+   "hotspotIds": [
+    "south-sudan-famine"
+   ]
+  },
+  {
+   "id": "usgs-us7000u9ec",
+   "title": "M4.8 earthquake — 232 km ENE of Neiafu, Tonga",
+   "summary": "USGS reported a magnitude 4.8 earthquake at 232 km ENE of Neiafu, Tonga, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ec",
+   "source": "USGS",
+   "publishedAt": "2026-12-30T18:23:02.959Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -17.577,
+   "lon": -172.0961,
+   "kind": "usgs",
    "hotspotIds": []
   },
   {
@@ -4187,18 +4339,18 @@
   {
    "id": "reliefweb-updates-rss-a8e8388",
    "title": "Paraguay: Latin America & The Caribbean - Situation Update: El Niño (as of 28 December 2026)",
-   "summary": "Countries: Paraguay, Argentina, Barbados, Bolivia (Plurinational State of), Brazil, Dominica, Ecuador, El Salvador, Guatemala, Haiti, Honduras, Jamaica, Peru, Saint Lucia Source: UN Office for the Coordination of Humanitarian Affairs Please",
+   "summary": "Countries: Paraguay, Argentina, Barbados, Bolivia (Plurinational State of), Brazil, Dominica, Ecuador, El Salvador, Guatemala, Haiti, Honduras, Jamaica, Peru, Saint Lucia, Trinidad and Tobago Source: UN Office for the Coordination of Humani",
    "url": "https://reliefweb.int/report/paraguay/latin-america-caribbean-situation-update-el-nino-28-december-2026",
    "source": "ReliefWeb Updates RSS",
    "publishedAt": "2026-12-30T17:02:40.000Z",
    "status": "Verified",
    "category": "crisis",
    "kind": "rss",
-   "lat": 4.8594,
-   "lon": 31.5713,
+   "lat": 18.5392,
+   "lon": -72.335,
    "hotspotIds": [
-    "south-sudan-famine",
     "haiti-gang-crisis",
+    "cuba-us-tensions",
     "ecuador-esmeraldas-landslides",
     "peru-mudslide"
    ]
@@ -4206,20 +4358,42 @@
   {
    "id": "reliefweb-updates-rss-96ea8807",
    "title": "Paraguay: Latinoamérica y El Caribe - Actualización de Situación: El Niño (al 28 de diciembre 2026)",
-   "summary": "Countries: Paraguay, Argentina, Barbados, Bolivia (Plurinational State of), Brazil, Dominica, Ecuador, El Salvador, Guatemala, Haiti, Honduras, Jamaica, Peru, Saint Lucia Source: UN Office for the Coordination of Humanitarian Affairs Please",
+   "summary": "Countries: Paraguay, Argentina, Barbados, Bolivia (Plurinational State of), Brazil, Dominica, Ecuador, El Salvador, Guatemala, Haiti, Honduras, Jamaica, Peru, Saint Lucia, Trinidad and Tobago Source: UN Office for the Coordination of Humani",
    "url": "https://reliefweb.int/report/paraguay/latinoamerica-y-el-caribe-actualizacion-de-situacion-el-nino-al-28-de-diciembre-2026",
    "source": "ReliefWeb Updates RSS",
    "publishedAt": "2026-12-30T16:57:34.000Z",
    "status": "Verified",
    "category": "crisis",
    "kind": "rss",
-   "lat": 4.8594,
-   "lon": 31.5713,
+   "lat": 18.5392,
+   "lon": -72.335,
    "hotspotIds": [
-    "south-sudan-famine",
     "haiti-gang-crisis",
+    "cuba-us-tensions",
     "ecuador-esmeraldas-landslides",
     "peru-mudslide"
+   ]
+  },
+  {
+   "id": "reliefweb-updates-rss-d7ef9ca7",
+   "title": "World: UNHCR urges action; even with declining maritime arrivals, deaths are rising in places",
+   "summary": "Countries: World, Afghanistan, Algeria, Bangladesh, Djibouti, Egypt, Greece, Guinea, Libya, Mali, Morocco, Myanmar, Sudan, Yemen Source: UN High Commissioner for Refugees GENEVA – Despite declining maritime arrivals, deaths at sea are risin",
+   "url": "https://reliefweb.int/report/world/unhcr-urges-action-even-declining-maritime-arrivals-deaths-are-rising-places",
+   "source": "ReliefWeb Updates RSS",
+   "publishedAt": "2026-12-30T16:33:05.000Z",
+   "status": "Verified",
+   "category": "war",
+   "kind": "rss",
+   "lat": 13.5795,
+   "lon": 44.0209,
+   "hotspotIds": [
+    "yemen-taiz-civil-war",
+    "red-sea-bab-el-mandeb",
+    "sudan-civil-war",
+    "darfur-el-fasher",
+    "myanmar-civil-war",
+    "bangladesh-hasina-return-protests",
+    "pakistan-afghanistan-border"
    ]
   },
   {
@@ -4270,6 +4444,24 @@
     "south-sudan-famine",
     "eastern-drc-conflict",
     "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "reliefweb-updates-rss-2fa8fc4a",
+   "title": "Statement by the Secretary-General - on the continued arbitrary detention of UN and humanitarian personnel by the Houthis in Yemen [EN/AR]",
+   "summary": "Country: Yemen Source: UN Secretary-General Please refer to the attached file. New York, UN As my term as Secretary-General draws to a close, it continues to weigh heavily on me that our United Nations and humanitarian colleagues remain arb",
+   "url": "https://reliefweb.int/report/yemen/statement-secretary-general-continued-arbitrary-detention-un-and-humanitarian-personnel-houthis-yemen-enar",
+   "source": "ReliefWeb Updates RSS",
+   "publishedAt": "2026-12-30T14:33:05.000Z",
+   "status": "Verified",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 13.5795,
+   "lon": 44.0209,
+   "hotspotIds": [
+    "yemen-taiz-civil-war",
+    "red-sea-bab-el-mandeb",
+    "south-sudan-famine"
    ]
   },
   {
@@ -4508,106 +4700,6 @@
    "lon": 90.4125,
    "hotspotIds": [
     "bangladesh-hasina-return-protests"
-   ]
-  },
-  {
-   "id": "reliefweb-updates-rss-e29fc80",
-   "title": "Cameroon Humanitarian Update - December 2026",
-   "summary": "Country: Cameroon Source: UN Office for the Coordination of Humanitarian Affairs Please refer to the attached file. Handing over the lead: Cameroon is reshaping humanitarian coordination through local leadership Cameroon’s humanitarian resp",
-   "url": "https://reliefweb.int/report/cameroon/cameroon-humanitarian-update-december-2026",
-   "source": "ReliefWeb Updates RSS",
-   "publishedAt": "2026-12-30T11:35:14.000Z",
-   "status": "Verified",
-   "category": "war",
-   "kind": "rss",
-   "lat": 4.8594,
-   "lon": 31.5713,
-   "hotspotIds": [
-    "south-sudan-famine"
-   ]
-  },
-  {
-   "id": "reliefweb-updates-rss-872805c2",
-   "title": "WFP Somalia Country Brief December 2026",
-   "summary": "Country: Somalia Source: World Food Programme Please refer to the attached file. KEY HIGHLIGHTS An estimated 5.3 million people are projected to face Crisis or worse levels of hunger (IPC Phase 3+) through the end of 2026, including 1.46 mi",
-   "url": "https://reliefweb.int/report/somalia/wfp-somalia-country-brief-december-2026",
-   "source": "ReliefWeb Updates RSS",
-   "publishedAt": "2026-12-30T11:14:24.000Z",
-   "status": "Verified",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 2.0469,
-   "lon": 45.3182,
-   "hotspotIds": [
-    "somalia-insurgency"
-   ]
-  },
-  {
-   "id": "reliefweb-updates-rss-3a79c5ea",
-   "title": "WFP Haiti Country Brief, December 2026",
-   "summary": "Country: Haiti Source: World Food Programme Please refer to the attached file. KEY HIGHLIGHTS • In November, WFP reached 711,194 people, bringing its 2026 reach to more than 2.7 million people and surpassing its full-year 2025 coverage. • R",
-   "url": "https://reliefweb.int/report/haiti/wfp-haiti-country-brief-december-2026",
-   "source": "ReliefWeb Updates RSS",
-   "publishedAt": "2026-12-30T11:12:43.000Z",
-   "status": "Verified",
-   "category": "war",
-   "kind": "rss",
-   "lat": 18.5392,
-   "lon": -72.335,
-   "hotspotIds": [
-    "haiti-gang-crisis"
-   ]
-  },
-  {
-   "id": "reliefweb-updates-rss-f6fd83a4",
-   "title": "Ukraine Situation - Moldova : Socio-Economic Insights Survey (SEIS) 2026 Key Findings",
-   "summary": "Countries: Moldova, Ukraine Source: UN High Commissioner for Refugees Please refer to the attached file. CONTEXT &amp; RATIONALE More than four years after the escalation of the conflict in Ukraine in February 2022, displacement remains pro",
-   "url": "https://reliefweb.int/report/moldova/ukraine-situation-moldova-socio-economic-insights-survey-seis-2026-key-findings",
-   "source": "ReliefWeb Updates RSS",
-   "publishedAt": "2026-12-30T11:03:22.000Z",
-   "status": "Verified",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "haiti-gang-crisis"
-   ]
-  },
-  {
-   "id": "reliefweb-updates-rss-476b9256",
-   "title": "Central African Republic: Situation Report No. 100, as of 29 December 2026",
-   "summary": "Country: Central African Republic Source: UN Office for the Coordination of Humanitarian Affairs Please refer to the attached file. HIGHLIGHTS Presence of armed men triggers preventive displacement in Djémah Sikikédé: Armed clashes lead to ",
-   "url": "https://reliefweb.int/report/central-african-republic/central-african-republic-situation-report-no-100-29-december-2026",
-   "source": "ReliefWeb Updates RSS",
-   "publishedAt": "2026-12-30T10:39:04.000Z",
-   "status": "Verified",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 4.8594,
-   "lon": 31.5713,
-   "hotspotIds": [
-    "south-sudan-famine",
-    "haiti-gang-crisis"
-   ]
-  },
-  {
-   "id": "reliefweb-updates-rss-8650d2dc",
-   "title": "CAR: République centrafricaine : Rapport de situation N° 100 au 29 décembre 2026",
-   "summary": "Country: Central African Republic Source: UN Office for the Coordination of Humanitarian Affairs Please refer to the attached file. FAITS SAILLANTS La présence d’hommes armés entraîne des déplacements préventifs à Djémah Sikikédé : les affr",
-   "url": "https://reliefweb.int/report/central-african-republic/republique-centrafricaine-rapport-de-situation-ndeg-100-au-29-decembre-2026",
-   "source": "ReliefWeb Updates RSS",
-   "publishedAt": "2026-12-30T10:35:30.000Z",
-   "status": "Verified",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 4.8594,
-   "lon": 31.5713,
-   "hotspotIds": [
-    "south-sudan-famine"
    ]
   },
   {
@@ -5522,22 +5614,6 @@
    ]
   },
   {
-   "id": "gdacs-a20ededa",
-   "title": "Orange earthquake (Magnitude 5.1M, Depth:10km) in China 26/12/2026 08:58 UTC, 20 million in 100km.",
-   "summary": "On 12/26/2026 8:58:07 AM, an earthquake occurred in China potentially affecting 20 million in 100km. The earthquake had Magnitude 5.1M, Depth:10km.",
-   "url": "http://www.gdacs.org/report.aspx?eventtype=EQ&eventid=1584449",
-   "source": "GDACS",
-   "publishedAt": "2026-12-26T09:18:16.000Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": 24,
-   "lon": 119.5,
-   "kind": "gdacs",
-   "hotspotIds": [
-    "taiwan-strait"
-   ]
-  },
-  {
    "id": "usgs-us7000u8mq",
    "title": "M5.1 earthquake — 0 km WNW of Yunjin, China",
    "summary": "USGS reported a magnitude 5.1 earthquake at 0 km WNW of Yunjin, China, depth 10 km.",
@@ -6097,62 +6173,6 @@
    "hotspotIds": []
   },
   {
-   "id": "usgs-us7000u87h",
-   "title": "M5.0 earthquake — 31 km N of Port-Olry, Vanuatu",
-   "summary": "USGS reported a magnitude 5.0 earthquake at 31 km N of Port-Olry, Vanuatu, depth 76 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u87h",
-   "source": "USGS",
-   "publishedAt": "2026-12-23T22:20:50.416Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -14.7592,
-   "lon": 167.0599,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
-   "id": "usgs-us7000u87a",
-   "title": "M4.8 earthquake — Kermadec Islands, New Zealand",
-   "summary": "USGS reported a magnitude 4.8 earthquake at Kermadec Islands, New Zealand, depth 10 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u87a",
-   "source": "USGS",
-   "publishedAt": "2026-12-23T21:58:43.146Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -30.1154,
-   "lon": -178.4209,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
-   "id": "usgs-us7000u85u",
-   "title": "M5.1 earthquake — 128 km S of Kokopo, Papua New Guinea",
-   "summary": "USGS reported a magnitude 5.1 earthquake at 128 km S of Kokopo, Papua New Guinea, depth 25 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u85u",
-   "source": "USGS",
-   "publishedAt": "2026-12-23T20:12:17.681Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -5.5014,
-   "lon": 152.221,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
-   "id": "usgs-us7000u85g",
-   "title": "M4.5 earthquake — 251 km WNW of Tual, Indonesia",
-   "summary": "USGS reported a magnitude 4.5 earthquake at 251 km WNW of Tual, Indonesia, depth 10 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u85g",
-   "source": "USGS",
-   "publishedAt": "2026-12-23T19:45:57.331Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -5.0358,
-   "lon": 130.5594,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
    "id": "un-news-all-dd3d2a0a",
    "title": "World News in Brief: Deadly attacks in Ukraine, civilians killed in Afghanistan airstrike, Haiti appeal, record West Bank settler attacks",
    "summary": "At least 20 civilians were reportedly killed and more than 70 injured across Ukraine over the past day, as large-scale attacks hit the cities of Kyiv and Zaporizhzhia and hostilities continued in front-line areas, the UN aid coordination of",
@@ -6444,46 +6464,30 @@
    "hotspotIds": []
   },
   {
-   "id": "gdelt-ev-1340360610",
-   "title": "Conflict event reported near Port-Au-Prince, Ouest, Haiti",
-   "summary": "GDELT 2.0 coded a conflict event event at Port-Au-Prince, Ouest, Haiti.",
-   "url": "http://www.virginislandsnewsonline.com/en/news/haiti-bars-2-former-presidents-slain-leaders-widow-from-2027-elections",
-   "source": "virginislandsnewsonline.com",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
-   "status": "Live Feed",
-   "category": "civil_war",
-   "lat": 18.5392,
-   "lon": -72.335,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "haiti-gang-crisis"
-   ]
-  },
-  {
-   "id": "gdelt-ev-1340360623",
-   "title": "Assault reported near Beijing, Beijing, China",
-   "summary": "GDELT 2.0 coded a assault event at Beijing, Beijing, China.",
-   "url": "https://www.taipeitimes.com/News/world/archives/2026/12/31/2003870399",
-   "source": "taipeitimes.com",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
-   "status": "Live Feed",
-   "category": "civil_war",
-   "lat": 39.9289,
-   "lon": 116.388,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "taiwan-strait"
-   ]
-  },
-  {
-   "id": "gdelt-ev-1340360764",
-   "title": "Fight reported near Havana, Ciudad de La Habana, Cuba",
-   "summary": "GDELT 2.0 coded a fight event at Havana, Ciudad de La Habana, Cuba.",
-   "url": "https://buenosairesherald.com/world/argentina-sides-with-washington-over-cuba-at-the-un",
-   "source": "buenosairesherald.com",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
+   "id": "gdelt-ev-1340393704",
+   "title": "Fight reported near Beirut, Beyrouth, Lebanon",
+   "summary": "GDELT 2.0 coded a fight event at Beirut, Beyrouth, Lebanon.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/in-lebanons-capital-one-crisis-bleeds-into-the-next",
+   "source": "aljazeera.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
    "status": "Live Feed",
    "category": "war",
+   "lat": 33.8719,
+   "lon": 35.5097,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340393962",
+   "title": "Protest reported near Havana, Ciudad de La Habana, Cuba",
+   "summary": "GDELT 2.0 coded a protest event at Havana, Ciudad de La Habana, Cuba.",
+   "url": "https://www.freemalaysiatoday.com/category/nation/2026/12/31/us-strike-an-attack-on-cuba-s-self-determination-says-envoy",
+   "source": "freemalaysiatoday.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
+   "status": "Live Feed",
+   "category": "protest",
    "lat": 23.1319,
    "lon": -82.3642,
    "kind": "gdelt",
@@ -6492,62 +6496,60 @@
    ]
   },
   {
-   "id": "gdelt-ev-1340360905",
-   "title": "Fight reported near Beijing, Beijing, China",
-   "summary": "GDELT 2.0 coded a fight event at Beijing, Beijing, China.",
-   "url": "https://www.yahoo.com/news/politics/articles/pentagon-warns-china-gearing-taiwan-132719565.html",
-   "source": "yahoo.com",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
+   "id": "gdelt-ev-1340393963",
+   "title": "Fight reported near Bay Of Pigs, Matanzas, Cuba",
+   "summary": "GDELT 2.0 coded a fight event at Bay Of Pigs, Matanzas, Cuba.",
+   "url": "https://www.seattleweekly.com/2026/12/30/the-silent-return-of-the-monroe-doctrine-in-focus/",
+   "source": "seattleweekly.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
    "status": "Live Feed",
    "category": "war",
-   "lat": 39.9289,
-   "lon": 116.388,
+   "lat": 22.18,
+   "lon": -81.1664,
    "kind": "gdelt",
    "hotspotIds": [
-    "taiwan-strait"
+    "cuba-us-tensions"
    ]
   },
   {
-   "id": "gdelt-ev-1340361165",
-   "title": "Fight reported near Mozambique",
-   "summary": "GDELT 2.0 coded a fight event at Mozambique.",
-   "url": "https://cyprus-mail.com/2026/12/30/cyprus-condemns-terrorist-attack-in-mozambique",
-   "source": "cyprus-mail.com",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
-   "status": "Live Feed",
-   "category": "war",
-   "lat": -18.25,
-   "lon": 35,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "mozambique-cabo-delgado"
-   ]
-  },
-  {
-   "id": "gdelt-ev-1340361179",
-   "title": "Conflict event reported near Kyiv, Kyyiv, Misto, Ukraine",
-   "summary": "GDELT 2.0 coded a conflict event event at Kyiv, Kyyiv, Misto, Ukraine.",
-   "url": "https://www.nzherald.co.nz/world/russia-ukraine-exchange-deadly-strikes-hours-before-new-year-truce/US76UNFIQ5AD7MFOYCVV6ZIJ7M/",
-   "source": "nzherald.co.nz",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
+   "id": "gdelt-ev-1340394004",
+   "title": "Conflict event reported near Havana, Ciudad de La Habana, Cuba",
+   "summary": "GDELT 2.0 coded a conflict event event at Havana, Ciudad de La Habana, Cuba.",
+   "url": "https://foreignpolicy.com/2026/12/30/trump-cuba-deal-attack-drones-castro-united-states/?tpcc=recirc_trending062921",
+   "source": "foreignpolicy.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
    "status": "Live Feed",
    "category": "civil_war",
-   "lat": 50.4333,
-   "lon": 30.5167,
+   "lat": 23.1319,
+   "lon": -82.3642,
    "kind": "gdelt",
    "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
+    "cuba-us-tensions"
    ]
   },
   {
-   "id": "gdelt-ev-1340361281",
+   "id": "gdelt-ev-1340394007",
+   "title": "Assault reported near Havana, Ciudad de La Habana, Cuba",
+   "summary": "GDELT 2.0 coded a assault event at Havana, Ciudad de La Habana, Cuba.",
+   "url": "https://www.aljazeera.com/news-analysis/2026/12/30/how-are-cubans-reacting-to-the-us-attack-on-havana",
+   "source": "aljazeera.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
+   "status": "Live Feed",
+   "category": "civil_war",
+   "lat": 23.1319,
+   "lon": -82.3642,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340394090",
    "title": "Fight reported near Gaza, Israel (general), Israel",
    "summary": "GDELT 2.0 coded a fight event at Gaza, Israel (general), Israel.",
-   "url": "https://www.indcatholicnews.com/news/56625",
-   "source": "indcatholicnews.com",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
+   "url": "https://www.aljazeera.com/news/2026/12/30/a-sad-sick-joke-schumer-picks-pro-israel-fetterman-for-top-senate-panel",
+   "source": "aljazeera.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
    "status": "Live Feed",
    "category": "war",
    "lat": 31.4167,
@@ -6558,14 +6560,14 @@
    ]
   },
   {
-   "id": "gdelt-ev-1340361478",
-   "title": "Fight reported near Havana, Ciudad de La Habana, Cuba",
-   "summary": "GDELT 2.0 coded a fight event at Havana, Ciudad de La Habana, Cuba.",
-   "url": "https://newsroomamerica.com/a/YpnjmD3fw4U46VFQXkc7UXvbxpx/secretary_of_state_marco_rubio_is_in_hourly_contact_with_cuban_officials_trump_said_after_us_warplanes_struck_a_naval_shipyard_in_havana_s_port_and_cuba_cut_diplomatic_ties_with_washington.html",
-   "source": "newsroomamerica.com",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
+   "id": "gdelt-ev-1340394107",
+   "title": "Protest reported near Havana, Ciudad de La Habana, Cuba",
+   "summary": "GDELT 2.0 coded a protest event at Havana, Ciudad de La Habana, Cuba.",
+   "url": "https://www.thetimes.com/world/latin-america/article/cuba-president-diaz-canel-no-surrender-kneel-before-us-trump-kwzv792j0",
+   "source": "thetimes.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
    "status": "Live Feed",
-   "category": "war",
+   "category": "protest",
    "lat": 23.1319,
    "lon": -82.3642,
    "kind": "gdelt",
@@ -6574,46 +6576,46 @@
    ]
   },
   {
-   "id": "gdelt-ev-1340361532",
-   "title": "Conflict event reported near Ethiopia",
-   "summary": "GDELT 2.0 coded a conflict event event at Ethiopia.",
-   "url": "https://www.channelafrica.co.za/channelafrica/news/wfp-cuts-food-aid-to-900-000-people-in-sudan-as-funding-crisis-deepens/",
-   "source": "channelafrica.co.za",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
+   "id": "gdelt-ev-1340394176",
+   "title": "Fight reported near China",
+   "summary": "GDELT 2.0 coded a fight event at China.",
+   "url": "https://maritime-executive.com/article/german-shipbuilders-call-for-government-support-to-combat-orders-to-china",
+   "source": "maritime-executive.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
    "status": "Live Feed",
-   "category": "civil_war",
-   "lat": 8,
-   "lon": 38,
+   "category": "war",
+   "lat": 35,
+   "lon": 105,
    "kind": "gdelt",
    "hotspotIds": [
-    "ethiopia-conflict"
+    "taiwan-strait"
    ]
   },
   {
-   "id": "gdelt-ev-1340361727",
-   "title": "Conflict event reported near Beirut, Beyrouth, Lebanon",
-   "summary": "GDELT 2.0 coded a conflict event event at Beirut, Beyrouth, Lebanon.",
-   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/lebanon-braces-turbulent-new-year-hezbollah-stand-collides-israeli",
-   "source": "middleeasteye.net",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
+   "id": "gdelt-ev-1340394388",
+   "title": "Fight reported near Seoul, Soul-t'ukpyolsi, South Korea",
+   "summary": "GDELT 2.0 coded a fight event at Seoul, Soul-t'ukpyolsi, South Korea.",
+   "url": "http://www.bignewsnetwork.com/news/279534559/north-korea-kim-jong-un-vows-to-expand-nuclear-arsenal-cites-us-strikes-against-cuba-to-defend-nuclear-state-status",
+   "source": "bignewsnetwork.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
    "status": "Live Feed",
-   "category": "civil_war",
-   "lat": 33.8719,
-   "lon": 35.5097,
+   "category": "war",
+   "lat": 37.5664,
+   "lon": 127,
    "kind": "gdelt",
    "hotspotIds": [
-    "beirut-hezbollah-protests"
+    "korean-peninsula"
    ]
   },
   {
-   "id": "gdelt-ev-1340361817",
-   "title": "Protest reported near Cuba",
-   "summary": "GDELT 2.0 coded a protest event at Cuba.",
-   "url": "https://www.channelafrica.co.za/channelafrica/news/sa-activists-plan-protests-against-us-strikes-on-cuba/",
-   "source": "channelafrica.co.za",
-   "publishedAt": "2026-12-30T19:00:00.000Z",
+   "id": "gdelt-ev-1340394454",
+   "title": "Conflict event reported near Cuba",
+   "summary": "GDELT 2.0 coded a conflict event event at Cuba.",
+   "url": "http://www.bignewsnetwork.com/news/279534552/us-commercial-flights-cross-cuban-airspace-first-since-military-strikes",
+   "source": "bignewsnetwork.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
    "status": "Live Feed",
-   "category": "protest",
+   "category": "civil_war",
    "lat": 22,
    "lon": -79.5,
    "kind": "gdelt",
@@ -6622,31 +6624,91 @@
    ]
   },
   {
-   "id": "bsky-bafyreicmctxakmi3sbi4ssj4kv2jchfl4zi7awy2nla44vzlzijohht5ue",
-   "title": "the military are fighting for their homes and family on there land so yes they will sing and most of them will go back to frontline.  We should all stand behind Ukraine.   Please e",
-   "summary": "the military are fighting for their homes and family on there land so yes they will sing and most of them will go back to frontline.  We should all stand behind Ukraine.   Please excuse the my writhing i have dyslexia it effects my writing and spelling and word tense, yet i can d",
-   "url": "https://bsky.app/profile/jameswest70.bsky.social/post/3n5vthyjtpk2g",
-   "source": "@jameswest70.bsky.social",
-   "publishedAt": "2026-12-30T18:48:56.079Z",
-   "status": "Unconfirmed",
+   "id": "gdelt-ev-1340394612",
+   "title": "Fight reported near Dnipro, Ukraine (general), Ukraine",
+   "summary": "GDELT 2.0 coded a fight event at Dnipro, Ukraine (general), Ukraine.",
+   "url": "https://www.aljazeera.com/news/2026/12/30/new-ukraine-peace-talks-possible-in-january-kremlin-says",
+   "source": "aljazeera.com",
+   "publishedAt": "2026-12-31T00:15:00.000Z",
+   "status": "Live Feed",
    "category": "war",
-   "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
+   "lat": 46.4975,
+   "lon": 32.3086,
+   "kind": "gdelt",
    "hotspotIds": [
     "ukraine-eastern-frontline",
     "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "ethiopia-conflict"
+    "zaporizhzhia-front"
    ]
   },
   {
-   "id": "bsky-bafyreigc24vg2xuuouauixku7jsi5pbm6mzb2ygxyzztsctvh2tcnsbvo4",
-   "title": "This breaks me.  Every.  Time.  #cdnpoli",
-   "summary": "This breaks me.  Every.  Time.  #cdnpoli",
-   "url": "https://bsky.app/profile/spudislander45.bsky.social/post/3n5vt375yfk2v",
-   "source": "@spudislander45.bsky.social",
-   "publishedAt": "2026-12-30T18:41:46.820Z",
+   "id": "bsky-bafyreiglq3si3et7k4wwpxt7euoah2r7aelcslyxhbedw7f7o7z4ghhiwa",
+   "title": "Israel continued to assassinate witnesses and destroy evidence today while it kept politicians and the media distracted elsewhere with the usual barrage of lies and misinformation ",
+   "summary": "Israel continued to assassinate witnesses and destroy evidence today while it kept politicians and the media distracted elsewhere with the usual barrage of lies and misinformation that makes the Soviet Union look like a progressive moderate government by comparison",
+   "url": "https://bsky.app/profile/tmgibs.bsky.social/post/3n5weuxki6c23",
+   "source": "@tmgibs.bsky.social",
+   "publishedAt": "2026-12-31T00:00:24.869Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreie5wcj4fwgd6npzxxue2cxjrx63d465mzwh67kxzo25co7pzf76cu",
+   "title": "In the midst of all Trump’s celebratory madness, Genocide in Gaza continues against Palestinians who deserve no less than peace and justice now ~ share.google/cwBEs89BJZxP...",
+   "summary": "In the midst of all Trump’s celebratory madness, Genocide in Gaza continues against Palestinians who deserve no less than peace and justice now ~ share.google/cwBEs89BJZxP...",
+   "url": "https://bsky.app/profile/uetzal.bsky.social/post/3n5werls3k22v",
+   "source": "@uetzal.bsky.social",
+   "publishedAt": "2026-12-30T23:58:31.871Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip",
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "bsky-bafyreie3zpbebvwbsmb4dlzqmw6sqzd6h6zlh6sntfw2kerxqo4w6czemi",
+   "title": "\"Israeli police carried out a series of raids in the predominantly Palestinian city of Tayibe in central #Israel on Monday night, arresting at least 30 people over their alleged pa",
+   "summary": "\"Israeli police carried out a series of raids in the predominantly Palestinian city of Tayibe in central #Israel on Monday night, arresting at least 30 people over their alleged participation in a protest against a planned right-wing demonstration...\"\n\nwww.middleeasteye.net/news/",
+   "url": "https://bsky.app/profile/rk70534.bsky.social/post/3n5webbe7uc2m",
+   "source": "@rk70534.bsky.social",
+   "publishedAt": "2026-12-30T23:49:24.054Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreiazl6l5bl2poihlhpcqngirfyhtbfa2ptaeobaewauyibssratabe",
+   "title": "‘Lives Are at Stake’: Sanders, Van Hollen Demand Rubio Comply With US Law and Get Aid Into Gaza www.commondreams.org/news/humanit...",
+   "summary": "‘Lives Are at Stake’: Sanders, Van Hollen Demand Rubio Comply With US Law and Get Aid Into Gaza www.commondreams.org/news/humanit...",
+   "url": "https://bsky.app/profile/jfkillererisreal.bsky.social/post/3n5wdoeo5pk2o",
+   "source": "@jfkillererisreal.bsky.social",
+   "publishedAt": "2026-12-30T23:38:49.998Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 31.5017,
+   "lon": 34.4668,
+   "hotspotIds": [
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "bsky-bafyreigwqo4bkonuk2bh2ayd5gkcyz2546k2o6bccxpkdmlk53fevm7f4a",
+   "title": "Racist piece of 💩, which is why Chuck loves him",
+   "summary": "Racist piece of 💩, which is why Chuck loves him",
+   "url": "https://bsky.app/profile/mvij.org/post/3n5wdiw2ld7ka",
+   "source": "@mvij.org",
+   "publishedAt": "2026-12-30T23:35:46.917Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6655,46 +6717,28 @@
    "hotspotIds": []
   },
   {
-   "id": "bsky-bafyreidmuv2aaovders4gktaj3wteqel4qooticqir7w3houcor7hce3oa",
-   "title": "\"But large numbers of recruits say they had no idea they were signing up to join Russia’s frontline efforts, believing instead that they were going to work in civilian jobs in Russ",
-   "summary": "\"But large numbers of recruits say they had no idea they were signing up to join Russia’s frontline efforts, believing instead that they were going to work in civilian jobs in Russia or non-combat roles in the military, such as construction workers.\"",
-   "url": "https://bsky.app/profile/hopebuilding.bsky.social/post/3n5vt2g3ko22f",
-   "source": "@hopebuilding.bsky.social",
-   "publishedAt": "2026-12-30T18:41:20.526Z",
+   "id": "bsky-bafyreiax5ieb2txd622776rkhzibg7iehwinawcgj2zmph6dqzswxtrigy",
+   "title": "Israel continued moving the border with Gaza, taking more territory, while the death toll now climbs above a minimum of 75,000 people during the ongoing genocide.",
+   "summary": "Israel continued moving the border with Gaza, taking more territory, while the death toll now climbs above a minimum of 75,000 people during the ongoing genocide.",
+   "url": "https://bsky.app/profile/crustnews.com/post/3n5wdind7gn26",
+   "source": "@crustnews.com",
+   "publishedAt": "2026-12-30T23:35:36.150Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
+   "lat": 31.5017,
+   "lon": 34.4668,
    "hotspotIds": [
-    "ukraine-eastern-frontline"
+    "gaza-strip"
    ]
   },
   {
-   "id": "bsky-bafyreiaowy7y6vwjegazvzmzybnvnka3aqfysdje76oli4hhlydobgy4hi",
-   "title": "The pipeline bypasses Hormuz. It doesn't bypass the war.\n\n28-30 Dec: ships hit off Fujairah and at Jazan; the Houthis warned shipping off 7 Saudi Red Sea ports, Yanbu included. Bot",
-   "summary": "The pipeline bypasses Hormuz. It doesn't bypass the war.\n\n28-30 Dec: ships hit off Fujairah and at Jazan; the Houthis warned shipping off 7 Saudi Red Sea ports, Yanbu included. Both exits at once.\n\nchaosandorderinsight.substack.com",
-   "url": "https://bsky.app/profile/chaosorderinsight.bsky.social/post/3n5vszzjihc2e",
-   "source": "@chaosorderinsight.bsky.social",
-   "publishedAt": "2026-12-30T18:41:07.342Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 13.5795,
-   "lon": 44.0209,
-   "hotspotIds": [
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb",
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "bsky-bafyreiaai34722lroerbybe5guiemp3vaatzbh65jjxdg2p2vvsfesyxxu",
-   "title": "“Anthropic…has revealed in recent months that its agents – software systems that carry out tasks autonomously – were used in an influence operation run by the Iranian opposition \na",
-   "summary": "“Anthropic…has revealed in recent months that its agents – software systems that carry out tasks autonomously – were used in an influence operation run by the Iranian opposition \nand in a sophisticated scam to lure African men to the Russian frontline in Ukraine.”",
-   "url": "https://bsky.app/profile/jenn-yyy.bsky.social/post/3n5vsnagfg22d",
-   "source": "@jenn-yyy.bsky.social",
-   "publishedAt": "2026-12-30T18:33:58.383Z",
+   "id": "bsky-bafyreicdusy76nvy2x3eqksveznjv64pjwr3asemi74olrkgxb27cjmoyu",
+   "title": "Xinhua News\nRussia announces New Year truce along entire Ukraine conflict frontline\nvia Xinhua News Agency",
+   "summary": "Xinhua News\nRussia announces New Year truce along entire Ukraine conflict frontline\nvia Xinhua News Agency",
+   "url": "https://bsky.app/profile/txt.project-push.tk.gg/post/3n5wbx7oigx2q",
+   "source": "@txt.project-push.tk.gg",
+   "publishedAt": "2026-12-30T23:07:50.704Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6707,46 +6751,48 @@
    ]
   },
   {
-   "id": "bsky-bafyreicfk5nezmav2nf3f25r7g65th4yppy5zbosdmblq4vgeoj6b7izci",
-   "title": "How the world covers it: Conflict: United States – Sudan – Ethiopia\n\n• العربية: من رئاسة فنزويلا إلى السجن: كيف تبدو حياة نيكولاس مادورو خلف القضبان، بعد عام من اعتقاله؟\n• Türkçe: ",
-   "summary": "How the world covers it: Conflict: United States – Sudan – Ethiopia\n\n• العربية: من رئاسة فنزويلا إلى السجن: كيف تبدو حياة نيكولاس مادورو خلف القضبان، بعد عام من اعتقاله؟\n• Türkçe: Küba saldırısı sonrası piyasalarda yön arayışı: ABD düştü\n• Français: L'ancienne ambassadrice auprès",
-   "url": "https://bsky.app/profile/meemnews.bsky.social/post/3n5vrimoxcz2v",
-   "source": "@meemnews.bsky.social",
-   "publishedAt": "2026-12-30T18:13:29.000Z",
-   "status": "Unconfirmed",
-   "category": "protest",
-   "kind": "bluesky",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "ethiopia-conflict"
-   ]
-  },
-  {
-   "id": "bsky-bafyreief5wrs3yeadxv26dgrem62dbkhac7xcj2o62mfguyuswoo6jjrq4",
-   "title": "But large numbers of recruits say they had no idea they were signing up to join Russia’s frontline efforts, believing instead that they were going to work in civilian jobs in Russi",
-   "summary": "But large numbers of recruits say they had no idea they were signing up to join Russia’s frontline efforts, believing instead that they were going to work in civilian jobs in Russia or non-combat roles in the military, such as construction workers. 2/4\nwww.theguardian.com/world/2",
-   "url": "https://bsky.app/profile/kikime2.bsky.social/post/3n5vqxixrrs2c",
-   "source": "@kikime2.bsky.social",
-   "publishedAt": "2026-12-30T18:03:55.403Z",
+   "id": "bsky-bafyreicfzwyimept3uefzqxasirmcwauscjczedbbkmibtfka6ztu7zlha",
+   "title": "Xinhua News\nRussia announces New Year truce along entire Ukraine conflict frontline\nvia Xinhua News Agency",
+   "summary": "Xinhua News\nRussia announces New Year truce along entire Ukraine conflict frontline\nvia Xinhua News Agency",
+   "url": "https://bsky.app/profile/project-push.tk.gg/post/3n5wbx72rf32b",
+   "source": "@project-push.tk.gg",
+   "publishedAt": "2026-12-30T23:07:50.704Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
    "lat": 48.0159,
    "lon": 37.8028,
    "hotspotIds": [
-    "ukraine-eastern-frontline"
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
    ]
   },
   {
-   "id": "bsky-bafyreiay4ygu62njzhkb7lifw7yaaicazbsv6sjztc6n7fd5q6wn7hdhdi",
-   "title": "Palestinian death toll from the Israel-Hamas war has reached 75,000, Gaza’s Health Ministry says www.nbcnews.com/world/middle...",
-   "summary": "Palestinian death toll from the Israel-Hamas war has reached 75,000, Gaza’s Health Ministry says www.nbcnews.com/world/middle...",
-   "url": "https://bsky.app/profile/couth11.bsky.social/post/3n5vqroajrk2n",
-   "source": "@couth11.bsky.social",
-   "publishedAt": "2026-12-30T18:00:39.605Z",
+   "id": "bsky-bafyreicj4hahj5huakjn6qfagjpkut4sqp6elygeehrzfyolqpty2lkkua",
+   "title": "Source: https://www.aljazeera.com/features/2026/12/30/between-blueberries-and-a-ceasefire-in-gaza-a-year-of-fighting-for-life?traffic_source=rss",
+   "summary": "Source: https://www.aljazeera.com/features/2026/12/30/between-blueberries-and-a-ceasefire-in-gaza-a-year-of-fighting-for-life?traffic_source=rss",
+   "url": "https://bsky.app/profile/warosintfella.bsky.social/post/3n5wbqwrivb2q",
+   "source": "@warosintfella.bsky.social",
+   "publishedAt": "2026-12-30T23:04:28.301042Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip",
+    "ethiopia-conflict"
+   ]
+  },
+  {
+   "id": "bsky-bafyreicecgguew2pi57jgajsekhc6jwsj44apu4lfcmajzs4zuhypeqgfi",
+   "title": "Israel Conflict Update 9: The availability of blueberries in Gaza supermarkets does not indicate a return to normalcy or the end of war, as residents face simultaneous infrastructu",
+   "summary": "Israel Conflict Update 9: The availability of blueberries in Gaza supermarkets does not indicate a return to normalcy or the end of war, as residents face simultaneous infrastructure collapse and hunger.",
+   "url": "https://bsky.app/profile/warosintfella.bsky.social/post/3n5wbqu556x23",
+   "source": "@warosintfella.bsky.social",
+   "publishedAt": "2026-12-30T23:04:25.517975Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6757,12 +6803,12 @@
    ]
   },
   {
-   "id": "bsky-bafyreig4pwjqomrauggnatab6qnrixb7nkkdtgd2rptnjdmz5z52stknkq",
-   "title": "\"An Israeli bullet struck 11-year-old Lana al-Najjar in the neck as she returned from school in Gaza. Her killing is one of several this December from Israeli fire into areas where",
-   "summary": "\"An Israeli bullet struck 11-year-old Lana al-Najjar in the neck as she returned from school in Gaza. Her killing is one of several this December from Israeli fire into areas where displaced Palestinians live, exposing the \"ceasefire\" as a lie.\" #FreePalestine mondoweiss.net/2026",
-   "url": "https://bsky.app/profile/killicktom.bsky.social/post/3n5vqhd7p3227",
-   "source": "@killicktom.bsky.social",
-   "publishedAt": "2026-12-30T17:54:52.499Z",
+   "id": "bsky-bafyreibct3geqjpafuupb67ecubyqo3qkdriplkprf5rlmvjj7a7t37urm",
+   "title": "Israel Kills 10-Year-Old Girl in Gaza as IDF Continues Constant Ceasefire Violations \n@jasonditz.bsky.social \nnews.antiwar.com/2026/12/29/i...",
+   "summary": "Israel Kills 10-Year-Old Girl in Gaza as IDF Continues Constant Ceasefire Violations \n@jasonditz.bsky.social \nnews.antiwar.com/2026/12/29/i...",
+   "url": "https://bsky.app/profile/antiwardotcom.bsky.social/post/3n5w7qeln3c2x",
+   "source": "@antiwardotcom.bsky.social",
+   "publishedAt": "2026-12-30T22:28:22.056Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6774,142 +6820,59 @@
    ]
   },
   {
-   "id": "bsky-bafyreifpzltsmf32nqoszteia5vpbsinloutnydsls6qbcnf7xjdptjdnm",
-   "title": "Woah woah, some people AGREE with Trump's Gaza policy! newscord.org/watchdog/art...",
-   "summary": "Woah woah, some people AGREE with Trump's Gaza policy! newscord.org/watchdog/art...",
-   "url": "https://bsky.app/profile/alifarukrva.bsky.social/post/3n5vpwlnfc22b",
-   "source": "@alifarukrva.bsky.social",
-   "publishedAt": "2026-12-30T17:45:30.898Z",
+   "id": "bsky-bafyreigyte6hto4zwd4gdiqhheutdas73ukswi2bx2d6jk2hu7v7fn3lle",
+   "title": "Exactly! The difference is that the police in England are very heavy handed and actually drag people away. Police Scotland go over CCTV/videos and then door knock people after the ",
+   "summary": "Exactly! The difference is that the police in England are very heavy handed and actually drag people away. Police Scotland go over CCTV/videos and then door knock people after the protest/demonstration. They also aren't arresting nearly as many as the Met police, for instance. \nI",
+   "url": "https://bsky.app/profile/bridget1965.bsky.social/post/3n5w7owpses2w",
+   "source": "@bridget1965.bsky.social",
+   "publishedAt": "2026-12-30T22:27:33.959Z",
    "status": "Unconfirmed",
-   "category": "war",
+   "category": "protest",
    "kind": "bluesky",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip"
-   ]
+   "lat": 51.51,
+   "lon": -0.13,
+   "hotspotIds": []
   },
   {
-   "id": "bsky-bafyreiffam4xhxrgxcx2wqjvqnzdoxpu4cf5nhilcqkw2zprw4xvr5rzr4",
-   "title": "‼️💲Ukrainian President Zelenskyy signed a decree raising medical staff salaries. From 1 February, frontline areas and Dnipropetrovsk region doctors earn at least 50,000 hryvnias, ",
-   "summary": "‼️💲Ukrainian President Zelenskyy signed a decree raising medical staff salaries. From 1 February, frontline areas and Dnipropetrovsk region doctors earn at least 50,000 hryvnias, nurses 35,000, junior staff 18,000. A second stage starts in April for other hospitals. #Ukraine",
-   "url": "https://bsky.app/profile/noelreports.com/post/3n5vptl74kc2d",
-   "source": "@noelreports.com",
-   "publishedAt": "2026-12-30T17:43:49.782Z",
+   "id": "bsky-bafyreibbcsatdmtjs4hkprtmwojvecsquel6rk3fzkh2zot3vghpa74gp4",
+   "title": "The biggest (by far) anti-racial protest in the Third Reich, the Rosenstrasse demonstration, wasn't about the inherent wrong of racial theory or anything like that, it was German w",
+   "summary": "The biggest (by far) anti-racial protest in the Third Reich, the Rosenstrasse demonstration, wasn't about the inherent wrong of racial theory or anything like that, it was German women saying \"give us /our/ husbands back!\" (emphasis mine) and sidestepping the racial question",
+   "url": "https://bsky.app/profile/andrewtheblueskier.bsky.social/post/3n5w7o3gwqc2t",
+   "source": "@andrewtheblueskier.bsky.social",
+   "publishedAt": "2026-12-30T22:27:05.356Z",
    "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "bsky-bafyreiej6vhz4urvevabk7ozbh4scgrvaepr45wkm7mb2qrvj46stnt26y",
-   "title": "They both support Bob",
-   "summary": "They both support Bob",
-   "url": "https://bsky.app/profile/nicolemarie.bsky.social/post/3n5vpq2i4ps2g",
-   "source": "@nicolemarie.bsky.social",
-   "publishedAt": "2026-12-30T17:41:51.584Z",
-   "status": "Unconfirmed",
-   "category": "war",
+   "category": "protest",
    "kind": "bluesky",
    "lat": null,
    "lon": null,
    "hotspotIds": []
   },
   {
-   "id": "bsky-bafyreigv3cu2w775y5b2fqpr4yyjpfzebxkwe33untdwxhlq4vftm3tixu",
-   "title": "The Trump admin just struck Cuban military targets, claiming Cuba could threaten US shipping like the Houthis did in the Red Sea. But does Cuba actually have that capability? The a",
-   "summary": "The Trump admin just struck Cuban military targets, claiming Cuba could threaten US shipping like the Houthis did in the Red Sea. But does Cuba actually have that capability? The answer is... complicated.\n\nsecondread.live/story/houth...",
-   "url": "https://bsky.app/profile/secondread.bsky.social/post/3n5vpgx7sez24",
-   "source": "@secondread.bsky.social",
-   "publishedAt": "2026-12-30T17:36:46.153827+00:00",
+   "id": "bsky-bafyreicou4jay5zvl4b34dlolkmdubbxjmihht5nyiek36lsssmoe5fvrq",
+   "title": "Ethiopia Accuses Sudan’s Army of Trying to Drag It Into Civil War as Thousands Flee Border Fighting and UN Warns of Wider Regional Conflict\n#Ethiopia #Sudan #HornOfAfrica",
+   "summary": "Ethiopia Accuses Sudan’s Army of Trying to Drag It Into Civil War as Thousands Flee Border Fighting and UN Warns of Wider Regional Conflict\n#Ethiopia #Sudan #HornOfAfrica",
+   "url": "https://bsky.app/profile/sagire.online/post/3n5w7dduvu42f",
+   "source": "@sagire.online",
+   "publishedAt": "2026-12-30T22:21:04.997815+00:00",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
-   "lat": 13.5795,
-   "lon": 44.0209,
+   "lat": 15.5007,
+   "lon": 32.5599,
    "hotspotIds": [
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb",
-    "cuba-us-tensions"
+    "sudan-civil-war",
+    "darfur-el-fasher",
+    "ethiopia-conflict",
+    "myanmar-civil-war"
    ]
   },
   {
-   "id": "bsky-bafyreicvbuxqlabtv6bfqkvdj7xpbtoidwqx47wljzveooz5qd66yabile",
-   "title": "May I introduce you to ‘Braveheart’ - fought on the frontline in Ukraine without any added body armour in his Tactikilt!!",
-   "summary": "May I introduce you to ‘Braveheart’ - fought on the frontline in Ukraine without any added body armour in his Tactikilt!!",
-   "url": "https://bsky.app/profile/lou1283.bsky.social/post/3n5voearkzc24",
-   "source": "@lou1283.bsky.social",
-   "publishedAt": "2026-12-30T17:17:21.789Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "bsky-bafyreigpllnq4ujrokl2mx3rax2lmjcuahpjp7nfz6xspb4hluvn2uzsuy",
-   "title": "Shouldn't the allies increase support to Ukraine and the frontline states instead of putting additional pressure on them?\n\n🤷🏼",
-   "summary": "Shouldn't the allies increase support to Ukraine and the frontline states instead of putting additional pressure on them?\n\n🤷🏼",
-   "url": "https://bsky.app/profile/heepst.eurosky.social/post/3n5vobjp7wk2j",
-   "source": "@heepst.eurosky.social",
-   "publishedAt": "2026-12-30T17:15:50.487Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "bsky-bafyreibzlxdd7hxm2nzyydj6eanbeu2unrk56gpee6lmo6b6iasjmg2dmm",
-   "title": "Blue MAGA screaming we have to vote for “99% Hitler” is absolutely NOT a binary choice.\n\nBecause Liberals always side with fascism since fascism doesn’t threaten their money or soc",
-   "summary": "Blue MAGA screaming we have to vote for “99% Hitler” is absolutely NOT a binary choice.\n\nBecause Liberals always side with fascism since fascism doesn’t threaten their money or social status.\n\nHarris is Fash Lite, decorum versus Trump’s Crass War. \n\nACAB includes DAs and giving c",
-   "url": "https://bsky.app/profile/mikeyalexander.bsky.social/post/3n5vn6gtbo22l",
-   "source": "@mikeyalexander.bsky.social",
-   "publishedAt": "2026-12-30T16:56:13.069Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreibuut6hobkgrotw42v6spqarezv4sltbo7xlp6n5fjmct6uem7a2u",
-   "title": "Post from @silverlinks.bsky.social",
-   "summary": "",
-   "url": "https://bsky.app/profile/silverlinks.bsky.social/post/3n5vmqoauasbj",
-   "source": "@silverlinks.bsky.social",
-   "publishedAt": "2026-12-30T16:48:31.095Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreicbmt6agp5glwlf6ekhrgikegrgltsv2xqoeqnzgiatbfak4fzq7m",
+   "id": "bsky-bafyreigwfyqk4hw4pcygux4e77rsbjfjadsrqjlb5zox4rollqcrtip2sm",
    "title": "cuba-solidarity.org.uk/news/article...",
    "summary": "cuba-solidarity.org.uk/news/article...",
-   "url": "https://bsky.app/profile/rosaluxemburg53.bsky.social/post/3n5vlqiumec2d",
-   "source": "@rosaluxemburg53.bsky.social",
-   "publishedAt": "2026-12-30T16:30:31.707Z",
+   "url": "https://bsky.app/profile/terrybrough.bsky.social/post/3n5w53dw6bs2h",
+   "source": "@terrybrough.bsky.social",
+   "publishedAt": "2026-12-30T21:40:49.228Z",
    "status": "Unconfirmed",
    "category": "protest",
    "kind": "bluesky",
@@ -6920,63 +6883,29 @@
    ]
   },
   {
-   "id": "bsky-bafyreiht3dx22vcdidsllijdrjdwfr4zkgej4kgug4dnzboy4iyjwnhhy4",
-   "title": "wearenotnumbers.org/more-than-a-...",
-   "summary": "wearenotnumbers.org/more-than-a-...",
-   "url": "https://bsky.app/profile/cathouse81.bsky.social/post/3n5vlkiiahc2v",
-   "source": "@cathouse81.bsky.social",
-   "publishedAt": "2026-12-30T16:27:09.974Z",
+   "id": "bsky-bafyreigx2qq7glj4s7knic5nwxmoiiujt63dipml3oqqkv4qiejg5vtl7i",
+   "title": "Even after announcing a “ceasefire”, Israel keeps killing civilians and blocking aid in Gaza - while the EU continues business as usual with war criminals. Add your name to demand:",
+   "summary": "Even after announcing a “ceasefire”, Israel keeps killing civilians and blocking aid in Gaza - while the EU continues business as usual with war criminals. Add your name to demand: no more trade, no more arms, no more complicity! action.wemove.eu/sign/2025-05...",
+   "url": "https://bsky.app/profile/50bc.bsky.social/post/3n5w4eauk722w",
+   "source": "@50bc.bsky.social",
+   "publishedAt": "2026-12-30T21:27:54.271Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreidfu4svqgrsekruyc5sea5hiv2w5ly2trlxboylse3be4ksikos7q",
-   "title": "\"Miajee says the Bangladeshis in his group were treated “like slaves” by the Russian commanders while in Ukraine and used as porters to carry food and heavy equipment for miles at ",
-   "summary": "\"Miajee says the Bangladeshis in his group were treated “like slaves” by the Russian commanders while in Ukraine and used as porters to carry food and heavy equipment for miles at a time along the frontline.\" www.theguardian.com/world/2026/d...",
-   "url": "https://bsky.app/profile/torff.bsky.social/post/3n5vl3ymndk2p",
-   "source": "@torff.bsky.social",
-   "publishedAt": "2026-12-30T16:19:03.582Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
+   "lat": 50.4501,
+   "lon": 30.5234,
    "hotspotIds": [
-    "ukraine-eastern-frontline",
     "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "bangladesh-hasina-return-protests"
+    "gaza-strip"
    ]
   },
   {
-   "id": "bsky-bafyreiexp62y4fi46mex5ro4brw3t7itfj5hy5ule3dqyttoqm64oipviq",
-   "title": "The United Nations says 33.7 million people in Sudan require humanitarian assistance as the conflict between the army and the Rapid Support Forces continues into 2027.\n\n🔗 Read the",
-   "summary": "The United Nations says 33.7 million people in Sudan require humanitarian assistance as the conflict between the army and the Rapid Support Forces continues into 2027.\n\n🔗 Read the full story on GazeWire\n\n#Defence #MiddleEast #InternationalRelations #GazeWire",
-   "url": "https://bsky.app/profile/gazewire.com/post/3n5vkvfgo2v2a",
-   "source": "@gazewire.com",
-   "publishedAt": "2026-12-30T16:15:20Z",
-   "status": "Unconfirmed",
-   "category": "protest",
-   "kind": "bluesky",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "south-sudan-famine"
-   ]
-  },
-  {
-   "id": "bsky-bafyreias32otw6wguy7dtevojend5sez5rrsjkhhaa66k4hispgbo35f4i",
-   "title": "@mayor.nyc.gov \nUkraine has a city named New York.\n\neuromaidanpress.com/2021/10/16/u...",
-   "summary": "@mayor.nyc.gov \nUkraine has a city named New York.\n\neuromaidanpress.com/2021/10/16/u...",
-   "url": "https://bsky.app/profile/quitecontrary09.bsky.social/post/3n5vknw2rbc2f",
-   "source": "@quitecontrary09.bsky.social",
-   "publishedAt": "2026-12-30T16:11:11.137Z",
+   "id": "bsky-bafyreieo7gdry2orrsnvod2pdntdueo7dtj5rakfvd2zp36afuohdnmqbi",
+   "title": "#OuiSilVousPlaît ‼️\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#Fight",
+   "summary": "#OuiSilVousPlaît ‼️\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#FightForUkraine\n#StandWithUkraine 💪🏼\n#VolodymyrZelenskyy\n\n#KRASNOV\n#KGBTrump\n#KGBKrasnov\n#KrasnovTrump\n",
+   "url": "https://bsky.app/profile/rowicz.bsky.social/post/3n5w4bpo7pk2q",
+   "source": "@rowicz.bsky.social",
+   "publishedAt": "2026-12-30T21:26:29.134Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6989,12 +6918,150 @@
    ]
   },
   {
-   "id": "bsky-bafyreigr4xwzx7odznq2rcxqwwmiqwjaykriuqzdpu4ggpwpsd6q2p7qmm",
-   "title": "I welcome the UK government's focus on this terrible conflict. \n\nThe conflict in Sudan is creating serious risks for stability in the wider region and the humanitarian consequences",
-   "summary": "I welcome the UK government's focus on this terrible conflict. \n\nThe conflict in Sudan is creating serious risks for stability in the wider region and the humanitarian consequences are utterly catastrophic.",
-   "url": "https://bsky.app/profile/johngradymp.bsky.social/post/3n5vkfbvm7c2m",
-   "source": "@johngradymp.bsky.social",
-   "publishedAt": "2026-12-30T16:06:21.559Z",
+   "id": "bsky-bafyreic4hbwyoemmu2c6amuzjnnxdem2q45b3po43ru2zyteamr5nqojk4",
+   "title": "#OuiSilVousPlaît ‼️\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#Fight",
+   "summary": "#OuiSilVousPlaît ‼️\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#FightForUkraine\n#StandWithUkraine 💪🏼\n#VolodymyrZelenskyy\n\n#KRASNOV\n#KGBTrump\n#KGBKrasnov\n#KrasnovTrump\n",
+   "url": "https://bsky.app/profile/rowicz.bsky.social/post/3n5w47ypmd22q",
+   "source": "@rowicz.bsky.social",
+   "publishedAt": "2026-12-30T21:25:31.508Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bsky-bafyreifhkwu2pwhsf6epzebhsc4cgfyv5mldcrb3wuxsos45yxi7jrcqey",
+   "title": "#OuiSilVousPlaît ‼️\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#Fight",
+   "summary": "#OuiSilVousPlaît ‼️\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#FightForUkraine\n#StandWithUkraine 💪🏼\n#VolodymyrZelenskyy\n\n#KRASNOV\n#KGBTrump\n#KGBKrasnov\n#KrasnovTrump\n",
+   "url": "https://bsky.app/profile/rowicz.bsky.social/post/3n5w45rse4c2q",
+   "source": "@rowicz.bsky.social",
+   "publishedAt": "2026-12-30T21:24:17.147Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bsky-bafyreidyi45j4kh5vxecsub6yw7qnveaxj7c55nut7cjvh5crgtcszpy6a",
+   "title": "Biden got $ 1.2B in U.S. aid into Gaza\n\nTrump killed USAID.\n\nWhen Biden left office, there were FOUR land crossings delivering aid.\n\nSince the \"ceasefire,\" aid has slowed to a tric",
+   "summary": "Biden got $ 1.2B in U.S. aid into Gaza\n\nTrump killed USAID.\n\nWhen Biden left office, there were FOUR land crossings delivering aid.\n\nSince the \"ceasefire,\" aid has slowed to a trickle - ONE sole aid crossing, allowing just 36 aid trucks per day.  The situation is worse than ever.",
+   "url": "https://bsky.app/profile/billwalter.bsky.social/post/3n5w42eydck26",
+   "source": "@billwalter.bsky.social",
+   "publishedAt": "2026-12-30T21:22:23.048Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "bsky-bafyreie6zj5epflxpqd5ixsmzsgieikgljtdmlpvzw6xojw3z34eseodiy",
+   "title": "“He got the water back on! He stopped a shipment!” Welp, neither of those things stopped Israel from killing thousands of Palestinians.\n\n “Netanyahu was working with Trump and thus",
+   "summary": "“He got the water back on! He stopped a shipment!” Welp, neither of those things stopped Israel from killing thousands of Palestinians.\n\n “Netanyahu was working with Trump and thus stalled the ceasefire!”\n\nSo. What? Fuck Netanyahu! Biden had to make it clear that he *needed* to s",
+   "url": "https://bsky.app/profile/peaceandliberation.bsky.social/post/3n5w2xmisqc2m",
+   "source": "@peaceandliberation.bsky.social",
+   "publishedAt": "2026-12-30T21:02:56.353Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "bsky-bafyreia5zitzeyoxkzszmzbpurxldmoxqirq7uiqxftwbsus6pxna5juee",
+   "title": ".. got his plan adopted as UN Res 2803, then had Kushner unveil a \"master plan\" rezoning refugee camps into resorts & data centres, while calling the \"waterfront property\" valuable",
+   "summary": ".. got his plan adopted as UN Res 2803, then had Kushner unveil a \"master plan\" rezoning refugee camps into resorts & data centres, while calling the \"waterfront property\" valuable. That's the grab!\n\nFor full transparency my prompt and the findings of Vibe 👇🧾",
+   "url": "https://bsky.app/profile/alvinleito.bsky.social/post/3n5w2qda4mk2m",
+   "source": "@alvinleito.bsky.social",
+   "publishedAt": "2026-12-30T20:58:50.215Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreiepbllqyfz2npjimqd5wqjvz46jxx3d23nfpzjgpfdcot4alwdv3u",
+   "title": "Between blueberries and a ‘ceasefire’: A year of fighting for life in Gaza\n\nhttps://commons.now/link/between-blueberries-and-a-ceasefire-a-year-of-fighting-for-life-in-gaza\n\n#Gaza ",
+   "summary": "Between blueberries and a ‘ceasefire’: A year of fighting for life in Gaza\n\nhttps://commons.now/link/between-blueberries-and-a-ceasefire-a-year-of-fighting-for-life-in-gaza\n\n#Gaza #Occupation #Resistance",
+   "url": "https://bsky.app/profile/commons-now.bsky.social/post/3n5w256i4n326",
+   "source": "@commons-now.bsky.social",
+   "publishedAt": "2026-12-30T20:48:09.284Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip",
+    "ethiopia-conflict"
+   ]
+  },
+  {
+   "id": "bsky-bafyreihuni4i77oyoyssxxrsyml3pzzfrhnmcp7svargjhnbrv5ras4n5i",
+   "title": "EXCELLENT‼️ #BOOM 💥💥\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#Fi",
+   "summary": "EXCELLENT‼️ #BOOM 💥💥\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#FightForUkraine\n#StandWithUkraine 💪🏼\n#VolodymyrZelenskyy\n\n#KRASNOV\n#KGBTrump\n#KGBKrasnov\n#KrasnovTru",
+   "url": "https://bsky.app/profile/rowicz.bsky.social/post/3n5vzu44bp22k",
+   "source": "@rowicz.bsky.social",
+   "publishedAt": "2026-12-30T20:43:04.931Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bsky-bafyreic2lbysv6aftomdaec6o6ywm2d5awdr4xrgtn3hgvnlnxczafz7di",
+   "title": "EXCELLENT‼️ #BOOM 💥💥\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#Fi",
+   "summary": "EXCELLENT‼️ #BOOM 💥💥\n#СлаваУкраїні #SlavaUkraïni \n🇺🇸🇺🇦🇺🇦🇺🇸\n#NAFO\n#StopPutin #FUCKPUTIN\n#PutinsWar\n#PutinIsLying\n#TrumpIsLying #FUCKTRUMP\n#StopPutinNOW\n#SupportUkraine\n#FightForUkraine\n#StandWithUkraine 💪🏼\n#VolodymyrZelenskyy\n\n#KRASNOV\n#KGBTrump\n#KGBKrasnov\n#KrasnovTru",
+   "url": "https://bsky.app/profile/rowicz.bsky.social/post/3n5vzthjtf22k",
+   "source": "@rowicz.bsky.social",
+   "publishedAt": "2026-12-30T20:42:43.357Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bsky-bafyreia3qlt4zwyihwatnh23bmp3yaoqu3sgl7klozmz5pqyf4rbf37zqq",
+   "title": "Manchester City v Sporting CP\nChampions League Matchday 8 Preview\n\nThe UAE stand accused of supplying the Rapid Support Forces in Sudan with sophisticated Chinese Weaponry used in ",
+   "summary": "Manchester City v Sporting CP\nChampions League Matchday 8 Preview\n\nThe UAE stand accused of supplying the Rapid Support Forces in Sudan with sophisticated Chinese Weaponry used in attacks on Darfur as well as ongoing financial support in the conflict\n\noutsideofthepride.blogspot.c",
+   "url": "https://bsky.app/profile/sexdrugsandaraujo.bsky.social/post/3n5vzrlyiok2v",
+   "source": "@sexdrugsandaraujo.bsky.social",
+   "publishedAt": "2026-12-30T20:41:40.922Z",
    "status": "Unconfirmed",
    "category": "protest",
    "kind": "bluesky",
@@ -7002,73 +7069,24 @@
    "lon": 32.5599,
    "hotspotIds": [
     "sudan-civil-war",
-    "darfur-el-fasher",
-    "south-sudan-famine"
+    "darfur-el-fasher"
    ]
   },
   {
-   "id": "bsky-bafyreicjhkezvvojxsgzg54tth4wz3s7f66z7dpdz5uva7b53ke57ec234",
-   "title": "‘large numbers of recruits say they had no idea they were signing up to join Russia’s frontline efforts, believing instead that they were going to work in civilian jobs in Russia’\n",
-   "summary": "‘large numbers of recruits say they had no idea they were signing up to join Russia’s frontline efforts, believing instead that they were going to work in civilian jobs in Russia’\n\nwww.theguardian.com/world/2026/d...",
-   "url": "https://bsky.app/profile/d-moore.bsky.social/post/3n5vjzmomgc2q",
-   "source": "@d-moore.bsky.social",
-   "publishedAt": "2026-12-30T15:59:50.211Z",
+   "id": "bsky-bafyreiewwh47odplrzwaelabvi5u72jgftpm6jkifrv6ciybnun2lmw4he",
+   "title": "Manchester City v Sporting CP\nChampions League Matchday 8 Preview\n\nThe ongoing conflict in Sudan has claimed the lives of 150,000 and injured even more. 12 million have been displa",
+   "summary": "Manchester City v Sporting CP\nChampions League Matchday 8 Preview\n\nThe ongoing conflict in Sudan has claimed the lives of 150,000 and injured even more. 12 million have been displaced. I don't think they give a flying fuck about City cooking the books\n\noutsideofthepride.blogspot.",
+   "url": "https://bsky.app/profile/sexdrugsandaraujo.bsky.social/post/3n5vzrbddos2v",
+   "source": "@sexdrugsandaraujo.bsky.social",
+   "publishedAt": "2026-12-30T20:41:29.744Z",
    "status": "Unconfirmed",
-   "category": "war",
+   "category": "protest",
    "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
+   "lat": 15.5007,
+   "lon": 32.5599,
    "hotspotIds": [
-    "ukraine-eastern-frontline"
-   ]
-  },
-  {
-   "id": "bsky-bafyreiexjez3376x7j4egv5wp34ugtuefix5tadtaljmf76fofkp45jxfi",
-   "title": "Gaza: \nEen jaar na het begin van de wapenstilstand blijven Israëlische bombardementen en een verlammende blokkade Gaza verwoesten, waardoor Palestijnen opnieuw een jaar van genocid",
-   "summary": "Gaza: \nEen jaar na het begin van de wapenstilstand blijven Israëlische bombardementen en een verlammende blokkade Gaza verwoesten, waardoor Palestijnen opnieuw een jaar van genocide tegemoet worden gekomen zonder einde in zicht\n\nwww.middleeasteye.net/news/gazas-2...",
-   "url": "https://bsky.app/profile/drewesoudman.bsky.social/post/3n5vjvr3ix22i",
-   "source": "@drewesoudman.bsky.social",
-   "publishedAt": "2026-12-30T15:57:40.611Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreihfmrp7zo5bmqrcepwwcktrrcyzu5fksml6d3i6yle6733bsrgehy",
-   "title": "I fucking knew it but I had to check. Of course they've covered the bombings of hospitals by a different country.",
-   "summary": "I fucking knew it but I had to check. Of course they've covered the bombings of hospitals by a different country.",
-   "url": "https://bsky.app/profile/ciarananimator.bsky.social/post/3n5vjewotks2u",
-   "source": "@ciarananimator.bsky.social",
-   "publishedAt": "2026-12-30T15:48:16.044Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 34.0151,
-   "lon": 71.5249,
-   "hotspotIds": [
-    "pakistan-afghanistan-border"
-   ]
-  },
-  {
-   "id": "bsky-bafyreigvy7masvza7dfn54ubokwdtdhkoasqq6eq3qyqzizyvtskuhdh7m",
-   "title": "“The world has grown accustomed to seeing Gaza through images of blood, tears, destruction, displacement and death. Those images remain real. But the world can accept little else. ",
-   "summary": "“The world has grown accustomed to seeing Gaza through images of blood, tears, destruction, displacement and death. Those images remain real. But the world can accept little else. It sympathizes with the suffering, yet struggles to accept any picture that shows people trying to l",
-   "url": "https://bsky.app/profile/sergiogutierrezmon.bsky.social/post/3n5vj2bhlkc2p",
-   "source": "@sergiogutierrezmon.bsky.social",
-   "publishedAt": "2026-12-30T15:42:18.260Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip",
-    "haiti-gang-crisis"
+    "sudan-civil-war",
+    "darfur-el-fasher"
    ]
   }
  ],
