@@ -1,4 +1,4 @@
-import {toggleService,updateService} from './service.js'
+import {toggleService} from './service.js'
 import {repairAudio} from './repairaudio.js'
 
 // The practice track owns H and L1. In combat they still toggle the HUD
@@ -7,7 +7,7 @@ export function serviceControls($,pad,motor,notice,garage){
  const audio=repairAudio(motor)
  const areas=['Left intake','Nose plate','Right intake']
  const zones=areas.map((_,i)=>$('zone'+i))
- let previousDamage=null
+ let observed=null
  const tray=$('fieldControls'),button=$('call42'),key=$('serviceKey')
  const touch=$('touchRace'),held=new Map()
  const coarse=()=>!!globalThis.matchMedia?.('(pointer: coarse)').matches&&!pad.g
@@ -38,45 +38,49 @@ export function serviceControls($,pad,motor,notice,garage){
   // Auto-throttle only in the touch layout. Braking cuts the throttle.
   return command&2?command:command|1
  }
- function call(sim){
+ function call(sim,room){
   if(!sim?.service)return
-  const reason=toggleService(sim)
+  const reason=room?room.call42():toggleService(sim)
   if(reason){notice(reason);return}
   audio.start()
-  audio.call(sim.service.active?'out':'home')
   button.blur()
  }
- function step(sim,dt){
-  const s=sim.service
+ // Only credit this browser's driver. Cumulative counts survive dropped
+ // packets and a stalled tab without giving the same strike credit twice.
+ function observe(sim){
+  const s=sim.service,p=sim.list[sim.localIndex??0]
   if(!s)return
-  const {hits,panel,active,total}=s
-  updateService(sim,dt)
-  if(previousDamage&&previousDamage.owner===s){
-   for(let i=0;i<3;i++){
-    if(previousDamage[i]<24&&s.damage[i]>=24&&!sim.list[0].out){
-     audio.shear(i);notice(areas[i]+' · Armor torn off')
-    }
-    previousDamage[i]=s.damage[i]
-   }
-  }else previousDamage={owner:s,0:s.damage[0],1:s.damage[1],2:s.damage[2]}
-  if(s.total>total){
-   const earned=garage.credit(s.total-total)
-   for(const m of earned){
+  if(observed?.owner!==s){
+   observed={owner:s,damage:[...s.damage],active:false,hits:0,panel:-1,total:0}
+  }
+  const prev=observed
+  if(s.total>prev.total){
+   for(const m of garage.credit(s.total-prev.total)){
     s.earned.push(m.name)
     notice(m.name+' unlocked · Fitted next race')
    }
+   prev.total=s.total
   }
-  if(!active||sim.list[0].out||sim.list[0].done)return
-  if(s.hits>hits){
-   audio.hammer()
-   if(!s.damage[panel]&&!s.returnAt)audio.call('move')
+  for(let i=0;i<3;i++){
+   if(prev.damage[i]<24&&s.damage[i]>=24&&!p.out&&!p.reboot){
+    audio.shear(i);notice(areas[i]+' · Armor torn off')
+   }
+   prev.damage[i]=s.damage[i]
   }
-  if(s.panel!==panel)audio.call('move')
-  if(!s.active)audio.success()
+  if(!p.out&&!p.done&&!p.reboot){
+   if(s.active&&!prev.active)audio.call('out')
+   if(prev.active&&s.hits>prev.hits)audio.hammer()
+   if(prev.active&&s.active&&s.panel!==prev.panel)audio.call('move')
+   if(prev.active&&!s.active){
+    if(s.hits===9||p.hp===100)audio.success()
+    else audio.call('home')
+   }
+  }
+  prev.hits=s.hits;prev.panel=s.panel;prev.active=s.active
  }
  const write=(node,text)=>{if(node.textContent!==text)node.textContent=text}
  function draw(sim,clean){
-  const s=sim.service,p=sim.list[0]
+  const s=sim.service,p=sim.list[sim.localIndex??0]
   if(!s||p.out||p.done){if(!tray.hidden)hide();return}
   const phone=coarse()
   if(clean&&!phone){hide();return}
@@ -87,10 +91,10 @@ export function serviceControls($,pad,motor,notice,garage){
   touch.hidden=!phone
   key.hidden=phone
   write(key,pad.g?pad.name('crew'):'G')
-  const wait=sim.t<0||s.cooldown>0||p.hp===100
+  const wait=p.reboot>0||sim.t<0||s.cooldown>0||p.hp===100
   const display=s.active?'working':wait?'waiting':'ready'
   if(button.dataset.state!==display)button.dataset.state=display
-  const title=s.active?'Recall 42':sim.t<0?'42 on standby':s.cooldown?'42 · '+Math.ceil(s.cooldown)+'s':p.hp===100?'Armor full':'Deploy 42'
+  const title=p.reboot?'Rebuilding…':s.active?'Recall 42':sim.t<0?'42 on standby':s.cooldown?'42 · '+Math.ceil(s.cooldown)+'s':p.hp===100?'Armor full':'Deploy 42'
   const target=s.active?s.panel:s.damage.indexOf(Math.max(...s.damage))
   const zoneName=['LEFT','NOSE','RIGHT'][target]
   const status=s.active?s.hits+' / 9  ·  '+p.hp+' ARMOR':p.hp+' / 100 ARMOR'
@@ -108,5 +112,5 @@ export function serviceControls($,pad,motor,notice,garage){
   const progress=s.active?s.hits/9:s.cooldown?1-s.cooldown/(s.hits?s.recharge:5):1
   $('serviceBar').style.transform='scaleX('+progress+')'
  }
- return {hide,mask,call,step,draw,coarse}
+ return {hide,mask,call,observe,draw,coarse}
 }

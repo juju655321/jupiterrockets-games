@@ -1,4 +1,4 @@
-// Atlas service bays, in the same order as the vents on the hood.
+// Per-driver service bays, in the same order as the vents on the hood.
 // HP is the sum of remaining plating. Impacts fill one bay's damage first,
 // then carry through the nose to the other side when a panel is gone.
 const capacity=[32,36,32]
@@ -6,11 +6,36 @@ const spill=[[0,1,2],[1,0,2],[2,1,0]]
 const WINDUP=.127, LIFT=.276, BETWEEN=.62+WINDUP, BRACE=.24, SETTLE=.52
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
 const stowed=()=>({active:false,elapsed:0,cooldown:0,hits:0,hit:0,panel:0,from:-1,travel:0,returnAt:0,last:-Infinity})
-const unavailable=p=>p.done||p.out||p.reboot||p.wreck||!p.lives||p.hp<=0
+// wreck is a lifetime counter, not a flag. It must only interrupt the
+// current deployment, or a driver could never call 42 after a respawn.
+const unavailable=(p,s)=>p.done||p.out||p.reboot||p.wreck!==s.wreck||!p.lives||p.hp<=0
 
-export function initService(sim,{speed=1,armor=4,recharge=15}={}){
- sim.list[0].hp=64
- sim.service={...stowed(),total:0,earned:[],clock:sim.t,damage:[24,8,4],speed,armor,recharge}
+function serviceFor(p,clock,{speed=1,armor=4,recharge=15}={},damaged=false){
+ if(damaged)p.hp=64
+ const s={...stowed(),total:0,earned:[],clock,damage:damaged?[24,8,4]:[0,0,0],speed,armor,recharge,wreck:p.wreck}
+ syncArmor(s,p.hp)
+ return s
+}
+export function initService(sim,kit){
+ sim.service=serviceFor(sim.list[0],sim.t,kit,true)
+}
+export function initFleet(sim,kits=[],localIndex=0,damaged=false){
+ sim.services=sim.list.map((p,i)=>serviceFor(p,sim.t,kits[i],damaged==='grid'||(damaged&&i===localIndex)))
+ sim.localIndex=localIndex
+ sim.service=sim.services[localIndex]
+}
+export function serviceAt(sim,index){
+ return sim.services?sim.services[index]:index===0?sim.service:null
+}
+export function updateFleet(sim,dt){
+ for(const p of sim.list){
+  const s=sim.services[p.i]
+  updateService(sim,dt,p.i)
+  // Stagger rival repairs, leaving time to finish a badly damaged car.
+  if(p.bot&&p.hp<=48+p.i%4*4&&!s.active&&!s.cooldown&&sim.t>0&&!unavailable(p,s)){
+   toggleService(sim,p.i)
+  }
+ }
 }
 function worst(d){return d.indexOf(Math.max(...d))}
 
@@ -51,9 +76,9 @@ function approach(s,t){
 }
 
 // A nonempty message explains a refused button press to the driver.
-export function toggleService(sim){
- const s=sim.service,p=sim.list[0]
- if(!s||unavailable(p))return '42 unavailable'
+export function toggleService(sim,index=sim.localIndex??0){
+ const s=serviceAt(sim,index),p=sim.list[index]
+ if(!s||!p||unavailable(p,s))return '42 unavailable'
  if(sim.t<0)return 'Deploy 42 after the start'
  syncArmor(s,p.hp)
  if(s.active)recall(s)
@@ -68,11 +93,14 @@ export function toggleService(sim){
 
 // Combat resolves first. A wreck or cutoff on the impact tick always
 // takes priority. Servo time advances independently of the race clock.
-export function updateService(sim,dt){
- const s=sim.service
+export function updateService(sim,dt,index=sim.localIndex??0){
+ const s=serviceAt(sim,index)
  if(!s)return
  s.clock=sim.t
- const p=sim.list[0]
+ const p=sim.list[index]
+ if(s.wreck!==p.wreck&&(p.reboot||p.out||p.hp===100)){
+  Object.assign(s,stowed(),{wreck:p.wreck})
+ }
  syncArmor(s,p.hp)
  if(sim.t<0)return
  if(!s.active){
@@ -80,7 +108,7 @@ export function updateService(sim,dt){
   if(s.cooldown<1e-8)s.cooldown=0
   return
  }
- if(unavailable(p)){recall(s);return}
+ if(unavailable(p,s)){recall(s);return}
  s.elapsed+=dt
  const t=s.elapsed*s.speed
  if(!s.returnAt&&p.hp>=100){recall(s);return}

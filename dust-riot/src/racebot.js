@@ -1,36 +1,51 @@
 import * as T from 'three'
 import {repairBot,hoodHeight} from './repairbot.js'
 import {armor} from './armor.js'
+import {deck} from './deck.js'
 import {points} from './rover.js'
 import {clamp} from './physics.js'
 
-// Keep 42 and the three vents in the moving suspension frame. Only the
-// selected Atlas gets this module, so the other nine rigs stay untouched.
-export function raceBot(){
- const local=new T.Group(),bot=repairBot(),plates=armor(local)
- local.name='Atlas repair deck'
- local.add(bot.group)
+// The cradle and its recoiling gun are siblings. Move both by the same
+// displacement once per spawn, even when a remote enters close-up range.
+export function moveMount(group,series=3,model=2){
+ const shell=group.children[0],base=shell.getObjectByName('Hood cradle')
+ if(!base)return
+ const gun=shell.getObjectByName(model===2?'Siege launcher':'Heavy receiver')
+ if(!gun)return
+ const pivot=gun.parent,roof=deck(series,model).roof
+ base.userData.pivotY??=pivot.position.y
+ base.position.set(0,roof-base.userData.pivotY,.62)
+ pivot.position.set(0,roof,.62)
+ return gun
+}
+
+export function raceBot(makeBot=repairBot){
+ const local=new T.Group(),bot=makeBot(),plates=armor(local),rig=new T.Group()
+ local.name='Repair deck'
+ rig.add(bot.group)
+ local.add(rig)
+ // Articulate feet and hammer in the same frame as the three cassettes.
+ // Angle and scale the complete rig rather than stretching individual legs.
  const stops=[[-.13,-.34],...points.map(([x,z])=>[x-.038,z+.36])]
- let flashes=[]
- function attach(group){
-  const shell=group.children[0]
-  // Clear the hood for the pilot. The cradle and its recoiling gun are
-  // siblings, and must move together without changing their shared meshes.
-  const base=shell.getObjectByName('Hood cradle')
-  const gun=shell.getObjectByName('Siege launcher'),pivot=gun?.parent
-  flashes=gun?.children.filter(o=>o.material?.blending===T.AdditiveBlending)||[]
-  if(base&&pivot){
-   base.position.set(0,.434,.62)
-   pivot.position.set(0,2.1,.62)
-  }
-  plates.reset()
-  shell.add(local)
+ let gun,profile,atlas,classic
+ function attach(group,series=3,model=2){
+  gun=moveMount(group,series,model)
+  profile=deck(series,model)
+  atlas=series===3&&model===2
+  classic=series===0
+  stops[0][1]=atlas?-.34:series===3&&(model===0||model===3)?-.56:-.79
+  rig.position.set(...profile.offset)
+  rig.rotation.x=-profile.angle
+  rig.scale.setScalar(profile.size)
+  plates.reset(series,model)
+  group.children[0].add(local)
   local.visible=false
  }
- function update(service,p){
-  local.visible=!p.out&&!p.reboot
-  bot.group.visible=service.active&&!p.done
+ function update(service,p,visible=true){
+  if(gun)gun.visible=true
+  local.visible=visible&&!p.out&&!p.reboot
   if(!local.visible)return
+  bot.group.visible=service.active&&!p.done
   plates.update(service,p)
   if(!bot.group.visible)return
   const {panel,elapsed,travel,hit,from}=service
@@ -40,20 +55,27 @@ export function raceBot(){
   bot.group.position.set(px,hoodHeight(px,pz),pz)
   bot.update(elapsed,hit,false,travel<1?1:0,0,{progress:travel,dx,dz})
  }
- // A forward-facing windshield view leaves the racing line above the hood.
- // Pull the lens back on deployment, then slide with 42 on narrow screens.
  function view(cam,aim,aspect,elapsed){
-  // The lens sits under the muzzle. The full chase flash intersects the
-  // lens here. Keep the actual point light and the rocket exhaust instead.
-  for(const flash of flashes)flash.visible=false
+  // Prevent the roof muzzle and its flash clipping the windshield lens.
+  if(gun)gun.visible=false
   const narrow=clamp((1.32-aspect)/.9,0,1)
   const start=1-clamp(elapsed/.72,0,1)
   const x=bot.group.position.x*(.06+.94*narrow)+.10*(1-narrow)
-  cam.position.set(x,1.78+.04*start,-.25-.18*start)
-  aim.set(x,cam.position.y-2.74+.64*start,cam.position.z-10)
-  local.localToWorld(cam.position)
-  local.localToWorld(aim)
-  cam.fov=69+20*narrow+5*start
+  cam.position.set(x,1.78+.04*start,-.25-(atlas?.18:.045)*start)
+  rig.localToWorld(cam.position)
+  // Originals have an overhanging cage and rally light bar at the brow.
+  const incline=profile.angle+(classic?.074:0)
+  aim.set(x,1.78+.04*start-2.74+.64*start+profile.angle*3.4,-10.25-(atlas?.18:.045)*start)
+  rig.localToWorld(aim)
+  if(classic){
+   local.worldToLocal(cam.position)
+   cam.position.z=-.68
+   local.localToWorld(cam.position)
+  }
+  cam.fov=69+20*narrow+5*start+incline*24
  }
- return {attach,detach(){local.removeFromParent();flashes=[]},update,view}
+ return {attach,detach(){
+  if(gun)gun.visible=true
+  gun=null;local.removeFromParent()
+ },update,view}
 }

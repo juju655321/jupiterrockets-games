@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {kit} from './vehicle.js'
-import {points} from './rover.js'
+import {deck} from './deck.js'
 import {height,clamp} from './physics.js'
 
 const {sin,cos,PI}=Math
@@ -13,6 +13,9 @@ const grade=d=>d>=24?4:d>=16?3:d>=8?2:d>0?1:0
 function hardware(){
  const material=new T.MeshStandardMaterial({vertexColors:true,metalness:.56,roughness:.33})
  const core=kit(),cover=kit()
+ // Rubber gaskets under the lips bridge the curved bonnet and bumper.
+ core.box(rubber,0,-.037,0,.294,.073,.216)
+ core.box(ink,0,-.084,0,.239,.052,.174)
  core.box(ink,0,.003,0,.314,.015,.235)
  for(const s of [-1,1]){
   core.box(alloy,s*.15,.014,0,.016,.014,.233)
@@ -66,8 +69,9 @@ function hardware(){
  return {skins,coreMesh}
 }
 
+let parts
 export function armor(parent){
- const {skins,coreMesh}=hardware(),sections=[]
+ const {skins,coreMesh}=parts??=hardware(),sections=[]
  const pose=new T.Quaternion(),inverse=new T.Quaternion(),vehicle=new T.Vector3(),temp=new T.Vector3()
  const lamp=new T.BoxGeometry(.116,.006,.011)
  const ring=new T.RingGeometry(.193,.199,40).rotateX(-PI/2)
@@ -75,17 +79,9 @@ export function armor(parent){
  const chips=new T.BoxGeometry(.056,.023,.103)
  const shavings=new T.MeshStandardMaterial({color:steel,metalness:.65,roughness:.31})
  for(let i=0;i<3;i++)for(const rear of [false,true]){
-  const [x,z]=points[i],side=i===0?-1:i===2?1:0
+  const side=i-1
   const anchor=new T.Group(),lid=skins[0].clone()
   anchor.name=(rear?'Tail guard ':'Hood armor ')+i
-  if(rear){
-   anchor.position.set(side*.57,side?.816:.665,side?1.963:1.982)
-   anchor.rotation.set(PI/2,side*.085,0,'YXZ')
-   anchor.scale.set(side?1.61:1.8,1.3,side?.79:.94)
-  }else{
-   anchor.position.set(x,side?1.123:1.102,z)
-   anchor.rotation.x=side?-.088:-.173
-  }
   const signal=new T.MeshBasicMaterial({color:0x56fddb})
   const led=new T.Mesh(lamp,signal)
   led.position.set(0,.025,.111)
@@ -178,7 +174,22 @@ export function armor(parent){
   }
  }
  const rotation=new T.Euler()
- function reset(){
+ function reset(series=3,model=2){
+  const {points,size,angle,tail}=deck(series,model)
+  const [x,y,z,cy,cz,w,h]=tail
+  for(const {i,rear,anchor,debris} of sections){
+   const side=i-1
+   if(rear){
+    anchor.position.set(side*x,side?y:cy,side?z:cz)
+    anchor.rotation.set(PI/2,side*.085,0,'YXZ')
+    anchor.scale.set(side?w:w*1.116,1.3,side?h:h*1.19)
+   }else{
+    anchor.position.set(...points[i])
+    anchor.rotation.x=(side?-.088:-.173)-angle
+    anchor.scale.setScalar(size)
+   }
+   for(const bit of debris)bit.mesh.scale.copy(anchor.scale)
+  }
   for(const part of sections){
    part.prior=null;part.change=-10
    for(const bit of part.debris){bit.mesh.visible=false;bit.born=-10}

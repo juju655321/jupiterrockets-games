@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {points} from './rover.js'
+import {deck} from './deck.js'
 
 // A repeatable turbulence field, built once. Each puff advects two different
 // layers through its silhouette to keep the trail from reading as a stamp.
@@ -23,14 +23,17 @@ function turbulence(){
  tex.needsUpdate=true
  return tex
 }
+let field
+let sharedMist
 export function vents(){
+ let points=deck().points
  const count=24,n=3*count
  const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1))
  const center=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
  const info=new T.InstancedBufferAttribute(new Float32Array(4*n),4)
  geo.setAttribute('centerPoint',center);geo.setAttribute('info',info)
  const mat=new T.ShaderMaterial({
-  uniforms:{mist:{value:turbulence()},hood:{value:0}},
+  uniforms:{mist:{value:field??=turbulence()},hood:{value:0}},
   transparent:true,depthWrite:false,
   vertexShader:`
    attribute vec3 centerPoint;
@@ -64,7 +67,7 @@ export function vents(){
    }`
  })
  const smoke=new T.Mesh(geo,mat)
- smoke.frustumCulled=false;smoke.renderOrder=5;smoke.name='Atlas vent trails'
+ smoke.frustumCulled=false;smoke.renderOrder=5;smoke.name='Damage vent trails'
  const strength=[0,0,0]
  let previous=null
  function update(s,p,hood){
@@ -73,7 +76,7 @@ export function vents(){
   mat.uniforms.hood.value=Number(hood)
   let visible=0
   for(let i=0;i<3;i++){
-   const [x,z]=points[i],side=i-1
+   const [x,y,z]=points[i],side=i-1
    const level=Math.min(1,Math.max(0,(s.damage[i]-5)/19))
    strength[i]+=(level-strength[i])*(1-Math.exp(-dt*8))
    const heat=strength[i]
@@ -85,7 +88,7 @@ export function vents(){
     const drift=t*(.55+Math.min(5.8,p.v*.114))*(.33+.67*Math.min(1,t*2.5))
     const dx=side*(.48*drift+.29*t)-p.steer*t*.6+wobble
     const rise=t*(1.21+heat*1.72+.28*Math.sin(a))+.065*Math.sin(a+t*9)*t
-    center.setXYZ(visible,x+dx,1.18+rise,z+.018+drift)
+    center.setXYZ(visible,x+dx,y+.057+rise,z+.018+drift)
     info.setXYZW(visible,.14+.11*heat+t*(.60+1.2*heat),t,a,(.15+.56*heat)*Math.sqrt(heat))
     visible++
    }
@@ -95,7 +98,7 @@ export function vents(){
   center.needsUpdate=info.needsUpdate=true
  }
  return {
-  attach(group){previous=null;strength.fill(0);group.children[0].add(smoke)},
+  attach(group,series,model){points=deck(series,model).points;previous=null;strength.fill(0);group.children[0].add(smoke)},
   detach(){smoke.removeFromParent()},update
  }
 }

@@ -1,3 +1,4 @@
+import {initFleet,updateFleet,toggleService} from './service.js'
 import {classId,seriesNames} from './series.js'
 import Peer from 'peerjs'
 import {objects, cars, grids, start, royale, step, clamp} from './physics.js'
@@ -6,7 +7,12 @@ const $ = id => document.getElementById(id)
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const randomCode = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => alphabet[b%32]).join('')
 const nameOf = x => typeof x==='string' ? x.replace(/[^a-zA-Z0-9 _.-]/g,'').trim().slice(0,14) : ''
-const driver = d => ({name:nameOf(d?.name)||'Racer',model:Number.isInteger(d?.model)&&cars[d.model]?d.model:0})
+// Only the three equipment switches travel from a driver. The host resolves
+// their values at the next grid, and is the only peer that simulates repairs.
+const equipment=k=>(k?.speed===1.3?1:0)|(k?.recharge===10?2:0)|(k?.armor===6?4:0)
+const validKit=n=>Number.isInteger(n)&&n>=0&&n<=7
+const kit=n=>({speed:n&1?1.3:1,recharge:n&2?10:15,armor:n&4?6:4})
+const driver = d => ({kit:validKit(d?.kit)?d.kit:0,name:nameOf(d?.name)||'Racer',model:Number.isInteger(d?.model)&&cars[d.model]?d.model:0})
 const fields='x s y v vx vy yaw steer pitch roll air land charge boost hp hit shield shot ram dir beam dx dy kos done reboot reset bot cursor lives out nitro fury event flash round ammo target wreck launchV launchX slot ttl jam use used useT det ox oy os tx ty ts fogT fx fs mgLevel rocketT rx ry rs ex ey es exploded'.split(' ')
 // Incompatible physics revisions use distinct room namespaces.
 const royaleFields=fields.concat('cut')
@@ -14,7 +20,27 @@ const fieldsFor=sim=>sim.royale?royaleFields:fields
 const doneIndex=fields.indexOf('done'),outIndex=fields.indexOf('out')
 // Elimination state belongs to the same snapshot as health and position.
 // Send the eliminated driver's seat, never markup or a remote display name.
+// Bundle service state in the same sample as the corresponding driver's HP.
+// Cumulative work survives dropped frames. Keep local UI and unlock history
+// attached to the same service object when applying an incoming sample.
+const ticks=n=>Math.round(1000*n)
+const serviceFrame=s=>[...s.damage,+s.active,s.panel,s.from,s.hits,s.total,
+  ticks(s.cooldown),ticks(s.elapsed),ticks(s.travel),ticks(s.hit),+!!s.returnAt]
+const limits=[32,36,32,1,2,2,9,1000000,15000,1000000,1000,1000,1]
+const hpIndex=fields.indexOf('hp')
+const validService=(r,data)=>Array.isArray(r)&&r.length===limits.length&&
+  r.every((v,i)=>Number.isInteger(v)&&v>=(i===5?-1:0)&&v<=limits[i])&&
+  1000*(100-r[0]-r[1]-r[2])===data[hpIndex]
+function applyService(s,clock,row,a,b,k){
+  const continuous=a[3]===b[3]&&a[4]===b[4]&&a[5]===b[5]
+  const lerp=i=>(continuous?a[i]+(b[i]-a[i])*k:row[i])*.001
+  s.clock=clock
+  for(let i=0;i<3;i++)s.damage[i]=row[i]
+  s.active=!!row[3];s.panel=row[4];s.from=row[5];s.hits=row[6];s.total=row[7]
+  s.cooldown=row[8]*.001;s.elapsed=lerp(9);s.travel=lerp(10);s.hit=lerp(11);s.returnAt=row[12]
+}
 const frame = sim => ({
+  crews:sim.services.map(serviceFrame),epoch:sim.epoch,
   type:'frame', spent:sim.spent.slice(), t:sim.t, royale:!!sim.royale, nextCut:sim.nextCut||0,
   lastCut:sim.lastCut?[sim.lastCut.i,sim.lastCut.s,sim.lastCut.t]:null,
   data:sim.list.map(a=>fieldsFor(sim).map(f=>Math.round((a[f]??0)*1000)))
@@ -24,14 +50,15 @@ const valid = msg => Number.isFinite(msg.t)&&Array.isArray(msg.spent)&&
   (!msg.royale||Number.isInteger(msg.nextCut)&&msg.nextCut>=1000&&msg.nextCut<=12000&&
     (msg.lastCut===null||Array.isArray(msg.lastCut)&&msg.lastCut.length===3&&
       Number.isInteger(msg.lastCut[0])&&msg.lastCut[0]>=0&&msg.lastCut[0]<10&&
-      Number.isFinite(msg.lastCut[1])&&Number.isFinite(msg.lastCut[2])))&&Array.isArray(msg.data)&&msg.data.length>=2&&msg.data.length<=10&&msg.data.every(row=>
-  Array.isArray(row)&&row.length===fieldsFor(msg).length&&row.every(x=>Number.isSafeInteger(x)&&Math.abs(x)<1e9))
+      Number.isFinite(msg.lastCut[1])&&Number.isFinite(msg.lastCut[2])))&&Array.isArray(msg.data)&&msg.data.length>=2&&msg.data.length<=10&&
+  Array.isArray(msg.crews)&&msg.crews.length===msg.data.length&&msg.data.every((row,i)=>
+  Array.isArray(row)&&row.length===fieldsFor(msg).length&&row.every(x=>Number.isSafeInteger(x)&&Math.abs(x)<1e9)&&validService(msg.crews[i],row))
 const hint='Keep this tab open until everyone finishes.'
 const refused = {full:'All 10 seats are taken.', racing:'This race has already started.', left:'The host closed the room.'}
 
 export class Lobby {
-  constructor({show,launch,quit,model,series=()=>0,notice}){
-    Object.assign(this,{show,launch,quit,model,series,notice})
+  constructor({show,launch,quit,model,series=()=>0,kit42=()=>null,notice}){
+    Object.assign(this,{show,launch,quit,model,series,kit42,notice})
     globalThis.addEventListener?.('pagehide',()=>this.close())
   }
 
@@ -49,7 +76,7 @@ export class Lobby {
         <button style="padding:0 16px">Join room</button>
        </div>
       </form>
-      <p>Up to 10 drivers. The host picks the vehicle class in the garage. Each driver keeps their selected slot. Online rooms use PeerJS and a direct browser connection.</p>`)
+      <p>Up to 10 drivers. The host picks the vehicle class in the garage. Each driver keeps their selected slot and 42 upgrades. Deploy or recall 42 after GO with G, right stick click or the on-screen button. Online rooms use PeerJS and a direct browser connection.</p>`)
     $('netInfo').textContent=message
     if(message)$('netInfo').style.color='#ff9657'
     $('driverName').value=this.name||'Driver '+randomCode(3)
@@ -65,10 +92,10 @@ export class Lobby {
 
   connect(host,code){
     this.name=nameOf($('driverName').value)||'Driver '+randomCode(3)
-    const me=driver({name:this.name,model:this.model()})
+    const me=driver({name:this.name,model:this.model(),kit:equipment(this.kit42())})
     this.close()
     const s=this.session={
-      host,code,me,series:classId(this.series()),royale:host,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v5-'+code,
+      host,code,me,series:classId(this.series()),royale:host,damaged:false,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v6-'+code,
       links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
       pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
     }
@@ -79,6 +106,7 @@ export class Lobby {
        ${invite?'<button id="copyInvite" style="padding:10px">Copy invite</button>':''}</div>
       </div>
       ${host?'<div class="tabs" role="group" aria-label="Race mode" style="margin-top:14px;gap:8px"><button type="button" id="roomRoyale">Battle royale</button><button type="button" id="roomRace">Standard race</button></div>':'<h4 id="roomMode"></h4>'}
+      ${host?'<button id="roomArmor" type="button" aria-pressed="false">Damaged start <span>Off</span></button>':''}
       <p id="modeHelp"></p>
       <p id="netStatus" role="status">Looking for the host…</p>
       <div id="drivers"></div>
@@ -108,6 +136,11 @@ export class Lobby {
       for(const id of ['roomRace','roomRoyale'])if($(id))$(id).onclick=()=>{
         if(s.sim||s!==this.session)return
         s.royale=id==='roomRoyale'
+        this.roster(s)
+      }
+      if($('roomArmor'))$('roomArmor').onclick=()=>{
+        if(s.sim||s!==this.session)return
+        s.damaged=!s.damaged
         this.roster(s)
       }
       $('launchRoom').onclick=()=>{
@@ -201,7 +234,18 @@ export class Lobby {
         }
         link.driver=driver(msg.driver)
         this.roster(s)
+      }else if(s.sim&&link.driver&&msg.type==='crew'&&msg.epoch===s.sim.epoch&&
+          Number.isSafeInteger(msg.id)&&msg.id>(link.command||0)&&typeof msg.active==='boolean'){
+        link.command=msg.id
+        // A repeated click while waiting for a snapshot must not cancel the
+        // deployment. Never accept a seat index or HP delta from the client.
+        if(s.sim.services[link.index].active!==msg.active){
+          const reason=toggleService(s.sim,link.index)
+          if(reason)link.send({type:'denied',epoch:s.sim.epoch})
+          else s.sendIn=0
+        }
       }else if(s.sim&&link.driver&&msg.type==='keys'&&Number.isInteger(msg.mask)){
+        if(validKit(msg.kit))link.driver.kit=msg.kit
         s.keys[link.index]=msg.mask&2047
         const a=msg.analog
         s.pedals[link.index]=a&&[a.steer,a.gas,a.brake].every(Number.isFinite)?
@@ -212,6 +256,7 @@ export class Lobby {
         Number.isInteger(msg.index)&&msg.index>0&&msg.index<msg.drivers.length){
       if(msg.royale===true&&(!Number.isInteger(msg.seed)||msg.seed<0||msg.seed>4294967295))return
       s.royale=msg.royale===true
+      s.damaged=msg.damaged===true
       s.series=classId(msg.series)
       s.seed=msg.seed>>>0
       s.connected=true
@@ -220,7 +265,9 @@ export class Lobby {
       s.status=link.conn?'Connected online':'Connected in this browser'
       if(msg.go)this.begin(s)
       else this.display(s)
-    }else if(!s.host&&s.sim&&msg.type==='frame'&&!!msg.royale===s.royale&&valid(msg)&&msg.data.length===s.sim.list.length){
+    }else if(s.sim&&msg.type==='denied'&&msg.epoch===s.sim.epoch){
+      this.notice('42 unavailable · Check armor and cooldown')
+    }else if(!s.host&&s.sim&&msg.type==='frame'&&msg.epoch===s.sim.epoch&&!!msg.royale===s.royale&&valid(msg)&&msg.data.length===s.sim.list.length){
       const prev=s.frames.at(-1)
       if(!prev||msg.t>prev.t){
         s.frames.push(msg)
@@ -231,10 +278,11 @@ export class Lobby {
 
   roster(s,go=false){
     const guests=[...s.links.values()].filter(l=>l.driver)
+    s.me.kit=equipment(this.kit42())
     s.drivers=[s.me,...guests.map(l=>l.driver)]
     guests.forEach((l,i)=>{
       l.index=i+1
-      l.send({type:'room',series:s.series,drivers:s.drivers,index:l.index,go,rematch:go&&!!s.sim,royale:s.royale,seed:s.seed})
+      l.send({type:'room',series:s.series,damaged:s.damaged,drivers:s.drivers,index:l.index,go,rematch:go&&!!s.sim,royale:s.royale,seed:s.seed})
     })
     if(!go)this.display(s)
   }
@@ -251,11 +299,17 @@ export class Lobby {
         b.style.background=active?'#4d2b1c':''
       }
     }else $('roomMode').textContent=s.connected?(s.royale?'Battle royale':'Standard race'):''
+    if(s.host&&$('roomArmor')){
+      $('roomArmor').setAttribute('aria-pressed',String(s.damaged))
+      $('roomArmor').querySelector('span').textContent=s.damaged?'On · 64 armor':'Off · 100 armor'
+    }
     const bots=10-s.drivers.length
     $('modeHelp').textContent=!s.host&&!s.connected?'':s.royale?
       'One life. Last place is eliminated each time the leader clears a kilometre. '+
        (bots?bots+' AI rival'+(bots===1?'':'s')+' fill'+(bots===1?'s':'')+' the grid.':'All ten seats are filled.'):
       'Three lives. Race your friends to the 12 km finish.'
+    if(s.host||s.connected)$('modeHelp').textContent+=s.damaged?
+      ' Everyone starts with 64 armor. Deploy 42 after GO.':' Everyone starts fully armored with 42 on standby.'
     $('drivers').innerHTML=`<h4>${seriesNames[s.series]} • ${s.drivers.length} / 10</h4>`+
       s.drivers.map((d,i)=>`<div class="line"><span>${d.name} <small>${i===s.index?'YOU':i===0?'HOST':''}</small></span><span style="color:color-mix(in srgb,#${grids[s.series][d.model].color.toString(16).padStart(6,'0')} 57%,white)">${grids[s.series][d.model].name}</span></div>`).join('')
     $('netHelp').textContent=(s.host?hint:'Waiting for the host to start the race.')
@@ -290,6 +344,8 @@ export class Lobby {
       s.sim=royale(s.drivers[0].model,s.drivers,s.seed)
     }else s.sim=start(s.drivers)
     s.sim.series=s.series
+    s.sim.epoch=s.seed
+    initFleet(s.sim,s.drivers.map(d=>kit(d.kit)),s.index,s.damaged?'grid':false)
     s.lastTick=performance.now()
     if(!s.host)s.frames.push(frame(s.sim))
     this.launch(s.sim,s.index)
@@ -316,14 +372,34 @@ export class Lobby {
     }
   }
 
+  call42(){
+    const s=this.session,sim=s?.sim
+    if(!sim)return '42 unavailable'
+    if(s.host){
+      const reason=toggleService(sim,0)
+      if(!reason)s.sendIn=0
+      return reason
+    }
+    const p=sim.list[s.index],crew=sim.services[s.index],link=s.links.get('host')
+    if(!link||p.done||p.out||p.reboot||p.hp<=0)return '42 unavailable'
+    if(sim.t<0)return 'Deploy 42 after the start'
+    if(!crew.active&&p.hp>=100)return 'Armor full'
+    if(!crew.active&&crew.cooldown>0)return '42 recharging · '+Math.ceil(crew.cooldown)+'s'
+    s.command=(s.command||0)+1
+    link.send({type:'crew',id:s.command,epoch:sim.epoch,active:!crew.active})
+    return ''
+  }
+
   tick(sim,mask,dt,analog=null){
     const s=this.session
     if(!s||s.sim!==sim)return
     s.lastTick=performance.now()
     if(s.host){this.advance(s,mask,dt,analog);return}
-    if(mask!==s.lastMask||s.lastTick-s.sent>(analog||s.hadAnalog?32:160)){
+    const fitted=equipment(this.kit42())
+    if(mask!==s.lastMask||fitted!==s.me.kit||s.lastTick-s.sent>(analog||s.hadAnalog?32:160)){
       s.hadAnalog=!!analog
-      s.links.get('host')?.send({type:'keys',mask,analog})
+      s.links.get('host')?.send({type:'keys',mask,analog,kit:fitted})
+      s.me.kit=fitted
       s.lastMask=mask;s.sent=s.lastTick
     }
     const queue=s.frames, newest=queue.at(-1)
@@ -341,6 +417,7 @@ export class Lobby {
       sim.lastCut=cut?{i:cut[0],name:sim.list[cut[0]].name,s:cut[1],t:cut[2]}:null
     }
     sim.list.forEach((r,i)=>{
+      applyService(sim.services[i],sim.t,state.crews[i],a.crews[i],b.crews[i],k)
       const from=a.data[i],to=b.data[i]
       // A terminal snapshot has the exact finish or elimination position.
       const terminal=state.data[i][doneIndex]||state.data[i][outIndex]
@@ -356,7 +433,7 @@ export class Lobby {
     s.pedals[0]=analog
     s.keys[0]=mask
     s.acc+=Math.min(dt,1)
-    while(s.acc>=1/120){step(s.sim,s.keys,1/120,s.pedals);s.acc-=1/120}
+    while(s.acc>=1/120){step(s.sim,s.keys,1/120,s.pedals);updateFleet(s.sim,1/120);s.acc-=1/120}
     s.sendIn-=dt
     if(s.sendIn<=0){
       s.sendIn=Math.max(0,s.sendIn+.04)

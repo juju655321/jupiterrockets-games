@@ -1,5 +1,6 @@
 import {weapon,capacity,discharge,collectFury,gunDamage,tier,ROCKET_TIME} from './weapons.js'
-import {syncArmor} from './service.js'
+import {syncArmor,serviceAt} from './service.js'
+import {deck} from './deck.js'
 import {makeGrid} from './series.js'
 import {kits} from './suspension.js'
 export const cars=[
@@ -207,7 +208,8 @@ function damage(sim,a,b,amount,side,code=0,offset=-side){
  const speed=b.v,lateral=b.vx
  const f=1/Math.sqrt(cars[b.model].mass)
  b.hp=max(0,b.hp-Math.round(amount*f));b.hit=.46;if(code!==-1)b.shield=b.field?1.8:.96
- if(sim.service&&b===sim.list[0])syncArmor(sim.service,b.hp,offset)
+ const bay=serviceAt(sim,b.i)
+ if(bay)syncArmor(bay,b.hp,offset)
  if(code===-1){
   b.hit=.17
   if(a.bot)b.shield=b.field?.78:1.35
@@ -257,7 +259,8 @@ function interact(a,sim){
    if(code===4){a.charge=100;a.nitro=4}
    if(code===5){
     a.hp=min(100,a.hp+50)
-    if(sim.service&&a===sim.list[0])syncArmor(sim.service,a.hp)
+    const bay=serviceAt(sim,a.i)
+    if(bay)syncArmor(bay,a.hp)
    }
    if(code===6)a.shield=8
    if(code===7)collectFury(a)
@@ -310,8 +313,8 @@ function detonate(sim,a){
 function launchRocket(sim,a,target,drum){
  a.rocketT=sim.t
  // The Atlas carries the launcher above the cabin to clear the repair deck.
- const roof=sim.service&&a===sim.list[0],forward=roof?.4:2.3
- a.rx=a.x+forward*sin(a.yaw);a.rs=a.s+forward*cos(a.yaw);a.ry=a.y+(roof?2.1:1.7)
+ const roof=serviceAt(sim,a.i),forward=roof?.4:2.3
+ a.rx=a.x+forward*sin(a.yaw);a.rs=a.s+forward*cos(a.yaw);a.ry=a.y+(roof?deck(sim.series,a.model).roof:1.7)
  a.ex=a.x+a.dx+(target?target.vx*ROCKET_TIME:0)
  a.es=a.s+a.beam+(target?target.v*cos(target.yaw)*ROCKET_TIME:0)
  a.ey=height(a.ex,a.es)+(target?1.1:drum?.6:.12)

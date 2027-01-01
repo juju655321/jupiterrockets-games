@@ -243,13 +243,15 @@ body[data-series]:not([data-series="0"]) .pick .pic{flex:1;max-height:64%;margin
 @media(max-aspect-ratio:3/2){.mechanic{top:auto;bottom:0;left:calc(100% + 1vw)}}
 @media(max-aspect-ratio:11/10){.mechanic{top:auto;bottom:calc(100% + 1vh);left:0}}
 @media(max-width:750px) and (min-aspect-ratio:11/10){.mechanic{font-size:11px}.mechanic a,.mechanic button{padding:.4em .48em}}
-#brief42{height:clamp(105px,24vh,238px);margin:-36px -36px 18px;display:flex;align-items:end;padding:0 28px 14px;background:linear-gradient(transparent 35%,#07141df7),url(atlas-42.jpg) 50% 66% / cover}
-#brief42 h3{margin:0;text-shadow:0 2px 8px #000}
+#brief42{height:clamp(105px,24vh,238px);margin:-36px -36px 18px;display:flex;align-items:end;padding:0 28px 14px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 72% 47%,#38495b,#06111c 80%)}
+#brief42 .pic{position:absolute;height:100%;width:auto;aspect-ratio:2.1;right:0;top:0;mask-image:linear-gradient(90deg,transparent,#000 33%)}
+#brief42:after{content:"";position:absolute;inset:0;background:linear-gradient(10deg,#05131f 3%,#07141dc7 23%,transparent 61%)}
+#brief42 h3{position:relative;z-index:1;margin:0;text-shadow:0 2px 8px #000}
 #brief42 small{font:14px Body;display:block;color:#fff;letter-spacing:.13em;margin-bottom:7px}
 #brief42~p{margin:10px 0}
 #brief42~.line span{color:#68e9f5}
 @media(max-width:560px){#brief42{margin:-24px -24px 12px;padding-left:18px}#brief42 h3{font-size:30px}}
-@media(max-height:530px){dialog:has(#brief42){width:94vw;padding:14px 20px}#brief42{height:auto;margin:0;background:none;padding:0}#brief42 small{display:none}#brief42 h3{font-size:25px}#brief42~.line,#brief42~p{margin:0;font-size:14px;padding:4px 0}#brief42~button.big{margin-top:7px;padding:6px;font-size:18px}}
+@media(max-height:530px){dialog:has(#brief42){width:94vw;padding:14px 20px}#brief42{height:auto;margin:0;background:none;padding:0}#brief42 .pic,#brief42:after{display:none}#brief42 small{font-size:11px;margin-bottom:3px}#brief42 h3{font-size:25px}#brief42~.line,#brief42~p{margin:0;font-size:14px;padding:4px 0}#brief42~button.big{margin-top:7px;padding:6px;font-size:18px}}
 #fieldControls{--u:min(.083333vw,.14706vh,1.65px);--edge:max(10px,calc(32 * var(--u)));position:absolute;inset:0;pointer-events:none}
 #fieldControls button{pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
 #call42{position:absolute;bottom:calc(124 * var(--u));right:var(--edge);padding:.62em .75em;background:#07151ef0;border:1px solid #67e8fc6b;border-radius:3px;gap:.58em;color:#71f3ff;font:clamp(13px,calc(var(--u) * 17),26px)/1 Head;text-align:left;min-width:calc(195 * var(--u));box-shadow:0 3px 14px #00102033}
@@ -308,3 +310,8 @@ body[data-series]:not([data-series="0"]) .pick .pic{flex:1;max-height:64%;margin
  #botGarage .workProgress strong{font-size:32px}
  #botGarage #back42{font-size:18px;padding:6px;margin:0}
 }
+
+#roomArmor{width:100%;font:18px Head;letter-spacing:.025em;justify-content:space-between;padding:10px 14px;margin:10px 0 0;border:1px solid #5e767e;color:var(--paper)}
+#roomArmor span{font:14px Body;color:#82e1ff}
+#roomArmor[aria-pressed=true]{border-color:#f49352;background:#462414}
+#roomArmor[aria-pressed=true] span{color:#ffb780}

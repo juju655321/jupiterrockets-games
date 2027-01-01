@@ -424,20 +424,42 @@ export function fallback(node,armed=true){
    line(ivory,.012,-.2,-.13,-.098,-.03,-.138,.025)
   }
  }
- // Keep short-lived recoil and debris state local to this renderer.
- const damageFx=sockets.map(()=>({previous:0,lost:-10,fixed:-10}))
- let lastJob
- function repairDeck(service,a){
-  const {clock,damage}=service
-  for(let i=0;i<3;i++){
-   const [x,y]=sockets[i],n=damage[i],fx=damageFx[i],d=i===0?-1:1
-   const stage=n>=24?4:n>=16?3:n>=8?2:n?1:0
-   if(service!==lastJob){fx.lost=fx.fixed=-10}
-   else{
-    if(n>=24&&fx.previous<24)fx.lost=clock
-    if(n<fx.previous)fx.fixed=clock
+ // Fitted to the narrow Beetle engine cover, the Apex intake shelf,
+ // and each Raid shell. Scale the mallet and strike coordinates together.
+ const rearDeck=[
+  [.72,.81,-.25],[.65,.76,-.49],[.78,.84,-.53],
+  [[.72,.76,-.65],[.84,.88,-.11],[1,1,0],[.81,.84,-.22],[.84,.88,-.11]]
+ ]
+ const sill=[.72,.76,-.145]
+ const serviceOf=(sim,a)=>sim.services?.[a.i]??(a===hero?sim.service:null)
+ // Track transitions even for drivers behind the camera, or old damage
+ // will throw a fresh panel across the screen when a rival overtakes.
+ const damageFx=[]
+ function trackDamage(sim){
+  for(const a of sim.list){
+   const job=serviceOf(sim,a)
+   if(!job||a.out||a.reboot){damageFx[a.i]=null;continue}
+   let effects=damageFx[a.i]
+   if(!effects||effects.job!==job){
+    effects=damageFx[a.i]={job,panels:job.damage.map(previous=>({previous,lost:-10,fixed:-10}))}
    }
-   fx.previous=n
+   for(let i=0;i<3;i++){
+    const fx=effects.panels[i],n=job.damage[i]
+    if(n>=24&&fx.previous<24)fx.lost=job.clock
+    if(n<fx.previous)fx.fixed=job.clock
+    fx.previous=n
+   }
+  }
+ }
+ function repairDeck(service,a,k){
+  const {clock,damage}=service
+  const [sx,sy,dy]=side?sill:series===3?rearDeck[3][a.model]:rearDeck[series]
+  const distant=a!==hero&&k*sx<17
+  c.save()
+  c.translate(0,dy);c.scale(sx,sy)
+  for(let i=0;i<3;i++){
+   const [x,y]=sockets[i],n=damage[i],fx=damageFx[a.i].panels[i],d=i===0?-1:1
+   const stage=n>=24?4:n>=16?3:n>=8?2:n?1:0
    const since=clock-fx.fixed,age=clock-fx.lost
    c.save();c.translate(x,y)
    c.lineJoin='round'
@@ -446,6 +468,17 @@ export function fallback(node,armed=true){
    if(target||since<.29){
     const border=since<.29?'#78ffbf':'#ffbd40'
     for(const sign of [-1,1])line(border,.034,sign*.2,-.16,sign*.315,-.16,sign*.315,.16,sign*.2,.16)
+   }
+   if(distant){
+    // At less than ten pixels per plate only draw the outer silhouette.
+    if(stage<4)rect(stage>1?iron:steel,-.27,stage===3?-.26:-.11,.54,.22)
+    if(stage>=2){
+     exhaust??=soot()
+     const t=(clock+5+i*.31+a.i*.17)%1
+     c.globalAlpha=.30+.16*(stage-2)
+     c.drawImage(exhaust,-.5+d*t*.3,-.85-t*.64,1,1)
+    }
+    c.restore();continue
    }
    if(stage>=2){
     for(let j=-2;j<=2;j++)rect(iron,.084*j-.024,-.126,.048,.248)
@@ -465,11 +498,11 @@ export function fallback(node,armed=true){
     exhaust??=soot()
     const rate=.64+min(1,a.v/67)*.52
     for(let j=0;j<9;j++){
-     const age=(clock*rate+j/9+i*.31)%1
-     const size=.26+age*(.46+.16*stage),drift=(i===1?-.33:d*.5)*age
+     const age=(clock*rate+8+j/9+i*.31+a.i*.17)%1
+     const size=.32+age*(.67+.21*stage),drift=(side?-.81-min(2,a.v*.037):i===1?-.33:d*.5)*age
      c.save()
-     c.globalAlpha=(.135*(stage-1)+.07)*(1-age)**1.3
-     c.translate(d*.196+drift+age*.13*sin(j*32+clock*6),-.055-age*(.79+stage*.25))
+     c.globalAlpha=(.176*(stage-1)+.08)*(1-age)**1.12
+     c.translate(d*.196+drift+age*.13*sin(j*32+clock*6),-.055-age*(.91+stage*.32))
      c.rotate(j*5.1+age*.8)
      c.drawImage(exhaust,-size/2,-size/2,size,size)
      c.restore()
@@ -492,8 +525,8 @@ export function fallback(node,armed=true){
    }
    c.restore()
   }
-  lastJob=service
-  if(service.active)mechanic(service)
+  if(service.active&&!a.done)mechanic(service)
+  c.restore()
  }
  function mechanic({elapsed,travel,panel,hit,from}){
   const [x,y]=stations[from+1],[tx,ty]=stations[panel+1]
@@ -590,7 +623,7 @@ export function fallback(node,armed=true){
    // Sprite silhouettes differ by class and roof equipment.
    mount(a,k,lean,series===1?-2.49:series===2?-2.02:a.model===0?-2.67:-2.31)
    shell(a,false)
-   if(service)repairDeck(service,a)
+   if(service)repairDeck(service,a,k)
    for(let d of [-1,1]){
     const ex=d*(series===1?.46:series===2?.164:.68)
     if(a.boost){
@@ -661,10 +694,10 @@ export function fallback(node,armed=true){
    c.restore()
   }
   if(a.hit>.29){c.globalAlpha=.3;rect('#ff5d0a',-.91,-1.26,1.82,.61)}
-  if(service){c.globalAlpha=1;repairDeck(service,a)}
+  if(service){c.globalAlpha=1;repairDeck(service,a,k)}
   c.restore()
  }
- function profile(a){
+ function profile(a,service){
   let [x,y,k]=point(a.x,a.y,a.s),col=paint[a.model]
   c.save();c.translate(x,y);c.scale(k,k);c.rotate(-a.pitch)
   let sink=.42*a.land*sin(a.land*14)
@@ -688,6 +721,7 @@ export function fallback(node,armed=true){
   label(nums[a.model],-.21,-.94,.41,ivory)
   }
   mount(a,k,0,0)
+  if(service&&!a.out&&!a.reboot)repairDeck(service,a,k)
   c.restore()
   for(let d of [-1,1]){
    c.save();c.translate(d*1.45,-.56+min(.1,a.air));c.rotate(a.s*1.7)
@@ -728,7 +762,7 @@ export function fallback(node,armed=true){
   }
   clouds=live;c.globalAlpha=1
  }
- function trackside(a){
+ function trackside(a,service){
   let gap=max(0,a.y-height(a.x,a.s))
   sideScale=min(W/10.6,H/(7.25+.8*gap));sideFloor=H*(.68-.36*clamp(gap/8,0,1))
   horizon=H*.49-gap*sideScale*.29
@@ -753,7 +787,7 @@ export function fallback(node,armed=true){
    c.restore()
   }
   oval('#59311d6e',W*.51,sideFloor+gap*sideScale,sideScale*2.4,sideScale*.092)
-  profile(a)
+  profile(a,service)
  }
  function cargo(o){
   const pt=point(o.x,height(o.x,o.s),o.s)
@@ -820,7 +854,7 @@ export function fallback(node,armed=true){
     const o=objs.pop()
     if(o.kind==='jump')launchSigns(o)
     else if(o.kind)cargo(o)
-    else buggy(o,o===p?sim.service:null)
+    else buggy(o,serviceOf(sim,o))
    }
   }
  }
@@ -834,7 +868,8 @@ export function fallback(node,armed=true){
   F=H*.91
   c.save()
   if(armed)rounds(sim)
-  if(side)trackside(p)
+  if(sim.services||sim.service)trackDamage(sim)
+  if(side)trackside(p,serviceOf(sim,p))
   else chase(sim,p,mode)
   for(let a of sim.list)if(!a.out&&!a.reboot&&(!side||a===p)&&abs(a.s-p.s)<125)emit(a,dt)
   particles(dt)
@@ -843,6 +878,6 @@ export function fallback(node,armed=true){
   shade.addColorStop(0,'#06101d00');shade.addColorStop(1,'#07101c55')
   rect(shade,0,0,W,H);c.restore()
  }
- function reset(){lastJob=null;seen.length=bursts.length=spent=0;turn=0;clouds=[];impacts=[];hero=null}
+ function reset(){damageFx.length=0;seen.length=bursts.length=spent=0;turn=0;clouds=[];impacts=[];hero=null}
  return {draw,project,reset}
 }

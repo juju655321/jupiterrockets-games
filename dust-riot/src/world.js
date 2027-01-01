@@ -4,6 +4,7 @@ import {salvage} from './salvage.js'
 import * as T from 'three'
 import {vehicle} from './vehicle.js'
 import {vents} from './vents.js'
+import {remoteBot} from './remote-bot.js'
 import {raceBot} from './racebot.js'
 import {height,flat,clamp} from './physics.js'
 const {PI,sin,cos,abs,random,max,min}=Math,V=T.Vector3
@@ -134,7 +135,9 @@ export function world(node,renderer,workshop=null){
  scene.add(patches)
  const expose=lens(renderer),action=combat(scene)
  let fleet=[],kick=0,tilt=0,heading=0,fps=0,scale=1
- let ultraMode=false,frames=0,bay,steam
+ // Slot zero in the pool is always the local driver, including guests.
+ const crews=[]
+ let ultraMode=false,frames=0,bay
  function reset(sim,idx=0,ultra=false){
   scale=1;fps=0;frames=0
   if(ultra!==ultraMode){
@@ -142,7 +145,7 @@ export function world(node,renderer,workshop=null){
    sun.shadow.mapSize.setScalar(min(renderer.capabilities.maxTextureSize,ultra?4096:2048))
    sun.shadow.map?.dispose();sun.shadow.map=null
   }
-  bay?.detach();steam?.detach()
+  for(const crew of crews){crew.bay.detach();crew.steam.detach()}
   for(let v of fleet){scene.remove(v.group,v.shade);v.shade.geometry.dispose();v.shade.material.dispose();v.dispose?.()}
   action.reset();sand.clear();heading=tilt=kick=0
   fleet=sim.list.map(a=>{
@@ -150,10 +153,17 @@ export function world(node,renderer,workshop=null){
    scene.add(v.group,v.shade);return v
   })
   if(sim.service){
-   bay??=raceBot()
-   bay.attach(fleet[idx].group)
-   steam??=vents()
-   steam.attach(fleet[idx].group)
+   let next=1
+   for(const a of sim.list){
+    const job=sim.services?.[a.i]??(a.i===idx?sim.service:null)
+    if(!job)continue
+    const v=fleet[a.i],slot=a.i===idx?0:next++
+    const crew=crews[slot]??={bay:raceBot(slot?remoteBot:undefined),steam:vents()}
+    crew.bay.attach(v.group,sim.series,a.model)
+    crew.steam.attach(v.group,sim.series,a.model)
+    v.crew=crew
+   }
+   bay=crews[0].bay
   }
  }
  let aim=new V(),pt=new V()
@@ -165,10 +175,6 @@ export function world(node,renderer,workshop=null){
   terrain(p.s,p.x);if(!workshop)items(sim,p,dt);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
-  if(sim.service){
-   bay.update(sim.service,p)
-   steam.update(sim.service,p,!orbit&&mode===0&&sim.service.active)
-  }
   action.step(sim,p,fleet,dt)
   patches.count=0
   for(let a of sim.list){
@@ -176,6 +182,12 @@ export function world(node,renderer,workshop=null){
    if(a.reboot||a.out){v.group.visible=v.shade.visible=false;action.tumble(a,v,dt);continue}
    if(!v.group.visible)continue
    v.update(a,dt,sim.t)
+   if(v.crew){
+    const job=sim.services?.[a.i]??sim.service
+    const near=a===p||((a.x-x)**2+(a.s-s)**2<42*42)
+    v.crew.bay.update(job,a,near)
+    v.crew.steam.update(job,a,a===p&&!orbit&&mode===0&&job.active)
+   }
    let g=height(a.x,a.s)
    const attr=v.shade.geometry.attributes.position,sy=sin(a.yaw),cy=cos(a.yaw)
    for(let j=0;j<attr.count;j++){
