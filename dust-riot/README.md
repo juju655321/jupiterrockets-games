@@ -34,7 +34,7 @@ Open **Suspension** with U or D-pad up. Each buggy unlocks Sport at 3 km and Lon
 
 ## Firestorm
 
-Hold **Space** or the left face button to fire the twin guns. Each belt reloads after 36 shots. Aim at rivals or red fuel drums on the track. Watch the blast radius if you are close. Use **Q / E** for side rams.
+Hold **Space** or the left face button to fire. In every class, cars 1 and 4 have twin guns, 2 and 5 have a heavy hood-mounted machine gun and 3 has a rocket launcher. Each MG belt holds 36 rounds. Drive through orange Fury pickups to gain faster fire for the run, then unlimited rounds for eight seconds. Extra pickups renew the eight-second burst. Rockets have splash damage and reload in 3.2 seconds, or 2.2 seconds under Fury. Aim at rivals or red fuel drums on the track. Watch the blast radius if you are close. Use **Q / E** for side rams.
 
 Carry a single special weapon for up to seven seconds. Press **X** on the keyboard or **click the left stick** to use it. The first bomb is 42 m from the start on the left.
 
@@ -48,7 +48,9 @@ The Ultra graphics option targets up to 3840 × 2160. Auto adjusts resolution fo
 
 ## Field repair prototype
 
-[Take direct control of Unit 07](https://dust-riot-rally-07x.juju655321.chatgpt.site/repair?pilot=1) or press **Pilot bot** on the demo. The car drives itself. Walk across the hood, roof and rear deck. The white arrow on the map shows your position and heading. Face an orange dot and look down until the ring lights up. Each plate needs three separate hits. A miss uses a swing. The car keeps driving across loops, even when the bot finishes. **Reset** starts a fresh repair.
+[Deploy 42](https://dust-riot-rally-07x.juju655321.chatgpt.site/repair?crew=1) opens a separate 900 m track. From the garage press G or click the right stick to get there. Start at 19 armor with 42 stowed. Press **H**, tap the **left bumper** or choose **Deploy 42** to watch him crawl across the moving Atlas with his rubber mallet. Repeat to recall him. Partial repairs carry over. Press Start or P for manual first-person control. Sound activates on a click or keypress. In a race the bumper still rams left.
+
+[Take direct control of 42](https://dust-riot-rally-07x.juju655321.chatgpt.site/repair?pilot=1) or press **Pilot 42** on the demo. The car drives itself. Walk across the hood, roof and rear deck. The white arrow on the map shows your position and heading. Face an orange dot and look down until the ring lights up. Each plate needs three separate hits. A miss uses a swing. The car keeps driving across loops, even when the bot finishes. **Reset** starts a fresh repair.
 
 | Manual action | Keyboard | 8BitDo Pro 2 in standard layout |
 | --- | --- | --- |

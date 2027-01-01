@@ -162,7 +162,7 @@ export function world(node,renderer,workshop=null){
    let v=fleet[a.i];v.group.visible=v.shade.visible=!a.out&&abs(a.s-s)<290&&abs(a.x-x)<290&&(!a.done||a===p)
    if(a.reboot||a.out){v.group.visible=v.shade.visible=false;action.tumble(a,v,dt);continue}
    if(!v.group.visible)continue
-   v.update(a,dt)
+   v.update(a,dt,sim.t)
    let g=height(a.x,a.s)
    const attr=v.shade.geometry.attributes.position,sy=sin(a.yaw),cy=cos(a.yaw)
    for(let j=0;j<attr.count;j++){

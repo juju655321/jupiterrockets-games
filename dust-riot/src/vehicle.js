@@ -1104,7 +1104,7 @@ export function vehicle(j,ultra=false,shockColor=null,series=0,unarmed=false){
   shaft.position.set(d*.544,.635,0);shaft.scale.x=.25
   rams.push({head,shaft,d});shell.add(head,shaft)
  }
- const pods=unarmed?{update(){},dispose(){}}:armament(group,shell,series,kit,dusty)
+ const pods=unarmed?{update(){},dispose(){}}:armament(group,shell,series,kit,dusty,j)
  const flame=exhaustJets(ultra,series)
  if(series===3&&j===2)flame.position.y=.714*(.927-1)
  shell.add(flame)
@@ -1133,7 +1133,7 @@ export function vehicle(j,ultra=false,shockColor=null,series=0,unarmed=false){
   pods.dispose()
   for(const o of [flame,smoke.points,halo]){o.geometry.dispose();o.material.dispose()}
   group.clear()
- },update(a,dt){
+ },update(a,dt,time){
   group.position.set(a.x,a.y,-a.s);group.rotation.set(a.pitch,-a.yaw,a.roll,'YXZ')
   clock+=dt
   if(a.shield>1&&!a.out)shielded=true
@@ -1158,6 +1158,6 @@ export function vehicle(j,ultra=false,shockColor=null,series=0,unarmed=false){
    jets.time.value=clock
    jets.thrust.value=.86+.26*clamp(a.v/78,0,1)+(a.nitro>0?.12:0)
   }
-  pods.update(a,dt)
+  pods.update(a,dt,time)
  }}
 }

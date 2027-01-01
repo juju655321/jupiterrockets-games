@@ -5,11 +5,11 @@ const V=T.Vector3, {sin,cos,PI}=Math
 const vertical=new V(0,1,0)
 export function repairBot(){
  const group=new T.Group()
- group.name='Pit mechanic'
+ group.name='42'
  function metal(color,metalness=.55,roughness=.34){
   return new T.MeshStandardMaterial({color,metalness,roughness})
  }
- const yellow=metal(0xffac09,.29,.28),gold=metal(0xffd858,.26,.26),black=metal(0x141a20,.54,.31)
+ const yellow=metal(0xe9f3ff,.31,.22),gold=metal(0x1046be,.47,.23),black=metal(0x141a20,.54,.31)
  const steel=metal(0xb1bcc1,.77,.23),dark=metal(0x444d51,.64,.38),rubber=metal(0x181714,.12,.78)
  const copper=metal(0xc0713c,.63,.28),glass=metal(0x071f35,.39,.12)
  const blue=new T.MeshBasicMaterial({color:0x50ecff}),white=new T.MeshBasicMaterial({color:0xf5ffff}),red=new T.MeshBasicMaterial({color:0xff4e18})
@@ -60,8 +60,8 @@ export function repairBot(){
  cyl(body,steel,0,-.114,0,.083,.015)
  box(body,dark,0,0,0,.202,.185,.161,.042)
  box(body,yellow,0,.009,-.027,.211,.153,.148,.035)
- box(body,black,0,-.014,-.099,.092,.061,.016,.009)
- for(let i=0;i<4;i++)box(body,i===3?gold:blue,-.029+.019*i,-.014,-.109,.011,.022,.003)
+ box(body,black,0,-.061,-.099,.092,.021,.016,.005)
+ for(let i=0;i<4;i++)box(body,i===3?gold:blue,-.029+.019*i,-.061,-.109,.011,.015,.003)
  box(body,black,0,.015,.081,.16,.14,.056,.012)
  for(let i=-2;i<=2;i++)box(body,steel,0,.019+i*.018,.109,.113,.007,.013)
  for(const side of [-1,1]){
@@ -97,10 +97,25 @@ export function repairBot(){
   cyl(head,steel,s*.17,.038,.009,.028,.013,'x')
   cyl(head,black,s*.18,.038,.009,.012,.013,'x',6)
  }
- const antenna=part(head,-.109,.127,.04)
- cyl(antenna,dark,0,.011,0,.014,.024)
- cyl(antenna,steel,0,.065,0,.004,.105)
- ball(antenna,red,0,.117,0,.014)
+ // Flexible whip on the backpack with a twin-pulse beacon.
+ const antenna=part(body,-.095,.069,.108)
+ cyl(antenna,steel,0,.034,0,.018,.042)
+ for(let i=0;i<6;i++)cyl(antenna,black,0,.061+i*.009,0,.013,.006)
+ cyl(antenna,steel,0,.202,0,.004,.222)
+ cyl(antenna,black,0,.313,0,.012,.031)
+ const led=new T.MeshBasicMaterial({color:0xff4606})
+ const beacon=ball(antenna,led,0,.34,0,.019)
+ const halo=ball(antenna,new T.MeshBasicMaterial({color:0xff4714,transparent:true,opacity:.22,depthWrite:false}),0,.34,0,.032)
+ const digits=['101101111001001','111001111100111']
+ function badge(p,x,y,z,size){
+  for(let k=0;k<2;k++)for(let i=0;i<15;i++)if(digits[k][i]==='1')
+   box(p,white,x-(k*4+i%3-3)*size,y+(2-Math.floor(i/3))*size,z,size*1.02,size*1.02,.002)
+ }
+ box(body,gold,0,.021,-.102,.113,.091,.012,.004)
+ badge(body,0,.021,-.11,.012)
+ box(head,gold,0,.114,-.10,.081,.049,.009,.004)
+ badge(head,0,.114,-.106,.008)
+
  const limbs=[]
  for(const s of [-1,1])for(const front of [-1,1]){
   const foot=part(rig)
@@ -115,17 +130,24 @@ export function repairBot(){
   limbs.push({s,front,foot,knee,upper:actuator(rig,.019,dark),lower:actuator(rig,.021)})
  }
  const hammer=part(group)
- // Forged mallet, machined striking faces and a wrapped rubber grip.
- box(hammer,dark,0,0,0,.061,.081,.082,.009)
- for(const s of [-1,1]){
-  cyl(hammer,steel,0,s*.044,0,.047,.025,'y',8)
-  cyl(hammer,black,0,s*.04,0,.048,.006,'y',8)
-  cyl(hammer,steel,s*.031,0,0,.013,.008,'x',6)
+ // Black molded rubber faces with rounded shoulders and a single
+ // turned ash handle. Grain follows the handle from tenon to heel.
+ const mallet=metal(0x191b1e,.025,.76)
+ const profile=[[0,-.087],[.059,-.087],[.065,-.085],[.069,-.078],[.069,-.069],[.067,-.068],[.067,-.064],[.069,-.063],[.069,.063],[.067,.064],[.067,.068],[.069,.069],[.069,.078],[.065,.085],[.059,.087],[0,.087]]
+ mesh(hammer,new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),48),mallet,0,0,0)
+ const wood=metal(0xffffff,.02,.53)
+ const W=256,H=512,grain=new Uint8Array(W*H*4)
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const t=x/W*PI*2,j=(y*W+x)*4
+  const w=t*17+.74*sin(y*.021+2*t)+.12*cos(y*.013+6*t)
+  const n=9*sin(w)+5*sin(w*3+.38)+2*sin(w*6)+4*cos(t*32+y*.014)+5*cos(t*87+y*.07)
+  grain.set([196+n,135+n,72+n,255],j)
  }
- cyl(hammer,yellow,0,0,.128,.017,.196,'z')
- cyl(hammer,black,0,0,.067,.021,.039,'z')
- cyl(hammer,rubber,0,0,.219,.022,.113,'z')
- cyl(hammer,copper,0,0,.277,.025,.011,'z')
+ wood.map=new T.DataTexture(grain,W,H)
+ wood.map.colorSpace=T.SRGBColorSpace;wood.map.magFilter=T.LinearFilter;wood.map.minFilter=T.LinearMipMapLinearFilter
+ wood.map.generateMipmaps=true;wood.map.needsUpdate=true
+ const handle=[[.022,0],[.023,.069],[.019,.129],[.018,.161],[.022,.23],[.024,.29],[.027,.305],[.024,.313],[0,.315]]
+ mesh(hammer,new T.LatheGeometry(handle.map(([r,h])=>new T.Vector2(r,h)),32),wood,0,0,0).rotation.x=PI/2
  const arms=[]
  for(const s of [-1,1]){
   const hand=part(group),elbow=part(group)
@@ -137,6 +159,14 @@ export function repairBot(){
    box(hand,dark,-s*.041,-.004,i*.023,.018,.027,.019,.005)
   }
   box(hand,yellow,s*.029,0,0,.025,.05,.06,.009)
+  box(hand,gold,0,.034,0,.069,.02,.073,.009)
+  for(let i=-1;i<=1;i++){
+   box(hand,yellow,-s*.024,.03,i*.023,.033,.014,.019,.004)
+   cyl(hand,black,s*.031,.016,.021*i,.006,.016,'x',8)
+  }
+  box(hand,blue,s*.018,.045,0,.006,.003,.05)
+  cyl(elbow,gold,s*.025,0,0,.034,.013,'x')
+  cyl(elbow,steel,s*.036,0,0,.017,.008,'x',8)
   arms.push({hand,elbow,s,upper:actuator(group,.022,dark),fore:actuator(group,.024)})
  }
  const sparks=[]
@@ -148,12 +178,21 @@ export function repairBot(){
  const flash=new T.PointLight(0xffa135,0,.73,2)
  flash.position.set(.037,.075,-.36);group.add(flash)
  const a=new V(),b=new V()
- function update(time,hit,first,speed){
+ function update(time,hit,first,speed,celebrate=0){
   const walk=time*15,step=sin(walk),roll=step*speed
   rig.visible=!first
   body.position.set(.014*roll,.342-.044*hit+.012*speed*cos(walk*2)+.003*sin(time*4),-.05*hit)
   body.rotation.set(-.13*hit-.08*speed,.12*roll,.058*roll)
   head.rotation.set(-.18-.24*hit+.038*sin(time*5),.16*sin(time*3.4),-.07*roll+.047*sin(time*3))
+  const pulse=time%1.4
+  const lit=pulse<.14||pulse>.24&&pulse<.35||celebrate>0
+  led.color.setHex(lit?0xff6010:0x751707);halo.visible=lit
+  beacon.scale.setScalar(lit?.021:.017)
+  if(celebrate){
+   body.position.y+=.038*celebrate
+   body.rotation.z+=.21*sin(time*13)*celebrate
+   head.rotation.y+=.27*cos(time*13)*celebrate
+  }
   antenna.rotation.set(.22+.21*speed+.16*sin(time*17),0,.15*sin(time*12))
   for(const iris of pupils){
    iris.position.x=.009*sin(time*3.4);iris.position.y=-.005-.006*hit
@@ -167,8 +206,8 @@ export function repairBot(){
    fit(upper,a,knee.position)
    b.copy(foot.position);b.y+=.049;fit(lower,knee.position,b)
   }
-  hammer.position.set(.038+.087*(1-hit),.058+.332*(1-hit)+.008*roll,-.364+.089*(1-hit))
-  hammer.rotation.set(.96-1.29*hit,.41,0,'YXZ')
+  hammer.position.set(.038+.087*(1-hit),.109+.286*(1-hit)+.008*roll+.17*celebrate,-.364+.089*(1-hit))
+  hammer.rotation.set(.96-1.04*hit+.59*celebrate,.41,0,'YXZ')
   for(const {s,elbow,hand,upper,fore} of arms){
    a.set(s*.126,.025,0).applyQuaternion(body.quaternion).add(body.position)
    if(s===1){

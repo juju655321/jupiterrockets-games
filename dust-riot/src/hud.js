@@ -1,3 +1,4 @@
+import {weapon,tier,reload as reloadTime,capacity} from './weapons.js'
 import {kits} from './suspension.js'
 import {objects,ridges,zones,zone,path,width,slope,rank,clamp,LENGTH,height} from './physics.js'
 export const time=t=>Math.floor(Math.max(t,0)/60)+':'+(Math.max(t,0)%60).toFixed(2).padStart(5,'0')
@@ -13,6 +14,8 @@ for(let s=60;s<LENGTH-35;s+=4){
  }else notes.push({s,bend})
 }
 export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
+ const mount=weapon(p.model),level=tier(p),infinite=level===3
+ const gun=mount==='rocket'?'ROCKET':mount==='heavy'?'HEAVY':'TWIN'
  const ratio=Math.min(2,devicePixelRatio),w=innerWidth,h=innerHeight
  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
  let c=canvas.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h)
@@ -98,7 +101,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    label(text,W/2+95,121,21,ink,'right')
   }
   const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F,C,'#ff912c','#d89cff','#d6e5ef',F]
-  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE','FURY  •  RAPID FIRE','HARD LANDING','COLLISION','CLEAN LANDING  •  NITRO','BOMB READY','EMP READY','SMOKE READY','BLAST DAMAGE']
+  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE',mount==='rocket'?'FAST ROCKET RELOAD':infinite?'MG 3  •  UNLIMITED':'MG 2  •  RAPID FIRE','HARD LANDING','COLLISION','CLEAN LANDING  •  NITRO','BOMB READY','EMP READY','SMOKE READY','BLAST DAMAGE']
   const navColors={bomb:'#ffa53b',emp:'#da9aff',smoke:'#d9efff',nitro:C,repair:'#68ff9c',shield:'#72acff',fury:'#ff8b42'}
   rect(32,101,201,31,D)
   if(royale){
@@ -109,7 +112,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    for(let j=0;j<3;j++)rect(111+j*35,112,30,9,p.lives>j?(p.lives===1?F:A):'#485057')
   }
   let lineNo=0
-  for(const [name,col,n,max] of [['SHIELD',powerColors[6],p.shield,8],['NITRO',C,p.nitro,4],['FURY',powerColors[7],p.fury,8]]){
+  for(const [name,col,n,max] of [['SHIELD',powerColors[6],p.shield,8],['NITRO',C,p.nitro,4],[infinite?'INFINITE AMMO':mount==='rocket'?'FAST RELOAD':'RAM FURY',powerColors[7],p.fury,8]]){
    if(!n||p.reboot||name==='SHIELD'&&n<=.96&&p.event!==6)continue
    let y=H-153-(lineNo++)*36
    rect(32,y,218,33);rect(32,y+31,218*n/max,2,col)
@@ -183,10 +186,10 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    if(!i){
     const reload=!p.ammo
     rect(x-60,y-27,120,57)
-    const progress=reload?1-p.shot/(p.fury?.75:1.65):p.ammo/36
+    const progress=reload?1-p.shot/reloadTime(p):p.ammo/capacity(p)
     rect(x-60,y+27,120*clamp(progress,0,1),3,reload?F:A)
-    label(reload?'RELOADING':key+'   HOLD',x,y-10,12,reload?F:A,'center','Body',113)
-    label(reload?p.shot.toFixed(1)+' s':'TWIN MG   '+String(p.ammo).padStart(2,'0'),x,y+10,18,B,'center')
+    label(reload?'RELOADING':key+(mount==='rocket'?'   FIRE':'   MG '+level+'/3'),x,y-10,12,reload?F:A,'center','Body',113)
+    label(reload?p.shot.toFixed(1)+' s':gun+(infinite?'   MAX':mount==='rocket'?'   RDY':'   '+String(p.ammo).padStart(2,'0')),x,y+10,18,infinite?A:B,'center','Head',112)
     continue
    }
    rect(x-57,y-27,114,57);rect(x-57,y+27,114*clamp(1-val/(p.fury?.72:1.8),0,1),3,val?F:A)
@@ -206,7 +209,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
   rect(32,116,278,32)
   label((kits[p.suspension]||kits[0]).name.toUpperCase()+'  /  SUSPENSION',52,132,16,C)
   rect(32,151,278,32)
-  label((pad?pad.name('fire').toUpperCase():'SPACE')+'   HOLD TO FIRE     /     '+(p.ammo?p.ammo+' RDS':'RELOAD'),52,167,15,A,'left','Body')
+  label((pad?pad.name('fire').toUpperCase():'SPACE')+'   HOLD TO FIRE     /     '+(p.ammo?gun+(mount==='rocket'?' READY':' MG '+level+'  '+p.ammo+' RDS'):'RELOAD'),52,167,15,A,'left','Body')
   rect(32,H-105,637,73);label(pad?([['cam','CAMERA'],['slow','SLOW'],['reset','REPLAY'],['hud','HUD'],['pause','EXIT']].map(([id,text])=>pad.name(id).toUpperCase()+' '+text).join('    ')):'C   CAMERA      T   SLOW MOTION      R   REPLAY      H   HUD      P   PHOTO      ESC   EXIT',50,H-78,17)
   label('AUTO DRIVE     /     '+(p.land>.22?'IMPACT':p.air>.12?'AIRBORNE     '+Math.max(0,p.y-height(p.x,p.s)).toFixed(1)+' M':'ON SAND'),50,H-50,13,A,'left','Body')
  }

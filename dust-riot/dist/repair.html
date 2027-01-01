@@ -72,7 +72,7 @@ button:disabled{cursor:default}
 #deck div:before{content:"";position:absolute;inset:10px 16px;background:repeating-linear-gradient(#0a0c10 0 7px,#756254 7px 11px);transform:skew(-10deg)}
 #deck div.hot:after{content:"";position:absolute;width:150px;height:150px;top:50%;left:50%;transform:translate(-50%,-50%);border:5px solid #ffb215;border-radius:50%;box-shadow:0 0 6px #fa8020}
 #deck div.fixed{background:#678482;box-shadow:inset -7px 0 var(--mint)}
-#hands{width:177.778vh;height:100vh;left:calc(50% - 88.889vh);background:url(unit-hands.webp) 0 0 / 300% 400%}
+#hands{width:177.778vh;height:100vh;left:calc(50% - 88.889vh);background:url(unit-hands.webp?v=15) 0 0 / 300% 400%}
 #pilot{border-color:var(--mint);color:var(--mint)}
 #scope{position:absolute;top:32%;left:var(--g);height:clamp(94px,20vh,170px);aspect-ratio:.53;background:linear-gradient(#08131bbc,#161d22e8),url(atlas-deck.webp) center/107% 100%;border:1px solid #fff6;border-radius:22% 22% 16% 16%;box-shadow:0 4px 15px #0005}
 #scope i,#pointer{position:absolute;transform:translate(-50%,-50%)}
@@ -134,6 +134,28 @@ body:not([data-layout=twin]) #aim,.driving #aim{display:none}
  .phone[data-layout=twin]:not(.driving) #primary{bottom:calc(var(--size) + 8px);right:var(--edge);transform:none;width:var(--size);height:48px}
 }
 @media(min-width:681px){.phone #primary{bottom:0}.phone[data-layout=twin]:not(.driving) #primary{bottom:calc(var(--size) + 10px)}}
+
+#deploy{background:#092334;border-color:#56d8fa;color:#b0f1ff}
+.crew #pilot{order:2}
+.crew #primary{order:1}
+.crew #exit{order:3}
+.crew #reset{order:4}
+.crew #actions button{min-height:43px}
+.crew #panel{width:58%}
+.crew #status,.crew #help{position:fixed;top:19vh;left:var(--g);text-align:left;background:#07121ae6;padding:.4em .7em;border-left:3px solid var(--orange);font-size:clamp(16px,1.5vw,28px)}
+.crew #panel{transform:none;left:21%}
+.crew #help{top:calc(19vh + clamp(36px,3.2vw,58px));font-size:clamp(12px,1vw,16px)}
+.phone #deploy{position:fixed;left:var(--edge);top:calc(var(--foot) + 40px);min-height:38px}
+.phone #scope{top:calc(var(--foot) + 86px)}
+@media(max-height:480px){.crew #view,.crew #renderer,.crew #mode,.crew #help,.crew #lap,.crew #repaired{display:none}.crew #status{top:22vh}.crew #actions button{padding:6px 8px}.phone #scope{height:80px}}
+@media(max-width:680px) and (orientation:portrait){
+ .crew #panel{width:100%;left:0;bottom:4vh}
+ .crew footer{bottom:calc(4vh + 72px)}
+ .crew #status{top:19vh}
+ .crew #help{top:calc(19vh + 36px)}
+ .crew #mode{top:13vh}
+}
+@media(max-width:560px){.crew #actions button{font-size:13px}}
 </style></head><body>
 <div id="road"></div>
 <main>
@@ -144,8 +166,8 @@ body:not([data-layout=twin]) #aim,.driving #aim{display:none}
 <div id="markers"><button class="mark">01</button><button class="mark">02</button><button class="mark">03</button></div>
 <footer><div><span id="hp">19</span><small>Armor</small><div id="bar"><i></i></div><small id="repaired">0 / 3 Repaired</small></div>
 <div><span id="mph"></span><small>MPH</small><div id="lap"></div></div></footer>
-<div id="panel"><div id="status"></div><p id="help"></p><div id="stations" hidden><button class="panelButton">Left intake</button><button class="panelButton">Nose plate</button><button class="panelButton">Right intake</button></div><div id="actions"><button id="pilot">Pilot bot</button><button id="primary">Start repair</button><button id="look">Look up</button><button id="eye">Camera · C</button><button id="exit">Drive · B</button><button id="reset">Reset · R</button></div></div>
+<div id="panel"><div id="status"></div><p id="help"></p><div id="stations" hidden><button class="panelButton">Left intake</button><button class="panelButton">Nose plate</button><button class="panelButton">Right intake</button></div><div id="actions"><button id="deploy">Deploy 42</button><button id="pilot">Pilot 42</button><button id="primary">Start repair</button><button id="look">Look up</button><button id="eye">Camera · C</button><button id="exit">Drive · B</button><button id="reset">Reset · R</button></div></div>
 </main>
 <div id="load">WARMING UP THE REPAIR BOT <a href="?lite=1">Launch Lite mode</a></div>
-<script src="repair.js?v=14"></script>
+<script src="repair.js?v=15"></script>
 </body></html>

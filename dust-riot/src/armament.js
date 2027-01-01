@@ -1,4 +1,6 @@
-// Fictional twin rail pods. The visual effects have no influence on damage.
+import {hood,projectile} from './hardpoints.js'
+import {weapon,tier} from './weapons.js'
+// Fictional chassis hardpoints. The visual effects have no influence on damage.
 // Shared geometry only, including the casing pool's instance template.
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -98,17 +100,22 @@ function templates(kit,mat){
  b.bar(0xffe6aa,.004,[0,-.37,0],[0,.5,0],6,.015)
  streak=b.finish(new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,side:T.DoubleSide}))
 }
-export function armament(group,shell,series,kit,mat){
+export function armament(group,shell,series,kit,mat,model){
  templates(kit,mat)
- shell.add(fixtures(kit,mat,series))
- const arms=[-1,1].map(d=>{
-  const pivot=new T.Group(),gun=cannon.clone(),spark=flash.clone(),glow=flare.clone()
-  pivot.position.set(d*rackX,stock[series],rackZ)
+ const kind=weapon(model),rocket=kind==='rocket',heavy=kind==='heavy'
+ const mount=kind!=='twin'?hood(kit,mat,series,model,rocket):null
+ const missile=rocket?projectile(group,kit,mat,flare):null
+ const muzzle=mount?.muzzle||1.566
+ shell.add(mount?.base||fixtures(kit,mat,series))
+ const arms=(mount?[1]:[-1,1]).map(d=>{
+  const pivot=new T.Group(),gun=mount?.gun||cannon.clone(),spark=flash.clone(),glow=flare.clone()
+  if(mount)pivot.position.set(0,mount.y,mount.z)
+  else pivot.position.set(d*rackX,stock[series],rackZ)
   pivot.rotation.order='YXZ'
   gun.scale.x=d
   pivot.add(gun);shell.add(pivot)
   gun.add(spark,glow)
-  spark.position.z=-1.566;glow.position.z=-1.82
+  spark.position.z=-muzzle;glow.position.z=-muzzle-.24
   spark.visible=glow.visible=false
   return {d,pivot,gun,spark,glow,age:5,gain:1}
  })
@@ -120,7 +127,7 @@ export function armament(group,shell,series,kit,mat){
  group.add(chips,trace)
  let prev=0,idx=0,elapsed=1,dist=0
  const q=new T.Quaternion(),dir=new V(),local=new V(),end=new V(),start=new V(),delta=new V(),axis=new V()
- function update(a,dt){
+ function update(a,dt,time){
   const round=a.round||0
   const shot=round>prev&&!a.out&&!a.reboot
   if(round<prev||a.reboot||a.out){
@@ -131,9 +138,14 @@ export function armament(group,shell,series,kit,mat){
   prev=round
   elapsed+=dt
   q.copy(group.quaternion).invert()
+  if(missile){
+   missile.update(a,time,q)
+   mount.part.visible=!!a.ammo
+  }
   if(shot){
    elapsed=0
-   end.set(a.dx,1.91+a.dy,-a.beam).add(group.position)
+   if(rocket)end.set(a.ex,a.ey,-a.es)
+   else end.set(a.dx,1.91+a.dy,-a.beam).add(group.position)
    local.copy(end).sub(group.position).applyQuaternion(q).sub(shell.position).applyQuaternion(dummy.quaternion.copy(shell.quaternion).invert())
   }
   for(const g of arms){
@@ -148,21 +160,24 @@ export function armament(group,shell,series,kit,mat){
     const damp=Math.exp(-dt*10)
     pivot.rotation.y*=damp;pivot.rotation.x*=damp
    }
-   if(shot&&d===(round%2?1:-1)){
+   if(shot&&(mount||d===(round%2?1:-1))){
     g.age=0;g.gain=.73+Math.random()*.59
     spark.rotation.z=Math.random()*6.28
-    const c=pool[idx++%pool.length]
-    c.life=1;c.spin=14+Math.random()*26
-    c.p.set(.15*d,.023,-.032).applyQuaternion(pivot.quaternion).add(pivot.position)
-     .applyQuaternion(shell.quaternion).add(shell.position).applyQuaternion(group.quaternion).add(group.position)
-    c.v.set(d*(3.7+Math.random()*2.1),2.35+Math.random()*1.98,1.2+Math.random()*2.8).applyQuaternion(group.quaternion)
-    c.v.x+=a.vx;c.v.z-=a.v*Math.cos(a.yaw);c.v.y+=a.vy
-    start.set(0,0,-1.49).applyQuaternion(pivot.quaternion).add(pivot.position)
-     .applyQuaternion(shell.quaternion).add(shell.position).applyQuaternion(group.quaternion).add(group.position)
-    dir.copy(end).sub(start);dist=dir.length();dir.normalize()
+    if(!rocket){
+     const c=pool[idx++%pool.length]
+     c.life=1;c.spin=14+Math.random()*26
+     c.p.set(heavy?.192:.15*d,.023,heavy?-.121:-.032).applyQuaternion(pivot.quaternion).add(pivot.position)
+      .applyQuaternion(shell.quaternion).add(shell.position).applyQuaternion(group.quaternion).add(group.position)
+     c.v.set(d*(3.7+Math.random()*2.1),2.35+Math.random()*1.98,1.2+Math.random()*2.8).applyQuaternion(group.quaternion)
+     c.v.x+=a.vx;c.v.z-=a.v*Math.cos(a.yaw);c.v.y+=a.vy
+     start.set(0,0,-muzzle).applyQuaternion(pivot.quaternion).add(pivot.position)
+      .applyQuaternion(shell.quaternion).add(shell.position).applyQuaternion(group.quaternion).add(group.position)
+     dir.copy(end).sub(start);dist=dir.length();dir.normalize()
+    }
    }
-   gun.position.z=.081*Math.exp(-g.age*26)
-   const size=Math.max(0,1-g.age*16)*g.gain
+   if(heavy)mount.part.rotation.z+=dt*([0,23,40,57][tier(a)])*Math.exp(-g.age*3.5)
+   gun.position.z=(rocket?.16:heavy?.117:.081)*Math.exp(-g.age*(rocket?9:26))
+   const size=Math.max(0,1-g.age*(rocket?8:16))*g.gain*(rocket?1.7:heavy?1.36:1)
    spark.visible=glow.visible=size>0
    if(size>0){
     spark.scale.setScalar(size)
@@ -189,12 +204,12 @@ export function armament(group,shell,series,kit,mat){
    if(c.p.y<=height(c.p.x,-c.p.z)){c.life=0;continue}
    dummy.position.copy(c.p).sub(group.position).applyQuaternion(q)
    dummy.rotation.set(c.life*c.spin,c.life*17,c.life*9)
-   dummy.scale.setScalar(Math.min(1,Math.max(0,5*c.life)))
+   dummy.scale.setScalar((heavy?1.35:1)*Math.min(1,Math.max(0,5*c.life)))
    dummy.updateMatrix()
    chips.setMatrixAt(chips.count++,dummy.matrix)
   }
   chips.visible=chips.count>0
   if(chips.visible)chips.instanceMatrix.needsUpdate=true
  }
- return {update,dispose(){chips.dispose()}}
+ return {update,dispose(){chips.dispose();missile?.dispose()}}
 }

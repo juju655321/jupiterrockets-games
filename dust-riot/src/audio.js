@@ -1,3 +1,4 @@
+import {weapon} from './weapons.js'
 import {objects} from './physics.js'
 // Synthesized mechanical sounds only. The soundtrack has its own transport.
 const limit = (x, hi = 1) => Math.max(0, Math.min(hi, x))
@@ -226,6 +227,10 @@ export class Motor {
       const prev = this.previous[car.i]
       const d = Math.hypot(car.x-p.x,car.s-p.s)
       if (car.i!==p.i && !car.out && !car.done && d<distance) { distance=d; nearest=car }
+      if(car.exploded>(prev?.exploded||0)){
+        const reach=Math.hypot(car.ex-p.x,car.es-p.s)
+        if(reach<100)this.explosion(reach,(car.ex-p.x)/Math.max(4,reach),true)
+      }
       if(car.det>(prev?.det||0)){
         const reach=Math.hypot(car.tx-p.x,car.ts-p.s)
         if(reach<100)this.explosion(reach,(car.tx-p.x)/Math.max(4,reach),true)
@@ -240,7 +245,15 @@ export class Motor {
       if (prev && d<55 && !car.done) {
         const power = car.i===p.i?1:.46*(1-d/55)
         const pan = (car.x-p.x)/Math.max(4,d)
-        if(car.round>prev.round){
+        if(car.round>prev.round&&weapon(car.model)==='rocket'){
+          this.fx('sine',158,26,.63*power,.39,pan)
+          this.fx('lowpass',4000,350,1.1*power,.32,pan)
+          this.fx('bandpass',750,5500,.64*power,.49,pan,.035)
+        }else if(car.round>prev.round){
+          if(weapon(car.model)==='heavy'){
+            this.fx('sine',117,32,.52*power,.21,pan)
+            this.fx('lowpass',1500,580,.75*power,.16,pan)
+          }
           const hand=car.round%2?1:-1,dir=pan+hand*.24,variation=.94+Math.random()*.12
           this.fx('bandpass',5630*variation,650,.94*power,.096,dir)
           this.fx('lowpass',2800*variation,190,.84*power,.29,dir,.004)
@@ -259,7 +272,7 @@ export class Motor {
           this.fx('bandpass',2800,340,.74*power,.24,side,.053)
         }
       }
-      this.previous[car.i] = {use:car.use,det:car.det,round:car.round,ammo:car.ammo,wreck:car.wreck,v:car.v,boost:car.boost,flash:car.flash,land:car.land,hit:car.hit,reboot:car.reboot,shot:car.shot,ram:car.ram}
+      this.previous[car.i] = {use:car.use,exploded:car.exploded,det:car.det,round:car.round,ammo:car.ammo,wreck:car.wreck,v:car.v,boost:car.boost,flash:car.flash,land:car.land,hit:car.hit,reboot:car.reboot,shot:car.shot,ram:car.ram}
     }
     approach(this.rival.gain,nearest ? .083*(1-distance/32) : 0,t,.12)
     if (nearest) {

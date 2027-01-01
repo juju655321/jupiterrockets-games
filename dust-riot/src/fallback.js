@@ -1,3 +1,4 @@
+import {weapon,tier,ROCKET_TIME} from './weapons.js'
 import {factoryCoils} from './series.js'
 import {damperColors} from './paint.js'
 // Software-rendered chase and trackside cameras for devices without WebGL 2.
@@ -9,7 +10,7 @@ const paint=cars.map(c=>'#'+c.color.toString(16).padStart(6,'0'))
 const hash=n=>{let v=sin(n*834.127)*6173.54;return v-floor(v)}
 const nums=['07','21','46','13','88']
 
-export function fallback(node){
+export function fallback(node,armed=true){
  // Rendered from the same body meshes as WebGL. Tires and shocks remain
  // separate, so their movement follows steering and jump progress.
  const rigs=new Image()
@@ -211,12 +212,125 @@ export function fallback(node){
  }
  const seen=[],bursts=[]
  let spent=0
- function gun(a){
-  const d=a.round%2?1:-1
-  const f=point(a.x+d*.98,a.y+1.77,a.s+1.26),b=point(a.x+a.dx,a.y+1.91+a.dy,a.s+a.beam)
-  if(!f||!b)return
-  line('#ff9424af',4,f[0],f[1],b[0],b[1]);line('#fff9b4',1.6,f[0],f[1],b[0],b[1])
-  oval('#ffe05a',f[0],f[1],f[2]*.22);oval(ivory,f[0],f[1],f[2]*.13)
+ // Track rounds separately from the reload clock. A weapon can be firing
+ // every frame on the last tier, or still reloading long after a shot.
+ function rounds(sim){
+  for(const a of sim.list){
+   const q=seen[a.i]??={}
+   if(a.round>0&&q.round!==a.round)q.fired=sim.t
+   q.round=a.round
+   q.age=a.round&&!a.reboot&&!a.out?max(0,sim.t-q.fired):Infinity
+  }
+ }
+ function mount(a,k,lean,roof){
+  if(!armed||k<8)return
+  const kind=weapon(a.model),rocket=kind==='rocket',pair=kind==='twin'
+  const age=seen[a.i].age,level=tier(a),ink=!a.ammo?red:level===3?'#ffe955':level===2?'#ff9222':'#a2edff'
+  const dest=!rocket&&age<.068?point(a.x+a.dx,a.y+1.91+a.dy,a.s+a.beam):null
+  for(const d of pair&&!side?[-1,1]:[0]){
+   const fired=!d||d===(a.round%2?1:-1)
+   const recoil=fired?max(0,1-age/.103):0
+   const u=side?1.04:lean*.76+d*.99,v=side?[-1.68,-1.56,-1.47,-1.48][series]:roof+(pair?.1:0)
+   c.save();c.translate(u,v)
+   if(side){
+    line(black,.09,-.19,.32,.03,-.06,.49,.22)
+    line(steel,.028,-.19,.31,.03,-.06,.49,.21)
+    c.translate(-recoil*.12,0)
+    if(rocket){
+     rect(black,-.21,-.227,1.4,.455)
+     rect(grad(-.21,.2,steel,iron,black),-.18,-.21,1.42,.42)
+     for(let i of [-.19,.16,.83,1.16])rect(black,i,-.25,.11,.5)
+     for(let i=0;i<3;i++)line('#ff9c22',.05,.39+i*.14,.081,.50+i*.14,-.081)
+     rect(steel,1.2,-.24,.09,.48)
+    }else{
+     const h=pair?.12:.19
+     rect(black,-.22,-h,.71,h*2)
+     rect(steel,-.19,-h,.67,.036)
+     rect(black,.46,-h*.42,.94,h*.84)
+     rect(steel,.59,-h*.36,.8,.025)
+     for(let i=0;i<5;i++)rect(iron,.52+.086*i,-h*.65,.05,h*1.3)
+     rect(iron,1.29,-h*.6,.19,h*1.2)
+     for(let i=0;i<4;i++)rect('#c7934e',-.15+i*.069,-h*.6,.042,h)
+    }
+    rect(ink,.19,-.054,.057,.07)
+    c.translate(rocket?1.31:1.49,0)
+   }else{
+    // Sloping struts meet the cowl beneath the roofline, even on the
+    // narrow Beetle and the Raid vehicles with elevated cargo racks.
+    const base=pair?-.57*d:0
+    for(let sign of [-1,1]){
+     line(black,.074,sign*.063,0,base+sign*.086,.68)
+     line(steel,.021,sign*.063,0,base+sign*.086,.68)
+    }
+    c.translate(0,recoil*.082)
+    if(rocket){
+     rect(black,-.32,-.28,.64,.42)
+     oval(black,0,-.31,.24,.2);oval(steel,0,-.31,.203,.17)
+     oval(black,0,-.31,.165,.136)
+     oval(iron,0,-.11,.35,.31);oval(steel,0,-.11,.29,.265)
+     oval(black,0,-.11,.26,.233);oval('#452621',0,-.11,.21,.179)
+     for(let i=0;i<8;i++)oval('#f6bd60',cos(i*PI/4)*.309,-.11+sin(i*PI/4)*.273,.02)
+     rect(ink,-.1,.071,.2,.039)
+    }else{
+     const r=pair?.124:.22
+     rect(black,-.084,-.38,.168,.39)
+     rect(iron,-.11,-.43,.22,.118)
+     rect(steel,-.108,-.43,.216,.025)
+     rect(black,-r,-.24,2*r,.41)
+     rect(iron,-r+.02,-.215,2*r-.04,.33)
+     rect(steel,-r+.03,-.195,2*r-.06,.03)
+     rect(ink,-r*.54,-.098,r*1.08,.046)
+     if(!pair)for(let j=0;j<4;j++)rect('#ddb45d',r+.01,-.15+j*.065,.101,.046)
+    }
+    c.translate(0,rocket?-.51:-.435)
+   }
+   if(fired&&age<.068){
+    if(dest){
+     // Draw in screen space from the animated muzzle, including pitch and lean.
+     const m=c.getTransform(),dp=cv.width/W
+     c.save();c.setTransform(dp,0,0,dp,0,0)
+     line('#ff7829c2',pair?3:5,m.e/dp,m.f/dp,dest[0],dest[1])
+     line('#fff9be',pair?1:2,m.e/dp,m.f/dp,dest[0],dest[1])
+     c.restore()
+    }
+    const radius=(rocket?.44:pair?.19:.28)*(.66+recoil*.42)
+    oval('#ff862886',0,0,radius*1.32);oval('#ffe05a',0,0,radius*.75);oval(ivory,0,0,radius*.46)
+   }
+   if(!rocket&&fired&&age<.28){
+    const t=age,sign=d||1
+    c.translate(sign*(.22+3*t)*(side?-1:1),.4-3*t+9*t*t)
+    c.rotate(t*29);rect('#f1b954',-.069,-.027,.138,.054);rect(ivory,-.06,-.021,.1,.012)
+   }
+   c.restore()
+  }
+ }
+ function missile(a,t){
+  // Sample the same launch and impact coordinates as the host. Unlike a
+  // tracer this trail stays in world space after the driver veers away.
+  const at=f=>point(a.rx+(a.ex-a.rx)*f,a.ry+(a.ey-a.ry)*f,a.rs+(a.es-a.rs)*f)
+  const tip=at(t),tail=at(max(0,t-.07))
+  if(!tip||!tail)return
+  const [x,y,k]=tip
+  if(x<-3*k||x>W+3*k||y<-3*k||y>H+3*k)return
+  c.save()
+  for(let i=10;i>0;i--){
+   if(t<i*.025)continue
+   const p=at(t-i*.025)
+   if(!p||p[2]>H*.32)continue
+   const r=p[2]*(.21+i*.065)
+   c.globalAlpha=(11-i)*.066
+   c.drawImage(smoke,p[0]-r,p[1]-r,2*r,2*r)
+  }
+  c.globalAlpha=1
+  line('#ff622baf',max(2,k*.18),tail[0],tail[1],x,y)
+  line('#fff496',max(1,k*.077),tail[0],tail[1],x,y)
+  c.translate(x,y);c.rotate(Math.atan2(y-tail[1],x-tail[0]))
+  const size=max(k,10)
+  c.scale(size,size)
+  shape(black,-.22,-.11,.156,-.11,.32,0,.156,.11,-.22,.11)
+  rect(steel,-.21,-.08,.33,.057)
+  oval('#ff782195',-.2,0,.25);oval(ivory,-.2,0,.105)
+  c.restore()
  }
  function effects(sim,dt){
   while(spent<sim.spent.length){
@@ -225,6 +339,12 @@ export function fallback(node){
   }
   for(const a of sim.list){
    const q=seen[a.i]??={}
+   if(a.round&&a.rocketT>=0&&a.exploded!==a.round){
+    const t=(sim.t-a.rocketT)/ROCKET_TIME
+    if(t>=0&&t<=1)missile(a,t)
+   }
+   if(a.exploded&&a.exploded!==q.exploded)bursts.push({x:a.ex,y:a.ey,s:a.es,t:0})
+   q.exploded=a.exploded
    if(a.wreck&&q.wreck!==a.wreck)bursts.push({x:a.x,s:a.s,y:a.y,t:0,driver:true})
    if(a.det&&q.det!==a.det)bursts.push({x:a.tx,s:a.ts,y:a.ty,t:0})
    if(a.use&&q.use!==a.use&&a.used!==1)bursts.push({x:a.ox,s:a.os,y:a.oy,t:0,kind:a.used})
@@ -240,6 +360,7 @@ export function fallback(node){
    const p=point(b.x,b.y,b.s)
    if(!p)continue
    const [x,y,k]=p
+   if(x<-6*k||x>W+6*k||k>H*.5)continue
    c.save();c.translate(x,y);c.scale(k,k)
    c.globalAlpha=clamp((life-t)*1.7,0,1)
    if(b.kind===2){
@@ -264,7 +385,6 @@ export function fallback(node){
  function buggy(a){
   const [x,y,k]=point(a.x,a.y,a.s),col=paint[a.model],z=height(a.x,a.s),g=point(a.x,z,a.s)
   if(x<-4*k||x>W+4*k||y<0||y>H+4*k)return
-  if(a.round&&(a.shot>.047&&a.ammo||!a.ammo&&a.shot>(a.fury?.68:1.58)))gun(a)
   c.save();c.translate(...g.slice(0,2));c.scale(k,k)
   c.globalAlpha=clamp(.71-(a.y-z)*.11,.1,.7);oval('#51291e',-.17,.015,1.87,.28);c.restore()
   c.save();c.translate(x,y);c.scale(k,k)
@@ -290,11 +410,9 @@ export function fallback(node){
    }
   }
   c.translate(0,sink);c.rotate(-roll)
-  for(let d of [-1,1]){
-   rect(black,d*1.04-.115,-1.91,.23,.59);rect(steel,d*1.04-.089,-1.87,.178,.08)
-   rect('#cf8e27',d*1.04-.035,-1.7,.07,.037)
-  }
   if(series&&ready){
+   // Sprite silhouettes differ by class and roof equipment.
+   mount(a,k,lean,series===1?-2.49:series===2?-2.02:a.model===0?-2.67:-2.31)
    shell(a,false)
    for(let d of [-1,1]){
     const ex=d*(series===1?.46:series===2?.164:.68)
@@ -310,6 +428,7 @@ export function fallback(node){
    c.restore();return
   }
   let roof=-1.88-tall
+  mount(a,k,lean,roof-.07)
   rect(black,-.88,-1.17,1.76,.74)
   shape(col,-.95,-.97,-1.13,-1.24,-.8,-1.38,.82,-1.38,1.13,-1.24,.95,-.97)
   shape('#112934',-.83,-1.27,lean-.69,roof,lean+.69,roof,.83,-1.27)
@@ -334,8 +453,6 @@ export function fallback(node){
   for(let j=-4;j<=4;j++)rect(steel,j*.107-.014,-1.17,.029,.27)
   rect(iron,-.84,-.61,1.68,.102);rect(steel,-.84,-.62,1.68,.028)
   rect(black,lean-.82,roof-.12,1.64,.17);rect(col,lean-.8,roof-.099,1.6,.084)
-  rect(iron,lean-.28,roof-.36,.56,.27);rect(black,lean-.21,roof-.31,.42,.17)
-  rect(!a.ammo?red:'#51e6f2',lean-.12,roof-.24,.24,.061)
   if([1,3,4].includes(a.model)){
    for(let d of [-1,1])rect(d===1?iron:black,d*.72,-1.64,.084,.33)
    rect(black,-1.18,-1.76,2.36,.17);rect(col,-1.16,-1.75,2.32,.064)
@@ -387,11 +504,12 @@ export function fallback(node){
   shape(col,-1.99,-1.19,-1.77,-1.49,.88,-1.44,2.15,-1.22,1.91,-1.08,.92,-1.18,.66,-.75,-.81,-.75,-1.04,-1.22)
   shape(black,-.86,-1.39,-.12,-1.39,.52,-.83,-.35,-.86)
   line(steel,.06,-.91,-.69,.83,-.69)
-  rect(col,-.86,-2.09,1.38,.092);rect(iron,-.42,-2.31,.59,.23);rect(black,0,-2.29,1.05,.126)
+  rect(col,-.86,-2.09,1.38,.092)
   rect(ivory,1.93,-1.2,.209,.122);rect(red,-1.91,-1.28,.14,.12)
   line(black,.026,-1.41,-1.14,-1.55,-2.93);shape(red,-1.55,-2.93,-2.39,-2.73,-1.53,-2.6)
   label(nums[a.model],-.21,-.94,.41,ivory)
   }
+  mount(a,k,0,0)
   c.restore()
   for(let d of [-1,1]){
    c.save();c.translate(d*1.45,-.56+min(.1,a.air));c.rotate(a.s*1.7)
@@ -537,11 +655,12 @@ export function fallback(node){
   hero=p;side=mode===2;turn+=(Math.tan(p.yaw*.89)-turn)*(1-Math.exp(-dt*7.2))
   F=H*.91
   c.save()
+  if(armed)rounds(sim)
   if(side)trackside(p)
   else chase(sim,p,mode)
   for(let a of sim.list)if(!a.out&&!a.reboot&&(!side||a===p)&&abs(a.s-p.s)<125)emit(a,dt)
   particles(dt)
-  if(!side)effects(sim,dt)
+  if(armed)effects(sim,dt)
   let shade=c.createRadialGradient(W*.5,H*.48,H*.25,W*.5,H*.48,Math.hypot(W,H)*.55)
   shade.addColorStop(0,'#06101d00');shade.addColorStop(1,'#07101c55')
   rect(shade,0,0,W,H);c.restore()

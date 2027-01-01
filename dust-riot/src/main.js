@@ -1,3 +1,5 @@
+import {weapon} from './weapons.js'
+const weaponName=i=>({twin:'Twin MG',heavy:'Heavy MG',rocket:'Rocket launcher'})[weapon(i)]
 import {factoryCoils,seriesNames,carKey,finishes} from './series.js'
 import {damperColors,coilNames} from './paint.js'
 import {kits,setup} from './suspension.js'
@@ -128,8 +130,8 @@ function select(n){
 }
 const offsets=[.86,25.75,50.4,75.3,99.35]
 cars.forEach((car,i)=>{
- let e=document.createElement('button');e.className='pick';e.title=car.role+' • '+Math.round(car.top*2.23694)+' MPH';e.style.setProperty('--pos',offsets[i]+'%')
- e.innerHTML='<i class="pic"></i><i class="trophy" hidden title="Solo Battle Royale winner">'+icon('crown')+'</i><span>'+car.name+'</span>';e.onclick=()=>i===model?inspect(i):select(i);$('cars').append(e)
+ let e=document.createElement('button');e.className='pick';e.title=weaponName(i)+' • '+car.role+' • '+Math.round(car.top*2.23694)+' MPH';e.style.setProperty('--pos',offsets[i]+'%')
+ e.innerHTML='<i class="pic"></i><i class="trophy" hidden title="Solo Battle Royale winner">'+icon('crown')+'</i><span>'+car.name+'</span><small class="mount">'+weaponName(i)+'</small>';e.onclick=()=>i===model?inspect(i):select(i);$('cars').append(e)
 })
 function chooseSeries(n,persist=true){
  series=n;cars=grids[series];garageKits=garages[series];career=allCareers.slice(slot(0),slot(0)+5)
@@ -157,7 +159,7 @@ pop.onclick=e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.client
 function inspect(n){
  n=(n+5)%5
  const m=cars[n],pb=stagePB(slot(n))
- show('<h3><em></em>'+m.name+'</h3><div id="detail"><i class="pic" style="--pos:'+(series?25*n:offsets[n])+'%"></i></div><h4>'+finishes[series][n]+'</h4><div class="line">'+m.role+'<span>'+Math.round(m.top*2.23694)+' MPH</span></div>'+(career[n].best<=10?'<div class="line">Solo royale · Best #'+career[n].best+'<span>'+career[n].wins+' wins</span></div>':'')+(pb?'<div class="line">Solo best · 12 km<span>'+time(pb)+'</span></div>':'')+'<div class="browse"><button id="prev" aria-label="Previous buggy">‹</button><button id="take" class="primary">Select '+m.name+'</button><button id="next" aria-label="Next buggy">›</button></div><button class="big" id="look">View in 3D</button>')
+ show('<h3><em></em>'+m.name+'</h3><div id="detail"><i class="pic" style="--pos:'+(series?25*n:offsets[n])+'%"></i></div><h4>'+finishes[series][n]+'</h4><div class="line">'+m.role+' · '+weaponName(n)+'<span>'+Math.round(m.top*2.23694)+' MPH</span></div>'+(career[n].best<=10?'<div class="line">Solo royale · Best #'+career[n].best+'<span>'+career[n].wins+' wins</span></div>':'')+(pb?'<div class="line">Solo best · 12 km<span>'+time(pb)+'</span></div>':'')+'<div class="browse"><button id="prev" aria-label="Previous buggy">‹</button><button id="take" class="primary">Select '+m.name+'</button><button id="next" aria-label="Next buggy">›</button></div><button class="big" id="look">View in 3D</button>')
  bind('look',()=>{select(n);solo(true);if(world.quality)photo(true);else notice('3D inspection needs WebGL 2 · Showing Sand Test')})
  bind('prev',()=>inspect(n-1));bind('next',()=>inspect(n+1));bind('take',()=>{select(n);hide()})
 }
@@ -206,6 +208,15 @@ function help(back,tab='controls'){
  <p id="mapHint"></p><div class="grid-map">${actions.map(([id,title,key])=>'<div><span>'+title+'</span><kbd>'+key+'</kbd><button id="map-'+id+'"></button></div>').join('')}</div>
  <div class="tune"><label>Dead zone <b id="dz">${pct(pad.dead)}</b><input type="range" id="dead" min="0" max=".35" step=".01" value="${pad.dead}"></label>
  <label>Steering <b id="sg">${pct(pad.gain)}</b><input type="range" id="gain" min=".5" max="1.6" step=".05" value="${pad.gain}"></label><button id="defaultPad">Reset pad</button></div>
+ <h4>42 · Repair track</h4>
+ <p>Press G or click the right stick in the garage to open the test track. 42 waits for you. On the track, press H or L1 to deploy or recall him. Press P or Start to pilot him yourself. The car drives itself during repairs.</p>
+ <div class="line">Walk <span>WASD · Left stick</span></div>
+ <div class="line">Look <span>Arrows · Right stick</span></div>
+ <div class="line">Center view <span>F · Click right stick</span></div>
+ <div class="line">Hammer once <span>Space · R2 or bottom face</span></div>
+ <div class="line">Take the wheel <span>B · Right face</span></div>
+ <h4>Race weapons</h4>
+ <p>Hold Fire for the mounted gun or launcher shown on the selected car. Orange Fury pickups upgrade the machine guns automatically. The second pickup gives eight seconds of unlimited fire. L1 remains left ram during a race.</p>
  <p>8BitDo Pro 2 · With Bluetooth connected, click in the game and press a button. If undetected, use X mode on Windows or D mode on macOS 13.2+ and pair again. In the garage press Select for the controller check. Use the D-pad to pick a buggy. Tap the left and right bumpers or Q and E in the garage to switch classes. Start or D-pad down enters Battle Royale. The bottom button starts a duel. D-pad up opens suspension upgrades. The top button inspects and the left button opens Sand Test. In menus, the bottom button selects and the right button goes back. A click or keypress may be needed for browser audio.</p><p>Cycle chase, wide and close cameras with C or the top face button in a race. Press P in a solo race or Sand Test to freeze the action in 3D. Drag to rotate, scroll to zoom and save a photo up to 4K. Press P again to resume.</p>`
  const rules=`<h4>Vehicle classes</h4><p>In the garage, switch classes with Q and E or the controller bumpers. Dune Beetles have extra grip. Apex trades grip for speed. Raid mixes expedition coupes and electric prototypes. Each vehicle has its own suspension, paint and records. Room hosts set the class for everyone.</p>
  <h4>Duel · Three lives · 12 km</h4><p>Cross first or be the last driver running. A wreck costs one life. With lives left, your crew repairs you in 2.25 seconds. At zero you’re out.</p>
@@ -215,9 +226,9 @@ function help(back,tab='controls'){
  <h4>Beat your best</h4><p>Each buggy has its own solo records on this device. At each kilometre, see how far ahead of or behind your best time you are. Only a full 12 km finish counts for your stage record.</p>
  <h4>Pick a line</h4><p>Follow the yellow chevrons to launch off crests. Approach straight and fast to clear debris. Dodge tires, engines and drums when you can’t clear them. Cut through the dunes to dodge a wreck or shorten a bend. Deep sand costs speed. Follow the off-track arrow to rejoin anywhere. Press R or your Recover button only if you want a tow back onto the trail.</p>
  <h4>Supply crates</h4><p>Drive through a crate to use it immediately. Each driver gets a separate chance to collect each supply.</p>
- ${[['#37eaff','Nitro','Full tank + 4 s auto boost'],['#73fb9f','Repair','Restore up to 50 armor'],['#69aaff','Shield','Block damage for 8 s'],['#ff8337','Fury','Faster guns and rams for 8 s']].map(([color,n,e])=>'<div class="line"><strong style="color:'+color+'">'+n+'</strong><span>'+e+'</span></div>').join('')}
+ ${[['#37eaff','Nitro','Full tank + 4 s auto boost'],['#73fb9f','Repair','Restore up to 50 armor'],['#69aaff','Shield','Block damage for 8 s'],['#ff8337','Fury','Upgrade MG or speed up launcher reload']].map(([color,n,e])=>'<div class="line"><strong style="color:'+color+'">'+n+'</strong><span>'+e+'</span></div>').join('')}
  <h4>Special weapons</h4><p>Drive through a marked crate to carry one item for seven seconds. Press X or click the left stick to use it. A bomb arcs toward a rival ahead and explodes on landing. EMP cuts power and weapons within 25 m for 1.65 seconds. Smoke breaks targeting behind you for four seconds.</p>
- <h4>Combat</h4><p>Hold Space or the left face button for twin guns. Aim down the road at a rival or a red fuel drum. Each belt holds 36 rounds and reloads automatically. Keep clear of exploding drums. Ram alongside with Q or E. A wreck throws the driver clear when armor runs out. You can fire during Sand Test too.</p>`
+ <h4>Combat</h4><p>Hold Space or the left face button to fire your starting weapon. Twin MG fires fastest. Heavy MG hits harder from the hood. Rockets deal splash damage and reload in 3.2 seconds. Collect orange Fury twice to go from MG 1 to faster MG 2 and then unlimited MG 3 for eight seconds. You keep MG 2 after the boost. More Fury reactivates MG 3. Launchers reload in 2.2 seconds during Fury. Fury also powers up rams for eight seconds. Aim down the road at a rival or a red fuel drum. Each MG belt holds 36 rounds and reloads automatically. Keep clear of exploding drums. Ram alongside with Q or E. A wreck throws the driver clear when armor runs out. You can fire during Sand Test too.</p>`
  show('<div id="guide"><h3><em></em>How to play</h3><div class="tabs"><button id="driveTab" aria-pressed="'+(tab==='controls')+'">Controls</button><button id="surviveTab" aria-pressed="'+(tab==='race')+'">Survival rules</button></div>'+(tab==='controls'?controls:rules)+'</div>',()=>{pad.pending=null;back?.()})
  pop.scrollTop=0
  bind('driveTab',()=>help(back));bind('surviveTab',()=>{pad.pending=null;help(back,'race')})
@@ -388,6 +399,7 @@ addEventListener('keydown',e=>{
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){select(model+(e.code==='ArrowLeft'?-1:1));document.activeElement?.blur()}
   else if((e.code==='KeyQ'||e.code==='KeyE')&&!e.repeat)chooseSeries((series+(e.code==='KeyQ'?3:1))%4)
   else if(e.code==='KeyV' &&!e.repeat)battle()
+  else if(e.code==='KeyG'&&!e.repeat)location.href='repair?crew=1'
   else if(e.code==='KeyU'&&!e.repeat)suspension()
   else if(e.code==='Enter'&&document.activeElement===document.body)battle()
   return
@@ -473,6 +485,7 @@ function padFrame(){
   return
  }
  if(!sim){
+  if(e.crew){location.href='repair?crew=1';return}
   if(e.reset){check.open();return}
   if(e.ramL||e.ramR){chooseSeries((series+(e.ramL?3:1))%4);return}
   if(e.next||e.prev)select(model+(e.prev?-1:1))

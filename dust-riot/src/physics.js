@@ -1,3 +1,4 @@
+import {weapon,capacity,discharge,collectFury,gunDamage,tier,ROCKET_TIME} from './weapons.js'
 import {makeGrid} from './series.js'
 import {kits} from './suspension.js'
 export const cars=[
@@ -93,6 +94,21 @@ for(let i=0;i<70;i++){
   break
  }
 }
+// A pair of early Fury gates teaches the two upgrades. Fill the long gaps
+// between existing orange crates without placing one in the landing zone.
+place(87,-1.2,'fury')
+place(245,0,'fury')
+const gates=objects.filter(o=>o.kind==='fury').map(o=>o.s).sort((a,b)=>a-b)
+for(let i=1;i<gates.length;i++){
+ const mid=Math.round((gates[i]+gates[i-1])/2)
+ if(gates[i]-gates[i-1]<500)continue
+ for(const offset of [0,-40,40,-80,80,-120,120]){
+  const s=mid+offset
+  if(objects.some(o=>abs(o.s-s)<18)||ridges.some(r=>s>=r[0]-15&&s<r[0]+70))continue
+  place(s,0,'fury')
+  break
+ }
+}
 objects.sort((a,b)=>a.s-b.s).forEach((o,i)=>{o.id=i})
 const lips=new Float32Array(LENGTH+1)
 for(let [s,h,w] of ridges)for(let j=-w;j<=w;j++)lips[s+j]=h*.5*(1+cos(j*Math.PI/w))
@@ -128,8 +144,9 @@ export function height(x,s){
 }
 const names=['Rook','Indigo','Knox','Jett','Mako','Ember','Ash','Cruz','Echo','Rex']
 export function racer(i,driver={},test=false){
+ const model=driver.model??(i%5)
  const s=test?48:Math.floor(i/2)*7, x=test?0:(i%2?2.65:-2.65)
- return {i,name:driver.name||names[i],model:driver.model??(i%5),bot:!driver.name,x,s,y:height(x,s),v:test?40:0,vx:0,vy:0,yaw:0,steer:0,pitch:0,roll:0,air:0,land:0,charge:100,boost:0,cursor:0,lives:3,out:0,nitro:0,fury:0,event:0,flash:0,hp:100,hit:0,shield:0,gunLock:0,slot:0,ttl:0,jam:0,use:0,used:0,useT:-20,det:0,ox:0,oy:0,os:0,tx:0,ty:0,ts:0,fogT:-20,fx:0,fs:0,round:0,ammo:36,target:-1,wreck:0,launchV:0,launchX:0,shot:0,ram:0,dir:0,beam:0,dx:0,dy:0,kos:0,done:0,reboot:0,reset:0}
+ return {i,name:driver.name||names[i],model,bot:!driver.name,x,s,y:height(x,s),v:test?40:0,vx:0,vy:0,yaw:0,steer:0,pitch:0,roll:0,air:0,land:0,charge:100,boost:0,cursor:0,lives:3,out:0,nitro:0,fury:0,event:0,flash:0,hp:100,hit:0,shield:0,gunLock:0,slot:0,ttl:0,jam:0,use:0,used:0,useT:-20,det:0,ox:0,oy:0,os:0,tx:0,ty:0,ts:0,fogT:-20,fx:0,fs:0,round:0,ammo:capacity({model}),mgLevel:1,rocketT:-20,rx:0,ry:0,rs:0,ex:0,ey:0,es:0,exploded:0,target:-1,wreck:0,launchV:0,launchX:0,shot:0,ram:0,dir:0,beam:0,dx:0,dy:0,kos:0,done:0,reboot:0,reset:0}
 }
 export function start(players=[],test=false){
  const count=test?1:clamp(players.length,2,10)
@@ -159,7 +176,7 @@ export function royale(model=0,players=[],seed){
   const slot=grid[a.i]
   a.s=Math.floor(slot/2)*9
   a.y=height(a.x,a.s);a.lives=1;a.shield=5;a.field=field
-  a.model=models[a.i]
+  a.model=models[a.i];a.ammo=capacity(a)
   // Prepare a fallback AI profile for a disconnected human too.
   a.line=(slot%2?1:-1)*(1.6+sample()*3.8)
   a.pace=43+sample()*11
@@ -192,7 +209,7 @@ function damage(a,b,amount,side,code=0){
  if(code===-1){
   b.hit=.17
   if(a.bot)b.shield=b.field?.78:1.35
-  else b.gunLock=.27
+  else b.gunLock=tier(a)===3?.18:.27
  }else if(code)event(b,code)
  if(code!==8&&code!==9&&code!==-1){
   b.vx+=side*7*f
@@ -238,7 +255,7 @@ function interact(a,sim){
    if(code===4){a.charge=100;a.nitro=4}
    if(code===5)a.hp=min(100,a.hp+50)
    if(code===6)a.shield=8
-   if(code===7){a.fury=8;a.shot=0;a.ammo=36;a.ram=0}
+   if(code===7)collectFury(a)
   }
  }
 }
@@ -283,6 +300,33 @@ function detonate(sim,a){
  }
  for(const o of objects)if(o.kind==='barrel'&&Math.hypot(o.x-a.tx,o.s-a.ts)<9)ignite(sim,o,a)
 }
+// Rockets have their own clock and endpoints. A driver can throw a bomb
+// while firing the launcher, and clients interpolate both independently.
+function launchRocket(sim,a,target,drum){
+ a.rocketT=sim.t
+ a.rx=a.x+2.3*sin(a.yaw);a.rs=a.s+2.3*cos(a.yaw);a.ry=a.y+1.7
+ a.ex=a.x+a.dx+(target?target.vx*ROCKET_TIME:0)
+ a.es=a.s+a.beam+(target?target.v*cos(target.yaw)*ROCKET_TIME:0)
+ a.ey=height(a.ex,a.es)+(target?1.1:drum?.6:.12)
+ // A shot can't carry through the far side of a crest.
+ const samples=Math.ceil(Math.hypot(a.ex-a.rx,a.es-a.rs))
+ for(let i=1;i<samples;i++){
+  const t=i/samples,x=a.rx+(a.ex-a.rx)*t,s=a.rs+(a.es-a.rs)*t,h=height(x,s)
+  if(a.ry+(a.ey-a.ry)*t>h)continue
+  a.ex=x;a.es=s;a.ey=h;a.target=-1
+  break
+ }
+}
+function explodeRocket(sim,a){
+ a.exploded=a.round
+ if(sim.test)return
+ for(const b of sim.list){
+  if(b===a)continue
+  const d=Math.hypot(b.x-a.ex,b.s-a.es,b.y+1-a.ey)
+  if(d<9)damage(a,b,(a.bot?17:48)*(1-.85*d/9),b.x>=a.ex?.9:-.9,14)
+ }
+ for(const o of objects)if(o.kind==='barrel'&&Math.hypot(o.x-a.ex,o.s-a.es)<8)ignite(sim,o,a)
+}
 function attack(a,sim,keys){
  const list=sim.list
  if((keys&48)&&a.ram<=0){
@@ -303,8 +347,7 @@ function attack(a,sim,keys){
     drum=o;best=d;target=null;break
    }
   }
-  a.round++;a.ammo--
-  a.shot=a.ammo?(a.fury?.075:.108):(a.fury?.75:1.65)
+  discharge(a)
   const dest=target||drum
   a.dx=dest?dest.x-a.x:aim*best+sin(a.round*43)*1.23
   a.dy=target?target.y-a.y-.7:drum?height(drum.x,drum.s)-a.y-1.24:best*sin(a.pitch)-2.9
@@ -315,8 +358,9 @@ function attack(a,sim,keys){
    best=t;a.dx*=k;a.dy*=k;target=drum=null;break
   }
   a.beam=best;a.target=target?target.i:drum?-2:-1
+  if(weapon(a.model)==='rocket')return launchRocket(sim,a,target,drum)
   if(drum)ignite(sim,drum,a)
-  if(target)damage(a,target,a.bot?(a.fury?10:6):(a.fury?12:7),0,-1)
+  if(target)damage(a,target,gunDamage(a),0,-1)
  }
 }
 function botKeys(a,sim){
@@ -381,19 +425,21 @@ export function step(sim,input,dt,analog=[]){
   if(!sim.front)for(let a of list)if(!a.out)sim.front=max(sim.front,a.s)
  }
  for(let a of list)a.raceTime=sim.t
+ for(const a of list)if(a.rocketT>=0&&a.exploded!==a.round&&sim.t-a.rocketT>=ROCKET_TIME)explodeRocket(sim,a)
  for(const a of list)if(a.used===1&&a.det!==a.use&&sim.t-a.useT>=.8)detonate(sim,a)
  for(let a of list){
   if(a.done||a.out)continue
   let k=sim.test?(1|(input[a.i]&64)):a.bot?botKeys(a,sim):input[a.i]||0
   const m=(grids[sim.series]||cars)[a.model],s=a.s,kit=kits[a.suspension]||kits[0]
   for(let n of ['gunLock','ttl','jam','hit','land','ram','shot','shield','reset','fury','nitro','flash'])a[n]=max(0,a[n]-dt)
+  if(!a.fury&&a.mgLevel===3)a.mgLevel=2
   if(!a.ttl)a.slot=0
   const trigger=!!(k&1024)
   if(a.slot&&!a.jam&&!a.reboot&&((trigger&&!a.held)||(a.bot&&a.ttl<5.7-a.i*.17)))deploy(sim,a)
   a.held=trigger
   if(a.jam)k&=~120
-  if(!a.ammo&&!a.shot)a.ammo=36
-  if(a.reboot>0){k=0;a.reboot=max(0,a.reboot-dt);if(!a.reboot){a.hp=100;a.ammo=36;a.shot=0}}
+  if(!a.ammo&&!a.shot)a.ammo=capacity(a)
+  if(a.reboot>0){k=0;a.reboot=max(0,a.reboot-dt);if(!a.reboot){a.hp=100;a.ammo=capacity(a);a.shot=0}}
   // Only the driver's recovery control can put a buggy back on the road.
   if((k&512)&&!a.reset)recover(a,s)
   const q=a.x-path(s),edge=width(s),outside=abs(q)-edge,soft=smooth((outside+.8)/6)

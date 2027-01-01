@@ -3,13 +3,40 @@ import {fallback} from './fallback.js'
 import optics from './optics.json' with {type:'json'}
 
 // Keep the same moving course, traffic and repair simulation on software
-// renderers. The transparent pose sheets were baked from Unit 07 and Atlas.
+// renderers. The transparent pose sheets were baked from 42 and Atlas.
 export function repairLite(host,stage){
- const road=fallback(host),ctx=host.firstElementChild.getContext('2d'),s=stage.state
+ const road=fallback(host,false),ctx=host.firstElementChild.getContext('2d'),s=stage.state
  const atlas={}
  for(const name of Object.keys(optics)){
   const img=atlas[name]=new Image()
-  img.src=name+'.webp'
+  img.src=name+'.webp?v=15'
+ }
+ // The same Atlas and 42 rigs rendered in advance. Each crawl and
+ // blow is sampled from live progress, so recall stops it immediately.
+ const sheets=[]
+ let lastPose=0
+ function crewView(){
+  if(!sheets.length)for(let i=0;i<6;i++){
+   const img=new Image();img.src='crawl-'+i+'.webp';sheets.push(img)
+  }
+  const n=s.idx,blink=s.time%1.4,lit=blink<.14||blink>.24&&blink<.35
+  let frame=0
+  if(s.deployed){
+   if(s.done&&s.cheer>.05)frame=61+Math.floor(s.time*11)%5
+   else if(s.done)frame=65
+   else if(s.moving)frame=[1,23,41][n]+Math.floor(s.travel*(n?10:14))
+   else frame=15+18*n+(s.hit>.02?1+Math.round(s.hit*6):lit?0:1)
+  }
+  if(!sheets[Math.floor(frame/12)]?.naturalWidth)frame=lastPose
+  const img=sheets[Math.floor(frame/12)]
+  if(!img?.naturalWidth)return
+  lastPose=frame
+  const W=innerWidth,H=innerHeight
+  const h=Math.min(Math.max(H,W*9/16),W*1.22),w=h*16/9
+  const ox=(W-w)*.5,oy=H-h+Math.sin(p.s*.47)*H*.003
+  ctx.save();ctx.setTransform(ctx.canvas.width/W,0,0,ctx.canvas.height/H,0,0)
+  ctx.drawImage(img,frame%3*864,Math.floor(frame%12/3)*486,864,486,ox,oy,w,h)
+  ctx.restore()
  }
  const pilot=litePilot(host,s)
  const traffic=stage.sim.list.slice(1)
@@ -18,6 +45,7 @@ export function repairLite(host,stage){
   const eyes=s.mode==='eyes',driving=s.mode==='drive'
   road.draw({...sim,test:true,list:driving?sim.list:traffic},p,dt,driving?0:4)
   if(pilot()){prev=null;return}
+  if(s.crew){s.marks=[];prev=null;crewView();return}
   if(driving){s.marks=[];prev=null;return}
   const key=(eyes?'visor':'unit')+s.idx
   const img=atlas[key],W=innerWidth,H=innerHeight

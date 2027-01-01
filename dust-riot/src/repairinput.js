@@ -13,7 +13,12 @@ export function controller(){
   const pressed=i=>b[i]&&!previous[i]
   const x=axis(pad?.axes[0]),y=axis(pad?.axes[1]),pan=axis(pad?.axes[2]),tilt=axis(pad?.axes[3])
   const dx=b[14]?-1:b[15]?1:x,dy=b[12]?-1:b[13]?1:y
-  if(pressed(9))command('pilot')
+  if(pressed(4))command('deploy')
+  else if(pressed(9))command('pilot')
+  else if(s.crew){
+   if(pressed(0))command(s.done?'standby':'deploy')
+   if(pressed(1))command('cycle')
+  }
   else if(pressed(1))command('cycle')
   else if(s.pilot){
    if(pressed(11)||pressed(3))command('center')

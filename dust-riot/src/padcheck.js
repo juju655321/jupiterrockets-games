@@ -4,7 +4,7 @@ const checks=[
  ['left','Steer left','Move the left stick left'],['right','Steer right','Move the left stick right'],
  ['gas','Accelerate','Squeeze the right trigger'],['brake','Brake','Squeeze the left trigger'],
  ['ramL','Ram left','Tap the left bumper'],['ramR','Ram right','Tap the right bumper'],
- ['nitro','Nitro','Press the bottom face button'],['fire','Fire twin guns','Press the left face button'],
+ ['nitro','Nitro','Press the bottom face button'],['fire','Fire mounted weapon','Press the left face button'],
  ['hand','Handbrake','Press the right face button'],['cam','Camera','Press the top face button']
 ]
 export class CheckRun{
@@ -33,7 +33,7 @@ function diagram(){
  '<text x="173" y="102" style="font-size:10px">SELECT</text><text x="227" y="102" style="font-size:10px">START</text>'+
  '<circle cx="141" cy="184" r="39" fill="#061019" stroke="#657987" stroke-width="3"/><circle cx="259" cy="184" r="39" fill="#061019" stroke="#657987" stroke-width="3"/>'+
  '<path id="shape-left" d="m99 175-10 9 10 9z"/><path id="shape-right" d="m183 175 10 9-10 9z"/>'+
- '<circle class="keycap" id="steerStick" cx="141" cy="184" r="24"/><circle class="keycap" cx="259" cy="184" r="24"/></svg>'
+ '<circle class="keycap" id="steerStick" cx="141" cy="184" r="24"/><circle class="keycap" id="shape-crew" cx="259" cy="184" r="24"/></svg>'
 }
 export function makeCheck({pad,show,close,play,remap}){
  let run,identity,lastRaw,ready=false
@@ -45,6 +45,7 @@ export function makeCheck({pad,show,close,play,remap}){
    '<div class="pcMeters">'+[['steer','Steer'],['gas','Gas'],['brake','Brake']].map(([id,n])=>'<div>'+n+' <b id="pcVal-'+id+'"></b><div class="gauge"><i id="pcBar-'+id+'"></i></div></div>').join('')+'</div><p id="lastInput"></p></div>'+
    '<div id="checklist">'+checks.map(([key,name])=>'<div id="step-'+key+'"><i></i><span>'+name+'</span><b id="binding-'+key+'"></b></div>').join('')+'</div></div>'+
    '<div id="pcCue" role="status"><strong id="pcCount"></strong><span id="nextMove"></span></div>'+
+   '<p>42 repair track · From the garage, press '+pad.name('crew')+' to open. On the track use L1 to deploy or recall, Start to pilot and R2 to hammer.</p>'+
    '<div id="pcButtons"><button id="pcReset">Retest</button><button id="pcEdit">Remap</button><button id="pcGarage">Garage</button><button id="pcGo" class="primary">Battle Royale</button></div></section>')
   $('devices').onchange=e=>{pad.select(Number(e.target.value));restart()}
   $('pcReset').onclick=restart
@@ -76,7 +77,7 @@ export function makeCheck({pad,show,close,play,remap}){
    shape.classList.toggle('moving',moving);shape.classList.toggle('target',!!g&&next?.[0]===k)
    write('binding-'+k,pad.name(k))
   }
-  for(const k of ['reset','pause'])$('shape-'+k).classList.toggle('moving',(v[k]||0)>.5)
+  for(const k of ['reset','pause','crew'])$('shape-'+k).classList.toggle('moving',(v[k]||0)>.5)
   $('steerStick').setAttribute('cx',141+(v.steer||0)*13)
   for(const k of ['steer','gas','brake']){
    const reading=v[k]||0,bar=$('pcBar-'+k)

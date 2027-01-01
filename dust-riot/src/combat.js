@@ -1,3 +1,4 @@
+import {weapon} from './weapons.js'
 import * as T from 'three'
 import {height,objects,grids,clamp} from './physics.js'
 import {ordnance} from './ordnance.js'
@@ -41,10 +42,20 @@ export function combat(scene){
     light(a.tx,a.ty+1.56,a.ts,Math.hypot(a.tx-p.x,a.ts-p.s),346)
    }
    q.det=a.det
+   if(a.exploded>(q.exploded||0)){
+    const reach=Math.hypot(a.ex-p.x,a.es-p.s)
+    if(reach<120){
+     fx.burst(a.ex,a.ey,a.es,0,'wreck',a.i*137+a.exploded,0xff7a17)
+     light(a.ex,a.ey+1.4,a.es,reach,330)
+    }
+   }
+   q.exploded=a.exploded
    if(a.fogT>=0&&a.fogT!==q.fog&&d<110&&sim.t-a.fogT<4)
     fx.burst(a.fx,height(a.fx,a.fs)+.75,a.fs,0,'smoke',a.i*471+a.use,0x343637)
    q.fog=a.fogT
-   if(q.round<a.round&&d<100){
+   if(q.round<a.round&&d<100&&weapon(a.model)==='rocket'){
+    light(a.rx,a.ry,a.rs,d,39)
+   }else if(q.round<a.round&&d<100){
     const b=a.target>=0?sim.list[a.target]:null
     if(b){
      const x=b.x+Math.sin(a.round*14)*.56,z=b.s-1.82
@@ -57,7 +68,7 @@ export function combat(scene){
    }
    if(q.wreck<a.wreck&&d<160&&(a.reboot||a.out)){
     const seed=113*a.i+244*a.wreck+Math.round(a.s*3)
-    v.update(a,0)
+    v.update(a,0,sim.t)
     const sign=seed&1?1:-1
     q.toss={x:a.x,y:a.y,s:a.s,age:0,v:a.launchV*Math.cos(a.yaw),vx:a.launchX,sign,base:v.group.quaternion.clone()}
     fx.burst(a.x,a.y+1,a.s,a.launchV,'wreck',seed,tint)

@@ -7,7 +7,7 @@ const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const randomCode = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => alphabet[b%32]).join('')
 const nameOf = x => typeof x==='string' ? x.replace(/[^a-zA-Z0-9 _.-]/g,'').trim().slice(0,14) : ''
 const driver = d => ({name:nameOf(d?.name)||'Racer',model:Number.isInteger(d?.model)&&cars[d.model]?d.model:0})
-const fields='x s y v vx vy yaw steer pitch roll air land charge boost hp hit shield shot ram dir beam dx dy kos done reboot reset bot cursor lives out nitro fury event flash round ammo target wreck launchV launchX slot ttl jam use used useT det ox oy os tx ty ts fogT fx fs'.split(' ')
+const fields='x s y v vx vy yaw steer pitch roll air land charge boost hp hit shield shot ram dir beam dx dy kos done reboot reset bot cursor lives out nitro fury event flash round ammo target wreck launchV launchX slot ttl jam use used useT det ox oy os tx ty ts fogT fx fs mgLevel rocketT rx ry rs ex ey es exploded'.split(' ')
 // Incompatible physics revisions use distinct room namespaces.
 const royaleFields=fields.concat('cut')
 const fieldsFor=sim=>sim.royale?royaleFields:fields
@@ -68,7 +68,7 @@ export class Lobby {
     const me=driver({name:this.name,model:this.model()})
     this.close()
     const s=this.session={
-      host,code,me,series:classId(this.series()),royale:host,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v4-'+code,
+      host,code,me,series:classId(this.series()),royale:host,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v5-'+code,
       links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
       pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
     }

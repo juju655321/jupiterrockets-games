@@ -50,7 +50,9 @@ function prepare(){
 function command(name){
  begin()
  looking=false
- if(s.pilot&&name==='reset'){
+ if(s.crew&&name==='reset')stage.act('standby')
+ else if(s.crew&&name==='cycle')stage.act('drive')
+ else if(s.pilot&&name==='reset'){
   stage.act('restart');stage.act('pilot')
  }else if(s.pilot&&typeof name==='number')stage.act('strike')
  else if(name==='try'||name==='reset'){
@@ -68,6 +70,7 @@ $('sound').onclick=()=>{
  if(!activated){begin();return}
  audible=!audible;sound.mute(!audible);write('sound',audible?'Sound on':'Sound off')
 }
+$('deploy').onclick=()=>command('deploy')
 $('pilot').onclick=()=>command('pilot')
 $('replay').onclick=()=>command('demo')
 $('reset').onclick=()=>command('reset')
@@ -83,7 +86,8 @@ $('primary').onpointerdown=e=>{
 }
 $('primary').onclick=e=>{
  if(e.detail&&performance.now()-touchStrike<650)return
- if(s.pilot)command(s.mode==='drive'?'pilot':s.done?'drive':'strike')
+ if(s.crew)command(s.done?'standby':'deploy')
+ else if(s.pilot)command(s.mode==='drive'?'pilot':s.done?'drive':'strike')
  else if(s.demo||s.mode==='drive'&&s.done)command('try')
  else if(s.mode==='drive')command('camera')
  else if(s.done)command('drive')
@@ -92,7 +96,7 @@ $('primary').onclick=e=>{
 for(const list of [labels,panels])list.forEach((el,i)=>el.onclick=()=>command(i))
 // Tapping the metal itself works, even if the user misses the label.
 $('road').onclick=e=>{
- if(s.pilot)return
+ if(s.pilot||s.crew)return
  if(s.demo){command('try');return}
  if(s.mode==='drive'||s.done)return
  if(looking){looking=false;return}
@@ -105,7 +109,7 @@ $('road').onclick=e=>{
  if(best<21)command(idx)
  else command('strike')
 }
-const map={KeyF:'center',KeyP:'pilot',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyC:'camera',KeyB:'cycle',KeyR:'reset',KeyV:'demo',Space:'strike',Enter:'try'}
+const map={KeyG:'deploy',KeyH:'deploy',KeyF:'center',KeyP:'pilot',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyC:'camera',KeyB:'cycle',KeyR:'reset',KeyV:'demo',Space:'strike',Enter:'try'}
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return
  const k=e.code
@@ -113,8 +117,13 @@ addEventListener('keydown',e=>{
  if(k==='Enter'&&e.target?.matches?.('button:focus-visible,a:focus-visible'))return
  e.preventDefault();if(e.repeat)return
  keys.add(k);begin()
+ if(s.crew){
+  const action={KeyG:'deploy',KeyH:'deploy',Enter:'deploy',KeyP:'pilot',KeyB:'cycle',KeyR:'reset',KeyV:'demo'}[k]
+  if(action)command(action)
+  return
+ }
  if(s.pilot){
-  const action={Space:'strike',KeyB:'cycle',KeyC:'cycle',KeyF:'center',KeyR:'reset',KeyV:'demo',KeyP:'pilot',Enter:'pilot'}[k]
+  const action={KeyG:'deploy',KeyH:'deploy',Space:'strike',KeyB:'cycle',KeyC:'cycle',KeyF:'center',KeyR:'reset',KeyV:'demo',KeyP:'pilot',Enter:'pilot'}[k]
   if(action)command(action)
   return
  }
@@ -142,7 +151,7 @@ function controls(){
 function pilotHUD(onRoad){
  const phone=touch.enabled
  write('mode',onRoad?'Manual drive':'Autodrive  /  '+(hasPad?'Pad online':phone?'Touch':'Manual bot'))
- write('view',onRoad?'Atlas 09   /   Chase':'Unit 07   /   Manual optics')
+ write('view',onRoad?'Atlas 09   /   Chase':'42   /   Manual optics')
  const ok=s.target>=0
  const status=onRoad?'You have the wheel':s.done?'Armor restored':s.notice>0?s.feedback:
   s.label+'  ·  '+(ok?s.fix[s.idx]+'/3  ·  In reach':s.pitch<=.32?'Look down':s.range<.45?'Step closer':'Follow the orange dots')
@@ -150,9 +159,9 @@ function pilotHUD(onRoad){
  write('help',onRoad?(phone?'Move stick up for gas, down to brake':hasPad?'Left stick steer  ·  RT gas  ·  LT brake  ·  Start deploy':'A / D steer  ·  W / S gas and brake  ·  B deploy'):
   s.done?'Take the wheel or reset to practice again':phone?
    (touch.layout==='twin'?'Left stick move  ·  Right stick look':'Stick to move  ·  Swipe to look')+'  ·  Tap per hit':
-   hasPad?'Left stick move  ·  Right stick look  ·  RT or bottom button per hit  ·  R3 center  ·  Right button drive':
-   'WASD move  ·  Arrows or drag to look  ·  Space per hit  ·  F center  ·  B drive  ·  Start on pad')
- write('primary',onRoad?'Deploy bot':s.done?'Drive':'Hammer')
+   hasPad?'Left stick move  ·  Right stick look  ·  RT or bottom button per hit  ·  R3 center  ·  L1 auto repair':
+   'WASD move  ·  Arrows or drag to look  ·  Space per hit  ·  F center  ·  B drive  ·  H auto repair')
+ write('primary',onRoad?'Pilot 42':s.done?'Drive':'Hammer')
  $('primary').disabled=false
  $('primary').classList.toggle('armed',ok&&!s.done&&!onRoad)
  $('primary').classList.toggle('swing',s.hit>.48)
@@ -170,16 +179,34 @@ function pilotHUD(onRoad){
  })
  $('scope').hidden=onRoad
 }
+function crewHUD(){
+ $('scope').hidden=$('stations').hidden=$('eye').hidden=$('look').hidden=true
+ $('exit').hidden=$('reset').hidden=false
+ $('primary').disabled=false
+ for(const el of labels)el.hidden=true
+ write('primary',s.done?'Reset track':s.deployed?'Recall 42':'Deploy 42')
+ write('exit','Drive')
+ write('view','42   /   Exterior')
+ write('mode','Autodrive  /  '+(s.deployed?s.done?'All clear':'Repairing':'Standby'))
+ write('status',s.done?'42  /  Armor restored':!s.deployed?'42 ready  /  '+(3-s.fix.filter(n=>n===3).length)+' panels left':
+  s.label+'  ·  '+(s.moving?'Crawling':s.fix[s.idx]===3?'Repaired':s.fix[s.idx]+' / 3 hits'))
+ write('help',s.done?'Drive or reset the repair loop':(hasPad?'L1 deploy or recall   ·   Start to pilot':'H deploy or recall   ·   P to pilot'))
+}
 function hud(){
  const onRoad=s.mode==='drive',eyes=s.mode==='eyes',count=s.fix.filter(n=>n===3).length
  touch.refresh()
+ document.body.classList.toggle('crew',s.crew)
+ $('deploy').hidden=s.crew||s.done&&s.pilot
+ write('pilot','Pilot 42')
+ write('reset','Reset')
  $('pilot').hidden=s.pilot
  $('layout').hidden=!(s.pilot&&touch.enabled)
- $('quality').href=s.pilot?'?lite=1&pilot=1'+(touch.enabled?'&layout='+touch.layout:''):'?lite=1'
+ $('quality').href=s.pilot?'?lite=1&pilot=1'+(touch.enabled?'&layout='+touch.layout:''):s.crew?'?lite=1&crew=1':'?lite=1'
  write('hp',stage.p.hp);write('repaired',count+' / 3 repaired')
  $('bar').firstElementChild.style.cssText='width:'+stage.p.hp+'%;background:'+(s.done?'var(--mint)':'var(--orange)')
  write('mph',Math.round(stage.p.v*2.237))
  write('lap','Loop '+String(s.loop).padStart(2,'0')+'  ·  '+Math.floor(s.distance)+' / 900 m')
+ if(s.crew){crewHUD();return}
  if(s.pilot){
   $('reset').hidden=false
   write('exit','Drive')
@@ -190,13 +217,13 @@ function hud(){
  $('scope').hidden=true
  const next=s.fix[s.idx]<3?s.idx:s.fix.findIndex(n=>n<3)
  write('mode',s.demo?'▶  Demo  /  Autodrive':onRoad?'Manual drive':'Autodrive active')
- write('view',eyes?'Unit 07   /   Optics':onRoad?'Atlas 09   /   Chase':'Unit 07   /   Exterior')
+ write('view',eyes?'42   /   Optics':onRoad?'Atlas 09   /   Chase':'42   /   Exterior')
  write('status',s.done?'Armor restored':onRoad?'You have the wheel':s.look>.55?'Road ahead':s.label+'   /   '+(s.moving?'Moving':s.fix[s.idx]===3?'Repaired':s.fix[s.idx]+' of 3 strikes'))
  write('help',s.demo?'Click Start repair to fix the first panel.':onRoad?
   (hasPad?'Left stick to steer   ·   Triggers for gas and brake':'A / D to steer   ·   W / S for gas and brake'):
   s.done?'All panels repaired. Take the wheel or reset.':hasPad?'Left stick to move   ·   Hold bottom button to hammer':
   'Click a panel to repair it, or use A / D and hold Space.')
- write('primary',s.demo||onRoad&&s.done?'Start repair':onRoad?'Deploy bot':s.done?'Drive':s.busy?'Repairing…':'Repair '+names[next])
+ write('primary',s.demo||onRoad&&s.done?'Start repair':onRoad?'Pilot 42':s.done?'Drive':s.busy?'Repairing…':'Repair '+names[next])
  $('primary').disabled=!!(s.busy&&!s.demo&&!onRoad&&!s.done)
  $('eye').hidden=onRoad||s.demo
  $('look').hidden=!eyes||s.demo
@@ -245,6 +272,7 @@ function frame(t){
  requestAnimationFrame(frame)
 }
 if(params.has('pilot')||params.has('layout'))stage.act('pilot')
-$('load').querySelector('a').href=s.pilot?'?lite=1&pilot=1'+(touch.enabled?'&layout='+touch.layout:''):'?lite=1'
+else if(params.has('crew'))stage.act('standby')
+$('load').querySelector('a').href=s.pilot?'?lite=1&pilot=1'+(touch.enabled?'&layout='+touch.layout:''):s.crew?'?lite=1&crew=1':'?lite=1'
 prepare()
 requestAnimationFrame(frame)
