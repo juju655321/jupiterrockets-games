@@ -4,7 +4,7 @@ import {repairBot} from './repairbot.js'
 const {sin,cos,atan,hypot,exp,max,min}=Math
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
 const V=T.Vector3
-const points=[[-.448,-1.48,'Left intake'],[0,-1.759,'Nose plate'],[.448,-1.48,'Right intake']]
+import {rover,points} from './rover.js'
 function plate(index){
  const part=new T.Group(),[x,z]=points[index]
  part.position.set(x,index===1?1.113:1.138,z);part.rotation.x=index===1?-.173:-.088
@@ -42,10 +42,12 @@ export function repairStage(sound){
  const state={loop:0,demo:true,mode:'outside',idx:0,fix:[0,0,0],look:0,turn:0}
  let timer=0,last=-10,hammerTime=-10,deploy=0,walk=0,stepAt=0,stepFrom=0,stepZ=0,swing=-1,arrived=0,offset=0,autoLook=0,wasDone=false
  let pending=0,px=0,pz=0,order=0
+ const pilot=rover(state,p,sound)
  const sequence=[0,2,1]
  function reset(demo=true){
   pending=0;timer=sim.t=0;last=hammerTime=-10;swing=-1;deploy=walk=offset=arrived=order=autoLook=0;wasDone=false
-  Object.assign(state,{demo,mode:'outside',idx:0,fix:[0,0,0],look:0,turn:0,loop:state.loop+1,done:false})
+  pilot.stop();bot.group.rotation.y=0
+  Object.assign(state,{pilot:false,demo,mode:'outside',idx:0,fix:[0,0,0],look:0,turn:0,loop:state.loop+1,done:false})
   px=-.11;pz=-.675;p.s=38;p.hp=19;p.v=25
   select(0)
  }
@@ -58,6 +60,20 @@ export function repairStage(sound){
  function act(key){
   if(key==='demo'){reset(true);return}
   if(key==='restart'){reset(false);return}
+  if(key==='pilot'){
+   if(state.demo)reset(false)
+   if(!state.pilot)pilot.init()
+   pending=0;swing=-1;deploy=1;pilot.stop()
+   Object.assign(state,{pilot:true,demo:false,mode:'eyes',look:0,turn:0})
+   return
+  }
+  if(state.pilot){
+   if(key==='drive'){pilot.stop();state.mode='drive';bot.group.visible=false}
+   else if(key==='camera')state.mode='eyes'
+   else if(key==='center')pilot.center()
+   else if(key==='strike'&&state.mode==='eyes')pilot.strike()
+   return
+  }
   // A click is a command, not the instantaneous state of a button.
   // Keep it while the bot is walking or recovering from the last hit.
   if(key==='strike'||key==='repair'){
@@ -85,7 +101,7 @@ export function repairStage(sound){
  function update(dt,input={}){
   timer+=dt;sim.t=timer
   if(p.s>=938){
-   if(state.demo||state.done)reset(state.demo)
+   if(state.demo||state.done&&!state.pilot)reset(state.demo)
    else {p.s=38;state.loop++}
    state.wrapped=true
   }else state.wrapped=false
@@ -94,9 +110,13 @@ export function repairStage(sound){
    autoLook=ease((timer-4.15)/.6)*(1-ease((timer-5.25)/.6))
    if(order===0&&timer>5.72||order===1&&timer>8.64){order++;select(sequence[order])}
   }else autoLook=0
+  const drive=state.mode==='drive'
+  let stride=0
+  if(state.pilot){
+   if(!drive)stride=pilot.walk(dt,input,timer,bot)
+  }else{
   state.look+=((input.look||autoLook||0)-state.look)*(1-exp(-dt*9))
   state.turn+=((input.turn||0)-state.turn)*(1-exp(-dt*8))
-  const drive=state.mode==='drive'
   deploy=clamp(deploy+(drive?-dt:dt)*1.38,0,1)
   const target=points[state.idx],u=ease((timer-stepAt)/walk)
   px=stepFrom+(target[0]-.038-stepFrom)*u
@@ -115,14 +135,16 @@ export function repairStage(sound){
   }
   const hit=swing>=0?.88*ease((timer-swing)/.127):1-ease((timer-hammerTime)/.276)
   state.busy=pending>0||swing>=0;state.hit=hit;state.done=wasDone;state.moving=u<1||deploy<1;state.label=target[2]
-  const stride=state.moving?1:0,d=ease(deploy)
+  stride=state.moving?1:0
+  const d=ease(deploy)
   const z=-.31+(pz+.31)*d
   const scoop=.102*(1-ease((Math.abs(px)-.26)/.13))*(1-ease((-z-1.03)/.22))
   bot.group.position.set(px*d,1.133+.063*(z+1.5)+scoop+.012*stride*sin(24*timer),z)
   bot.group.visible=deploy>.015
   bot.group.scale.setScalar(max(.01,d))
   bot.update(timer,hit,state.mode==='eyes'&&deploy>.8,stride)
-  pads.forEach((a,i)=>a.update(timer,state.fix[i],i===state.idx))
+  }
+  pads.forEach((a,i)=>a.update(timer,state.fix[i],i===(state.pilot?state.target:state.idx)))
   state.speed=p.v;state.time=timer
   if(drive&&!state.demo){
    offset=clamp(offset+(input.steer||0)*dt*7,-6.3,6.3)
@@ -153,8 +175,14 @@ export function repairStage(sound){
   const eyes=state.mode==='eyes'&&deploy>.8
   if(eyes){
    const v=bot.group.position
+   if(state.pilot){
+    const a=sin(state.yaw),b=cos(state.yaw),c=cos(state.pitch)
+    pos.set(v.x-.065*a,v.y+.51,v.z+.065*b)
+    aim.set(pos.x+a*c,pos.y-sin(state.pitch),pos.z-b*c)
+   }else{
    pos.set(v.x,v.y+.51+.004*sin(timer*19),v.z+.065)
    aim.set(v.x+.032+.6*state.turn,v.y+.113+.455*state.look,v.z-.382)
+   }
    cam.fov=70;cam.near=.026
   }else if(state.mode==='drive'){
    pos.set(0,3.54,7.4);aim.set(0,1.16,-7.8);cam.fov=57;cam.near=.14

@@ -1,3 +1,4 @@
+import {litePilot} from './litepilot.js'
 import {fallback} from './fallback.js'
 import optics from './optics.json' with {type:'json'}
 
@@ -10,11 +11,13 @@ export function repairLite(host,stage){
   const img=atlas[name]=new Image()
   img.src=name+'.webp'
  }
+ const pilot=litePilot(host,s)
  const traffic=stage.sim.list.slice(1)
  let prev=null,fade=1
  function draw(sim,p,dt){
   const eyes=s.mode==='eyes',driving=s.mode==='drive'
   road.draw({...sim,test:true,list:driving?sim.list:traffic},p,dt,driving?0:4)
+  if(pilot()){prev=null;return}
   if(driving){s.marks=[];prev=null;return}
   const key=(eyes?'visor':'unit')+s.idx
   const img=atlas[key],W=innerWidth,H=innerHeight

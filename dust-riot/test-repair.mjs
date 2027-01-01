@@ -59,3 +59,68 @@ assert.equal(p.hp,100)
 act('restart');act('strike');run(38)
 assert.equal(p.hp,28)
 console.log('Queued tap, complete panel on click, next damaged panel and manual carryover passed')
+
+import {controller,touchControls} from './src/repairinput.js'
+const poll=controller()
+const device={id:'8BitDo Pro 2',index:1,connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))}
+const read=()=>poll([null,device],s,k=>act(k==='cycle'?(s.mode==='drive'?'camera':'drive'):k))
+function press(key,seconds=.4){
+ device.buttons[key].pressed=true;run(seconds,read())
+ device.buttons[key].pressed=false;read()
+}
+act('demo');run(4);press(9)
+assert.ok(s.pilot&&!s.demo&&s.mode==='eyes')
+assert.equal(s.target,0)
+const meter=p.s
+press(7,1.6)
+assert.ok(p.s>meter+30)
+assert.equal(p.hp,28)
+press(0);press(7);assert.equal(p.hp,46)
+assert.equal(s.target,-1)
+press(7);assert.equal(p.hp,46)
+device.axes=[1,0,0,0];run(.57,read())
+device.axes=[0,-1,0,0];run(.36,read())
+device.axes=[0,0,0,-1];run(.55,read())
+assert.equal(s.target,-1)
+press(7);assert.equal(p.hp,46)
+device.axes=[0,0,0,0];press(11)
+assert.equal(s.target,1)
+press(7);press(7);press(7);assert.equal(p.hp,73)
+device.axes=[1,1,0,0];run(.68,read())
+device.axes=[.08,-.04,0,0];run(.2,read())
+assert.equal(s.target,2)
+const pos=[s.x,s.z]
+press(1);assert.equal(s.mode,'drive')
+device.buttons[7].pressed=true;run(.6,read());press(1)
+run(.8,read());assert.equal(s.mode,'eyes')
+device.buttons[7].pressed=false;read()
+assert.deepEqual([s.x,s.z],pos);assert.equal(p.hp,73)
+press(7);press(0);press(7)
+assert.equal(p.hp,100)
+device.axes=[0,1,.67,.38];run(.55,read());assert.ok(s.yaw>.5&&s.z>pos[1])
+device.connected=false
+const stopped=[s.x,s.z,s.yaw,s.pitch]
+run(38,read())
+assert.deepEqual([s.x,s.z,s.yaw,s.pitch],stopped)
+assert.ok(s.done&&s.pilot)
+console.log('Manual 8BitDo simulation, 9 strikes, misses, view, handoff, disconnect and loop passed')
+
+function touchTest(layout){
+ const node=()=>({style:{},dataset:{},classList:{toggle(){}},firstElementChild:{style:{}},lastElementChild:{},getBoundingClientRect:()=>({left:0,top:0,width:100,height:100})})
+ const nodes={walk:node(),aim:node(),road:node(),layout:node()}
+ const state={pilot:true,mode:'eyes',yaw:0,pitch:.724}
+ const t=touchControls(id=>nodes[id],state,()=>{},new URLSearchParams({layout}))
+ t.refresh()
+ const ev=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY,preventDefault(){}})
+ nodes.walk.onpointerdown(ev(1,97,50))
+ const look=layout==='twin'?nodes.aim:nodes.road
+ look.onpointerdown(ev(2,50,50));look.onpointermove(ev(2,95,55))
+ assert.ok(t.axes.dx>.95)
+ assert.ok(layout==='twin'?t.axes.pan>.9:state.yaw>0)
+ look.onpointercancel(ev(2));assert.equal(t.axes.pan,0)
+ nodes.walk.onlostpointercapture(ev(1));assert.equal(t.axes.dx,0)
+ nodes.layout.onclick();assert.notEqual(t.layout,layout)
+}
+Object.assign(globalThis,{document:{body:{dataset:{},classList:{toggle(){}}}},innerWidth:390,innerHeight:844})
+for(const layout of ['swipe','lefty','twin'])touchTest(layout)
+console.log('Three touch layouts, simultaneous thumb inputs, cancellation and switching passed')

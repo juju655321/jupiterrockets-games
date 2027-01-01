@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dust Riot • Field repair</title>
 <style>
 @font-face{font-family:Title;src:url(fonts/title.woff2)}
@@ -65,16 +65,87 @@ button:disabled{cursor:default}
  #help{font-size:12px}
  #stations{gap:3px}
 }
+#road{overflow:hidden;touch-action:none}
+#deck,#hands{position:absolute;pointer-events:none;left:0;top:0}
+#deck{width:972px;height:1728px;background:url(atlas-deck.webp) center/100% 100%;transform-origin:0 0}
+#deck div{position:absolute;width:105px;height:88px;transform:translate(-50%,-50%);border:7px solid #282628;border-radius:6px;background:linear-gradient(160deg,#a08073,#47332e);box-shadow:0 9px 9px #0a0710bb,inset -7px 0 #fc6024}
+#deck div:before{content:"";position:absolute;inset:10px 16px;background:repeating-linear-gradient(#0a0c10 0 7px,#756254 7px 11px);transform:skew(-10deg)}
+#deck div.hot:after{content:"";position:absolute;width:150px;height:150px;top:50%;left:50%;transform:translate(-50%,-50%);border:5px solid #ffb215;border-radius:50%;box-shadow:0 0 6px #fa8020}
+#deck div.fixed{background:#678482;box-shadow:inset -7px 0 var(--mint)}
+#hands{width:177.778vh;height:100vh;left:calc(50% - 88.889vh);background:url(unit-hands.webp) 0 0 / 300% 400%}
+#pilot{border-color:var(--mint);color:var(--mint)}
+#scope{position:absolute;top:32%;left:var(--g);height:clamp(94px,20vh,170px);aspect-ratio:.53;background:linear-gradient(#08131bbc,#161d22e8),url(atlas-deck.webp) center/107% 100%;border:1px solid #fff6;border-radius:22% 22% 16% 16%;box-shadow:0 4px 15px #0005}
+#scope i,#pointer{position:absolute;transform:translate(-50%,-50%)}
+#scope i{width:8px;height:8px;border-radius:50%;background:#ff7834;box-shadow:0 0 4px #180900}
+#scope i.hot{outline:2px solid #ffaf39;outline-offset:2px;background:white}
+#scope i.fixed{background:var(--mint)}
+#pointer{width:12px;height:15px;background:white;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+.manual #primary{min-width:124px;background:#171e23e6;color:#ffd8ae;border:1px solid var(--orange)}
+.manual #primary.armed,.driving #primary{background:#ff942f;color:#161212}
+.manual #primary.swing{box-shadow:0 0 16px #ffb95f;transform:scale(.95)}
+.manual #status,.manual #help{filter:drop-shadow(0 2px 4px #06090a)}
+#pads{display:none}
+.phone{--edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));--foot:max(14px,env(safe-area-inset-bottom));--size:clamp(98px,28vmin,146px);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+.phone #pads{display:block}
+.joy{position:absolute;bottom:var(--foot);width:var(--size);height:var(--size);border-radius:50%;border:2px solid #ffffff91;background:radial-gradient(circle,#0c161f40 38%,#0c161f95 40%);pointer-events:auto;touch-action:none}
+.joy i{position:absolute;inset:30%;border:2px solid #ffeac8;background:#131d23df;box-shadow:0 0 14px #0005;border-radius:50%;pointer-events:none}
+.joy small{position:absolute;bottom:8%;width:100%;text-align:center;white-space:nowrap;font-size:11px;text-shadow:0 1px 2px black}
+#walk,.phone[data-layout=lefty] #primary{left:var(--edge)}
+#aim,.phone #primary,.phone[data-layout=lefty] #walk{right:var(--edge);left:auto}
+.phone[data-layout=lefty] #primary{right:auto}
+body:not([data-layout=twin]) #aim,.driving #aim{display:none}
+.phone #panel{position:static;transform:none;width:auto}
+.phone #primary{position:absolute;bottom:var(--foot);width:calc(var(--size)*.93);min-width:0;height:calc(var(--size)*.8);border-radius:50%;font-size:17px;font-weight:bold;border-width:2px;touch-action:none;box-shadow:0 4px 10px #0004}
+.phone[data-layout=twin]:not(.driving) #primary{bottom:calc(var(--foot) + var(--size) + 10px);height:52px;border-radius:30px}
+.phone #actions{position:absolute;bottom:var(--foot);left:0;right:0}
+.phone #actions button:not(#primary),.phone nav button,.phone nav a{display:grid;place-content:center;min-height:42px;font:14px Head,sans-serif;letter-spacing:.4px;padding:0 10px}
+.phone #status,.phone #help{position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 2 * var(--size) - 2 * var(--edge) - 14px);text-shadow:0 2px 2px #000}
+.phone #status{font-size:clamp(16px,2.5vw,24px);bottom:calc(var(--foot) + 77px)}
+.phone #help{font-size:clamp(12px,1.6vw,15px);bottom:calc(var(--foot) + 43px)}
+.phone #mode,.phone h1,.phone header>div,.phone #replay,.phone #lap,.phone #repaired,.phone #quality{display:none}
+.phone header{top:max(9px,env(safe-area-inset-top));right:var(--edge);left:auto}
+.phone nav{max-width:none;gap:5px}
+.phone footer{bottom:auto;top:max(9px,env(safe-area-inset-top));left:var(--edge);justify-content:start;align-items:start;gap:18px;text-shadow:0 1px 5px black}
+.phone #bar{margin:3px 0;width:96px;height:6px}
+.phone #scope{left:var(--edge);top:max(60px,calc(env(safe-area-inset-top) + 50px));height:clamp(85px,25vh,140px)}
+.phone #layout{color:var(--mint)}
+@media(max-width:680px){
+ .phone #status,.phone #help{width:95%}
+ .phone #status{font-size:20px;bottom:calc(var(--foot) + var(--size) + 94px)}
+ .phone #help{bottom:calc(var(--foot) + var(--size) + 60px)}
+ .phone #actions{bottom:calc(var(--foot) + var(--size) + 10px)}
+ .phone[data-layout=twin]:not(.driving) #primary{bottom:var(--foot);right:50%;transform:translateX(50%);width:28vw;height:68px}
+ .phone #primary{bottom:calc(-1 * var(--size) - 10px)}
+ .phone[data-layout=twin]:not(.driving) #primary{bottom:calc(-1 * var(--size) - 4px)}
+ .phone nav a{display:none}
+ .phone #bar{width:72px}
+ .phone #hp,.phone #mph{font-size:22px}
+ .phone footer{gap:6px}
+ .phone #actions button:not(#primary),.phone nav button{padding:0 8px}
+ .phone #scope{height:103px}
+}
+@media(max-width:370px){.phone footer>div:last-child{display:none}}
+@media(max-height:450px) and (orientation:landscape){
+ .phone #actions{bottom:var(--foot)}
+ .phone #status,.phone #help{width:calc(100% - 2 * var(--size) - 2 * var(--edge) - 12px)}
+ .phone #status{bottom:calc(var(--foot) + 76px);font-size:16px}
+ .phone #help{bottom:calc(var(--foot) + 40px)}
+ .phone #primary{bottom:0}
+ .phone[data-layout=twin]:not(.driving) #primary{bottom:calc(var(--size) + 8px);right:var(--edge);transform:none;width:var(--size);height:48px}
+}
+@media(min-width:681px){.phone #primary{bottom:0}.phone[data-layout=twin]:not(.driving) #primary{bottom:calc(var(--size) + 10px)}}
 </style></head><body>
 <div id="road"></div>
 <main>
 <header><div><small><b>///</b> Dust Riot &nbsp; / &nbsp; Test track</small><h1>FIELD REPAIR</h1><div id="view"></div><small id="renderer"></small></div>
-<div id="mode">Autodrive</div><nav><a id="quality" href="?lite=1">Lite mode</a><button id="sound">Sound off</button><button id="replay">Replay demo</button><a href="./">Garage ↗</a></nav></header>
+<div id="mode">Autodrive</div><nav><button id="layout" hidden>Layout</button><a id="quality" href="?lite=1">Lite mode</a><button id="sound">Sound off</button><button id="replay">Replay demo</button><a href="./">Garage ↗</a></nav></header>
+<div id="pads"><div class="joy" id="walk"><i></i><small>Move</small></div><div class="joy" id="aim"><i></i><small>Look</small></div></div>
+<div id="scope" hidden><i id="dot0"></i><i id="dot1"></i><i id="dot2"></i><div id="pointer"></div></div>
 <div id="markers"><button class="mark">01</button><button class="mark">02</button><button class="mark">03</button></div>
 <footer><div><span id="hp">19</span><small>Armor</small><div id="bar"><i></i></div><small id="repaired">0 / 3 Repaired</small></div>
 <div><span id="mph"></span><small>MPH</small><div id="lap"></div></div></footer>
-<div id="panel"><div id="status"></div><p id="help"></p><div id="stations" hidden><button class="panelButton">Left intake</button><button class="panelButton">Nose plate</button><button class="panelButton">Right intake</button></div><div id="actions"><button id="primary">Start repair</button><button id="look">Look up</button><button id="eye">Camera · C</button><button id="exit">Drive · B</button><button id="reset">Reset · R</button></div></div>
+<div id="panel"><div id="status"></div><p id="help"></p><div id="stations" hidden><button class="panelButton">Left intake</button><button class="panelButton">Nose plate</button><button class="panelButton">Right intake</button></div><div id="actions"><button id="pilot">Pilot bot</button><button id="primary">Start repair</button><button id="look">Look up</button><button id="eye">Camera · C</button><button id="exit">Drive · B</button><button id="reset">Reset · R</button></div></div>
 </main>
 <div id="load">WARMING UP THE REPAIR BOT <a href="?lite=1">Launch Lite mode</a></div>
-<script src="repair.js?v=13"></script>
+<script src="repair.js?v=14"></script>
 </body></html>

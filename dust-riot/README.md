@@ -48,11 +48,27 @@ The Ultra graphics option targets up to 3840 × 2160. Auto adjusts resolution fo
 
 ## Field repair prototype
 
+[Take direct control of Unit 07](https://dust-riot-rally-07x.juju655321.chatgpt.site/repair?pilot=1) or press **Pilot bot** on the demo. The car drives itself. Walk across the hood, roof and rear deck. The white arrow on the map shows your position and heading. Face an orange dot and look down until the ring lights up. Each plate needs three separate hits. A miss uses a swing. The car keeps driving across loops, even when the bot finishes. **Reset** starts a fresh repair.
+
+| Manual action | Keyboard | 8BitDo Pro 2 in standard layout |
+| --- | --- | --- |
+| Enter pilot mode | P | Start |
+| Walk | WASD | Left stick or D-pad |
+| Look | Arrow keys or drag | Right stick |
+| Recenter | F | Click right stick |
+| Single hit | Space | RT or bottom face |
+| Drive or redeploy | B | Right face |
+| Drive | WASD | Left stick and triggers |
+
+Phone players can tap **Layout** to cycle through Swipe, Twin and Lefty. Swipe uses a movement stick and drag to look. Twin has a dedicated second stick. Lefty mirrors Swipe. Tap **Hammer** once per blow. Tap **Drive** to steer with the movement stick and push up for gas or pull back to brake. Play in landscape for a wider view. Lite mode uses a flat perspective deck and a forward-facing road backdrop.
+
+### Guided demo
+
 [Try the 900 m repair loop](https://dust-riot-rally-07x.juju655321.chatgpt.site/repair.html). It runs separately from races, rooms and saved progress. A damaged Atlas starts at 19 armor and auto-drives while the mechanic walks between three hood panels. Each needs three hits. Click **Start repair** for the first panel. Click the orange repair button twice more to finish the other two panels. The named buttons let you choose the order. A quick Space tap delivers one hit. A long press will keep hammering. Press **Sound off** to enable the hammer and engine audio.
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
-| Try from 19 armor | Enter or R | Start |
+| Try from 19 armor | Enter or R | Start enters manual mode |
 | Move between panels | A / D | Left stick or D-pad |
 | Check the road | Hold W | Right stick up |
 | Hammer | Hold Space | Hold bottom face |
