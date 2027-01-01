@@ -1070,7 +1070,7 @@ function shellFor(series,j){
  }
  return models.get(key).clone()
 }
-export function vehicle(j,ultra=false,shockColor=null,series=0){
+export function vehicle(j,ultra=false,shockColor=null,series=0,unarmed=false){
  // Only cache templates for the garage enamels at two detail levels.
  const enamel=damperColors.includes(shockColor)?shockColor:damperColors[factoryCoils[series][j]]
  ensureWear(ultra)
@@ -1104,7 +1104,7 @@ export function vehicle(j,ultra=false,shockColor=null,series=0){
   shaft.position.set(d*.544,.635,0);shaft.scale.x=.25
   rams.push({head,shaft,d});shell.add(head,shaft)
  }
- const pods=armament(group,shell,series,kit,dusty)
+ const pods=unarmed?{update(){},dispose(){}}:armament(group,shell,series,kit,dusty)
  const flame=exhaustJets(ultra,series)
  if(series===3&&j===2)flame.position.y=.714*(.927-1)
  shell.add(flame)

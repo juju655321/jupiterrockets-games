@@ -46,6 +46,27 @@ Green crates restore up to 50 armor and repair visible wear. Blue shields block 
 
 The Ultra graphics option targets up to 3840 × 2160. Auto adjusts resolution for performance. The simplified fallback has fewer effects. Refresh all clients together before starting a room after updating.
 
+## Field repair prototype
+
+[Try the 900 m repair loop](https://dust-riot-rally-07x.juju655321.chatgpt.site/repair.html). It runs separately from races, rooms and saved progress. A damaged Atlas starts at 19 armor and auto-drives while the mechanic walks between three hood panels. Each needs three hits. The opening demonstration switches between exterior, optics and chase views. Press **Sound off** to enable the hammer and engine audio.
+
+| Action | Keyboard | Standard gamepad |
+| --- | --- | --- |
+| Try from 19 armor | Enter or R | Start |
+| Move between panels | A / D | Left stick or D-pad |
+| Check the road | Hold W | Right stick up |
+| Hammer | Hold Space | Hold bottom face |
+| Toggle exterior and robot view | C | Top face |
+| Take the wheel or redeploy bot | B | Right face |
+| Drive | WASD | Left stick and triggers |
+| Watch demo again | V | Replay demo on screen |
+
+This short loop uses assisted steering along the course, scripted passing traffic and a reset at 900 m. Enable WebGL 2 in a desktop browser to play. The fallback provides three still views. The prototype uses the regular vehicle and terrain renderer. Its controls and repairs are local to the loop.
+
+## Wreck effects
+
+The main game renders expanding fuel pockets, streams of soot and a rolling cloud of dust. Each major explosion throws 27 fragments. A fixed pool recycles the oldest pieces after six simultaneous bursts.
+
 ## Run the backup
 
 The published build and its local assets are in `dist/`. Serve that directory from a static web host or start a local server from this project directory.

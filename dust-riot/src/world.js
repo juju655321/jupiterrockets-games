@@ -113,7 +113,7 @@ function lens(renderer){
  }
 }
 import {trail} from "./roost.js"
-export function world(node,renderer){
+export function world(node,renderer,workshop=null){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.14,1500),skybox=sky(scene),terrain=ground(scene),items=salvage(scene),sand=trail(scene),burn=fires(scene)
  scene.fog=new T.FogExp2(0xffd6a5,.00345)
  let sun=new T.DirectionalLight(0xffe8c7,3.2);scene.add(sun,sun.target,new T.HemisphereLight(0xe7f3ff,0xe1a878,1.25))
@@ -143,7 +143,7 @@ export function world(node,renderer){
   for(let v of fleet){scene.remove(v.group,v.shade);v.shade.geometry.dispose();v.shade.material.dispose();v.dispose?.()}
   action.reset();sand.clear();heading=tilt=kick=0
   fleet=sim.list.map(a=>{
-   let v=vehicle(a.model,a.i===idx,a.i===idx?a.shockColor:null,sim.series||0);v.shade=new T.Mesh(new T.PlaneGeometry(3.8,5.85,5,8).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x472116,map:shadow,depthWrite:false,transparent:true}))
+   let v=vehicle(a.model,a.i===idx,a.i===idx?a.shockColor:null,sim.series||0,!!workshop&&a.i===idx);v.shade=new T.Mesh(new T.PlaneGeometry(3.8,5.85,5,8).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x472116,map:shadow,depthWrite:false,transparent:true}))
    scene.add(v.group,v.shade);return v
   })
  }
@@ -153,7 +153,7 @@ export function world(node,renderer){
   const bound=min(3840/w,2160/h,(renderer.capabilities.maxTextureSize||4096)/max(w,h))
   let res=ultraMode||orbit?.capture?bound:min(max(1,devicePixelRatio),bound)*scale
   if(renderer.domElement.width!==Math.floor(w*res)||renderer.domElement.height!==Math.floor(h*res)){renderer.setDrawingBufferSize(w,h,res)}
-  terrain(p.s,p.x);items(sim,p,dt);burn(sim,p,dt)
+  terrain(p.s,p.x);if(!workshop)items(sim,p,dt);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
   action.step(sim,p,fleet,dt)
@@ -226,7 +226,8 @@ export function world(node,renderer){
   if(!orbit)action.follow(p,cam,aim)
   if(!orbit)cam.position.y+=rumble*(random()-.5)*4
   cam.fov=orbit?34:mode===3?23:mode===2?40:(mode===1?64:mode===4?54:58)+fast*8.5+kick*5.5
-  cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
+  if(workshop){cam.aspect=w/h;workshop.view(cam,aim,fleet[0].group,dt)}
+  cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit&&!workshop)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
   action.update(dt,cam)
   if(orbit||scale>.72)expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t)
   else renderer.render(scene,cam)

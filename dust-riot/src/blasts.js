@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fragments} from './fragments.js'
 import {height} from './physics.js'
 const {sin,cos,exp,min,max,PI}=Math
 
@@ -31,7 +32,7 @@ function curlMap(){
  return t
 }
 function clouds(map){
- const capacity=220+160
+ const capacity=480+160
  const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
  const position=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage)
  const data=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage)
@@ -50,7 +51,7 @@ function clouds(map){
     float nearFade=mix(1.15+.53*place.w,3.6,haze);
     attr.w*=smoothstep(nearFade,nearFade+2.65+2.9*haze,-p.z)*(1.-smoothstep(125.,238.,-p.z));
     if(attr.w<.004){gl_Position=vec4(2.,2.,2.,1.);return;}
-    float angle=state.z*71.+state.y*(fract(state.z*27.)-.5)*1.35;
+    float angle=state.z*71.+state.y*(fract(state.z*27.)-.5)*.78;
     rotation=vec2(cos(angle),sin(angle));
     q=position.xy;
     p.xy+=q*place.w*vec2(1.,state.x<-.5?.53:1.);
@@ -70,30 +71,45 @@ function clouds(map){
      gl_FragColor=vec4(1.,.47+.51*glow,.12+.71*glow,attr.w*glow);
     }else{
      mat2 spin=mat2(rotation,vec2(-rotation.y,rotation.x));
-     vec2 uv=spin*(q*(.36-.071*r2)-vec2(0.,.103*age))+seed;
-     vec4 warp=texture2D(cloud,uv*.74-vec2(.02,.043)*age);
-     vec2 roll=(warp.ra-.5)*vec2(.21,.057);
-     vec4 shape=texture2D(cloud,uv+roll+vec2(.02,.063)*age);
-     vec4 fine=texture2D(cloud,uv*3.1+roll*.75-vec2(.014,.092)*age);
-     float f=shape.r-.5+.52*(warp.r-.5)+.35*(fine.r-.5)+.09*(fine.a-.5);
-     float depth=.685-r2+f*.98;
-     float alpha=smoothstep(-.16,.28,depth)*(1.-smoothstep(.63,1.,r2))*attr.w;
+     // Bulging cap with finer eddies at its edges. Use the same
+     // density field to carry incandescence, soot and the sunlit rim.
+     vec2 pos=q*(.29+.068*r2)-vec2(0.,age*.046);
+     vec2 uv=spin*pos+seed;
+     vec4 warp=texture2D(cloud,uv*.68+vec2(.04,-.041)*age);
+     vec2 roll=(warp.ra-.5)*vec2(.22,.071);
+     vec2 flow=uv+roll+vec2(.046,.027)*age;
+     vec4 shape=texture2D(cloud,flow);
+     vec4 fine=texture2D(cloud,uv*3.43+roll*1.4-vec2(.034,.08)*age);
+     float f=shape.r-.5+.54*(warp.r-.5)+.36*(fine.r-.5)+.078*(fine.a-.5);
+     float depth=.604-r2+f*1.22;
+     float alpha=smoothstep(-.155,.177,depth)*(1.-smoothstep(.66,1.,r2))*attr.w;
      if(alpha<.004)discard;
-     float light=clamp(.42+.38*q.y+.21*q.x+dot(spin*vec2(.34,.48),shape.gb-.5)+f*.42+.18*(warp.a-.5),.0,1.);
+     vec2 sun=vec2(.49,.87);
+     vec2 dir=spin*sun;
+     float lit=texture2D(cloud,flow+dir*.037).r;
+     float light=clamp(.41+.41*dot(q,sun)+1.04*(shape.r-lit)
+       +dot(dir,.39*(shape.gb-.5)+.21*(fine.gb-.5))+.12*(warp.a-.5),0.,1.);
      vec3 color;
      if(heat<0.){
-      color=mix(vec3(.22,.09,.041),vec3(.99,.663,.36),light);
+      color=mix(vec3(.205,.084,.032),vec3(.97,.617,.298),light);
       alpha*=smoothstep(-.1,.68,depth);
      }else if(heat>3.5){
       color=mix(vec3(.009,.011,.014),vec3(.25,.244,.224),light*light);
       color+=vec3(.115,.098,.083)*smoothstep(.4,.83,r2)*light;
      }else{
-      color=mix(vec3(.009,.006,.005),vec3(.159,.129,.115),light*light);
-      float t=heat*(1.03-.53*r2-.16*q.y)+f*.94-.046+.135*(shape.a-.5);
-      color+=vec3(.45,.064,.004)*heat*heat;
-      color=mix(color,vec3(.97,.045,.001),smoothstep(.13,.44,t));
-      color=mix(color,vec3(1.,.42,.008),smoothstep(.37,.65,t));
-      color=mix(color,vec3(1.,.98,.75),smoothstep(.62,1.04,t));
+      // Dense carbon casts deep shadows. At the boundary the thinner
+      // folds catch the sun and the last light from the burning interior.
+      float rim=(1.-smoothstep(.0,.4,depth))*light;
+      color=vec3(.005,.004,.004)+vec3(.168,.139,.119)*light*light
+        +vec3(.24,.177,.122)*rim*rim;
+      float grit=texture2D(cloud,uv*8.3+roll*2.1+shape.ra*.15+age*.086).r-.5;
+      float fuel=heat*(.94-.46*r2-.23*q.y)+.79*f+.27*(shape.a-.5)+.28*grit;
+      float t=clamp(fuel,0.,1.1)*smoothstep(0.,.23,heat);
+      color+=vec3(.51,.064,.005)*heat*heat*(1.-light*.38);
+      color=mix(color,vec3(.85,.047,.001),smoothstep(.075,.39,t));
+      color=mix(color,vec3(1.12,.323,.006),smoothstep(.32,.59,t));
+      color=mix(color,vec3(1.31,.788,.14),smoothstep(.53,.81,t));
+      color=mix(color,vec3(1.45,1.16,.8),smoothstep(.73,.98,t));
      }
      gl_FragColor=vec4(color,alpha);
     }
@@ -148,7 +164,7 @@ function spray(){
 export function blasts(scene){
  const noise=curlMap(),cloud=clouds(noise),sparks=spray()
  const plume=cloud.mesh,streaks=sparks.mesh
- const panels=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.44,metalness:.55}),108)
+ const metal=fragments(scene)
  const marks=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.ShaderMaterial({
   transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
   uniforms:{cloud:{value:noise}},
@@ -170,16 +186,17 @@ export function blasts(scene){
     #include <colorspace_fragment>
    }`
  }),16)
- const meshes=[marks,panels,plume,streaks]
+ const meshes=[marks,plume,streaks]
  for(const m of meshes){m.frustumCulled=false;scene.add(m)}
  marks.renderOrder=-2;plume.renderOrder=6;streaks.renderOrder=7
  const pool=n=>Array.from({length:n},()=>({life:0}))
- const gas=pool(cloud.capacity),bits=pool(108),soil=pool(16),sorted=[]
- const tmp=new T.Object3D(),col=new T.Color(),matrix=new T.Matrix4()
- let tick=0,k=0,h=0,b=0,m=0,smoke=0,dirty=false,last=0
+ const gas=pool(cloud.capacity),soil=pool(16),sorted=[]
+ const col=new T.Color(),matrix=new T.Matrix4()
+ let tick=0,k=0,h=0,m=0,smoke=0,dirty=false,last=0
  function reset(){
-  tick=k=h=b=m=smoke=last=0;dirty=false
-  for(const p of [gas,bits,soil])for(const a of p)a.life=0
+  metal.reset()
+  tick=k=h=m=smoke=last=0;dirty=false
+  for(const p of [gas,soil])for(const a of p)a.life=0
   for(const part of meshes)part.visible=false
  }
  reset()
@@ -189,9 +206,9 @@ export function blasts(scene){
   let state=(seed*93211+x*91+s*357)|0
   const random=()=>((state=Math.imul(state,1664525)+1013904223|0)>>>0)/4294967296
   const v=min(72,max(0,velocity))
-  function puff(px,py,pz,dx,dy,dz,r,life,heat,delay=0){
-   const q=gas[heat===4?220+smoke++%160:k++%220]
-   q.x=px;q.y=py;q.z=pz;q.dx=dx;q.dy=dy;q.dz=dz;q.r=r;q.life=life;q.heat=heat;q.t=tick+delay;q.seed=random()
+  function puff(px,py,pz,dx,dy,dz,r,life,heat,delay=0,jet=0){
+   const q=gas[heat===4?480+smoke++%160:k++%480]
+   q.x=px;q.y=py;q.z=pz;q.dx=dx;q.dy=dy;q.dz=dz;q.r=r;q.life=life;q.jet=jet;q.heat=heat;q.t=tick+delay;q.seed=random()
   }
   // Separate, bounded screen slots keep even the heaviest firefight
   // from overwriting the tactical smoke. No damage, flash or hot debris.
@@ -207,34 +224,39 @@ export function blasts(scene){
    const floor=height(x,s),u=soil[m++%soil.length]
    u.x=x;u.y=floor+.047;u.z=z;u.t=tick;u.life=10;u.size=size*13
    u.dx=height(x+.5,s)-height(x-.5,s);u.dz=height(x,s-.5)-height(x,s+.5)
-   // Hot bubbles expand into slower soot. The base ring hugs the surface.
-   for(let i=0;i<16;i++){
-    const a=i*2.4,r=size*(i<6?.33:.86),lift=2+random()*4
-    puff(x+cos(a)*r,y+random()*.43,z+sin(a)*r,cos(a)*r*8,lift,sin(a)*r*8-v*.29,
-     size*(1.56+1.42*random()),2.35+random()*1.75,.85+random()*.62,random()*.105)
-   }
-   for(let i=0;i<15;i++){
-    const a=i*2*PI/15,r=size*(12+random()*11)
-    puff(x,floor+.41,z,cos(a)*r,random()*.93,sin(a)*r,1.44+random()*1.37,1.26+random()*.53,-1)
-   }
-   // Smaller, delayed tongues of fire at the point of impact keep the
-   // plume attached to the track as the main thermal column rises.
-   for(let i=0;i<7;i++){
-    const a=i*2.4
-    puff(x+cos(a)*size,floor+.23,z+sin(a)*size,cos(a),1.5+random(),sin(a)-1,
-     size*(.89+.53*random()),1.9,.84+.27*random(),.19*i)
-   }
-   puff(x,y,z,0,1,-v*.28,7*size,.42,3)
+   metal.burst(x,y,z,v,size,color,seed)
+   // Short-lived pressure wave. The visible front is lifted sand.
    for(let i=0;i<17;i++){
-    const p=bits[b++%bits.length],a=random()*PI*2,r=4+random()*13
-    p.x=x+cos(a)*size;p.y=y;p.z=z+sin(a)*size
-    p.vx=cos(a)*r;p.vy=3+random()*13;p.vz=sin(a)*r-v*.55
-    p.spin=5+random()*19;p.width=size*(.08+random()*.25);p.length=size*(.17+random()*.67)
-    p.tint=i%3?0x342e29:color;p.life=2+random()*1.7;p.age=0
+    const a=i*2*PI/17,r=size*(18+random()*13)
+    puff(x,floor+.3,z,cos(a)*r,random()*1.69,sin(a)*r,1.62+random()*1.59,1.24+random()*.74,-1)
    }
+   // Large fuel pockets burst first. The highest pockets cool sooner
+   // than the bright rolling base, leaving a rising charcoal crown.
+   for(let i=0;i<19;i++){
+    const a=i*2.4,outer=i>6,r=size*(outer?.68:.28),lift=2.2+random()*5
+    const speed=(outer?6:2)+random()*4
+    puff(x+cos(a)*r,y+random()*.37,z+sin(a)*r,cos(a)*speed*size,lift,sin(a)*speed*size-v*.26,
+     size*(1.83+1.36*random()),3.2+random()*1.84,(outer?.99:1.51)+random()*.54-.084*lift,random()*.131)
+   }
+   // Ragged jets of soot follow the fast fragments out of the core.
+   // Successive pockets inherit a fraction of the vehicle's momentum.
+   for(let i=0;i<(wreck?9:5);i++){
+    const a=i*2.4,vel=size*(13+random()*16),rise=7+random()*15
+    for(let j=0;j<9;j++){
+     const w=.50+j*.069,drift=vel*w
+     puff(x,y,z,cos(a)*drift,rise*w,sin(a)*drift-v*.32,
+       size*(1.12-.085*j+random()*.19),.81+random()*.96,.18+random()*.63,.018+random()*.016,1)
+    }
+   }
+   for(let i=0;i<13;i++){
+    const a=i*2.4
+    puff(x+cos(a)*size,floor+.27,z+sin(a)*size,cos(a)*3,1.97+random()*2,sin(a)*3-1,
+     size*(.87+.77*random()),2.2,.88+.49*random(),.125*i)
+   }
+   puff(x,y,z,0,1,-v*.28,8.9*size,.36,3)
   }else{
    for(let i=0;i<(crash?4:2);i++)puff(x,y,z,(random()-.5)*6,1+random()*2,(random()-.5)*6-v*.28,
-    size*(1.9+random()),.38+random()*.34,sand?-.1:.51)
+    size*(1.9+random()),.38+random()*.34,sand?-.1:crash?.43:.19)
    if(!sand)puff(x,y,z,0,0,-v*.54,crash?1.6:.77,.104,3)
   }
   for(let i=0;i<(big?176:crash?40:sand?0:10);i++){
@@ -256,7 +278,8 @@ export function blasts(scene){
    if(!p.life||t<0||t>=p.life)continue
    const drift=(1-exp(-3.6*t))*.278
    p.px=p.x+p.dx*drift+t*t*(p.heat===4?.047:.42);p.pz=p.z+p.dz*drift
-   p.py=p.y+p.dy*(p.heat<0?drift:t*.71+.29*drift)
+   p.py=p.y+p.dy*(p.heat<0?drift:p.jet?drift:t*.71+.29*drift)
+   if(p.jet)p.py+=.51*t-.24*t*t
    p.distance=(eye.x-p.px)**2+(eye.y-p.py)**2+(eye.z-p.pz)**2
    sorted.push(p)
   }
@@ -266,7 +289,7 @@ export function blasts(scene){
    const t=tick-p.t,u=t/p.life,flash=p.heat===3
    const r=p.r*(flash?.82+u:.21+.66*(1-exp(-12*t))+.54*u)
    const alpha=flash?(1-u)**2:p.heat===4?.86*(1-u**6):.96*(1-u*u)*(p.heat<0?.79:1)
-   const heat=p.heat>=3||p.heat<0?p.heat:p.heat*(1-min(1,t*.97))**1.39
+   const heat=p.heat>=3||p.heat<0?p.heat:p.heat*(1-min(1,t*(p.jet?1.71:.827)))**1.15
    cloud.position.setXYZW(n,p.px,p.py,p.pz,r)
    cloud.data.setXYZW(n++,heat,t,p.seed,alpha)
   }
@@ -278,22 +301,7 @@ export function blasts(scene){
   }
   streaks.visible=tick<last
   n=0
-  for(const p of bits){
-   if(!p.life||p.age>=p.life)continue
-   p.age+=dt
-   p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=dt*(p.vy-7*dt);p.vy-=14*dt
-   const floor=height(p.x,-p.z)+.037
-   if(dt>0&&p.y<floor){
-    p.y=floor;p.vy*=-.21;p.vx*=.63;p.vz*=.63;p.spin*=.8
-   }
-   const a=p.spin*p.age,scale=min(1,(p.life-p.age)*3)
-   tmp.position.set(p.x,p.y,p.z);tmp.rotation.set(a,a*.71,a*.45)
-   tmp.scale.set(p.width*scale,.026*scale,p.length*scale);tmp.updateMatrix()
-   panels.setMatrixAt(n,tmp.matrix);panels.setColorAt(n++,col.setHex(p.tint))
-  }
-  panels.count=n;panels.visible=n>0
-  if(n)panels.instanceMatrix.needsUpdate=panels.instanceColor.needsUpdate=true
-  n=0
+  metal.update(dt)
   for(const p of soil){
    const t=tick-p.t
    if(!p.life||t>=p.life)continue

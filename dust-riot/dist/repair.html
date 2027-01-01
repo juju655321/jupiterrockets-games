@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dust Riot • Field repair</title>
+<style>
+@font-face{font-family:Title;src:url(fonts/title.woff2)}
+@font-face{font-family:Head;src:url(fonts/head.woff2)}
+@font-face{font-family:Body;src:url(fonts/body.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#fff8e8;background:#0b1116;font:16px Body,Arial,sans-serif;overflow:hidden;user-select:none;--orange:#ff792b;--mint:#58efce;--g:clamp(14px,3vw,60px)}
+#road,canvas,main{position:absolute;inset:0;width:100%;height:100%}
+main{background:linear-gradient(180deg,#050a10c4,transparent 24%,transparent 62%,#060d13df 98%);pointer-events:none}
+button,a{pointer-events:auto;cursor:pointer;font:17px Head,sans-serif;text-transform:uppercase;letter-spacing:1.2px;background:#10171cf0;color:inherit;padding:.65em 1em;text-decoration:none;border:1px solid #ffffff50;border-radius:3px}
+button:hover,a:hover,button:focus-visible,a:focus-visible{background:#37474b;outline:2px solid white}
+header,footer{display:flex;align-items:flex-start;justify-content:space-between;position:absolute;left:var(--g);right:var(--g);gap:1vw}
+header{top:4vh}footer{bottom:4.2vh;align-items:end}nav{display:flex;gap:8px}
+small,#mode,#view{font:16px Head,sans-serif;letter-spacing:2px;text-transform:uppercase}
+h1{font:clamp(30px,3.3vw,68px)/1 Title,Impact,sans-serif;transform:skew(-7deg);margin:6px 0 0;letter-spacing:.01em}
+b{color:var(--orange)}#mode{background:#090f15db;padding:9px 15px;border-left:4px solid var(--mint);color:var(--mint);position:absolute;top:4vh;left:50%;transform:translateX(-50%);white-space:nowrap}
+#view{margin-top:.66em;color:#ffd9a2;font-size:14px;text-shadow:1px 2px 6px black}
+#hp,#mph{font:clamp(33px,3.2vw,60px)/1 Title,sans-serif;margin-right:.16em}
+#bar{margin:9px 0;height:9px;background:#6575799c;width:clamp(145px,17vw,322px);transform:skewX(-18deg);mask:repeating-linear-gradient(90deg,#000 0 8.8%,transparent 8.8% 10%)}
+#bar i{display:block;height:100%;width:19%;background:var(--orange);transition:width .2s}
+footer>div:last-child{text-align:right}#actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#panel{position:absolute;left:50%;bottom:4.1vh;transform:translateX(-50%);width:54%;text-align:center;text-shadow:0 2px 8px #05070a}
+#primary{background:var(--orange);border-color:transparent;color:#0d1419}
+#primary:hover{background:#ff9d4e}
+#status{font:clamp(20px,2vw,40px) Head,sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.19em}
+#help{font:clamp(13px,1.15vw,20px) Body,sans-serif;margin:0 0 12px;line-height:1.3}
+#markers{position:absolute;inset:0}
+.mark{position:absolute;background:#0d141bf2;font:16px Head,sans-serif;letter-spacing:.08em;padding:4px 9px;border:1px solid var(--orange);color:#ffb260;transform:translate(-50%,-50%);border-radius:2px}
+.mark.active{color:#111;background:#ffbf44}
+.mark.fixed{color:var(--mint);border-color:var(--mint)}
+#load{display:grid;place-content:center;position:absolute;inset:0;z-index:4;background:#0a141c;font:24px Head,sans-serif;text-align:center;gap:1em}
+#load img{width:min(82vw,1050px);max-height:53vh;object-fit:contain}#load section{font:16px Body,Arial,sans-serif}#load[hidden],[hidden]{display:none!important}
+@media(max-width:840px),(max-height:550px){button,a,small,#mode,#view{font-size:12px;letter-spacing:.6px}h1{font-size:24px}#hp,#mph{font-size:28px}#bar{width:16vw}#help{font-size:12px}#mode{top:15vh}#panel{width:58%}#actions{gap:4px}button,a{padding:6px 9px}#actions button{font-size:13px}}
+</style></head><body>
+<div id="road"></div>
+<main>
+<header><div><small><b>///</b> Dust Riot &nbsp; / &nbsp; Test track</small><h1>FIELD REPAIR</h1><div id="view"></div></div>
+<div id="mode">Autodrive</div><nav><button id="sound">Sound off</button><button id="replay">Replay demo</button><a href="./">Garage ↗</a></nav></header>
+<div id="markers"><button class="mark">01</button><button class="mark">02</button><button class="mark">03</button></div>
+<footer><div><span id="hp">19</span><small>Armor</small><div id="bar"><i></i></div><small id="repaired">0 / 3 Repaired</small></div>
+<div><span id="mph"></span><small>MPH</small><div id="lap"></div></div></footer>
+<div id="panel"><div id="status"></div><p id="help"></p><div id="actions"><button id="primary">Try repair</button><button id="eye">Camera · C</button><button id="exit">Drive · B</button><button id="reset">Reset · R</button></div></div>
+</main>
+<div id="load">WARMING UP THE REPAIR BOT</div>
+<script src="repair.js"></script>
+</body></html>
