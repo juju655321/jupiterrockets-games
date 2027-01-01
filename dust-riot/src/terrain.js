@@ -251,8 +251,8 @@ function duneHeight(x,s,d,salt){
  const ridge=1.11-1.1*Math.sqrt(wave*wave+.012)
  const flank=sin(crossWind*.73+sin(a)*1.23)
  const spur=1.08-1.07*Math.sqrt(flank*flank+.008)
- const far=1.7+(1-.91*salt)*(ridge*(15.4+5.9*cos(b))+4.7*sin(b*.73)+
-   2.3*sin(.041*x+.023*s)+spur*(1.9+2.1*ridge))
+ const far=1.7+(1-.91*salt)*(ridge*(20.8+7.6*cos(b))+5.2*sin(b*.73)+
+   2.3*sin(.041*x+.023*s)+spur*(2.3+2.8*ridge))
  return base+smooth((d-27)/39)*(far-base)
 }
 function* landMesh(begin,span,mat){

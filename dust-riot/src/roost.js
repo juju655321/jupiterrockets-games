@@ -43,7 +43,7 @@ function densityTexture(){
 // Fixed-capacity particle streams. All flight, expansion, rotation and
 // dissipation use elapsed time on the GPU, independent of frame frequency.
 function particles(scene,uniforms,heavy){
- const N=heavy?6600:1760
+ const N=heavy?9000:1900
  const g=heavy?new T.BufferGeometry():new T.InstancedBufferGeometry()
  const Attr=heavy?T.BufferAttribute:T.InstancedBufferAttribute
  const origin=new Attr(new Float32Array(N*4),4).setUsage(T.DynamicDrawUsage)
@@ -61,7 +61,7 @@ function particles(scene,uniforms,heavy){
   transparent:true,depthWrite:false,uniforms,
   vertexShader:`
    attribute vec4 spawn,launch,state;
-   uniform vec3 sun;
+   uniform vec3 sun,pace;
    uniform float clock,px;
    varying vec4 pigment;
    varying vec2 uvP,illum;
@@ -74,10 +74,20 @@ function particles(scene,uniforms,heavy){
     ${heavy?`
     p+=launch.xyz*age;p.y-=4.905*age*age;
     vec4 mv=viewMatrix*vec4(p,1.);
-    float size=px*state.y/max(.25,-mv.z);
-    gl_PointSize=clamp(size,1.,9.);
-    float a=(1.-life*life)*smoothstep(.12,1.4,size)*smoothstep(.9,4.,-mv.z);
-    pigment=vec4(mix(vec3(.155,.058,.022),vec3(.99,.61,.31),r*r),a*state.z);
+    // Project the ballistic velocity relative to the chase camera. Short
+    // streaks fan out naturally under perspective, even driving straight.
+    vec3 vel=mat3(viewMatrix)*(launch.xyz-pace-vec3(0.,9.81*age,0.));
+    float scale=px/max(.25,-mv.z);
+    vec2 travel=(vel.xy+mv.xy*vel.z/max(.25,-mv.z))*vec2(1.,-1.);
+    float size=scale*state.y;
+    float smear=min(size*2.25,length(travel)*scale*.0024);
+    gl_PointSize=clamp(size+smear,1.,18.);
+    uvP=normalize(travel+vec2(.0001));
+    illum=vec2(max(1.,gl_PointSize/max(1.1,size)),r);
+    float a=(1.-life*life)*smoothstep(.12,1.15,size)*smoothstep(1.6,4.6,-mv.z);
+    float glint=smoothstep(.85,.99,r)*(.6+.4*cos(age*61.+r*110.));
+    vec3 tint=mix(vec3(.13,.047,.013),vec3(.95,.58,.28),r*r);
+    pigment=vec4(tint+vec3(.87,.59,.42)*glint,a*state.z);
     `:`
     // Light fines rapidly shed their forward speed. Ejected clumps retain
     // more momentum and return to the road on a low parabolic trajectory.
@@ -115,9 +125,11 @@ function particles(scene,uniforms,heavy){
    void main(){
    ${heavy?`
     vec2 q=gl_PointCoord-.5;
-    float d=abs(q.x)+abs(q.y*.77);
-    if(d>.59)discard;
-    gl_FragColor=vec4(pigment.rgb*(1.-q.y*.75+q.x*.34),pigment.a);
+    vec2 local=vec2(dot(q,uvP),dot(q,vec2(-uvP.y,uvP.x))*illum.x);
+    float d=length(local)+abs(local.x+local.y)*.14;
+    if(d>.55)discard;
+    float shade=1.-q.y*.81+q.x*.54;
+    gl_FragColor=vec4(pigment.rgb*shade,pigment.a*(1.-smoothstep(.34,.55,d)));
    `:`
     vec4 field=texture2D(cloud,uvP);
     float alpha=field.a*pigment.a;
@@ -137,7 +149,7 @@ function particles(scene,uniforms,heavy){
    const i=count++%N
    origin.setXYZW(i,x,y,-s,uniforms.clock.value-age)
    launch.setXYZW(i,vx,vy,vz,life)
-   state.setXYZW(i,random(),size,opacity,dense)
+   state.setXYZW(i,heavy?random()**.68:random(),size,opacity,dense)
    dirty++
   },
   update(){
@@ -205,54 +217,67 @@ function ruts(scene,uniforms){
 }
 
 export function trail(scene){
- const uniforms={cloud:{value:densityTexture()},clock:{value:0},px:{value:720},sun:{value:new T.Vector3(42,29,-33).normalize()}}
+ const uniforms={cloud:{value:densityTexture()},clock:{value:0},px:{value:720},pace:{value:new T.Vector3()},sun:{value:new T.Vector3(42,29,-33).normalize()}}
  const dust=particles(scene,uniforms,false),grain=particles(scene,uniforms,true),track=ruts(scene,uniforms)
- const patches=[],landing=[]
+ const patches=[],landing=[],lastBurst=[]
  let light=null
  function clear(){
-  patches.length=landing.length=0;uniforms.clock.value=0
+  patches.length=landing.length=lastBurst.length=0;uniforms.clock.value=0
   dust.clear();grain.clear();track.clear()
  }
- function emit(a,dt,near){
+ function emit(a,dt,near,tires,player=a.i===0){
   if(dt<=0)return
   const impact=a.land>.16&&a.land>(landing[a.i]||0)+.055
   landing[a.i]=a.land
   const sy=sin(a.yaw),cy=cos(a.yaw),half=a.model===1||a.model===3?1.37:1.327
+  if(player)uniforms.pace.value.set(a.vx,a.vy,-a.v*cy)
   const soft=clamp((abs(a.x-path(a.s))-width(a.s)+2)/4,0,1)
-  const slip=clamp(abs(a.vx-a.v*sy)/6+abs(a.steer)*.55,0,1.4)
-  const force=clamp(a.v/46,.08,1.19)*(.86+soft*.64+a.boost*.33+slip*.44)*(1-flat(a.s)*.66)
+  const slide=clamp((a.vx-a.v*sy)/6,-1,1)
+  const slip=clamp(abs(slide)+abs(a.steer)*.42,0,1.35)
+  const speed=clamp(a.v/46,0,1.19)
+  const force=speed*(.86+soft*.64+a.boost*.33+slip*.44)*(1-flat(a.s)*.66)
   for(let i=0;i<4;i++){
-   const rear=i>=2,d=i%2?1:-1,z=rear?half:-half,index=a.i*4+i
-   const x=a.x+d*.93*cy-z*sy,s=a.s-z*cy-d*.93*sy,y=height(x,s)
-   const gap=a.y-z*sin(a.pitch)+d*.93*sin(a.roll)-y
-   if(a.v<1.6||gap>.237){
+   const t=tires?.[i],index=a.i*4+i,d=t?.d??(i<2?-1:1)
+   const z=t?.z??(i%2?half:-half),rear=z>0,c=t?.contact
+   const x=c?.x??(a.x+d*.93*cy-z*sy),s=c?.s??(a.s-z*cy-d*.93*sy),y=c?.y??height(x,s)
+   const load=c?.load??1
+   const lifted=c?c.gap>.052||load<=0:a.y-z*sin(a.pitch)+d*.93*sin(a.roll)-y>.237
+   if(lifted||a.v<1.6&&!impact){
     patches[index]=null;continue
    }
    let last=patches[index]
    const len=last?hypot(s-last.s,x-last.x):0
    if(len>9||last&&s<last.s)last=null
    const travel=last?last.travel+len:0
-   const hit=impact||(!last&&a.land>.135)
+   // A wheel leaving the ground breaks its tread strip. Re-contact under
+   // load gives a single puff, including staggered left/right touchdowns.
+   const hit=(impact||!last&&(a.land>.135||load>1.48))&&uniforms.clock.value-(lastBurst[index]??-1)>.16
+   if(hit)lastBurst[index]=uniforms.clock.value
    const p=patches[index]={x,s,sy,cy,travel,y}
-   if(last&&len>.002)track.add(last,p,(rear?.84:.34)*(.78+soft*.29+slip*.21))
-   const distance=last?len:min(a.v*dt,.6)
-   const power=(rear?1:.52)*force
-   const count=Math.floor(random()+distance*(near?3.4:1.17)*(rear?1:.42)+(hit?(near?12:4):0))
-   const num=near?Math.floor(random()+distance*(rear?13:4)*(1+slip*.35)+(hit?84:0)):0
+   const bite=clamp(.42+.58*load+.21*d*slide,.33,1.38)
+   if(last&&len>.002)track.add(last,p,(rear?.84:.34)*(.78+soft*.29+slip*.21)*bite)
+   const distance=(last?len:min(a.v*dt,.6))*bite
+   const power=min(1.65,(rear?1:.56)*force*bite)
+   const count=Math.floor(random()+distance*(player?7.6:near?2.9:1.17)*(rear?1:.42)+(hit?(player?18:near?9:4):0))
+   const num=near?Math.floor(random()+distance*(player?68:7)*(rear?1:.24)*(1+slip*.33)+(hit?(player?138:39):0)):0
    for(let j=0;j<count+num;j++){
-    const grit=j>=count,clump=grit||random()<(rear?.52:.37),f=last?random():0
-    const spread=(random()-.5)*.32
+    const grit=j>=count,clump=grit||random()<(player?.71:rear?.52:.37),f=last&&!hit?random():0
+    const spread=(random()-.5)*.36
     const xx=x+(last?(last.x-x)*f:0)+spread*cy,ss=s+(last?(last.s-s)*f:0)-spread*sy
     const yy=y+(last?(last.y-y)*f:0)
-    const q=random(),eject=(hit?1.85:1)*(.53+power)*(.32+.68*q)
-    const cross=(d*(rear?1.6:2.3)+(random()-.5)*3.3)*eject+a.vx*.12
-    const back=(rear?(random()*8-.8):(random()*4-8))*eject
+    const q=random(),eject=(hit?1.85:.5+power)*(.32+.68*q)
+    // Sand torn free by a lug rises in a narrow sheet. The faster
+    // clods follow the tread farther up the tyre and carry momentum;
+    // fine particles decelerate into the broader dusty wake.
+    const carry=clump?(.17+.38*q)*a.v:0
+    const cross=(d*(rear?3.2:3.85)+(random()-.5)*4.2+slide*2.9)*eject
+    const back=(rear?random()*6:random()*4-6)*eject-carry
     const vx=cross*cy-back*sy,vz=cross*sy+back*cy
-    const vy=(grit?4.14:clump?3.6:3.85)*eject
-    const life=grit?.24+.55*q:clump?.33+.35*q:1.32+random()*.9
-    const size=grit?.006+.024*random()**3:(clump?.79:1.28)*(.64+random()*.66)*(hit?1.38:1)
-    const opacity=grit?.79:(clump?.79:.334)*min(1.35,power+.14)*(near?1:1.18)
-    ;(grit?grain:dust).add(xx,yy+.11,ss,vx,vy,vz,life,size,opacity,+clump,(hit?0:f-1)*dt)
+    const vy=(grit?5.14:clump?4.2:3.25)*eject+carry*sin(a.pitch)
+    const life=grit?.23+.39*q:clump?.29+.31*q:1.28+random()*.84
+    const size=grit?.007+.025*random()**3:(clump?.62:1.27)*(.64+random()*.66)*(hit?1.38:1)
+    const opacity=grit?.91:(clump?.81:player?.263:.323)*min(1.2,power+.14)*(near?1:1.18)
+    ;(grit?grain:dust).add(xx,yy+.095,ss,vx,vy,vz,life,size,opacity,+clump,(hit?0:f-1)*dt)
    }
   }
  }

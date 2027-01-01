@@ -120,6 +120,15 @@ export function world(node,renderer){
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:.5,far:135});sun.shadow.normalBias=.014;sun.shadow.bias=-.00011
  node.replaceChildren(renderer.domElement)
  let shadow=texture(64,c=>{let g=c.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.55,'#ffffffb0');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,64,64)})
+ // One batched contact pass for the whole grid. The broad chassis shadow
+ // alone can leave the outside wheels looking airborne when cornering.
+ const patches=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),
+  new T.MeshBasicMaterial({map:shadow,color:0x27140b,transparent:true,depthWrite:false,opacity:.74}),40)
+ const patch=new T.Object3D()
+ patches.frustumCulled=false
+ patches.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ patches.renderOrder=-1
+ scene.add(patches)
  const expose=lens(renderer)
  let fleet=[],kick=0,tilt=0,heading=0,fps=0,scale=1
  let ultraMode=false,frames=0
@@ -133,7 +142,7 @@ export function world(node,renderer){
   for(let v of fleet){scene.remove(v.group,v.shade);v.shade.geometry.dispose();v.shade.material.dispose();v.dispose?.()}
   sand.clear();heading=tilt=kick=0
   fleet=sim.list.map(a=>{
-   let v=vehicle(a.model,a.i===idx);v.shade=new T.Mesh(new T.PlaneGeometry(3.8,5.85,5,8).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x472116,map:shadow,depthWrite:false,transparent:true}))
+   let v=vehicle(a.model,a.i===idx,a.i===idx?a.shockColor:null);v.shade=new T.Mesh(new T.PlaneGeometry(3.8,5.85,5,8).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x472116,map:shadow,depthWrite:false,transparent:true}))
    scene.add(v.group,v.shade);return v
   })
  }
@@ -146,6 +155,7 @@ export function world(node,renderer){
   terrain(p.s);items(sim,p,dt);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
+  patches.count=0
   for(let a of sim.list){
    let v=fleet[a.i];v.group.visible=v.shade.visible=!a.out&&abs(a.s-s)<290&&(!a.done||a===p)
    if(!v.group.visible)continue
@@ -157,15 +167,30 @@ export function world(node,renderer){
     attr.setY(j,height(a.x+dx*cy-dz*sy,a.s-dx*sy-dz*cy)-g)
    }
    attr.needsUpdate=true
-   v.shade.position.set(a.x,g+.048,-a.s);v.shade.rotation.y=-a.yaw;v.shade.material.opacity=.80/(1+max(0,a.y-g)*.92)
-   if(abs(a.s-s)<130)sand.emit(a,dt,abs(a.s-s)<24)
+   v.shade.position.set(a.x,g+.048,-a.s);v.shade.rotation.y=-a.yaw;v.shade.material.opacity=.73/(1+max(0,a.y-g)*2.5)
+   if(abs(a.s-s)<50)for(const t of v.tires){
+    const c=t.contact
+    if(!c||c.gap>.22)continue
+    // Collapse the patch as the wheel unloads. The directional shadow
+    // continues across the sand even when all four wheels are in flight.
+    const size=Math.sqrt(1-c.gap/.22)*(.86+.14*min(c.load,1.6))
+    patch.position.set(c.x,c.y+.035,-c.s)
+    const pitch=Math.atan2(height(c.x,c.s+.38)-height(c.x,c.s-.38),.76)
+    const roll=Math.atan2(height(c.x+.27,c.s)-height(c.x-.27,c.s),.54)
+    patch.rotation.set(pitch,-a.yaw-(t.z<0?a.steer*.37:0),roll,'XZY')
+    patch.scale.set(.69*size,1,.91*size)
+    patch.updateMatrix()
+    patches.setMatrixAt(patches.count++,patch.matrix)
+   }
+   if(abs(a.s-s)<130)sand.emit(a,dt,abs(a.s-s)<24,v.tires,a===p)
   }
+  patches.instanceMatrix.needsUpdate=true
   sand.update(dt,h*res*.89)
   const damp=1-Math.exp(-dt*7)
   heading+=(p.yaw*.78+Math.atan2(p.vx,Math.max(p.v,4))*.13-heading)*damp
   const fast=clamp((p.v-10)/55,0,1)
   kick+=(p.boost-kick)*damp
-  const d=mode===1?12.25:9.48+.46*fast+.29*kick,up=mode===1?5.77:3.73+.31*fast
+  const d=mode===1?13.1:10.36+.48*fast+.29*kick,up=mode===1?6.07:3.98+.32*fast
   const rumble=.049*p.hit+.034*p.land
   if(orbit){
    const angle=orbit.angle-p.yaw,dist=orbit.dist*Math.cos(orbit.elev)
@@ -173,7 +198,7 @@ export function world(node,renderer){
    cam.position.set(cx,max(y+1.05+orbit.dist*sin(orbit.elev),height(cx,cs)+.22),-cs)
    aim.set(x,y+1.03,-s)
   }else if(mode===2){
-   cam.position.set(x+8.4,y+1.33,-s+3.2+2.8*sin(sim.t*1.12))
+   cam.position.set(x+8.93,y+1.33,-s+3.2+2.8*sin(sim.t*1.12))
    cam.position.y=max(cam.position.y,height(cam.position.x,-cam.position.z)+.32)
    aim.set(x,y+1.03,-s+.55)
   }else if(mode===3){
@@ -186,10 +211,10 @@ export function world(node,renderer){
    cam.position.set(cx,max(y+up+.16*kick,height(cx,cs)+1.34),-cs)
    const rise=height(x+sin(heading)*14,s+14*cos(heading))-height(x,s)
    tilt+=(clamp(rise*.52,-1.12,1.07)-tilt)*damp
-   aim.set(x+sin(heading)*10,y+1.13+tilt,-s-10*cos(heading))
+   aim.set(x+sin(heading)*11,y+1.28+tilt,-s-11*cos(heading))
   }
   if(!orbit)cam.position.y+=rumble*(random()-.5)*4
-  cam.fov=orbit?34:mode===3?23:mode===2?39:(mode===1?63:56)+fast*8.5+kick*5.5
+  cam.fov=orbit?34:mode===3?23:mode===2?40:(mode===1?64:58)+fast*8.5+kick*5.5
   cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
   if(orbit||scale>.72)expose(scene,cam,orbit||mode>=2?0:fast*fast*.009+kick*.024,sim.t)
   else renderer.render(scene,cam)

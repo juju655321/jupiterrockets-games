@@ -1,3 +1,5 @@
+import {damperColors} from './paint.js'
+const coil=a=>'#'+(a.shockColor??damperColors[a.model]).toString(16).padStart(6,'0')
 // Software-rendered chase and trackside cameras for devices without WebGL 2.
 import {objects,ridges,cars, path, height, width, flat, clamp, LENGTH} from './physics.js'
 
@@ -206,7 +208,7 @@ export function fallback(node){
    line(black,.118,d*1.2,-.58-roll*d,d*.76,-1.25+sink)
    for(let i=0;i<7;i++){
     let t=i/7
-    line(i%2?ivory:col,.038,d*(1.14-.44*t),-.58-roll*d*(1-t)-t*(.65-sink),d*(1.25-.44*t),-.65-roll*d*(1-t)-t*(.65-sink))
+    line(i%3?coil(a):steel,.044,d*(1.14-.44*t),-.58-roll*d*(1-t)-t*(.65-sink),d*(1.25-.44*t),-.65-roll*d*(1-t)-t*(.65-sink))
    }
   }
   c.translate(0,sink);c.rotate(-roll)
@@ -277,7 +279,7 @@ export function fallback(node){
   for(let d of [-1,1]){
    let j=1.45*d
    line(black,.12,j,-.58,d*.62,-1.29+sink)
-   for(let n=0;n<7;n++)line(n%2?col:steel,.06,j-d*(n*.11),-.66-n*(.1-sink/7),j-d*(n*.11+.11),-.51-n*(.1-sink/7))
+   for(let n=0;n<7;n++)line(n%3?coil(a):steel,.06,j-d*(n*.11),-.66-n*(.1-sink/7),j-d*(n*.11+.11),-.51-n*(.1-sink/7))
   }
   c.save();c.translate(0,sink)
   shape(black,-2,-.78,-1.87,-1.34,-1,-1.42,-.78,-2.05,.46,-2.05,1.08,-1.42,2.15,-1.21,2.23,-.87,.8,-.63,-1.04,-.64)
@@ -331,7 +333,7 @@ export function fallback(node){
  }
  function trackside(a){
   let gap=max(0,a.y-height(a.x,a.s))
-  sideScale=min(W/10,H/(6.8+.8*gap));sideFloor=H*(.68-.36*clamp(gap/8,0,1))
+  sideScale=min(W/10.6,H/(7.25+.8*gap));sideFloor=H*(.68-.36*clamp(gap/8,0,1))
   horizon=H*.49-gap*sideScale*.29
   sky()
   let d=W/sideScale
@@ -394,7 +396,7 @@ export function fallback(node){
   }
  }
  function chase(sim,p,mode){
-  let dist=mode===3?18:mode===1?12.9:9.2,up=mode===3?2.68:mode===1?5.82:3.9
+  let dist=mode===3?18:mode===1?13.8:10.25,up=mode===3?2.68:mode===1?6.18:4.15
   F=mode===3?min(W*1.66,H*2.18):min(W*.89,H*.93)*(1-p.v*.00155-p.boost*.041)
   camX=p.x-dist*turn;camS=p.s-dist
   let tilt=clamp(p.pitch,-.25,.24)*.56

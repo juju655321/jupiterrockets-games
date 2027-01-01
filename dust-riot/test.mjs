@@ -195,3 +195,43 @@ import {setup} from './src/suspension.js'
  assert.ok(health[0]<health[1]&&health[1]<health[2])
  console.log('Suspension unlock distances, landing protection and clean jump nitrous passed.')
 }
+
+// Exercise the visual rigs with an actual jump without needing a WebGL context.
+import {Group} from 'three'
+import {makeSuspension} from './src/articulation.js'
+{
+ const memory=new Map()
+ globalThis.localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)}
+ const rig=setup(0)
+ rig.record(3100);rig.finish(5);rig.finish(6)
+ assert.equal(setup(0).paint,5)
+ assert.equal(setup(1).paint,1)
+ assert.equal(setup(0).fitted,1)
+ delete globalThis.localStorage
+ for(const tier of [0,1,2]){
+  const sim=start([driver],true),car=sim.list[0]
+  car.suspension=tier
+  const tires=[-1,1].flatMap(d=>[-1.327,1.327].map(z=>({
+   d,z,w:new Group(),spring:new Group(),sleeve:new Group(),upper:new Group(),lower:new Group()
+  })))
+  const update=makeSuspension(new Group(),tires,.448)
+  let air=false,landed=false,peak=0
+  for(let i=0;i<650;i++){
+   step(sim,[1],dt)
+   if(i%2)continue
+   update(car,dt*2)
+   if(tires.every(t=>t.contact.gap>.05))air=true
+   if(air&&tires.every(t=>t.contact.load>0))landed=true
+   for(const t of tires){
+    if(t.contact.gap>.02)assert.equal(t.contact.load,0)
+    assert.ok(Number.isFinite(t.contact.x+t.contact.s+t.contact.y+t.stroke))
+    peak=Math.max(peak,t.contact.load)
+   }
+  }
+  assert.ok(air&&landed&&peak>1.4)
+  const pos=tires.map(t=>t.w.position.toArray())
+  update(car,0)
+  assert.deepEqual(tires.map(t=>t.w.position.toArray()),pos)
+ }
+ console.log('Per-buggy paint storage, droop, landing loads and pause passed.')
+}

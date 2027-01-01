@@ -1,3 +1,4 @@
+import {damperColors,coilNames} from './paint.js'
 import {kits,setup} from './suspension.js'
 import {makeCheck} from './padcheck.js'
 import {Controller,actions} from './controller.js'
@@ -76,12 +77,18 @@ function suspension(){
  const progress=Math.min(100,g.meters/120)
  show(`<h3><em></em>Suspension</h3><div class="line">${cars[model].name}<span>${km(g.meters)} km raced</span></div>
  <div class="travel"><b><i style="width:${progress}%"></i></b></div>
- <p>Race this buggy to unlock new shocks. Finish or get knocked out to bank your distance. New kits fit automatically.</p>
+ <div class="finish"><h4>Shock color</h4><span id="coat" aria-live="polite">${coilNames[g.paint]}</span></div>
+ <div class="swatches" role="group" aria-label="Shock color">${coilNames.map((name,i)=>`<button id="coat${i}" aria-label="${name}" title="${name}" style="--paint:#${damperColors[i].toString(16).padStart(6,'0')}" aria-pressed="${i===g.paint}"></button>`).join('')}</div>
  ${kits.map((kit,i)=>`<div class="shock"><div><h4>${kit.name}</h4><small>${i?kit.absorb*100+'% less landing damage · '+kit.loss*100+'% less deep sand drag':'Standard travel and damping'}</small></div>
  <button id="try${i}" title="Preview in Sand Test">Test</button>
  <button id="fit${i}" aria-pressed="${i===g.fitted}" ${i>g.unlocked?'disabled':''}>${i>g.unlocked?'At '+km(kit.meters)+' km':i===g.fitted?'Fitted':'Fit'}</button></div>`).join('')}
- <p>Try any kit in Sand Test. Multiplayer uses stock suspension for everyone. Online races still earn distance.</p>
+ <p>Test any kit. Finish a race or get knocked out to unlock and fit upgrades. Online play uses stock shocks and keeps your color on this device.</p>
  <button class="big primary" id="doneKit">Garage</button>`)
+ coilNames.forEach((name,i)=>bind('coat'+i,()=>{
+  g.finish(i)
+  $('coat').textContent=name
+  coilNames.forEach((_,j)=>$('coat'+j).setAttribute('aria-pressed',String(j===i)))
+ }))
  kits.forEach((kit,i)=>{
   bind('try'+i,()=>{solo(true,i);sim.trial=true})
   bind('fit'+i,()=>{if(g.fit(i)){select(model);suspension()}})
@@ -182,7 +189,7 @@ function help(back,tab='controls'){
  const rules=`<h4>Duel · Three lives · 12 km</h4><p>Cross first or be the last driver running. A wreck costs one life. With lives left, your crew repairs you in 2.25 seconds. At zero you’re out.</p>
  <h4>Battle Royale · V in the garage</h4><p>One life. Ten drivers. Last place drops out each time the leader crosses another kilometre. Wrecks count too. Stay alive and keep someone behind you. Win solo with all five buggies to collect their crowns.</p>
  <h4>Nitrous</h4><p>Hold Shift or the bottom face button while accelerating. A clean jump on the racing line restores up to 12% of your tank. Blue crates refill it and trigger four seconds of boost.</p>
- <h4>Suspension · U in the garage</h4><p>Each buggy starts on stock shocks. Unlock Sport after 3 km and Long travel after 12 km. Your distance counts when you finish or get eliminated.</p>
+ <h4>Suspension · U in the garage</h4><p>Pick a shock color for each buggy. Start on stock shocks. Unlock Sport after 3 km and Long travel after 12 km. Your distance counts when you finish or get eliminated.</p>
  <h4>Beat your best</h4><p>Each buggy has its own solo records on this device. At each kilometre, see how far ahead of or behind your best time you are. Only a full 12 km finish counts for your stage record.</p>
  <h4>Pick a line</h4><p>Follow the yellow chevrons to launch off crests. Approach straight and fast to clear debris. Dodge tires, engines and drums when you can’t clear them. Deep sand slows you down. Use Recover to reset on the road.</p>
  <h4>Supply crates</h4><p>Drive through a crate to use it immediately. Each driver gets a separate chance to collect each supply.</p>
@@ -282,6 +289,7 @@ function launch(state,i=0,network=false,kit=null){
  hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
  const player=sim.list[idx]
  player.suspension=network?0:kit??garageKits[player.model].fitted
+ player.shockColor=damperColors[garageKits[player.model].paint]
  sim.startAt=player.s
  clean=$('hud').hidden=$('pause').hidden=false
  $('garage').hidden=true;$('play').hidden=false
@@ -376,7 +384,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>mask&=~(keys[e.code]||0))
 addEventListener('blur',()=>{mask=0})
 document.addEventListener('visibilitychange',()=>{if(!orbit&&document.hidden&&sim&&!online&&!sim.test&&!finished&&!pop.open)pause()})
-function resetTest(){const {trial,list}=sim;sim=start([{name:'You',model}],true);sim.trial=trial;sim.list[0].suspension=list[0].suspension;world.replay?world.replay():world.reset(sim,idx,quality);acc=0}
+function resetTest(){const {trial,list}=sim;sim=start([{name:'You',model}],true);sim.trial=trial;sim.list[0].suspension=list[0].suspension;sim.list[0].shockColor=list[0].shockColor;world.replay?world.replay():world.reset(sim,idx,quality);acc=0}
 const check=makeCheck({pad,show,close,play:battle,remap:back=>help(back)})
 bind('checkPad',check.open)
 function checkLink(){

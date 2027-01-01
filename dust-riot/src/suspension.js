@@ -1,3 +1,4 @@
+import {damperColors} from './paint.js'
 // Each buggy has a separate odometer. Count completed runs and eliminations,
 // never previews or restarts. Keep the same equipment for everyone online.
 export const kits=[
@@ -12,9 +13,12 @@ export function setup(model){
  try{data=JSON.parse(localStorage.getItem(key))}catch{}
  let meters=Number.isSafeInteger(data?.meters)&&data.meters>=0?data.meters:0
  let fitted=Number.isInteger(data?.fitted)&&data.fitted>=0&&data.fitted<=level(meters)?data.fitted:level(meters)
- function save(){try{localStorage.setItem(key,JSON.stringify({meters,fitted}))}catch{}}
+ let paint=Number.isInteger(data?.paint)&&damperColors[data.paint]?data.paint:model
+ function save(){try{localStorage.setItem(key,JSON.stringify({meters,fitted,paint}))}catch{}}
  return {
   get meters(){return meters},get fitted(){return fitted},get unlocked(){return level(meters)},
+  get paint(){return paint},
+  finish(i){if(Number.isInteger(i)&&damperColors[i]){paint=i;save()}},
   fit(i){if(!kits[i]||!Number.isInteger(i)||i>level(meters))return false;fitted=i;save();return true},
   record(distance){
    const old=level(meters)
