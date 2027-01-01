@@ -15,7 +15,7 @@ export function repairLite(host,stage){
  // blow is sampled from live progress, so recall stops it immediately.
  const sheets=[]
  let lastPose=0
- function crewView(){
+ function crewView(p){
   if(!sheets.length)for(let i=0;i<6;i++){
    const img=new Image();img.src='crawl-'+i+'.webp';sheets.push(img)
   }
@@ -45,7 +45,7 @@ export function repairLite(host,stage){
   const eyes=s.mode==='eyes',driving=s.mode==='drive'
   road.draw({...sim,test:true,list:driving?sim.list:traffic},p,dt,driving?0:4)
   if(pilot()){prev=null;return}
-  if(s.crew){s.marks=[];prev=null;crewView();return}
+  if(s.crew){s.marks=[];prev=null;crewView(p);return}
   if(driving){s.marks=[];prev=null;return}
   const key=(eyes?'visor':'unit')+s.idx
   const img=atlas[key],W=innerWidth,H=innerHeight
