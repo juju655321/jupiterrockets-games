@@ -32,16 +32,49 @@ footer>div:last-child{text-align:right}#actions{display:flex;gap:8px;justify-con
 #load{display:grid;place-content:center;position:absolute;inset:0;z-index:4;background:#0a141c;font:24px Head,sans-serif;text-align:center;gap:1em}
 #load img{width:min(82vw,1050px);max-height:53vh;object-fit:contain}#load section{font:16px Body,Arial,sans-serif}#load[hidden],[hidden]{display:none!important}
 @media(max-width:840px),(max-height:550px){button,a,small,#mode,#view{font-size:12px;letter-spacing:.6px}h1{font-size:24px}#hp,#mph{font-size:28px}#bar{width:16vw}#help{font-size:12px}#mode{top:15vh}#panel{width:58%}#actions{gap:4px}button,a{padding:6px 9px}#actions button{font-size:13px}}
+
+button,a{touch-action:manipulation}
+#road{cursor:pointer}
+#stations{display:flex;justify-content:center;gap:5px;margin-bottom:6px}
+.panelButton{font:15px Head,sans-serif;background:#10171ded;padding:7px 12px}
+.panelButton.active{border-color:var(--orange);color:#ffbf78}
+.panelButton.fixed{color:var(--mint);border-color:#3b8479}
+button:disabled{cursor:default}
+#primary:disabled{background:#f3b177}
+#panel{width:min(62%,900px);bottom:2.8vh}
+#help{margin-bottom:7px}
+#actions{gap:5px}
+#actions button{padding:.56em .81em}
+#mode{top:0}
+#renderer{color:var(--mint)}
+#load a{justify-self:center}
+#markers .mark{padding:10px 13px}
+@media(max-width:1100px){
+ #mode{top:9vh}
+ nav{gap:4px}
+ #actions button,.panelButton,nav a,nav button{font-size:13px;padding:7px 8px}
+ #lap{font-size:12px}
+}
+@media(max-width:680px){
+ #panel{width:98%;bottom:2vh}
+ footer{bottom:calc(2vh + 142px)}
+ #mode{top:11vh}
+ nav{flex-wrap:wrap;justify-content:end;max-width:48%}
+ #actions button,.panelButton{font-size:12px;padding:8px 6px}
+ #markers .mark{padding:8px}
+ #help{font-size:12px}
+ #stations{gap:3px}
+}
 </style></head><body>
 <div id="road"></div>
 <main>
-<header><div><small><b>///</b> Dust Riot &nbsp; / &nbsp; Test track</small><h1>FIELD REPAIR</h1><div id="view"></div></div>
-<div id="mode">Autodrive</div><nav><button id="sound">Sound off</button><button id="replay">Replay demo</button><a href="./">Garage ↗</a></nav></header>
+<header><div><small><b>///</b> Dust Riot &nbsp; / &nbsp; Test track</small><h1>FIELD REPAIR</h1><div id="view"></div><small id="renderer"></small></div>
+<div id="mode">Autodrive</div><nav><a id="quality" href="?lite=1">Lite mode</a><button id="sound">Sound off</button><button id="replay">Replay demo</button><a href="./">Garage ↗</a></nav></header>
 <div id="markers"><button class="mark">01</button><button class="mark">02</button><button class="mark">03</button></div>
 <footer><div><span id="hp">19</span><small>Armor</small><div id="bar"><i></i></div><small id="repaired">0 / 3 Repaired</small></div>
 <div><span id="mph"></span><small>MPH</small><div id="lap"></div></div></footer>
-<div id="panel"><div id="status"></div><p id="help"></p><div id="actions"><button id="primary">Try repair</button><button id="eye">Camera · C</button><button id="exit">Drive · B</button><button id="reset">Reset · R</button></div></div>
+<div id="panel"><div id="status"></div><p id="help"></p><div id="stations" hidden><button class="panelButton">Left intake</button><button class="panelButton">Nose plate</button><button class="panelButton">Right intake</button></div><div id="actions"><button id="primary">Start repair</button><button id="look">Look up</button><button id="eye">Camera · C</button><button id="exit">Drive · B</button><button id="reset">Reset · R</button></div></div>
 </main>
-<div id="load">WARMING UP THE REPAIR BOT</div>
-<script src="repair.js"></script>
+<div id="load">WARMING UP THE REPAIR BOT <a href="?lite=1">Launch Lite mode</a></div>
+<script src="repair.js?v=13"></script>
 </body></html>

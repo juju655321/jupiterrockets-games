@@ -48,7 +48,7 @@ The Ultra graphics option targets up to 3840 × 2160. Auto adjusts resolution fo
 
 ## Field repair prototype
 
-[Try the 900 m repair loop](https://dust-riot-rally-07x.juju655321.chatgpt.site/repair.html). It runs separately from races, rooms and saved progress. A damaged Atlas starts at 19 armor and auto-drives while the mechanic walks between three hood panels. Each needs three hits. The opening demonstration switches between exterior, optics and chase views. Press **Sound off** to enable the hammer and engine audio.
+[Try the 900 m repair loop](https://dust-riot-rally-07x.juju655321.chatgpt.site/repair.html). It runs separately from races, rooms and saved progress. A damaged Atlas starts at 19 armor and auto-drives while the mechanic walks between three hood panels. Each needs three hits. Click **Start repair** for the first panel. Click the orange repair button twice more to finish the other two panels. The named buttons let you choose the order. A quick Space tap delivers one hit. A long press will keep hammering. Press **Sound off** to enable the hammer and engine audio.
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ The Ultra graphics option targets up to 3840 × 2160. Auto adjusts resolution fo
 | Drive | WASD | Left stick and triggers |
 | Watch demo again | V | Replay demo on screen |
 
-This short loop uses assisted steering along the course, scripted passing traffic and a reset at 900 m. Enable WebGL 2 in a desktop browser to play. The fallback provides three still views. The prototype uses the regular vehicle and terrain renderer. Its controls and repairs are local to the loop.
+This short loop uses assisted steering along the course, scripted passing traffic and a reset at 900 m. On slow devices and systems without WebGL 2, [Lite mode](https://dust-riot-rally-07x.juju655321.chatgpt.site/repair?lite=1) uses rendered poses with the animated road and the same controls. Partial manual repairs carry over to the next loop. The prototype uses the regular vehicle and terrain renderer. Its controls and repairs are local to the loop.
 
 ## Wreck effects
 

@@ -41,36 +41,54 @@ export function repairStage(sound){
  local.add(bot.group,...pads.map(a=>a.part))
  const state={loop:0,demo:true,mode:'outside',idx:0,fix:[0,0,0],look:0,turn:0}
  let timer=0,last=-10,hammerTime=-10,deploy=0,walk=0,stepAt=0,stepFrom=0,stepZ=0,swing=-1,arrived=0,offset=0,autoLook=0,wasDone=false
- let px=0,pz=0,order=0
+ let pending=0,px=0,pz=0,order=0
  const sequence=[0,2,1]
  function reset(demo=true){
-  timer=sim.t=0;last=hammerTime=-10;swing=-1;deploy=walk=offset=arrived=order=autoLook=0;wasDone=false
+  pending=0;timer=sim.t=0;last=hammerTime=-10;swing=-1;deploy=walk=offset=arrived=order=autoLook=0;wasDone=false
   Object.assign(state,{demo,mode:'outside',idx:0,fix:[0,0,0],look:0,turn:0,loop:state.loop+1,done:false})
   px=-.11;pz=-.675;p.s=38;p.hp=19;p.v=25
   select(0)
  }
  function select(i){
   if(i<0||i>2)return
-  swing=-1;state.idx=i;stepFrom=px;stepZ=pz;stepAt=timer
+  pending=0;swing=-1;state.idx=i;stepFrom=px;stepZ=pz;stepAt=timer
   walk=.32+hypot(points[i][0]-.11-px,points[i][1]+.36-pz)*.71
   arrived=timer+walk;state.turn=state.look=0
  }
  function act(key){
   if(key==='demo'){reset(true);return}
   if(key==='restart'){reset(false);return}
-  if(key==='drive'){state.demo=false;state.mode='drive';state.look=state.turn=0;return}
+  // A click is a command, not the instantaneous state of a button.
+  // Keep it while the bot is walking or recovering from the last hit.
+  if(key==='strike'||key==='repair'){
+   if(state.demo&&state.done)reset(false)
+   if(state.demo||state.mode==='drive')state.mode='eyes'
+   state.demo=false
+   if(state.fix[state.idx]===3){
+    const next=state.fix.findIndex(n=>n<3)
+    if(next<0)return
+    select(next)
+   }
+   pending=min(3-state.fix[state.idx],key==='repair'?3:pending+1)
+   return
+  }
+  if(key==='drive'){pending=0;state.demo=false;state.mode='drive';state.look=state.turn=0;return}
   const wasDemo=state.demo
   state.demo=false
   if(state.mode==='drive'){state.mode='eyes';return}
   if(wasDemo&&key!=='camera')state.mode='eyes'
   if(key==='camera')state.mode=state.mode==='outside'?'eyes':'outside'
   if(key==='left'||key==='right')select((state.idx+(key==='left'?2:1))%3)
-  if(typeof key==='number')select(key)
+  if(typeof key==='number'&&state.idx!==key)select(key)
  }
  reset()
  function update(dt,input={}){
   timer+=dt;sim.t=timer
-  if(p.s>=938){reset(state.demo);state.wrapped=true}else state.wrapped=false
+  if(p.s>=938){
+   if(state.demo||state.done)reset(state.demo)
+   else {p.s=38;state.loop++}
+   state.wrapped=true
+  }else state.wrapped=false
   if(state.demo){
    state.mode=timer>15?'drive':timer>10.25?'outside':timer>4.1?'eyes':'outside'
    autoLook=ease((timer-4.15)/.6)*(1-ease((timer-5.25)/.6))
@@ -84,19 +102,19 @@ export function repairStage(sound){
   px=stepFrom+(target[0]-.038-stepFrom)*u
   pz=stepZ+(target[1]+.36-stepZ)*u
   const active=!drive&&u===1&&deploy>=1&&state.look<.38&&Math.abs(state.turn)<.55
-  const hitting=state.demo?timer>1.79&&timer>arrived+.24:input.hit
+  const hitting=state.demo?timer>1.79&&timer>arrived+.24:input.hit||pending>0
   if(!active)swing=-1
   if(active&&hitting&&timer-last>.354&&state.fix[state.idx]<3&&swing<0)swing=timer
   if(swing>=0&&timer-swing>=.127){
    swing=-1
    hammerTime=last=timer;sound.hammer()
-   state.fix[state.idx]++
+   pending=max(0,pending-1);state.fix[state.idx]++
    p.hp=min(100,p.hp+9)
    if(state.fix[state.idx]===3)sound.success()
    if(p.hp===100)wasDone=true
   }
   const hit=swing>=0?.88*ease((timer-swing)/.127):1-ease((timer-hammerTime)/.276)
-  state.hit=hit;state.done=wasDone;state.moving=u<1||deploy<1;state.label=target[2]
+  state.busy=pending>0||swing>=0;state.hit=hit;state.done=wasDone;state.moving=u<1||deploy<1;state.label=target[2]
   const stride=state.moving?1:0,d=ease(deploy)
   const z=-.31+(pz+.31)*d
   const scoop=.102*(1-ease((Math.abs(px)-.26)/.13))*(1-ease((-z-1.03)/.22))
@@ -114,7 +132,7 @@ export function repairStage(sound){
    p.v+=(25+2*sin(timer*.85)-p.v)*(1-exp(-dt*1.5))
   }
   p.s+=dt*p.v;state.distance=min(900,p.s-38)
-  const lanes=[offset,-4.8,4.8,-4.4],leads=[0,-35+timer*6,46-timer*4,28+timer*2]
+  const lapTime=timer%36,lanes=[offset,-4.8,4.8,-4.4],leads=[0,-35+lapTime*6,46-lapTime*4,28+lapTime*2]
   for(const a of sim.list){
    const i=a.i
    a.s=p.s+leads[i]
