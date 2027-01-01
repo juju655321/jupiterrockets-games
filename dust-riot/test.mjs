@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict'
+import {step,start,cars,height,path,width,LENGTH,ridges,objects,slope,rank} from './src/physics.js'
+const dt=1/120,driver={name:'Player',model:0}
+assert.deepEqual(start([driver]).list.map(a=>a.model),[0,1])
+assert.deepEqual(start([{name:'Player',model:1}]).list.map(a=>a.model),[1,0])
+for(let n=2;n<=10;n++){
+ const run=start(Array.from({length:n},(_,i)=>({name:'Driver '+i,model:i%5})))
+ assert.equal(run.list.length,n)
+ assert.ok(run.list.every(a=>!a.bot))
+ for(let i=0;i<600;i++)step(run,Array(n).fill(1),dt)
+ assert.ok(run.list.every(a=>Number.isFinite(a.y)&&a.v>0))
+}
+for(let model=0;model<5;model++){
+ const run=start([{name:'Player',model}],true),p=run.list[0]
+ let rise=0,impact=0
+ assert.equal(run.list.length,1)
+ for(let i=0;i<690;i++){
+  const vy=p.vy,air=p.air
+  step(run,[1],dt)
+  if(air>.07&&p.air>.07)assert.ok(Math.abs((vy-p.vy)/dt-9.81)<1e-5)
+  rise=Math.max(rise,p.y-height(p.x,p.s))
+  impact=Math.max(impact,p.land)
+ }
+ assert.ok(impact>.2 && rise>2 && rise<4)
+ console.log(cars[model].name, 'jump',rise.toFixed(1),'m, impact',impact.toFixed(2))
+}
+const r=start([driver,{name:'Friend',model:1}]);r.t=1
+step(r,[32],dt);assert.ok(r.list[1].hp<100)
+r.list[1].s=6;r.list[1].shield=0;r.list[1].x=r.list[0].x
+let hp=r.list[1].hp;step(r,[64],dt);assert.ok(r.list[1].hp<hp)
+
+// Simulate discrete keyboard corrections at 8 Hz. This is a test driver
+// only. In the live game the human has sole control of the steering rack.
+function race(active){
+ const run=start([driver]),[p,rival]=run.list
+ let mask=1,near=0,off=0,total=0,resets=0
+ for(let i=0;i<120*540;i++){
+  if(active && i%15===0){
+   const d=Math.max(15,p.v*.84),err=Math.atan((path(p.s+d)-p.x)/d)-p.yaw
+   mask=1|(err>.055?256:err<-.055?128:0)|(Math.abs(err)<.14&&p.charge>5?8:0)
+  }
+  step(run,[mask],dt)
+  if(run.t>0&&!p.done){
+   total++
+   near+=Math.abs(rival.s-p.s)<70
+   off+=Math.abs(p.x-path(p.s))>width(p.s)
+   if(p.reset===3)resets++
+  }
+  if(p.done&&rival.done)break
+ }
+ for(let a of run.list)assert.ok(a.done&&a.s===LENGTH&&Number.isFinite(a.x+a.y))
+ console.log(active?'Steering + nitro':'Throttle only',p.done.toFixed(1)+' s', (LENGTH*3.6/p.done).toFixed(1)+' km/h stage average',Math.round(near*100/total)+'% within 70 m',resets+' recoveries')
+ return {time:p.done,rival:rival.done,near:near/total,off:off/total,resets}
+}
+let skilled=race(true),unattended=race(false)
+assert.ok(skilled.time<260 && skilled.near>.6 && skilled.off<.12 && skilled.resets<4)
+assert.ok(unattended.time>skilled.time*1.4 && unattended.rival<unattended.time && unattended.off>.25)
+
+assert.equal(ridges.length,36)
+assert.ok(objects.every((o,i)=>o.id===i&&(!i||o.s>=objects[i-1].s)&&Math.abs(o.x-path(o.s))<width(o.s)-1))
+const duel=()=>{
+ const run=start([driver,{name:'Friend',model:1}])
+ run.t=1
+ return run
+}
+function crossing(kind,opts={}){
+ const run=duel(),[p]=run.list
+ const o=objects.find(o=>o.kind===kind)
+ Object.assign(p,{cursor:o.id,x:o.x,s:o.s-.08,v:22,y:height(o.x,o.s-.08)},opts)
+ step(run,[1,0],dt)
+ assert.ok(p.cursor>o.id)
+ assert.equal(run.list[1].cursor,0)
+ return run
+}
+for(const kind of ['tires','wreck','barrel']){
+ const [p]=crossing(kind).list
+ assert.ok(p.hp<100&&p.hit>0&&p.v<20)
+ assert.equal(crossing(kind,{shield:1}).list[0].hp,100)
+ assert.equal(crossing(kind,{y:100}).list[0].hp,100)
+}
+const nitro=crossing('nitro',{charge:5})
+assert.equal(nitro.list[0].charge,100);assert.equal(nitro.list[0].nitro,4)
+step(nitro,[1],dt)
+assert.equal(nitro.list[0].boost,1);assert.equal(nitro.list[0].charge,100)
+assert.equal(crossing('repair',{hp:17}).list[0].hp,67)
+assert.equal(crossing('repair',{hp:80}).list[0].hp,100)
+assert.equal(crossing('shield').list[0].shield,8)
+assert.equal(crossing('fury').list[0].fury,8)
+const fury=duel()
+fury.list[0].fury=5
+step(fury,[32|64],dt)
+assert.ok(fury.list[0].ram<1&&fury.list[0].shot<1&&fury.list[1].hp<65)
+const down=crossing('wreck',{hp:1})
+assert.equal(down.list[0].lives,2)
+for(let i=0;i<275;i++)step(down,[0],dt)
+assert.ok(down.list[0].hp===100&&!down.list[0].reboot)
+const last=crossing('tires',{hp:1,lives:1})
+assert.equal(last.list[0].lives,0)
+assert.ok(last.list[0].out&&last.list[1].done)
+assert.equal(rank(last.list)[0].i,1)
+const mass=start([driver,{name:'Friend'},{name:'Third'}])
+mass.t=1;mass.list[1].hp=1;mass.list[1].lives=1
+step(mass,[32],dt)
+assert.ok(mass.list[1].out&&!mass.list[0].done&&!mass.list[2].done)
+assert.equal(mass.list[0].kos,1)
+const pad=duel(),[a,b]=pad.list
+for(let i=0;i<120;i++)step(pad,[1|128,1],dt,[{steer:-.32,gas:.5,brake:0}])
+assert.ok(a.steer<-.31&&a.steer>-.33&&a.v<b.v*.6&&a.v>b.v*.4)
+let v=a.v
+for(let i=0;i<20;i++)step(pad,[2],dt,[{steer:0,gas:0,brake:.6}])
+assert.ok(a.v<v-2)
+for(const [s] of ridges){
+ const sim=start([driver],true),p=sim.list[0]
+ p.s=s-90;p.x=path(p.s);p.v=57;p.y=height(p.x,p.s);p.yaw=Math.atan(slope(p.s))
+ p.vx=p.v*Math.sin(p.yaw);p.vy=p.v*(height(p.x,p.s+.5)-height(p.x,p.s-.5))
+ while(p.s<s+25){p.v=57;step(sim,[1],dt)}
+ assert.ok(p.y-height(p.x,p.s)>1.12,'Jump clearance at '+s)
+ assert.ok(!p.cursor&&!p.flash&&p.hp===100)
+}
+console.log(ridges.length,'jump clearances,',objects.length,'objects. Pickups, survival, weapons, and analog tests passed.')
+
+// Simulate the standard Bluetooth gamepad layout, including half travel,
+// empty slots, noisy centering, rebinding, and a lost wireless connection.
+{
+const {Controller}=await import('./src/controller.js')
+const pad=new Controller(),dev={index:1,id:'Test Pro 2',connected:true,mapping:'standard',axes:[.07,0,0,0],buttons:Array.from({length:17},()=>({value:0}))}
+const read=()=>pad.poll([null,dev])
+read()
+assert.equal(pad.connected,true);assert.equal(pad.analog.steer,0)
+dev.buttons[7].value=.52;dev.axes[0]=.65;read()
+assert.ok(Math.abs(pad.analog.gas-.5)<1e-6);assert.ok(pad.analog.steer>0&&pad.analog.steer<.65)
+assert.equal(pad.combine(128)[1].steer,-1)
+dev.buttons[7].value=0;dev.axes[0]=0
+for(const [button,mask] of [[0,8],[1,4],[2,64],[4,16],[5,32],[6,2],[7,1],[8,512]]){
+ dev.buttons[button].value=1;read();assert.equal(pad.mask,mask)
+ dev.buttons[button].value=0;read();assert.equal(pad.mask,0)
+}
+dev.buttons[9].value=1;read();assert(pad.edges.pause);read();assert(!pad.edges.pause)
+dev.buttons[9].value=0;read()
+dev.axes[2]=-1;pad.bind('gas');dev.axes[2]=1;read();assert.equal(pad.analog.gas,1)
+dev.axes[2]=0;read();assert.ok(Math.abs(pad.analog.gas-.48)<.01)
+pad.poll([]);assert.ok(pad.lost);assert.deepEqual(pad.combine(1),[1,null])
+console.log('Controller axes, pressure, racing controls, remap and wireless loss passed.')
+}
+
+{
+ const {CheckRun}=await import('./src/padcheck.js')
+ const run=new CheckRun()
+ run.sample({gas:1,steer:0})
+ run.sample({gas:0,steer:0})
+ assert.equal(run.passed.size,0)
+ run.sample({gas:.63,steer:-.68})
+ assert.equal(run.passed.size,0)
+ run.sample({gas:0,steer:0})
+ assert(run.passed.has('gas')&&run.passed.has('left')&&!run.passed.has('right'))
+ const {Controller}=await import('./src/controller.js')
+ const pad=new Controller()
+ const g={id:'Test gamepad',buttons:[],axes:[],index:0},pro={...g,id:'8BitDo Pro 2',index:1}
+ pad.poll([g]);pad.poll([g,pro]);assert.equal(pad.g,pro)
+ pad.select(0);pad.poll([g,pro]);assert.equal(pad.g,g)
+ console.log('Guided check, neutral detection and controller selection passed.')
+}
+
+import {splits,stagePB} from './src/splits.js'
+{
+ const first=splits(1),again=splits(1)
+ first.update(999,20);assert.equal(first.latest,null)
+ first.update(1001,21);assert.equal(first.latest.delta,null)
+ first.update(1020,22);assert.equal(first.latest.at,21)
+ again.update(1000,20);assert.equal(again.latest.delta,-1)
+ assert.equal(again.improved,1);assert.equal(stagePB(1),null)
+ for(let i=2;i<=12;i++)again.update(i*1000,i*22)
+ assert.equal(stagePB(1),264);assert.equal(stagePB(3),null)
+ const third=splits(1);third.update(1000,25)
+ assert.equal(third.latest.record,false);assert.equal(third.latest.delta,5)
+ console.log('Solo records, partial races, repeat crossings and model separation passed.')
+}

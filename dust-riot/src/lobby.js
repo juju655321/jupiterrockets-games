@@ -1,0 +1,391 @@
+import Peer from 'peerjs'
+import {cars, start, royale, step, clamp} from './physics.js'
+
+const $ = id => document.getElementById(id)
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const randomCode = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => alphabet[b%32]).join('')
+const nameOf = x => typeof x==='string' ? x.replace(/[^a-zA-Z0-9 _.-]/g,'').trim().slice(0,14) : ''
+const driver = d => ({name:nameOf(d?.name)||'Racer',model:Number.isInteger(d?.model)&&cars[d.model]?d.model:0})
+const fields='x s y v vx vy yaw steer pitch roll air land charge boost hp hit shield shot ram dir beam dx dy kos done reboot reset bot cursor lives out nitro fury event flash'.split(' ')
+// Preserve the standard race packet layout for existing copies of the game.
+const royaleFields=fields.concat('cut')
+const fieldsFor=sim=>sim.royale?royaleFields:fields
+const doneIndex=fields.indexOf('done'),outIndex=fields.indexOf('out')
+// Elimination state belongs to the same snapshot as health and position.
+// Send the eliminated driver's seat, never markup or a remote display name.
+const frame = sim => ({
+  type:'frame', t:sim.t, royale:!!sim.royale, nextCut:sim.nextCut||0,
+  lastCut:sim.lastCut?[sim.lastCut.i,sim.lastCut.s,sim.lastCut.t]:null,
+  data:sim.list.map(a=>fieldsFor(sim).map(f=>Math.round((a[f]??0)*1000)))
+})
+const valid = msg => Number.isFinite(msg.t)&&
+  (!msg.royale||Number.isInteger(msg.nextCut)&&msg.nextCut>=1000&&msg.nextCut<=12000&&
+    (msg.lastCut===null||Array.isArray(msg.lastCut)&&msg.lastCut.length===3&&
+      Number.isInteger(msg.lastCut[0])&&msg.lastCut[0]>=0&&msg.lastCut[0]<10&&
+      Number.isFinite(msg.lastCut[1])&&Number.isFinite(msg.lastCut[2])))&&Array.isArray(msg.data)&&msg.data.length>=2&&msg.data.length<=10&&msg.data.every(row=>
+  Array.isArray(row)&&row.length===fieldsFor(msg).length&&row.every(x=>Number.isSafeInteger(x)&&Math.abs(x)<1e9))
+const hint='Keep this tab open until everyone finishes.'
+const refused = {full:'All 10 seats are taken.', racing:'This race has already started.', left:'The host closed the room.'}
+
+export class Lobby {
+  constructor({show,launch,quit,model,notice}){
+    Object.assign(this,{show,launch,quit,model,notice})
+    globalThis.addEventListener?.('pagehide',()=>this.close())
+  }
+
+  open(message='',code=''){
+    this.close()
+    this.show(`<h3><em></em>Multiplayer</h3>
+      <p id="netInfo" role="status"></p>
+      <label for="driverName">Driver name</label>
+      <input id="driverName" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Call sign">
+      <button class="primary big" id="createRoom">Create room</button>
+      <form id="joinForm" style="margin-top:22px">
+       <label for="roomKey">Have a room code?</label>
+       <div style="display:flex;gap:10px;margin:7px 0">
+        <input id="roomKey" style="margin:0;text-transform:uppercase;letter-spacing:.14em;min-width:0;flex:1" maxlength="6" autocomplete="off" spellcheck="false" placeholder="6 letters or digits">
+        <button style="padding:0 16px">Join room</button>
+       </div>
+      </form>
+      <p>Up to 10 drivers. Friends need access to the game and your room code. Online rooms use PeerJS and a direct browser connection.</p>`)
+    $('netInfo').textContent=message
+    if(message)$('netInfo').style.color='#ff9657'
+    $('driverName').value=this.name||'Driver '+randomCode(3)
+    $('roomKey').value=code
+    $('createRoom').onclick=()=>this.connect(true, randomCode(6))
+    $('joinForm').onsubmit=e=>{
+      e.preventDefault()
+      const key=$('roomKey').value.trim().toUpperCase()
+      if(!/^[A-Z0-9]{6}$/.test(key)){$('netInfo').textContent='Enter the six-character code from your host.';$('roomKey').focus();return}
+      this.connect(false,key)
+    }
+  }
+
+  connect(host,code){
+    this.name=nameOf($('driverName').value)||'Driver '+randomCode(3)
+    const me=driver({name:this.name,model:this.model()})
+    this.close()
+    const s=this.session={
+      host,code,me,royale:false,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v3-'+code,
+      links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
+      pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
+    }
+    const invite=globalThis.location?.protocol==='https:'?location.origin+location.pathname+'#room='+code:''
+    this.show(`<h3><em></em>${host?'Race room':'Join race'}</h3>
+      <div class="line" style="flex-wrap:wrap"><div id="code" style="user-select:all"></div>
+       <div style="display:flex;gap:6px;font-size:13px"><button id="copy">Copy code</button>
+       ${invite?'<button id="copyInvite" style="padding:10px">Copy invite</button>':''}</div>
+      </div>
+      ${host?'<div class="tabs" role="group" aria-label="Race mode" style="margin-top:14px;gap:8px"><button type="button" id="roomRace">Standard race</button><button type="button" id="roomRoyale">Battle royale</button></div>':'<h4 id="roomMode"></h4>'}
+      <p id="modeHelp"></p>
+      <p id="netStatus" role="status">Looking for the host…</p>
+      <div id="drivers"></div>
+      <p id="netHelp"></p>
+      ${host?'<button id="launchRoom" class="big primary">Start race</button>':''}`)
+    if($('code'))$('code').textContent=code
+    if(invite&&$('copyInvite'))$('copyInvite').onclick=async e=>{
+      const b=e.currentTarget
+      try{await navigator.clipboard.writeText(invite);b.textContent='Copied'}
+      catch{
+        if(s!==this.session||s.sim)return
+        let url=$('inviteUrl')
+        if(!url){
+          url=document.createElement('input');url.id='inviteUrl';url.readOnly=true
+          url.setAttribute('aria-label','Select and copy room link')
+          $('netStatus').before(url)
+        }
+        url.value=invite;url.select();b.textContent='Ctrl / ⌘ C'
+      }
+    }
+    $('copy').onclick=async e=>{
+      const b=e.currentTarget
+      try {await navigator.clipboard.writeText(code);b.textContent='Copied'}
+      catch{const range=document.createRange();range.selectNodeContents($('code'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);b.textContent='Ctrl / ⌘ C'}
+    }
+    if(host){
+      for(const id of ['roomRace','roomRoyale'])if($(id))$(id).onclick=()=>{
+        if(s.sim||s!==this.session)return
+        s.royale=id==='roomRoyale'
+        this.roster(s)
+      }
+      $('launchRoom').onclick=()=>{
+        if(s.sim||s!==this.session)return
+        this.roster(s,true)
+        this.begin(s)
+      }
+      this.roster(s)
+    }
+    s.timer=setInterval(()=>this.heartbeat(s),500)
+    // Same-origin tabs find each other before any guest opens a network connection.
+    try{
+      s.channel=new BroadcastChannel(s.key)
+      s.channel.onmessage=({data})=>{
+        if(s!==this.session||data?.to!==s.id||typeof data.from!=='string')return
+        const id=data.from
+        if(host&&/^[A-Z2-9]{16}$/.test(id)&&data.body?.type==='hello'&&s.links.size<20&&!s.links.has(id))this.link(s,id,null)
+        const link=s.links.get(id)
+        if(link&&!link.conn)this.receive(s,link,data.body)
+      }
+    }catch{}
+    if(host)this.network(s)
+    else{
+      if(s.channel)this.link(s,'host',null)
+      s.dial=setTimeout(()=>{if(!s.connected&&s===this.session)this.network(s)},s.channel?650:0)
+    }
+  }
+
+  network(s){
+    const offline=()=>{
+      if(s!==this.session||s.sim)return
+      if(s.host){
+        s.status='Online unavailable. Only tabs in this browser can join.'
+        if(!s.channel&&!s.links.size)this.open('Could not open a room. Try a different browser or network.')
+        else this.display(s)
+      }else if(!s.connected)this.open('Room unreachable. Check the code and internet connection, then retry.',s.code)
+    }
+    try{
+      const peer=s.peer=new Peer(s.host?s.key:undefined,{debug:0,secure:true})
+      peer.on('error',error=>{
+        if(s!==this.session)return
+        if(s.host&&error.type==='unavailable-id'&&!s.sim)return this.open('That code is taken. Please create a new room.')
+        if(!s.host||!peer.open)offline()
+      })
+      peer.on('disconnected',offline)
+      peer.on('connection',conn=>{
+        if(s!==this.session||!s.host||s.links.size>=20){conn.close();return}
+        this.link(s,conn.connectionId,conn)
+      })
+      peer.on('open',()=>{
+        if(s!==this.session)return
+        if(s.host){s.status='Online room • Share the code with friends.';this.display(s)}
+        else if(!s.connected){
+          try{
+            const conn=peer.connect(s.key,{serialization:'json',reliable:true})
+            if(conn)this.link(s,'host',conn)
+            else offline()
+          }catch{offline()}
+        }
+      })
+    }catch{offline()}
+  }
+
+  link(s,id,conn){
+    const link={id,conn,last:performance.now(),send:data=>{
+      if(conn){
+        if(!conn.open||data.type==='frame'&&conn.dataChannel?.bufferedAmount>24000)return
+        try{conn.send(data)}catch{}
+      }else s.channel.postMessage({from:s.id,to:id,body:data})
+    }}
+    s.links.set(id,link)
+    const hello=()=>{if(!s.host)link.send({type:'hello',driver:s.me})}
+    if(conn){
+      conn.on('open',hello)
+      conn.on('data',data=>this.receive(s,link,data))
+      conn.on('close',()=>this.drop(s,link))
+      conn.on('error',()=>this.drop(s,link))
+    }else hello()
+  }
+
+  receive(s,link,msg){
+    if(!msg||s!==this.session||s.links.get(link.id)!==link)return
+    link.last=performance.now()
+    if(msg.type==='bye')return this.drop(s,link,refused[msg.reason])
+    if(s.host){
+      if(msg.type==='hello'&&!link.driver){
+        if(s.sim||s.drivers.length>=10){
+          link.send({type:'bye',reason:s.sim?'racing':'full'})
+          this.drop(s,link)
+          return
+        }
+        link.driver=driver(msg.driver)
+        this.roster(s)
+      }else if(s.sim&&link.driver&&msg.type==='keys'&&Number.isInteger(msg.mask)){
+        s.keys[link.index]=msg.mask&1023
+        const a=msg.analog
+        s.pedals[link.index]=a&&[a.steer,a.gas,a.brake].every(Number.isFinite)?
+          {steer:clamp(a.steer,-1,1),gas:clamp(a.gas,0,1),brake:clamp(a.brake,0,1)}:null
+        link.inputAt=link.last
+      }
+    }else if(msg.type==='room'&&(!s.sim||msg.go&&msg.rematch)&&Array.isArray(msg.drivers)&&msg.drivers.length<=10&&
+        Number.isInteger(msg.index)&&msg.index>0&&msg.index<msg.drivers.length){
+      if(msg.royale===true&&(!Number.isInteger(msg.seed)||msg.seed<0||msg.seed>4294967295))return
+      s.royale=msg.royale===true
+      s.seed=msg.seed>>>0
+      s.connected=true
+      s.drivers=msg.drivers.map(driver)
+      s.index=msg.index
+      s.status=link.conn?'Connected online':'Connected in this browser'
+      if(msg.go)this.begin(s)
+      else this.display(s)
+    }else if(!s.host&&s.sim&&msg.type==='frame'&&!!msg.royale===s.royale&&valid(msg)&&msg.data.length===s.sim.list.length){
+      const prev=s.frames.at(-1)
+      if(!prev||msg.t>prev.t){
+        s.frames.push(msg)
+        if(s.frames.length>12)s.frames.shift()
+      }
+    }
+  }
+
+  roster(s,go=false){
+    const guests=[...s.links.values()].filter(l=>l.driver)
+    s.drivers=[s.me,...guests.map(l=>l.driver)]
+    guests.forEach((l,i)=>{
+      l.index=i+1
+      l.send({type:'room',drivers:s.drivers,index:l.index,go,rematch:go&&!!s.sim,royale:s.royale,seed:s.seed})
+    })
+    if(!go)this.display(s)
+  }
+
+  display(s){
+    if(s.sim||s!==this.session||!$('drivers'))return
+    $('netStatus').textContent=s.status
+    if(s.host){
+      for(const id of ['roomRace','roomRoyale']){
+        const active=s.royale===(id==='roomRoyale'),b=$(id)
+        b.setAttribute('aria-pressed',String(active))
+        b.style.borderColor=active?'#ff8c42':''
+        b.style.color=active?'#ffae68':''
+        b.style.background=active?'#4d2b1c':''
+      }
+    }else $('roomMode').textContent=s.connected?(s.royale?'Battle royale':'Standard race'):''
+    const bots=10-s.drivers.length
+    $('modeHelp').textContent=!s.host&&!s.connected?'':s.royale?
+      'One life. Last place is eliminated each time the leader clears a kilometre. '+
+       (bots?bots+' AI rival'+(bots===1?'':'s')+' fill'+(bots===1?'s':'')+' the grid.':'All ten seats are filled.'):
+      'Three lives. Race your friends to the 12 km finish.'
+    $('drivers').innerHTML=`<h4>Drivers • ${s.drivers.length} / 10</h4>`+
+      s.drivers.map((d,i)=>`<div class="line"><span>${d.name} <small>${i===s.index?'YOU':i===0?'HOST':''}</small></span><span style="color:#${cars[d.model].color.toString(16).padStart(6,'0')}">${cars[d.model].name}</span></div>`).join('')
+    $('netHelp').textContent=(s.host?hint:'Waiting for the host to start the race.')
+    if(s.host){
+      $('launchRoom').disabled=s.drivers.length<2
+      $('launchRoom').style.opacity=s.drivers.length<2?.62:1
+      $('launchRoom').textContent=s.drivers.length<2?'Waiting for drivers':s.royale?'Start battle royale':'Start race'
+    }
+  }
+
+  canReplay(){
+    const s=this.session
+    return !!(s?.host&&s.sim&&[...s.links.values()].some(l=>l.driver)&&
+      s.sim.list.every(a=>a.bot||a.done||a.out))
+  }
+
+  replay(){
+    if(!this.canReplay())return
+    const s=this.session
+    s.seed=crypto.getRandomValues(new Uint32Array(1))[0]
+    this.roster(s,true)
+    this.begin(s)
+  }
+
+  begin(s){
+    // Retain room links across rounds but never interpolate the previous finish
+    // into the new grid or apply a departed driver's held controls.
+    s.acc=s.sendIn=0;s.lastMask=-1;s.frames=[];s.keys.fill(0);s.pedals=[]
+    if(s.royale){
+      // Both peers generate the same ten-slot grid. Keep its slot order,
+      // per-car physics, shared survival count and seeded bot strategies.
+      s.sim=royale(s.drivers[0].model,s.drivers,s.seed)
+    }else s.sim=start(s.drivers)
+    s.lastTick=performance.now()
+    if(!s.host)s.frames.push(frame(s.sim))
+    this.launch(s.sim,s.index)
+  }
+
+  heartbeat(s){
+    if(s!==this.session)return
+    const now=performance.now()
+    if(!s.host&&!s.connected&&now-s.created>13000)return this.open('The host did not answer. Check the room code or try a different network.',s.code)
+    if(s.host&&!s.sim&&s.status.startsWith('Connecting')&&now-s.created>9000){
+      s.status='Still trying to connect online. Other tabs can join here.'
+      this.display(s)
+    }
+    for(let l of s.links.values()){
+      if(now-l.last>14000||s.host&&!l.driver&&now-l.last>6000){this.drop(s,l);continue}
+      if(s.host&&l.driver&&now-l.inputAt>1000){s.keys[l.index]=0;s.pedals[l.index]=null}
+      if(s.host?l.driver:s.connected)l.send({type:'ping'})
+    }
+    // The host may be viewing the results while other drivers are still racing.
+    if(s.host&&s.sim&&now-s.lastTick>270){
+      const elapsed=Math.min((now-s.lastTick)/1000,1)
+      s.lastTick=now
+      this.advance(s,0,elapsed)
+    }
+  }
+
+  tick(sim,mask,dt,analog=null){
+    const s=this.session
+    if(!s||s.sim!==sim)return
+    s.lastTick=performance.now()
+    if(s.host){this.advance(s,mask,dt,analog);return}
+    if(mask!==s.lastMask||s.lastTick-s.sent>(analog||s.hadAnalog?32:160)){
+      s.hadAnalog=!!analog
+      s.links.get('host')?.send({type:'keys',mask,analog})
+      s.lastMask=mask;s.sent=s.lastTick
+    }
+    const queue=s.frames, newest=queue.at(-1)
+    // Interpolate positions a little behind the host, catching up after a network stall.
+    const lag=newest.t-sim.t
+    sim.t=clamp(sim.t+dt*clamp(1+(lag-.067)*3,.84,1.2),queue[0].t,newest.t)
+    while(queue.length>2&&queue[1].t<=sim.t)queue.shift()
+    const a=queue[0],b=queue[1]||a
+    const k=b===a?1:clamp((sim.t-a.t)/(b.t-a.t),0,1)
+    const state=k<.5?a:b
+    if(sim.royale){
+      sim.nextCut=state.nextCut
+      const cut=state.lastCut
+      sim.lastCut=cut?{i:cut[0],name:sim.list[cut[0]].name,s:cut[1],t:cut[2]}:null
+    }
+    sim.list.forEach((r,i)=>{
+      const from=a.data[i],to=b.data[i]
+      // A terminal snapshot has the exact finish or elimination position.
+      const terminal=state.data[i][doneIndex]||state.data[i][outIndex]
+      fieldsFor(sim).forEach((f,j)=>{
+        const v=j<10&&!terminal?from[j]+(to[j]-from[j])*k:state.data[i][j]
+        r[f]=f==='bot'||f==='cut'?!!v:v*.001
+      })
+    })
+    if(sim.royale&&sim.list[0].field)sim.list[0].field.alive=sim.list.reduce((n,r)=>n+Number(!r.out),0)
+  }
+
+  advance(s,mask,dt,analog=null){
+    s.pedals[0]=analog
+    s.keys[0]=mask
+    s.acc+=Math.min(dt,1)
+    while(s.acc>=1/120){step(s.sim,s.keys,1/120,s.pedals);s.acc-=1/120}
+    s.sendIn-=dt
+    if(s.sendIn<=0){
+      s.sendIn=Math.max(0,s.sendIn+.04)
+      const data=frame(s.sim)
+      for(let l of s.links.values())if(l.driver)l.send(data)
+    }
+  }
+
+  drop(s,l,reason){
+    if(s!==this.session||s.links.get(l.id)!==l)return
+    s.links.delete(l.id)
+    if(l.conn)setTimeout(()=>l.conn.close(),160)
+    if(!s.host){
+      if(s.sim){
+        if(!s.sim.list[s.index].done&&!s.sim.list[s.index].out)this.quit(reason||'Connection to host lost.')
+        else this.close()
+      }else this.open(reason||'Could not reach the host. Check the code and try again.',s.code)
+    }else if(l.driver){
+      if(!s.sim)this.roster(s)
+      else{
+        s.sim.list[l.index].bot=true
+        this.notice(l.driver.name+' left. Autopilot engaged.')
+      }
+    }
+  }
+
+  close(){
+    const s=this.session
+    if(!s)return
+    this.session=null
+    clearInterval(s.timer)
+    clearTimeout(s.dial)
+    for(let l of s.links.values())l.send({type:'bye',reason:'left'})
+    s.channel?.close()
+    if(s.peer)setTimeout(()=>s.peer.destroy(),160)
+  }
+}

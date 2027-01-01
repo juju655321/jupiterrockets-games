@@ -1,0 +1,177 @@
+import {objects,ridges,zones,zone,path,width,slope,rank,clamp,LENGTH,height} from './physics.js'
+export const time=t=>Math.floor(Math.max(t,0)/60)+':'+(Math.max(t,0)%60).toFixed(2).padStart(5,'0')
+// Compute navigation notes from the actual centerline so the signs and
+// distances stay consistent even when the line is moved during tuning.
+const notes=[]
+for(let s=60;s<LENGTH-35;s+=4){
+ const bend=Math.atan(slope(s+44))-Math.atan(slope(s-44))
+ if(Math.abs(bend)<.27)continue
+ const last=notes.at(-1)
+ if(last&&s-last.s<96&&Math.sign(last.bend)===Math.sign(bend)){
+  if(Math.abs(bend)>Math.abs(last.bend))Object.assign(last,{s,bend})
+ }else notes.push({s,bend})
+}
+export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
+ const ratio=Math.min(2,devicePixelRatio),w=innerWidth,h=innerHeight
+ if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
+ let c=canvas.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h)
+ const s=Math.min(w/1200,h/680,1.65),W=w/s,H=h/s,A='#ff721d',B='#fff4dc',D='#06131ce5',C='#43e2ee',F='#ff4331'
+ c.scale(s,s)
+ const rect=(x,y,w,h,col=D)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
+ const label=(text,x,y,n=18,col=B,align='left',font='Head',maxWidth=Infinity)=>{
+  c.fillStyle=col;c.font=n+'px '+font;c.textAlign=align;c.textBaseline='middle'
+  if(Number.isFinite(maxWidth))c.fillText(text,x,y,maxWidth)
+  else c.fillText(text,x,y)
+ }
+ c.save()
+ const gradient=c.createLinearGradient(0,0,0,H)
+ gradient.addColorStop(0,'#00102391');gradient.addColorStop(.22,'#00000000');gradient.addColorStop(.72,'#00000000');gradient.addColorStop(1,'#080e18bd')
+ rect(0,0,W,H,gradient)
+ if(p.hit>.05){let ring=c.createRadialGradient(W/2,H/2,H*.31,W/2,H/2,W*.52);ring.addColorStop(0,'#ff430000');ring.addColorStop(1,'rgba(255,40,0,'+p.hit*1.8+')');rect(0,0,W,H,ring)}
+ if(!sim.test){
+  const standings=rank(sim.list),place=standings.indexOf(p)+1
+  const royale=sim.royale,remaining=royale?standings.filter(a=>!a.out).length:sim.list.length
+  const last=royale&&remaining>1?standings[remaining-1]:null
+  const danger=last===p&&sim.t>0&&!p.out
+  // In a crowded pack, give nearby targets first choice of screen space.
+  const tags=[]
+  const targets=sim.t<.7||camera===2?[]:standings.filter(a=>a!==p&&!a.out&&!a.done&&a.s>p.s+2&&a.s<p.s+65)
+  const distance=a=>Math.hypot(a.x-p.x,a.s-p.s)
+  targets.sort((a,b)=>distance(a)-distance(b))
+  for(const a of targets){
+   if(tags.length>=3)break
+   let pt=world.project(a);if(!pt)continue
+   let x=pt[0]/s,y=pt[1]/s
+   if(y<138||y>H-127||x<54||x>W-54||x<285&&y<201||x>W-232&&y<340)continue
+   if(Math.abs(x-W/2)<192&&y<Math.max(205,H*.23+48))continue
+   if(x<305&&y>H-244)continue
+   if(tags.some(t=>Math.abs(t.x-x)<102&&Math.abs(t.y-y)<31))continue
+   tags.push({x,y})
+   c.globalAlpha=clamp(1.5-(a.s-p.s)/50,.32,1)
+   rect(x-48,y-24,96,22,'#09131bcc');label(a.name,x,y-13,13,a.bot?B:C,'center','Body',88)
+   rect(x-48,y-2,96*a.hp/100,3,a.bot?A:C)
+  }
+  c.globalAlpha=1
+  rect(32,28,201,70);rect(32,28,5,70,danger?F:A);label(place,92,64,46,B,'right');label('/ '+(p.out?sim.list.length:remaining),101,70,24,'#bfc5c2')
+  label('PLACE',101,46,12,A,'left','Body');label('KOs',183,46,12,A,'left','Body');label(p.kos,187,71,26)
+  if(royale){
+   // The leader triggers each elimination, even if we're a long way behind.
+   const toCut=Math.max(0,Math.ceil(sim.nextCut-standings[0].s))
+   const urgent=toCut<=180,ink=danger?F:urgent?'#ffd761':A
+   const panel=W/2-160
+   rect(panel,28,320,70);rect(panel,63,320,4,'#39454a')
+   rect(panel,63,320*clamp(1-toCut/1000,0,1),4,ink)
+   label(last?'LAST DROPS IN':'ROYALE OVER',panel+15,46,19,B)
+   if(last)label(toCut+' M',panel+305,46,24,urgent||danger?ink:B,'right')
+   const cut=sim.lastCut
+   let status=zones[zone(p.s)].toUpperCase()+'   /   '+(p.s/1000).toFixed(2)+' KM',color=B
+   if(sim.t<=0)status='ONE LIFE   /   LAST DRIVER WINS'
+   else if(danger){
+    rect(panel,67,320,31,'#a5291a')
+    status='LAST PLACE   /   PASS '+standings[remaining-2].name.toUpperCase()
+   }else if(last&&place===remaining-1&&urgent){
+    color='#ffd761'
+    status='HOLD POSITION   /   '+Math.max(0,Math.round(p.s-last.s))+' M CLEAR'
+   }else if(cut&&sim.t-cut.t<2.6){
+    status=cut.name.toUpperCase()+' ELIMINATED'
+    color='#ffd761'
+   }
+   label(status,W/2,83,16,color,'center')
+  }else{
+   label(zones[zone(p.s)].toUpperCase(),W/2,39,25,B,'center')
+   const len=340;rect(W/2-len/2,59,len,6,D);rect(W/2-len/2,59,len*p.s/LENGTH,6,A)
+   for(let i=0;i<=6;i++)rect(W/2-len/2+i*len/6,56,2,12,B)
+   label((p.s/1000).toFixed(2)+'  /  12 KM',W/2,85,15,B,'center','Body')
+  }
+  label(time(sim.t),W-102,51,31,B,'right')
+  const split=!royale&&sim.splits?.latest
+  if(split&&sim.t-split.at<4.2){
+   const {delta,km,record}=split
+   const ink=delta===null?B:record?'#72ffaf':'#ffc487'
+   const text=delta===null?time(split.at):Math.abs(delta)<.005?'EVEN':(delta>0?'+':'−')+Math.abs(delta).toFixed(2)+' s'
+   rect(W/2-107,103,214,35)
+   label(km+' KM  /  '+(delta===null?'SPLIT':'VS BEST'),W/2-95,121,14,B)
+   label(text,W/2+95,121,21,ink,'right')
+  }
+  const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F]
+  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE','FURY  •  RAPID FIRE','HARD LANDING','COLLISION']
+  const navColors={nitro:C,repair:'#68ff9c',shield:'#72acff',fury:'#ff8b42'}
+  rect(32,101,201,31,D)
+  if(royale){
+   label('ROYALE',49,117,16,A)
+   label(remaining+' LEFT',215,117,18,B,'right')
+  }else{
+   label('LIVES',49,117,13,B,'left','Body')
+   for(let j=0;j<3;j++)rect(111+j*35,112,30,9,p.lives>j?(p.lives===1?F:A):'#485057')
+  }
+  let lineNo=0
+  for(const [name,col,n,max] of [['SHIELD',powerColors[6],p.shield,8],['NITRO',C,p.nitro,4],['FURY',powerColors[7],p.fury,8]]){
+   if(!n||p.reboot||name==='SHIELD'&&n<=.96&&p.event!==6)continue
+   let y=H-153-(lineNo++)*36
+   rect(32,y,218,33);rect(32,y+31,218*n/max,2,col)
+   label(name,47,y+16,18,col);label(n.toFixed(1)+' s',230,y+16,17,B,'right')
+  }
+  const crest=ridges.find(([s])=>s>p.s)
+  if(crest&&crest[0]-p.s<Math.max(150,p.v*3)&&p.air<.1){
+   rect(32,140,201,34,D);label('JUMP',49,157,17,'#ffd761')
+   label(Math.ceil((crest[0]-p.s)/5)*5+' M',215,157,20,B,'right')
+  }
+  // Rolling roadbook
+  let x=W-102,y=228
+  c.save();c.beginPath();c.arc(x,y-52,71,0,Math.PI*2);c.clip();rect(x-72,y-125,144,145,'#081624ab')
+  c.translate(x,y);c.rotate(-p.yaw)
+  c.beginPath()
+  for(let i=-80;i<=320;i+=4)c.lineTo((path(p.s+i)-p.x)*.55,-i*.55)
+  c.strokeStyle='#d99758';c.lineWidth=11;c.stroke();c.strokeStyle='#fbe9c6';c.lineWidth=2;c.stroke()
+  for(let i=p.cursor;i<objects.length&&objects[i].s-p.s<238;i++){
+   const o=objects[i]
+   rect((o.x-p.x)*.55-2,(p.s-o.s)*.55-2,4,4,navColors[o.kind]||F)
+  }
+  for(let a of sim.list){if(a.out)continue;c.beginPath();c.fillStyle=a===p?C:'#152839';c.arc((a.x-p.x)*.55,(p.s-a.s)*.55,a===p?5:3,0,7);c.fill()}
+  c.restore()
+  const note=notes.find(n=>n.s>p.s+4)
+  if(note&&note.s-p.s<210){
+   const d=note.s-p.s,urgent=d<Math.max(55,p.v*1.1)
+   const ink=urgent?A:B
+   rect(x-74,259,148,49,D)
+   c.save();c.translate(x-48,285);c.scale(Math.sign(note.bend),1)
+   c.strokeStyle=ink;c.lineWidth=3.5;c.lineCap='round';c.lineJoin='round'
+   c.beginPath();c.moveTo(-9,11);c.lineTo(-9,3)
+   c.quadraticCurveTo(-9,-7,1,-7);c.lineTo(11,-7)
+   c.moveTo(5,-13);c.lineTo(11,-7);c.lineTo(5,-1);c.stroke()
+   c.restore()
+   label((Math.abs(note.bend)>.65?'HARD ':'')+(note.bend>0?'RIGHT':'LEFT'),x-22,274,14,ink)
+   label(Math.round(d/5)*5+' M',x-22,293,19,B)
+  }
+  rect(32,H-115,218,83);rect(32,H-115,4,83,A)
+  for(let [i,name,val,col] of [[0,'ARMOR',p.hp,p.hp<35?F:A],[1,'NITRO',p.charge,C]]){
+   const y=H-90+i*32;label(name,47,y,16);rect(108,y-4,124,9,'#33434b');rect(108,y-4,124*val/100,9,col)
+  }
+  if(sim.t>=.7)for(let [i,key,name,val] of [[-1,'Q','LEFT RAM',p.ram],[0,'SPACE','PULSE',p.shot],[1,'E','RIGHT RAM',p.ram]]){
+   if(pad)key=pad.name(['ramL','fire','ramR'][i+1]).toUpperCase()
+   const x=W/2+i*123,y=H-61
+   rect(x-57,y-27,114,57);rect(x-57,y+27,114*clamp(1-val/(p.fury?(i?.72:.66):(i?1.8:2.35)),0,1),3,val?F:A)
+   label(val?val.toFixed(1)+' s':key,x,y-10,13,val?F:A,'center','Body');label(name,x,y+10,18,B,'center')
+  }
+  let banner=p.reboot?'REPAIRING  '+p.reboot.toFixed(1):p.flash>0?powerNames[p.event]:p.hit?'HIT!':Math.abs(p.x-path(p.s))>width(p.s)?'DEEP SAND   •   '+(pad?pad.name('reset').toUpperCase():'R')+' TO RECOVER':p.air>.45?'AIR  +'+p.air.toFixed(1)+' s':''
+  if(banner){rect(W/2-140,H*.23-20,280,40);label(banner,W/2,H*.23,21,p.flash&&!p.reboot?powerColors[p.event]:B,'center')}
+  if(sim.t<.7){
+   c.shadowColor='#0006';c.shadowOffsetY=4
+   label(sim.t>0?'GO!':Math.min(3,Math.ceil(-sim.t)),W/2,H*.36,122,sim.t>0?A:B,'center')
+   c.shadowOffsetY=0;rect(W/2-255,H-87,510,58)
+   label(pad?(pad.name('gas')+'  GAS      STICK  STEER      '+pad.name('brake')+'  BRAKE      '+pad.name('nitro')+'  NITRO').toUpperCase():'W  GAS      A / D  STEER      S  BRAKE      SHIFT  NITRO',W/2,H-58,17,B,'center')
+  }
+ }else{
+  rect(32,28,278,85);rect(32,28,5,85,A);label('SAND TEST',52,56,30)
+  label(['CHASE CAMERA','WIDE CAMERA','SIDE CAMERA','TELEPHOTO'][camera],52,91,14,A,'left','Body');label(slow?'0.35×':'1.0×',285,57,23,C,'right')
+  rect(32,H-105,637,73);label(pad?([['cam','CAMERA'],['slow','SLOW'],['reset','REPLAY'],['hud','HUD'],['pause','EXIT']].map(([id,text])=>pad.name(id).toUpperCase()+' '+text).join('    ')):'C   CAMERA      T   SLOW MOTION      R   REPLAY      H   HUD      P   PHOTO      ESC   EXIT',50,H-78,17)
+  label('AUTO DRIVE     /     '+(p.land>.22?'IMPACT':p.air>.12?'AIRBORNE     '+Math.max(0,p.y-height(p.x,p.s)).toFixed(1)+' M':'ON SAND'),50,H-50,13,A,'left','Body')
+ }
+ rect(W-227,H-115,195,83);rect(W-227,H-115,5,83,p.boost?C:A)
+ label(Math.round(p.v*2.2369363),W-125,H-74,54,p.boost?C:B,'right')
+ label('MPH',W-115,H-86,17,B)
+ label(Math.round(p.v*3.6)+' KM/H',W-115,H-59,14,'#cbdadd')
+ const g=gear??[15,25,35,46,56].filter(v=>p.v>v).length
+ label('G'+(g+1),W-49,H-86,18,p.boost?C:A,'right')
+ c.restore()
+}

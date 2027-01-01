@@ -1,0 +1,330 @@
+export const cars=[
+ {name:'Outlaw',role:'All-rounder',color:0xff6712,top:60,acc:15.4,grip:6.1,mass:1},
+ {name:'Viper',role:'Agility',color:0x03d6ea,top:58.5,acc:16.5,grip:8,mass:.84},
+ {name:'Brute',role:'Heavy armor',color:0xc3cbd1,top:56.5,acc:14.5,grip:6.7,mass:1.6},
+ {name:'Blaze',role:'Top speed',color:0xf82227,top:65,acc:14.1,grip:5.2,mass:.94},
+ {name:'Specter',role:'Acceleration',color:0xb643f2,top:59,acc:18.5,grip:5.7,mass:.88}
+]
+export const LENGTH=12000,zones=['Red Basin','Knife Ridge','Salt Flats','The Narrows','Star Dunes','Sunset Run']
+export const {sin,cos,abs,atan,exp,max,min}=Math,clamp=(v,a,b)=>max(a,min(v,b)),zone=s=>clamp(Math.floor(s/2000),0,5)
+function smooth(x){x=clamp(x,0,1);return x*x*(3-2*x)}
+export const flat=s=>smooth(min((s-3920)/260,(6110-s)/260))
+export const width=s=>9.64+.55*sin(s/131)+.32*sin(s/64)+flat(s)*1.2-.79*smooth(min((s-6000)/250,(8050-s)/240))
+
+// Survey stations [course distance, lateral offset], in metres.
+// Hermite tangents share one heading at each join. The broad straights are
+// deliberate opportunities to shoot and overtake between the S turns.
+const stations=[
+ [0,0],[205,0],[420,65],[600,23],[820,-65],[1090,-13],[1210,32],[1380,-29],[1530,-20],[1820,65],[2000,25],
+ [2190,-51],[2310,-12],[2450,-61],[2620,4],[2840,64],[3060,-25],[3200,17],[3390,-48],[3520,-21],[3700,56],[3980,0],
+ [4400,-41],[4740,32],[4860,66],[4980,38],[5170,-51],[5490,-18],[5720,70],[5900,3],[6060,-56],
+ [6190,-10],[6330,-51],[6520,31],[6650,-18],[6780,23],[6910,-27],[7150,41],[7290,0],[7400,28],[7560,-40],[7690,9],[7830,-28],[8050,65],
+ [8300,-32],[8490,28],[8720,-57],[8920,14],[9070,-28],[9300,44],[9460,-12],[9710,71],[9900,-6],[10120,-63],
+ [10300,-6],[10470,-63],[10630,3],[10800,70],[11050,-28],[11180,19],[11310,-25],[11490,48],[11770,-39],[11910,0],[12000,0]
+]
+const route=new Float32Array(LENGTH+1)
+function tangent(i){
+ if(!i||i===stations.length-1)return 0
+ const [s,x]=stations[i],[s0,x0]=stations[i-1],[s1,x1]=stations[i+1]
+ const a=(x-x0)/(s-s0),b=(x1-x)/(s1-s)
+ return a*b<=0?0:2*a*b/(a+b)
+}
+for(let i=1;i<stations.length;i++){
+ const [lo,a]=stations[i-1],[hi,b]=stations[i],l=hi-lo,m0=tangent(i-1)*l,m1=tangent(i)*l
+ for(let s=lo;s<=hi;s++){
+  const t=(s-lo)/l
+  route[s]=a+(b-a)*smooth(t)+t*(1-t)*(m0*(1-t)-m1*t)
+ }
+}
+export function path(s){
+ if(s<=0||s>=LENGTH)return 0
+ let i=Math.floor(s);return route[i]+(s-i)*(route[i+1]-route[i])
+}
+export const slope=s=>(path(s+2)-path(s-2))*.25
+export const ridges=[
+ [130,1.95,25],[495,1.92,29],[760,1.92,29],[1035,2.25,29],[1320,1.92,29],[1730,2.6,36],
+ [2090,2.25,29],[2395,2.25,29],[2640,1.92,29],[2920,2.4,33],[3330,1.67,34],[3650,1.8,32],
+ [4020,1.52,33],[4430,1.97,32],[4680,1.6,34],[5095,1.92,29],[5420,2.2,36],[5800,1.92,29],
+ [6090,1.55,34],[6480,1.92,29],[6800,2.25,29],[7070,1.92,29],[7520,1.53,34],[7770,1.92,29],
+ [8000,1.85,33],[8170,2.55,36],[8410,2.25,29],[8840,2.4,38],[9170,2,35],[9570,2.3,38],
+ [10010,2.25,29],[10360,1.92,29],[10700,2.1,38],[11030,1.56,32],[11580,1.74,32],[11870,1.92,29]
+]
+// One approach choice per jump. The same object may be collected by
+// different cars. The cursor records only an individual driver's progress.
+const kinds=['tires','wreck','barrel','nitro','repair','shield','fury']
+export const objects=[]
+function place(s,lane,kind){objects.push({s,x:path(s)+lane,kind})}
+place(65,-2.65,'nitro')
+place(65,2.65,'shield')
+for(let i=0;i<ridges.length;i++){
+ const [s]=ridges[i],side=i%2?1:-1
+ const next=ridges[i+1]?.[0]??LENGTH
+ const d=next-s
+ // A driver without enough speed to clear the debris has an open shoulder.
+ const launch=i===0?-2.65:i%4===2?0:side*2.45
+ place(s+25,launch,kinds[i%3])
+ if(i%4===2)place(s+25,-4.3*side,'tires')
+ if(d>235){
+  const m=s+Math.floor(d*.52)
+  const lane=side*(i%3===0?3.1:1.8)
+  place(m,-lane,kinds[(i+1)%3])
+  place(m,lane,kinds[3+[2,3,1,0,1,3][i%6]])
+ }
+ if(i+1<ridges.length&&d>270){
+  place(next-76,-side*(i%4===1?.25:2.8),kinds[3+[0,2,1,3,2,0][i%6]])
+ }
+}
+objects.sort((a,b)=>a.s-b.s).forEach((o,i)=>{o.id=i})
+const lips=new Float32Array(LENGTH+1)
+for(let [s,h,w] of ridges)for(let j=-w;j<=w;j++)lips[s+j]=h*.5*(1+cos(j*Math.PI/w))
+export function altitude(s){
+ let i=Math.floor(s),lip=s>0&&s<LENGTH?lips[i]+(s-i)*(lips[i+1]-lips[i]):0
+ return lip+(1-flat(s))*(3.5*sin(s*.011)+1.3*sin(s*.023)+.28*sin(s*.047))+.19*sin(s*.031)
+}
+export function height(x,s){
+ const q=x-path(s),d=abs(q),f=1-flat(s),k=smooth((d-width(s)+1.1)/51)
+ let base=altitude(s)+f*(q*.019*sin(s*.026)+.067*sin(s*.095+x*.22)+.028*cos(s*.159-x*.16))
+ if(k===0)return base
+ return base+k*(13+8*sin(s/48+x/26)+3*sin(x/11+s/17)+6*cos(s/77-x/25))*(.4+.6*f)
+}
+const names=['Rook','Indigo','Knox','Jett','Mako','Ember','Ash','Cruz','Echo','Rex']
+export function racer(i,driver={},test=false){
+ const s=test?48:Math.floor(i/2)*7, x=test?0:(i%2?2.65:-2.65)
+ return {i,name:driver.name||names[i],model:driver.model??(i%5),bot:!driver.name,x,s,y:height(x,s),v:test?40:0,vx:0,vy:0,yaw:0,steer:0,pitch:0,roll:0,air:0,land:0,charge:100,boost:0,cursor:0,lives:3,out:0,nitro:0,fury:0,event:0,flash:0,hp:100,hit:0,shield:0,shot:0,ram:0,dir:0,beam:0,dx:0,dy:0,kos:0,done:0,reboot:0,reset:0}
+}
+export function start(players=[],test=false){
+ const count=test?1:clamp(players.length,2,10)
+ let list=Array.from({length:count},(_,i)=>racer(i,players[i],test))
+ if(count===2&&list[1].bot&&list[0].model===1)list[1].model=0
+ return {t:test?0:-3.2,test,list}
+}
+// Fill unoccupied grid slots with AI. An optional seed reproduces AI choices
+// for testing. Gameplay after launch uses no external random state.
+const CUT=1000
+export function royale(model=0,players=[],seed){
+ if(typeof players==='number'){seed=players;players=[]}
+ seed??=Math.floor(Math.random()*4294967296)
+ const humans=players.length?players.slice(0,10):[{name:'You',model}]
+ const sim=start(Array.from({length:10},(_,i)=>humans[i]||{}))
+ Object.assign(sim,{royale:true,seed:seed>>>0,nextCut:CUT,lastCut:null})
+ let state=sim.seed
+ function sample(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
+ const grid=[4,5,6,7,2,3,0,1,8,9]
+ const models=sim.list.map(a=>a.model)
+ for(let i=9;i>humans.length;i--){
+  const j=humans.length+Math.floor(sample()*(i-humans.length+1))
+  const swap=models[i];models[i]=models[j];models[j]=swap
+ }
+ const field={alive:10}
+ for(let a of sim.list){
+  const slot=grid[a.i]
+  a.s=Math.floor(slot/2)*9
+  a.y=height(a.x,a.s);a.lives=1;a.shield=5;a.field=field
+  a.model=models[a.i]
+  // Prepare a fallback AI profile for a disconnected human too.
+  a.line=(slot%2?1:-1)*(1.6+sample()*3.8)
+  a.pace=43+sample()*11
+  a.phase=sample()*Math.PI*2
+ }
+ return sim
+}
+function retire(a,t){
+ a.out=max(.001,t);a.hp=a.lives=a.v=a.vx=a.vy=a.boost=a.fury=a.nitro=a.shield=0
+ a.field.alive--
+}
+function checkpoint(sim){
+ let leader=null,last=null
+ for(let a of sim.list)if(!a.out){
+  if(!leader||a.s>leader.s)leader=a
+  if(!last||a.s<=last.s)last=a
+ }
+ if(leader!==last&&leader.s>=sim.nextCut){
+  sim.lastCut={name:last.name,i:last.i,t:sim.t,s:sim.nextCut}
+  last.cut=true;retire(last,sim.t)
+  sim.nextCut+=CUT
+ }
+}
+function event(a,code){a.event=code;a.flash=1.3}
+function damage(a,b,amount,side,code=0){
+ if(b.field?.alive===1||b.shield>0||b.reboot>0||b.done||b.out)return
+ const f=1/Math.sqrt(cars[b.model].mass)
+ b.hp=max(0,b.hp-Math.round(amount*f));b.hit=.46;b.shield=b.field?1.8:.96
+ if(code)event(b,code)
+ if(code!==8&&code!==9){
+  b.vx+=side*7*f
+  b.v*=1-(a ? .105 : .22)*f
+ }
+ if(!b.hp){
+  if(a)a.kos++
+  b.lives--;b.v*=.38;b.shield=6;b.nitro=0;b.fury=0;b.boost=0
+  if(b.lives)b.reboot=2.25
+  else if(b.field)retire(b,b.raceTime)
+  else{b.out=max(.001,b.raceTime);b.v=b.vx=b.vy=0}
+ }
+}
+function interact(a){
+ while(a.cursor<objects.length&&objects[a.cursor].s<=a.s){
+  const o=objects[a.cursor++],code=kinds.indexOf(o.kind)+1
+  if(a.reboot||a.out||abs(o.x-a.x)>(code<4?2.03:2.1))continue
+  const gap=a.y-height(a.x,a.s)
+  if(code<=3){
+   if(gap<1.12)damage(null,a,[0,11,18,15][code],a.x>=o.x?.55:-.55,code)
+  }else if(gap<1.9){
+   event(a,code)
+   if(code===4){a.charge=100;a.nitro=4}
+   if(code===5)a.hp=min(100,a.hp+50)
+   if(code===6)a.shield=8
+   if(code===7){a.fury=8;a.shot=0;a.ram=0}
+  }
+ }
+}
+function attack(a,list,keys){
+ if((keys&48)&&a.ram<=0){
+  a.dir=keys&16?-1:1;a.ram=a.fury?.72:1.8
+  for(let b of list)if(b!==a&&abs(b.s-a.s)<5.3&&abs(b.y-a.y)<2&&(b.x-a.x)*a.dir>0&&abs(b.x-a.x)<6.5)damage(a,b,a.fury?37:21,a.dir)
+ }
+ if(keys&64&&a.shot<=0){
+  let best=70,target=null
+  for(let b of list){
+   const d=b.s-a.s
+   if(d>0&&d<best&&abs(b.x-a.x-d*Math.tan(a.yaw))<3+d*.19&&!b.done&&!b.out&&!b.reboot){best=d;target=b}
+  }
+  a.shot=a.fury?.66:2.35;a.beam=best;a.dx=target?target.x-a.x:best*Math.tan(a.yaw);a.dy=target?target.y-a.y-.7:best*sin(a.pitch)
+  if(target)damage(a,target,a.fury?23:12,Math.sign(a.dx)*.42)
+ }
+}
+function botKeys(a,sim){
+ const curve=abs(slope(a.s+48)-slope(a.s+8))
+ if(sim.royale){
+  const gap=sim.front-a.s
+  // Aim for a broad pack. The last few drivers push harder and fire
+  // more often, without receiving extra damage resistance or torque.
+  const pressure=clamp((10-a.field.alive)/8,0,1)
+  const v=a.pace+pressure*3.4+2.7*sin(a.phase+sim.t*.47)+clamp(gap*.101,-8,13)-8*curve
+  let k=a.v<v?1:0
+  if(gap>25&&a.charge>(a.boost?1:16)&&curve<.32&&a.v<v+5)k|=9
+  if(sim.t>13&&sin(a.phase+sim.t*.429)>.97-pressure*.09)for(const b of sim.list){
+   if(a===b||b.out||b.done||b.shield)continue
+   if(abs(b.s-a.s)<4&&abs(b.x-a.x)<6)k|=b.x<a.x?16:32
+   else if(b.s>a.s&&b.s-a.s<39&&abs(b.x-a.x-(b.s-a.s)*Math.tan(a.yaw))<3)k|=64
+  }
+  return k
+ }
+ const human=sim.list.find(b=>!b.bot&&!b.out&&!b.done),gap=human?human.s-a.s:0
+ const v=55+2.8*sin(a.i*29+sim.t*.55)+clamp(gap*.16,-16,12)-11*curve
+ let k=(a.v<v?1:0)|(gap>21&&a.charge>(a.boost?1:18)&&curve<.29?8:0)
+ if(sim.t>8&&sin(a.i*6.8+sim.t*.73)>.90)for(const b of sim.list){
+  if(a===b||b.out||b.done)continue
+  if(abs(b.s-a.s)<4&&abs(b.x-a.x)<6)k|=b.x<a.x?16:32
+  else if(b.s>a.s&&b.s-a.s<34&&abs(b.x-a.x-(b.s-a.s)*Math.tan(a.yaw))<2.8)k|=64
+ }
+ return k
+}
+function racingLine(a,lane){
+ const lead=clamp(a.v*1.6,46,102)
+ for(let i=a.cursor;i<objects.length;i++){
+  const o=objects[i],d=o.s-a.s
+  if(o.s===65&&o.x<0)continue
+  if(d>lead)break
+  const offset=o.x-path(o.s)
+  let target=offset
+  if(kinds.indexOf(o.kind)<3){
+   // Take the opposing line unless we expect to clear the jump.
+   if(a.shield>d/max(1,a.v)||abs(lane-offset)>2.3)continue
+   if(a.v>43&&ridges.some(r=>o.s===r[0]+25))continue
+   target=offset<0?2.8:-2.8
+  }else if(o.kind==='repair'&&a.hp>86)continue
+  else if(a.field&&abs(lane-offset)>3.8&&o.kind!=='repair')continue
+  return lane+(target-lane)*smooth((lead-d)/(lead*.6))
+ }
+ return lane
+}
+function recover(a,s){
+ a.x=path(s);a.v*=.47;a.y=height(a.x,s);a.vy=0;a.yaw=atan(slope(s));a.vx=sin(a.yaw)*a.v;a.steer=0;a.reset=3;a.air=0
+}
+// Input mask: throttle, brake, handbrake, boost, left ram, right ram, pulse, left, right, recovery
+export function step(sim,input,dt,analog=[]){
+ sim.t+=dt;if(sim.t<0)return
+ const list=sim.list
+ if(sim.royale){
+  sim.front=0
+  for(let a of list)if(!a.bot&&!a.out)sim.front=max(sim.front,a.s)
+  if(!sim.front)for(let a of list)if(!a.out)sim.front=max(sim.front,a.s)
+ }
+ for(let a of list)a.raceTime=sim.t
+ for(let a of list){
+  if(a.done||a.out)continue
+  let k=sim.test?1:a.bot?botKeys(a,sim):input[a.i]||0
+  const m=cars[a.model],s=a.s
+  for(let n of ['hit','land','ram','shot','shield','reset','fury','nitro','flash'])a[n]=max(0,a[n]-dt)
+  if(a.reboot>0){k=0;a.reboot=max(0,a.reboot-dt);if(!a.reboot)a.hp=100}
+  if(((k&512)&&!a.reset)||abs(a.x-path(s))>27)recover(a,s)
+  const q=a.x-path(s),edge=width(s),soft=smooth((abs(q)-edge+.8)/6)
+  const pad=(!sim.test&&!a.bot&&!a.reboot)?analog[a.i]:null
+  const gas=pad?clamp(pad.gas||0,0,1):Number(!!(k&1))
+  const brake=pad?clamp(pad.brake||0,0,1):Number(!!(k&2))
+  const drift=k&4,boost=a.nitro>0||(k&8&&a.charge>.35&&gas>0)
+  a.boost=boost?1:0
+  const lag=(sim.royale?sim.front:list[0].s)-s
+  const regen=a.bot?5+(sim.royale?12:19)*smooth((lag-18)/58):5
+  a.charge=clamp(a.charge+dt*(a.nitro>0?0:boost?-29:k&8?0:regen),0,100)
+  if(k&112)attack(a,list,k)
+  const ground=height(a.x,s),contact=a.y-ground<.045&&a.air<.065
+  const grip=m.grip*(drift?.46:1)*(contact?1:.075)*(1-.27*soft)
+  // Keyboard input operates the rack. Letting go unwinds the front wheels
+  // but preserves the driver's chosen heading, including on a bend.
+  let steer=pad?clamp(pad.steer||0,-1,1):Number(!!(k&256))-Number(!!(k&128))
+  const response=clamp(a.v/10,0,1)*(1.22-.0065*a.v)*(drift?1.42:1)*(1-.22*soft)
+  if(a.bot||sim.test){
+   const lead=clamp(a.v*.74,12,50)
+   const lane=sim.test?0:sim.royale?a.line+sin(s/44+a.phase)*.64:(2.8*(a.i%2?1:-1)+sin(a.s/44+a.i)*.47)*(1-.87*smooth((abs(list[0].s-s)-8)/20))
+   const aim=atan((path(s+lead)+(sim.test?0:racingLine(a,lane))-a.x)/lead)
+   steer=clamp((aim-a.yaw)*5,-1,1)
+  }
+  a.steer+=(steer-a.steer)*dt*(steer?9:13)
+  // Modest airborne attitude control keeps analog and keyboard steering responsive.
+  a.yaw=clamp(a.yaw+a.steer*dt*response*(contact?1:.38),-.94,.94)
+  const grade=(height(a.x,s+1)-height(a.x,s-1))*.5
+  const force=gas*m.acc+(boost?15:0)-brake*29-(drift?8:0)-grade*9.81
+  a.v=clamp(a.v+dt*((contact?force:0)-m.acc*(a.v/m.top)**2-(gas?0:1.6)-soft*a.v*.84-abs(a.steer)*a.v*.05),0,78)
+  a.vx+=(a.v*sin(a.yaw)-a.vx)*min(1,dt*grip)
+  const vz=a.v*cos(a.yaw)
+  a.x+=dt*a.vx;a.s+=dt*vz
+  const h=height(a.x,a.s)
+  a.vy-=dt*9.81;a.y+=a.vy*dt
+  if(a.y<=h){
+   if(a.air>.14){
+    const impact=abs(a.vy-(h-ground)/dt)
+    a.land=clamp(impact*.052,.08,.56)
+    if(!sim.test&&impact>11.8)damage(null,a,min(12,4+(impact-11.8)*1.8),0,8)
+   }
+   a.vy=(h-ground)/dt;a.y=h;a.air=0
+  }else a.air+=dt
+  let p=atan((height(a.x,a.s+1.5)-height(a.x,a.s-1.5))/3)
+  a.pitch+=((a.air>.065?atan(a.vy/max(vz,1))*.85:p)-a.pitch)*dt*10
+  a.roll+=((height(a.x+1,a.s)-height(a.x-1,a.s))*.5+a.steer*.095-a.roll)*dt*8
+  if(!sim.test)interact(a)
+  if(!a.out&&a.s>=LENGTH){a.done=sim.t;a.s=LENGTH;a.v=0}
+ }
+ for(let a of list)for(let b of list)if(a.i<b.i&&!a.done&&!a.out&&!b.done&&!b.out&&abs(a.s-b.s)<4&&abs(a.x-b.x)<2.42&&abs(a.y-b.y)<1.65){
+  const dx=b.x-a.x,d=b.s-a.s,side=Math.sign(dx)||1
+  const impact=abs(d)<2.92?(a.vx-b.vx)*side:(a.v-b.v)*Math.sign(d)
+  if(impact>12)for(const car of [a,b])damage(null,car,min(10,impact*.35),0,9)
+  if(sim.royale&&(a.out||b.out))continue
+  if(abs(d)<2.92){
+   let t=(2.42-abs(dx))*.52*side;a.x-=t;b.x+=t
+   if((b.vx-a.vx)*side<0){a.vx-=side*2;b.vx+=side*2}
+  }else{
+   const ahead=d>0?b:a,back=d>0?a:b
+   if(back.v>ahead.v){let v=(back.v-ahead.v)*.58;back.v-=v;ahead.v+=v*.8}
+   back.s-=dt*2;back.vx+=(back.x>ahead.x?1:-1)*dt*18
+  }
+ }
+ if(sim.royale)checkpoint(sim)
+ if(!sim.test&&list.length>1){
+  let remaining=null,count=0
+  for(let a of list)if(!a.out){remaining=a;count++}
+  if(count===1&&!remaining.done){remaining.done=sim.t;remaining.v=0}
+ }
+}
+export const rank=list=>list.slice().sort((a,b)=>a.out||b.out?(a.out&&b.out?b.out-a.out:a.out?1:-1):a.done||b.done?(a.done&&b.done?a.done-b.done:a.done?-1:1):b.s-a.s)

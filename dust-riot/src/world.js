@@ -1,0 +1,206 @@
+import {salvage} from './salvage.js'
+import * as T from 'three'
+import {vehicle} from './vehicle.js'
+import {height,flat,clamp} from './physics.js'
+const {PI,sin,cos,abs,random,max,min}=Math,V=T.Vector3
+function texture(n,draw){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=n;draw(canvas.getContext('2d'),n)
+ const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;return t
+}
+import {ground} from './terrain.js'
+function sky(scene){
+ const photo=new T.TextureLoader().load('sky.webp',tex=>{
+  const c=document.createElement('canvas');c.width=1024;c.height=512
+  const ctx=c.getContext('2d')
+  ctx.drawImage(tex.image,0,0,1024,301)
+  // Keep a crisp skyline on polished panels and put the strongest reflection on the sunward side.
+  const disk=ctx.createRadialGradient(660,176,1,660,176,58)
+  disk.addColorStop(0,'#fffdea');disk.addColorStop(.17,'#fff4d6cd');disk.addColorStop(1,'#fff4d600')
+  ctx.fillStyle=disk;ctx.fillRect(600,116,120,120)
+  const grad=ctx.createLinearGradient(0,251,0,407)
+  grad.addColorStop(0,'#e2b184');grad.addColorStop(1,'#ae7855')
+  ctx.fillStyle=grad;ctx.fillRect(0,252,1024,260)
+  let env=new T.CanvasTexture(c);env.mapping=T.EquirectangularReflectionMapping
+  env.colorSpace=T.SRGBColorSpace;scene.environmentIntensity=.24;scene.environment=env
+ })
+ photo.colorSpace=T.SRGBColorSpace;photo.wrapS=T.MirroredRepeatWrapping
+ const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{photo:{value:photo}},
+ vertexShader:`varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 direction;uniform sampler2D photo;
+ void main(){
+  vec3 d=normalize(direction);
+  float az=atan(d.x,-d.z);
+  vec2 uv=vec2(.5+az/3.141593,.151+asin(clamp(d.y,-1.,1.))*.94);
+  vec3 sky=texture2D(photo,uv).rgb;
+  sky=mix(sky,vec3(.052,.135,.215),smoothstep(.79,1.4,uv.y));
+  sky=mix(vec3(.98,.61,.34),sky,smoothstep(-.085,.016,d.y));
+  float rad=length(d-normalize(vec3(42.,29.,-33.)));
+  sky+=vec3(1.,.77,.45)*(.077/(rad+.037)+.85*(1.-smoothstep(.012,.015,rad)));
+  gl_FragColor=vec4(sky,1.);
+  #include <colorspace_fragment>
+ }`})
+ const mesh=new T.Mesh(new T.SphereGeometry(1120,44,28),mat);mesh.renderOrder=-10;mesh.frustumCulled=false;scene.add(mesh)
+ return mesh
+}
+
+// Keep the buggy and the braking line sharp. Only the margins streak at speed.
+function lens(renderer){
+ const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
+ const buffer=new T.WebGLRenderTarget(1,1,{depthTexture:depth,samples:0,colorSpace:T.SRGBColorSpace})
+ const pass=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
+ const uniforms={frame:{value:buffer.texture},depthMap:{value:depth},px:{value:new T.Vector2()},focal:{value:0},motion:{value:0},seed:{value:0}}
+ let mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,
+ vertexShader:`varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:`varying vec2 coord;uniform float motion,seed;uniform sampler2D frame,depthMap;
+ uniform vec2 px;
+ uniform float focal;
+ // Eye distance in metres, matching the chase camera's near and far planes.
+ float eye(vec2 p){return 210./(1500.-1499.86*texture2D(depthMap,p).r);}
+ float coverage(float h,float rad){
+  return smoothstep(.035,.42,h/rad)*(1.-smoothstep(.63,1.42,abs(h)/rad));
+ }
+ float cavity(vec2 offset,float z,float radius){
+  float a=z-eye(coord+offset), b=z-eye(coord-offset);
+  // A flat incline gives equal and opposite offsets. Only concavities collect shade.
+  float ca=coverage(a,radius), cb=coverage(b,radius);
+  return (ca+cb)*mix(smoothstep(0.,radius*.25,a+b),.55,smoothstep(radius,radius*2.,max(abs(a),abs(b))));
+ }
+ void main(){
+  vec2 d=coord-vec2(.5,.56);
+  float r=dot(d,d);
+  vec2 v=d*(motion*smoothstep(.065,.32,r)*smoothstep(.12,.58,1.-coord.y));
+  vec3 c=texture2D(frame,coord).rgb;
+  float z=eye(coord);
+  if(z<44.){
+   float rad=clamp(z*.034,.12,.8);
+   vec2 q=px*clamp(focal*rad/z,2.,64.);
+   float occ=cavity(q*vec2(.23,.03),z,rad)+cavity(q*vec2(-.04,.29),z,rad)
+     +cavity(q*vec2(.34,.32),z,rad)+cavity(q*vec2(-.40,.38),z,rad)
+     +cavity(q*vec2(.16,.74),z,rad)+cavity(q*vec2(-.81,.16),z,rad);
+   c*=1.-min(.46,.088*occ)*(1.-smoothstep(19.,44.,z));
+  }
+  if(length(v)>.0002){
+   c=(c*2.+texture2D(frame,coord-v*.25).rgb+texture2D(frame,coord-v*.5).rgb+
+     texture2D(frame,coord-v*.75).rgb+texture2D(frame,coord-v).rgb)/6.;
+  }else if(z<120.){
+   vec3 center=texture2D(frame,coord).rgb;
+   vec3 lo=(texture2D(frame,coord+vec2(px.x,0.)).rgb+texture2D(frame,coord-vec2(px.x,0.)).rgb+
+     texture2D(frame,coord+vec2(0.,px.y)).rgb+texture2D(frame,coord-vec2(0.,px.y)).rgb)*.25;
+   vec3 limit=.11*c+.001;
+   c+=clamp((center-lo)*.35,-limit,limit);
+  }
+  float lum=dot(c,vec3(.2126,.7152,.0722));
+  c=mix(c,vec3(lum),.034);
+  c*=mix(vec3(.90,.967,1.035),vec3(1.04,1.023,.994),smoothstep(.01,.48,lum));
+  c=c*(1.033-r*.34)+vec3(.001,.003,.005)*(1.-smoothstep(.0,.16,lum));
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+  float noise=fract(52.982*fract(dot(gl_FragCoord.xy+seed,vec2(.06711,.005837))));
+  gl_FragColor.rgb+=(noise-.5)*.008;
+ }`})
+ pass.add(new T.Mesh(new T.PlaneGeometry(2,2),mat))
+ return (scene,cam,motion,t)=>{
+  const {width,height}=renderer.domElement
+  const samples=width*height>3600000?0:min(2,renderer.capabilities?.maxSamples||0)
+  if(buffer.samples!==samples){buffer.dispose();buffer.samples=samples}
+  buffer.setSize(width,height)
+  uniforms.px.value.set(1/width,1/height);uniforms.focal.value=.5*height*cam.projectionMatrix.elements[5]
+  uniforms.motion.value=motion;uniforms.seed.value=t%13
+  renderer.setRenderTarget(buffer);renderer.render(scene,cam)
+  renderer.setRenderTarget(null);renderer.render(pass,camera)
+ }
+}
+import {trail} from "./roost.js"
+export function world(node,renderer){
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.14,1500),skybox=sky(scene),terrain=ground(scene),items=salvage(scene),sand=trail(scene)
+ scene.fog=new T.FogExp2(0xffd6a5,.00345)
+ let sun=new T.DirectionalLight(0xffe8c7,3.2);scene.add(sun,sun.target,new T.HemisphereLight(0xe7f3ff,0xe1a878,1.25))
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
+ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:.5,far:135});sun.shadow.normalBias=.014;sun.shadow.bias=-.00011
+ node.replaceChildren(renderer.domElement)
+ let shadow=texture(64,c=>{let g=c.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.55,'#ffffffb0');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,64,64)})
+ const expose=lens(renderer)
+ let fleet=[],kick=0,tilt=0,heading=0,fps=0,scale=1
+ let ultraMode=false,frames=0
+ function reset(sim,idx=0,ultra=false){
+  scale=1;fps=0;frames=0
+  if(ultra!==ultraMode){
+   ultraMode=ultra
+   sun.shadow.mapSize.setScalar(min(renderer.capabilities.maxTextureSize,ultra?4096:2048))
+   sun.shadow.map?.dispose();sun.shadow.map=null
+  }
+  for(let v of fleet){scene.remove(v.group,v.shade);v.shade.geometry.dispose();v.shade.material.dispose();v.dispose?.()}
+  sand.clear();heading=tilt=kick=0
+  fleet=sim.list.map(a=>{
+   let v=vehicle(a.model,a.i===idx);v.shade=new T.Mesh(new T.PlaneGeometry(3.8,5.85,5,8).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x472116,map:shadow,depthWrite:false,transparent:true}))
+   scene.add(v.group,v.shade);return v
+  })
+ }
+ let aim=new V(),pt=new V()
+ function draw(sim,p,dt,mode,orbit=null){
+  const w=innerWidth,h=innerHeight
+  const bound=min(3840/w,2160/h,(renderer.capabilities.maxTextureSize||4096)/max(w,h))
+  let res=ultraMode||orbit?.capture?bound:min(max(1,devicePixelRatio),bound)*scale
+  if(renderer.domElement.width!==Math.floor(w*res)||renderer.domElement.height!==Math.floor(h*res)){renderer.setDrawingBufferSize(w,h,res)}
+  terrain(p.s);items(sim,p,dt)
+  const y=p.y,s=p.s,x=p.x
+  sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
+  for(let a of sim.list){
+   let v=fleet[a.i];v.group.visible=v.shade.visible=!a.out&&abs(a.s-s)<290&&(!a.done||a===p)
+   if(!v.group.visible)continue
+   v.update(a,dt)
+   let g=height(a.x,a.s)
+   const attr=v.shade.geometry.attributes.position,sy=sin(a.yaw),cy=cos(a.yaw)
+   for(let j=0;j<attr.count;j++){
+    const dx=attr.getX(j),dz=attr.getZ(j)
+    attr.setY(j,height(a.x+dx*cy-dz*sy,a.s-dx*sy-dz*cy)-g)
+   }
+   attr.needsUpdate=true
+   v.shade.position.set(a.x,g+.048,-a.s);v.shade.rotation.y=-a.yaw;v.shade.material.opacity=.80/(1+max(0,a.y-g)*.92)
+   if(abs(a.s-s)<130)sand.emit(a,dt,abs(a.s-s)<24)
+  }
+  sand.update(dt,h*res*.89)
+  const damp=1-Math.exp(-dt*7)
+  heading+=(p.yaw*.78+Math.atan2(p.vx,Math.max(p.v,4))*.13-heading)*damp
+  const fast=clamp((p.v-10)/55,0,1)
+  kick+=(p.boost-kick)*damp
+  const d=mode===1?11.6:8.75+.41*fast,up=mode===1?5.52:3.45+.26*fast
+  const rumble=.049*p.hit+.034*p.land
+  if(orbit){
+   const angle=orbit.angle-p.yaw,dist=orbit.dist*Math.cos(orbit.elev)
+   const cx=x+dist*sin(angle),cs=s-dist*cos(angle)
+   cam.position.set(cx,max(y+1.05+orbit.dist*sin(orbit.elev),height(cx,cs)+.22),-cs)
+   aim.set(x,y+1.03,-s)
+  }else if(mode===2){
+   cam.position.set(x+8.4,y+1.33,-s+3.2+2.8*sin(sim.t*1.12))
+   aim.set(x,y+1.03,-s+.55)
+  }else if(mode===3){
+   const t=clamp(sim.t/5.8,0,1)
+   const side=12+sin(PI*t)*4
+   cam.position.set(x-side,max(height(x-side,s+18-35*t)+1.5,y+1.45),-s-18+35*t)
+   aim.set(x,y+1.02,-s-.47)
+  }else{
+   const cx=x-d*sin(heading),cs=s-d*cos(heading)
+   cam.position.set(cx,max(y+up+.16*kick,height(cx,cs)+1.34),-cs)
+   const rise=height(x+sin(heading)*14,s+14*cos(heading))-height(x,s)
+   tilt+=(clamp(rise*.52,-1.12,1.07)-tilt)*damp
+   aim.set(x+sin(heading)*10,y+1.13+tilt,-s-10*cos(heading))
+  }
+  if(!orbit)cam.position.y+=rumble*(random()-.5)*4
+  cam.fov=orbit?34:mode===3?23:mode===2?39:(mode===1?63:56)+fast*9+kick*4.2
+  cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
+  if(orbit||scale>.72)expose(scene,cam,orbit||mode>=2?0:fast*fast*.009+kick*.016,sim.t)
+  else renderer.render(scene,cam)
+  if(!ultraMode&&!orbit&&dt>.001){
+   fps=fps*.95+min(.08,dt)*.05;frames++
+   if(frames>42&&fps>.031&&scale>.53){scale=max(.53,scale*.84);frames=0;fps=.019}
+   if(frames>220&&fps<.018&&scale<1){scale=min(1,scale/.84);frames=0;fps=.021}
+  }
+ }
+ return {quality:true,reset,replay(){heading=tilt=kick=0;sand.clear()},draw,project(a){pt.set(a.x,a.y+3,-a.s).project(cam);return pt.z<1&&pt.z>0?[(pt.x+1)*innerWidth/2,(1-pt.y)*innerHeight/2]:null}}
+}
+export function createWorld(node){
+ let canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:false,alpha:false})
+ if(!gl)return null
+ return world(node,new T.WebGLRenderer({canvas,context:gl,antialias:false,alpha:false}))
+}

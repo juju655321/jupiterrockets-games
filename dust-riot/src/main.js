@@ -1,0 +1,454 @@
+import {makeCheck} from './padcheck.js'
+import {Controller,actions} from './controller.js'
+import {splits,stagePB} from './splits.js'
+import {cars,step,start,rank,clamp,height,royale} from './physics.js'
+import {createWorld} from './world.js'
+import {drawHud,time} from './hud.js'
+import {Motor} from './audio.js'
+import {fallback} from './fallback.js'
+import {Lobby} from './lobby.js'
+const $=id=>document.getElementById(id),bind=(id,f)=>$(id).onclick=f
+const icons={
+ crown:'<path d="M3 6l5 5 4-8 4 8 5-5-2 11H5zM6 21h12"/>',
+ pad:'<path d="M8 6h8q4 0 5 5l1 6c0 3-3 4-5 1l-2-3H9l-2 3c-2 3-5 2-5-1l1-6q1-5 5-5Z"/><path d="M6 10h4M8 8v4m7-1h.1m2.9-2h.1"/>',
+ screen:'<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3M6 9V8h2m8 6h2v-2"/>',
+ keys:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/>',
+ pin:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>',
+ sand:'<path d="m1 18 8-12 5 7 3-4 6 9H1zm5-7 3 1 2-2"/>',
+ music:'<path d="M9 17V5l12-3v12M9 9l12-3"/><ellipse cx="6" cy="17.5" rx="3.2" ry="2.7"/><ellipse cx="18" cy="14.5" rx="3.2" ry="2.7"/>',
+ people:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2c0-6 14-6 14 0v2M16 5c4 0 4 6 0 6m2 3c3 0 4 2 4 5"/>',
+ flag:'<path d="M4 22V3c6-4 11 4 17 0v12c-6 4-11-4-17 0"/><path stroke="none" fill="currentColor" d="M4 3h5v4H4zm5 4h4v4H9zm4-3h4v4h-4zm4 4h4v4h-4zm-4 4h4v4h-4zm-9-1h5v4H4z"/>',
+ full:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/>',x:'<path d="M5 5l14 14M5 19 19 5"/>',
+ volume:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/>',
+ mute:'<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',pause:'<path stroke-width="4" d="M8 5v14m8-14v14"/>'}
+const icon=k=>'<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">'+icons[k]+'</svg>'
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
+async function logo(){
+ const c=$('title').getContext('2d');await document.fonts.load('400 400px Title')
+ c.clearRect(0,0,850,850)
+ for(let i=0;i<2;i++){
+  c.save()
+  c.font='400 425px Title, Impact, sans-serif'
+  let text=i?'RIOT':'DUST',metrics=c.measureText(text),w=metrics.width,sy=365/(metrics.actualBoundingBoxAscent||365)
+  c.translate(i?17:53,i?785:396);c.transform((i?694:733)/w,0,-.145*sy,sy,0,0)
+  c.fillStyle=i?'#ff6219':'#fff1cf';c.fillText(text,0,0)
+  c.restore()
+ }
+ c.globalCompositeOperation='destination-out'
+ let seed=11,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ for(let i=0;i<21000;i++){
+  let x=rand()*850,y=rand()*850,r=rand()**6*3+.18
+  c.fillStyle='rgba(0,0,0,'+(.25+rand()*.75)+')';c.fillRect(x,y,r*(rand()*2+1),r)
+  if(i%270===0){c.beginPath();c.moveTo(x,y);c.lineTo(x-rand()*95,y+rand()*8);c.lineTo(x+20,y+rand()*3);c.fill()}
+ }
+ c.globalCompositeOperation='source-over'
+}
+logo()
+let model=0,motor=new Motor(),muted=false,world=null,sim=null,idx=0,mask=0,acc=0,paused=false,slow=false,camera=0,online=false,finished=false,last=0,onClose=null,timer
+const pop=$('pop'),music=new Audio(),tracks=['chase-a.mp3','chase-b.mp3'],names=['Chase Riffs  /  A','Chase Riffs  /  B']
+let track=0,volume=.49,clean=false
+const notice=t=>{clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2500)}
+function playMusic(){if(!muted&&track>=0)music.play().catch(e=>{if(e.name!=='AbortError')notice('Audio paused. Open Soundtrack to play.')})}
+function choose(n){
+ music.pause();track=n
+ if(n>=0){music.src=tracks[n];music.currentTime=0}
+ $('music').title=n<0?'Music off':names[n]
+}
+music.volume=volume;music.preload='metadata';choose(0)
+music.onended=()=>{
+ if(track<0)return
+ choose(track===2?2:1-track)
+ if(!finished&&(!paused||$('preview')))playMusic()
+ refreshMix()
+}
+music.onerror=()=>{if(track===2){choose(0);refreshMix();notice('Cannot play this file. Try an MP3 or WAV.')}else notice('Track unavailable. Press B to switch.')}
+function audioToggle(){
+ $('sound').innerHTML='<i>'+icon(muted?'mute':'volume')+'</i>';$('sound').title=muted?'Unmute':'Mute';music.muted=muted;motor.setMuted(muted)
+ if(!muted&&sim&&!paused)playMusic()
+}
+audioToggle()
+bind('sound',()=>{muted=!muted;audioToggle()})
+const careerKey='dr-royale-v1'
+let saved
+try{saved=JSON.parse(localStorage.getItem(careerKey))}catch{}
+const career=cars.map((_,i)=>{
+ const row=saved?.[i]
+ return {wins:Number.isSafeInteger(row?.wins)&&row.wins>0?row.wins:0,best:Number.isInteger(row?.best)&&row.best>=1&&row.best<=10?row.best:11}
+})
+function award(n,place,won){
+ const row=career[n]
+ row.best=Math.min(row.best,place)
+ if(won)row.wins++
+ try{localStorage.setItem(careerKey,JSON.stringify(career))}catch{}
+ select(n)
+}
+function select(n){
+ model=(n+5)%5
+ document.querySelectorAll('.pick').forEach((e,i)=>{e.classList.toggle('active',i===model);e.setAttribute('aria-pressed',i===model);e.querySelector('.trophy').hidden=!career[i].wins})
+ let m=cars[model]
+ $('stats').innerHTML=['Speed','Grip','Armor'].map((k,i)=>'<div class="measure">'+k+'<div class="bars">'+Array.from({length:7},(_,j)=>'<b class="'+(j<[Math.round((m.top-46)*.37),Math.round(m.grip*.87),Math.round(m.mass*4.4)][i]?'on':'')+'"></b>').join('')+'</div></div>').join('')
+}
+const offsets=[.86,25.75,50.4,75.3,99.35]
+cars.forEach((car,i)=>{
+ let e=document.createElement('button');e.className='pick';e.title=car.role+' • '+Math.round(car.top*2.23694)+' MPH';e.style.setProperty('--pos',offsets[i]+'%')
+ e.innerHTML='<i class="pic"></i><i class="trophy" hidden title="Solo Battle Royale winner">'+icon('crown')+'</i><span>'+car.name+'</span>';e.onclick=()=>i===model?inspect(i):select(i);$('cars').append(e)
+})
+select(0)
+const close=()=>{let cb=onClose;hide();cb?.()}
+function hide(){onClose=null;if(pop.open)pop.close();$('content').replaceChildren()}
+function show(html,cb){
+ $('content').innerHTML=html;onClose=cb;mask=0
+ if(!pop.open)pop.showModal()
+}
+$('close').onclick=e=>{e.preventDefault();close()}
+pop.oncancel=e=>{e.preventDefault();if(pad.pending)pad.pending=null;else close()}
+pop.onclick=e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}
+const finishes=["Riveted steel  ·  Twin recovery hooks","Slotted guards  ·  Cyan plate","Chrome armor  ·  Quad lamps","Twin stripes  ·  Alloy sliders","Rear spoiler  ·  Steel skid plate"]
+function inspect(n){
+ n=(n+5)%5
+ const m=cars[n],pb=stagePB(n)
+ show('<h3><em></em>'+m.name+'</h3><div id="detail"><i class="pic" style="--pos:'+offsets[n]+'%"></i></div><h4>'+finishes[n]+'</h4><div class="line">'+m.role+'<span>'+Math.round(m.top*2.23694)+' MPH</span></div>'+(career[n].best<=10?'<div class="line">Solo royale · Best #'+career[n].best+'<span>'+career[n].wins+' wins</span></div>':'')+(pb?'<div class="line">Solo best · 12 km<span>'+time(pb)+'</span></div>':'')+'<div class="browse"><button id="prev" aria-label="Previous buggy">‹</button><button id="take" class="primary">Select '+m.name+'</button><button id="next" aria-label="Next buggy">›</button></div><button class="big" id="look">View in 3D</button>')
+ bind('look',()=>{select(n);solo(true);if(world.quality)photo(true);else notice('3D inspection needs WebGL 2 · Showing Sand Test')})
+ bind('prev',()=>inspect(n-1));bind('next',()=>inspect(n+1));bind('take',()=>{select(n);hide()})
+}
+bind('inspect',()=>inspect(model))
+const pad=new Controller()
+let quality=false,testing=false
+try{quality=localStorage.getItem('dr-4k')==='on'}catch{}
+function graphics(){
+ show(`<h3><em></em>Graphics</h3><p>Choose a render target for your next run. The display and GPU determine detail and frame rate.</p>
+ <button class="big" id="auto" aria-pressed="${!quality}">Auto · Adaptive</button>
+ <button class="big" id="ultra" aria-pressed="${quality}">Ultra · 4K</button>
+ <p>Auto adjusts resolution as you drive. Both modes use the high-detail player buggy in 3D. Ultra targets up to 3840 × 2160 with sharper shadows. Use full screen on a 4K display for native detail. If driving feels slow, switch back to Auto.</p>`)
+ for(const mode of ['auto','ultra'])bind(mode,()=>{
+  quality=mode==='ultra'
+  try{localStorage.setItem('dr-4k',quality?'on':'off')}catch{}
+  $('graphics').setAttribute('aria-pressed',quality);close()
+ })
+}
+$('graphics').setAttribute('aria-pressed',quality);bind('graphics',graphics)
+const pct=n=>Math.round(n*100)+'%'
+function padMeters(){
+ const el=$('padStatus');if(!el)return
+ let t=pad.g?pad.g.id+(pad.g.mapping==='standard'?'  •  Standard':'  •  Check mappings'):pad.unsupported?'Gamepad access unavailable. Open the HTTPS game in a desktop browser.':'Press a controller button with this window active.'
+ if(el.textContent!==t)el.textContent=t
+ el.classList.toggle('live',!!pad.g)
+ const v=pad.state
+ for(const id of ['gas','brake','steer']){
+  const val=v[id]||0
+  $('meter-'+id).style.width=pct(Math.abs(val)*(id==='steer'?.5:1))
+  if(id==='steer')$('meter-steer').style.left=pct(.5+Math.min(0,val)*.5)
+  $('read-'+id).textContent=pct(val)
+ }
+ for(let [id] of actions){
+  const button=$('map-'+id),waiting=pad.pending?.key===id
+  button.disabled=!pad.g
+  button.classList.toggle('lit',(v[id]||0)>.12)
+  const label=waiting?'Move input…':pad.name(id)
+  if(button.textContent!==label)button.textContent=label
+ }
+ $('mapHint').textContent=pad.pending?'Press the new button or move the stick or trigger fully. Esc cancels.':'Click a mapping to change it. Face buttons use physical positions. Choose Test inputs to try every button without leaving this screen.'
+}
+function help(back,tab='controls'){
+ testing=false
+ const controls=`<div class="padRow"><div id="padStatus"></div><button id="tester">Test inputs</button></div>
+ <div id="readings">${[['steer','Steer'],['gas','Gas'],['brake','Brake']].map(([id,name])=>'<div>'+name+' <b id="read-'+id+'"></b><div class="gauge"><i id="meter-'+id+'"></i></div></div>').join('')}</div>
+ <p id="mapHint"></p><div class="grid-map">${actions.map(([id,title,key])=>'<div><span>'+title+'</span><kbd>'+key+'</kbd><button id="map-'+id+'"></button></div>').join('')}</div>
+ <div class="tune"><label>Dead zone <b id="dz">${pct(pad.dead)}</b><input type="range" id="dead" min="0" max=".35" step=".01" value="${pad.dead}"></label>
+ <label>Steering <b id="sg">${pct(pad.gain)}</b><input type="range" id="gain" min=".5" max="1.6" step=".05" value="${pad.gain}"></label><button id="defaultPad">Reset pad</button></div>
+ <p>8BitDo Pro 2 · With Bluetooth connected, click in the game and press a button. If undetected, use X mode on Windows or D mode on macOS 13.2+ and pair again. In the garage press Select for the controller check. Use the D-pad to pick a buggy. Start enters a duel, D-pad down enters Battle Royale and the top button inspects and the left button opens Sand Test. In menus, the bottom button selects and the right button goes back. A click or keypress may be needed for browser audio.</p><p>Press P in a solo race or Sand Test to freeze the action in 3D. Drag to rotate, scroll to zoom and save a photo up to 4K. Press P again to resume.</p>`
+ const rules=`<h4>Duel · Three lives · 12 km</h4><p>Cross first or be the last driver running. A wreck costs one life. With lives left, your crew repairs you in 2.25 seconds. At zero you’re out.</p>
+ <h4>Battle Royale · V in the garage</h4><p>One life. Ten drivers. Last place drops out each time the leader crosses another kilometre. Wrecks count too. Stay alive and keep someone behind you. Win solo with all five buggies to collect their crowns.</p>
+ <h4>Beat your best</h4><p>Each buggy has its own solo records on this device. At each kilometre, see how far ahead of or behind your best time you are. Only a full 12 km finish counts for your stage record.</p>
+ <h4>Pick a line</h4><p>Follow the yellow chevrons to launch off crests. Approach straight and fast to clear debris. Dodge tires, engines and drums when you can’t clear them. Deep sand slows you down. Use Recover to reset on the road.</p>
+ <h4>Supply crates</h4><p>Drive through a crate to use it immediately. Each driver gets a separate chance to collect each supply.</p>
+ ${[['#37eaff','Nitro','Full tank + 4 s auto boost'],['#73fb9f','Repair','Restore up to 50 armor'],['#69aaff','Shield','Block damage for 8 s'],['#ff8337','Fury','Faster pulses and rams for 8 s']].map(([color,n,e])=>'<div class="line"><strong style="color:'+color+'">'+n+'</strong><span>'+e+'</span></div>').join('')}
+ <h4>Combat</h4><p>Line up behind a rival to fire a pulse. Pull alongside to ram. Keep an eye on the weapon cooldowns and the armor meter. Try Sand Test to practice camera controls during an automatic jump.</p>`
+ show('<div id="guide"><h3><em></em>How to play</h3><div class="tabs"><button id="driveTab" aria-pressed="'+(tab==='controls')+'">Controls</button><button id="surviveTab" aria-pressed="'+(tab==='race')+'">Survival rules</button></div>'+(tab==='controls'?controls:rules)+'</div>',()=>{pad.pending=null;back?.()})
+ pop.scrollTop=0
+ bind('driveTab',()=>help(back));bind('surviveTab',()=>{pad.pending=null;help(back,'race')})
+ if(tab!=='controls')return
+ for(let [id] of actions)bind('map-'+id,()=>pad.bind(id))
+ for(const [id,b] of [['dead','dz'],['gain','sg']])$(id).oninput=e=>{pad[id]=Number(e.target.value);$(b).textContent=pct(pad[id]);if(pad.g)pad.save()}
+ bind('tester',()=>{testing=!testing;pad.pending=null;$('tester').textContent=testing?'End test':'Test inputs';$('tester').setAttribute('aria-pressed',testing)})
+ bind('defaultPad',()=>{pad.defaults();help(back)})
+ padMeters()
+}
+bind('controls',()=>help())
+function refreshMix(){
+ if(!$('preview'))return
+ for(const [i,id] of ['a','b','custom'].entries()){
+  const el=$(id)
+  el.hidden=!names[i]
+  el.textContent=(track===i?'▶  ':'')+(names[i]||'')+(['     ·   2:36','     ·   2:18',''][i])
+  el.setAttribute('aria-pressed',track===i)
+ }
+ $('muteAll').textContent=muted?'Unmute game':'Mute game'
+ $('off').setAttribute('aria-pressed',track<0)
+ $('preview').textContent=music.paused?'Play':'Pause'
+}
+function mixer(back){
+ show('<h3><em></em>Soundtrack</h3><p>Pick a take to listen. Both play in rotation during a race. Press B to switch.</p><button class="big" id="a"></button><button class="big" id="b"></button><button class="big" id="custom" hidden></button><input type="file" id="file" accept="audio/*" hidden><div class="line mix"><button id="preview">Play</button><button id="off">Music off</button><button id="load">Load audio</button></div><p>Optional local audio loops on this device for the session.</p><label>Music level<input type="range" min="0" max="1" step=".01" id="level" value="'+volume+'"></label><button class="big" id="muteAll"></button>',()=>{if(!online)music.pause();back?.()})
+ function preview(n){muted=false;if(n!==track)choose(n);audioToggle();playMusic();refreshMix()}
+ bind('a',()=>preview(0));bind('b',()=>preview(1));bind('custom',()=>preview(2));bind('load',()=>$('file').click())
+ $('file').onchange=()=>{let file=$('file').files[0];if(!file)return;if(tracks[2])URL.revokeObjectURL(tracks[2]);tracks[2]=URL.createObjectURL(file);names[2]=file.name.slice(0,24);choose(2);preview(2)}
+ bind('preview',()=>{if(music.paused)preview(track<0?0:track);else music.pause();refreshMix()})
+ bind('off',()=>{choose(-1);refreshMix()});$('level').oninput=e=>music.volume=volume=Number(e.target.value)
+ bind('muteAll',()=>{muted=!muted;audioToggle();refreshMix()});refreshMix()
+}
+bind('music',()=>mixer())
+bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Use your browser’s full-screen shortcut.')}})
+const lobby=new Lobby({show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,notice})
+bind('friends',()=>{motor.resume();motor.stop();lobby.open()})
+let orbit=null,drag=null
+function photo(studio=false){
+ if(online||!sim||finished||orbit)return
+ if(!world.quality){notice('Photo mode requires WebGL 2');return}
+ hide();paused=true;motor.stop();music.pause();mask=0
+ if(studio)Object.assign(sim.list[0],{s:83,y:height(0,83),v:0})
+ orbit={angle:studio?2.26:1.02,elev:studio?.086:.18,dist:7.55*clamp(1.45*innerHeight/innerWidth,1,2.1),studio}
+ $('viewport').classList.add('orbit')
+ $('hud').hidden=$('pause').hidden=true
+ $('subject').textContent=cars[sim.list[idx].model].name
+ $('exitPhoto').textContent=studio?'Garage':'Resume'
+ $('photo').hidden=false
+}
+function exitPhoto(){
+ if(!orbit)return
+ const studio=orbit.studio
+ drag=orbit=null;$('viewport').classList.remove('orbit');$('photo').hidden=true
+ $('hud').hidden=$('pause').hidden=clean
+ if(studio)garage();else unpause()
+}
+bind('exitPhoto',exitPhoto)
+const view=$('viewport')
+view.addEventListener('pointerdown',e=>{
+ if(!orbit)return
+ drag=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)
+})
+view.addEventListener('lostpointercapture',()=>drag=null)
+view.addEventListener('pointermove',e=>{
+ if(!orbit||!drag)return
+ orbit.angle-=(e.clientX-drag[0])*.008
+ orbit.elev=clamp(orbit.elev+(e.clientY-drag[1])*.006,-.54,1.4)
+ drag=[e.clientX,e.clientY]
+})
+view.addEventListener('wheel',e=>{
+ if(!orbit)return
+ e.preventDefault()
+ orbit.dist=clamp(orbit.dist*Math.exp(e.deltaY*(e.deltaMode?.05:.001)),3.35,20)
+},{passive:false})
+bind('shot',()=>{
+ if(!orbit)return
+ const title='Dust-Riot-'+cars[sim.list[idx].model].name
+ world.draw(sim,sim.list[idx],0,camera,{...orbit,capture:true})
+ const canvas=view.querySelector('canvas'),size=canvas.width+' × '+canvas.height
+ canvas.toBlob(blob=>{
+  if(!blob){notice('Image unavailable');return}
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob);a.download=title+'.jpg';a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  notice('Photo · '+size)
+ },'image/jpeg',.97)
+})
+function garage(){
+ hide();sim=null;motor.stop();music.pause();mask=0;online=false;lobby.close();$('play').hidden=true;$('garage').hidden=false
+}
+function launch(state,i=0,network=false){
+ hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
+ clean=$('hud').hidden=$('pause').hidden=false
+ $('garage').hidden=true;$('play').hidden=false
+ if(!world){try{world=createWorld($('viewport'))}catch{}if(!world)world=fallback($('viewport'))}
+ if(!network&&!sim.test&&!sim.royale)sim.splits=splits(sim.list[idx].model)
+ world.reset(sim,idx,quality);if(quality&&!world.quality)notice('4K unavailable · Basic graphics active');motor.resume();music.currentTime=0;playMusic();last=performance.now()
+}
+function solo(test=false){launch(start([{name:'You',model}],test))}
+function battle(){launch(royale(model))}
+function rematch(){
+ if(track===0||track===1)choose(1-track)
+ if(sim.royale)battle();else solo()
+}
+bind('royale',battle)
+bind('go',()=>solo());bind('test',()=>solo(true))
+function unpause(){hide();paused=false;mask=0;last=performance.now();motor.resume();playMusic()}
+function pause(){
+ if(!sim||finished)return
+ if(orbit){exitPhoto();return}
+ if(sim.test){garage();return}
+ paused=!online;if(paused){motor.stop();music.pause()}
+ show('<h3><em></em>'+(online?'Race menu':'Paused')+'</h3>'+(online?'<p>The race continues while this menu is open.</p>':'')+'<button class="big primary" id="resume">Resume</button><button class="big" id="mix">Soundtrack</button><button class="big" id="help">Controls</button>'+(online||!world.quality?'':'<button class="big" id="freeze">Photo mode · P</button>')+(online?'':'<button class="big" id="restart">Restart race</button>')+'<button class="big" id="quit">Leave race</button>',unpause)
+ if($('freeze'))bind('freeze',()=>photo())
+ bind('resume',unpause);bind('mix',()=>mixer(pause));bind('help',()=>help(pause));bind('quit',garage)
+ if(!online)bind('restart',rematch)
+}
+bind('pause',pause)
+function results(p){
+ finished=true;motor.stop();music.pause()
+ const key='dust-riot-survival-time',complete=!sim.royale&&p.done&&p.s>=12000
+ const run=sim.splits,mark=run?.latest
+ let report=''
+ if(run&&mark){
+  const pb=stagePB(p.model)
+  const delta=mark.delta
+  const desc=delta===null?'First time':Math.abs(delta)<.005?'Matched best':Math.abs(delta).toFixed(2)+' s '+(delta<0?'faster':'behind')
+  report='<div class="line">'+mark.km+' km · '+cars[p.model].name+'<span>'+desc+'</span></div>'
+  if(pb)report+='<div class="line">Solo best · '+cars[p.model].name+'<span>'+time(pb)+'</span></div>'
+  if(run.improved)report+='<div class="line">Checkpoints improved<span>'+run.improved+' / 12</span></div>'
+ }
+ let best
+ if(complete)try{best=Math.min(p.done,Number(localStorage.getItem(key))||Infinity);localStorage.setItem(key,best)}catch{}
+ let place=rank(sim.list).indexOf(p)+1
+ if(sim.royale&&!online){
+  const win=!!p.done&&!p.out&&place===1
+  award(p.model,place,win)
+  const tally=career.filter(a=>a.wins>0).length
+  const goal=win?(tally===5?'All five crowns secured':'Take a new buggy to victory'):p.cut?'Stay out of last place at the next cut':'Keep your armor up and look for green crates'
+  report='<div class="line">Best finish · '+cars[p.model].name+'<span>#'+career[p.model].best+'</span></div><div class="line">Solo crowns<span>'+tally+' / 5</span></div><p>'+goal+'</p>'
+ }
+ const title=sim.royale?(p.out?(p.cut?'Missed the cut':'Wrecked'):'Royale winner'):p.out?'Eliminated':!complete?'Last survivor':place===1?'Victory':'Stage complete'
+ show('<h3><em></em>'+title+'</h3><h4>Place '+place+' / '+sim.list.length+'  ·  '+cars[p.model].name+'</h4><div class="line">Time <span>'+time(p.out||p.done)+'</span></div><div class="line">Distance <span>'+(p.s/1000).toFixed(2)+' km</span></div><div class="line">Lives left <span>'+p.lives+'</span></div><div class="line">Knockouts <span>'+p.kos+'</span></div>'+report+(best?'<div class="line">Overall best <span>'+time(best)+'</span></div>':'')+(online?'<p>'+(lobby.session?.host?'When all players finish, start another round in this room. Leaving closes it.':'Stay for a rematch or leave for the garage.')+'</p><button id="match" hidden class="big primary">Rematch</button><div id="ranks"></div>':'<button id="restart" class="big primary">Race again</button><button id="swap" class="big">Try '+cars[(model+1)%cars.length].name+'</button>')+'<button class="big" id="quit">Garage</button>',garage)
+ bind('quit',garage)
+ if(online)bind('match',()=>lobby.replay())
+ if(!online){
+  bind('restart',rematch);bind('swap',()=>{select(model+1);rematch()})
+  $('restart').focus()
+ }
+}
+const keys={KeyW:1,ArrowUp:1,KeyS:2,ArrowDown:2,KeyF:4,ShiftLeft:8,ShiftRight:8,KeyQ:16,KeyE:32,Space:64,KeyA:128,ArrowLeft:128,KeyD:256,ArrowRight:256,KeyR:512}
+addEventListener('keydown',e=>{
+ if(pad.pending&&e.code==='Escape'){e.preventDefault();pad.pending=null;return}
+ if(pop.open&&$('detail')&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();$(e.code==='ArrowLeft'?'prev':'next').click();return}
+ if(pop.open||e.ctrlKey||e.altKey||e.metaKey)return
+ if(!sim){
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){select(model+(e.code==='ArrowLeft'?-1:1));document.activeElement?.blur()}
+  else if(e.code==='KeyV'&&!e.repeat)battle()
+  else if(e.code==='Enter'&&document.activeElement===document.body)solo()
+  return
+ }
+ if(orbit){
+  if(!e.repeat&&(e.code==='KeyP'||e.code==='Escape'))exitPhoto()
+  return
+ }
+ if(e.code==='KeyP'&&!e.repeat){photo();return}
+ if(keys[e.code]){e.preventDefault();mask|=keys[e.code]}
+ if(e.repeat)return
+ if(e.code==='Escape')pause()
+ if(e.code==='KeyC')camera=(camera+1)%(sim?.test?4:2)
+ if(e.code==='KeyM'){muted=!muted;audioToggle();notice(muted?'Muted':'Sound on')}
+ if(e.code==='KeyB'){choose(track===0?1:0);playMusic();if(!clean)notice(names[track])}
+ if(e.code==='KeyH'){clean=!clean;$('hud').hidden=$('pause').hidden=clean}
+ if(sim?.test&&e.code==='KeyR')resetTest()
+ if(sim?.test&&e.code==='KeyT')slow=!slow
+})
+addEventListener('keyup',e=>mask&=~(keys[e.code]||0))
+addEventListener('blur',()=>{mask=0})
+document.addEventListener('visibilitychange',()=>{if(!orbit&&document.hidden&&sim&&!online&&!sim.test&&!finished&&!pop.open)pause()})
+function resetTest(){sim=start([{name:'You',model}],true);world.replay?world.replay():world.reset(sim,idx,quality);acc=0}
+const check=makeCheck({pad,show,close,play:()=>solo(),remap:back=>help(back)})
+bind('checkPad',check.open)
+function checkLink(){
+ if(sim)return
+ const hash=globalThis.location?.hash||''
+ if(hash==='#controller')check.open()
+ const invite=hash.match(/^#room=([a-z0-9]{6})$/i)
+ if(invite)lobby.open('',invite[1].toUpperCase())
+}
+addEventListener('hashchange',checkLink)
+if(document.body.hasAttribute('data-controller'))check.open();else checkLink()
+function padFrame(){
+ const wasLearning=pad.pending
+ pad.poll()
+ if(pad.connected||pad.lost){
+  $('controls').classList.toggle('paired',!!pad.g)
+  $('checkPad').classList.toggle('paired',!!pad.g)
+  $('checkPad').title=pad.g?'Controller check · '+pad.g.id:'Controller check'
+  if(pad.lost&&sim&&!online&&!paused&&!finished&&!sim.test&&!pop.open)pause()
+  if(!pop.open)notice(pad.g?'Controller ready  ·  Start to race':'Controller disconnected  ·  Keyboard active')
+  if($('dead')){$('dead').value=pad.dead;$('gain').value=pad.gain;$('dz').textContent=pct(pad.dead);$('sg').textContent=pct(pad.gain)}
+ }
+ if(check.tick())return
+ padMeters()
+ if(!pad.g||wasLearning||document.hidden)return
+ const e=pad.edges
+ if(orbit){
+  if(e.back||e.menu||e.pause)exitPhoto()
+  return
+ }
+ if(pop.open){
+  if($('guide')&&testing)return
+  if(e.back){close();return}
+  if($('detail')){
+   if(e.prev||e.next)$(e.prev?'prev':'next').click()
+   if(e.ok||e.menu)$('take').click()
+   return
+  }
+  if(e.menu&&finished&&online&&lobby.canReplay()){lobby.replay();return}
+  if(e.menu&&finished&&$('restart')){rematch();return}
+  if(e.menu&&$('resume')){unpause();return}
+  if($('guide')){
+   if(e.tabLeft||e.tabRight)$(e.tabLeft?'driveTab':'surviveTab').click()
+   if(e.up||e.down)pop.scrollTop+=e.up?-128:128
+   return
+  }
+  const items=Array.from($('content').querySelectorAll('button')).filter(b=>!b.hidden&&!b.disabled)
+  let ix=items.indexOf(document.activeElement)
+  if(!items.length)return
+  if(e.up||e.down||e.next||e.prev){
+   ix=ix<0?0:(ix+(e.up||e.prev?-1:1)+items.length)%items.length
+   items[ix].focus()
+  }else if(e.ok)items[Math.max(0,ix)].click()
+  return
+ }
+ if(!sim){
+  if(e.reset){check.open();return}
+  if(e.next||e.prev)select(model+(e.prev?-1:1))
+  if(e.menu||e.ok)solo()
+  else if(e.down)battle()
+  else if(e.cam)inspect(model)
+  else if(e.fire)solo(true)
+  else if(e.back)help()
+  return
+ }
+ if(finished)return
+ if(e.pause){pause();return}
+ if(e.cam)camera=(camera+1)%(sim.test?4:2)
+ if(e.reset&&sim.test)resetTest()
+ if(e.slow&&sim.test)slow=!slow
+ if(e.hud){clean=!clean;$('hud').hidden=$('pause').hidden=clean}
+ if(e.mute){muted=!muted;audioToggle();notice(muted?'Muted':'Sound on')}
+ if(e.song){choose(track===0?1:0);playMusic();notice(names[track])}
+}
+
+let standings=0
+addEventListener('pointerdown',()=>{if(sim&&!paused&&!finished&&!pop.open){motor.resume();playMusic()}})
+function frame(now){
+ requestAnimationFrame(frame)
+ padFrame()
+ if(orbit){
+  if(!document.hidden){
+   const key=[orbit.angle,orbit.elev,orbit.dist,innerWidth,innerHeight,devicePixelRatio].join()
+   if(orbit.key!==key||!orbit.next||now>orbit.next){
+    world.draw(sim,sim.list[idx],0,camera,orbit);orbit.key=key;orbit.next=now+300
+   }
+  }
+  return
+ }
+ if(!sim||paused||finished&&!online)return
+ let dt=clamp((now-last)*.001,0,.1)*(slow?.35:1);last=now
+ const [controls,analog]=pop.open||document.hidden?[0,null]:pad.combine(mask)
+ if(online)lobby.tick(sim,controls,dt,analog)
+ else{
+  acc+=dt
+  while(acc>=1/120){step(sim,[controls],1/120,[analog]);sim.splits?.update(sim.list[idx].s,sim.t);acc-=1/120}
+  if(sim.test&&sim.t>5.8)resetTest()
+ }
+ if(!sim)return
+ if(finished){
+  if(now-standings>400&&$('ranks')){standings=now;$('match').hidden=!lobby.canReplay();$('ranks').innerHTML=rank(sim.list).filter(a=>sim.royale||!a.bot).map((a,i)=>'<div class="line">'+(sim.royale?(i+1)+' · ':'')+a.name+'<span>'+(a.out?'OUT':a.done?time(a.done):(a.s/1000).toFixed(2)+' km')+'</span></div>').join('')}
+  return
+ }
+ let p=sim.list[idx]
+ world.draw(sim,p,dt,camera);motor.update(p,sim,dt);if(!clean)drawHud($('hud'),world,sim,p,slow,camera,online,motor.ctx?motor.gear:undefined,pad.g?pad:null)
+ if(p.done||p.out)results(p)
+}
+requestAnimationFrame(frame)

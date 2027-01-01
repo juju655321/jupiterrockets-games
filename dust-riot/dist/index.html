@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09151d"><title>Dust Riot — Survival Rally</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="garage">
+<div class="art"></div>
+<header><div class="brand"><svg viewBox="0 0 68 34" width="60"><path fill="currentColor" d="M0 31 27 3l6 7L14 31zm20 0L44 3l23 28H51L41 18 30 31z"/></svg>DUNE RALLY</div>
+<nav><button id="checkPad" class="tool" title="Controller check" aria-label="Controller check"><i data-i="pad"></i><span>Controller</span></button><button id="test" class="tool"><i data-i="sand"></i>Sand test</button><button id="controls" class="tool"><i data-i="keys"></i>How to play</button><button id="music" class="tool" aria-label="Soundtrack" title="Soundtrack"><i data-i="music"></i><span>Chase Riffs</span></button><button id="graphics" class="square" aria-label="Graphics" title="Graphics · Auto / 4K"><i data-i="screen"></i></button><button id="sound" class="square" aria-label="Toggle sound"></button><button class="square" id="full" aria-label="Toggle fullscreen"><i data-i="full"></i></button></nav></header>
+<div class="intro">
+<h1 aria-label="Dust Riot"><canvas id="title" width="850" height="850"></canvas></h1>
+<div class="route"><i data-i="pin"></i>Empty Quarter <b></b> 12 km <b></b> Survival rally</div>
+</div>
+<section id="dock"><div class="selection"><div class="row"><h2><em></em>Select buggy</h2><button id="inspect">Inspect</button><div class="stats" id="stats"></div></div><div id="cars"></div></div>
+<div class="actions"><button class="primary" id="go"><i data-i="flag"></i>Solo duel</button><button id="royale" title="One life against nine bots · Press V"><i data-i="crown"></i>Battle royale</button><button id="friends"><i data-i="people"></i>Multiplayer</button></div></section>
+</main>
+<div id="play" hidden><div id="viewport"></div><canvas id="hud"></canvas><button class="square" id="pause" aria-label="Pause or exit"><i data-i="pause"></i></button>
+<div id="photo" hidden><strong id="subject"></strong><span>Drag to orbit · Scroll to zoom</span><button id="shot">Save photo</button><button class="primary" id="exitPhoto">Resume</button></div></div>
+<dialog id="pop"><form method="dialog"><button class="square" aria-label="Close" id="close"><i data-i="x"></i></button></form><div id="content"></div></dialog>
+<div id="toast" hidden></div>
+<script src="race.js"></script></body></html>

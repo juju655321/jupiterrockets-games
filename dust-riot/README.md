@@ -1,0 +1,31 @@
+# Dust Riot
+
+[Play the hosted game](https://dust-riot-rally-07x.juju655321.chatgpt.site/)
+
+A desktop browser rally game with a 12 km dune course, five buggies, solo duels, ten-driver Battle Royale and friend rooms. Open **How to play** for keyboard and controller bindings.
+
+![Outlaw on the dune stage](Dust-Riot-4K.jpg)
+
+## Run the backup
+
+The published build and its local assets are in `dist/`. Serve that directory from a static web host or start a local server from this project directory.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Visit [localhost](http://127.0.0.1:8000/). Use HTTPS when hosting for friends. Online rooms use PeerJS and direct peer connections. Solo racing works without the room service. Settings and records live in each player's browser.
+
+## Develop and test
+
+Use a recent Node.js LTS release with npm. Run these commands inside `dust-riot/`.
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+Edit the JavaScript modules in `src/` and the HTML and CSS in `dist/`. The build generates `dist/race.js`. Keep the other files in `dist/` when rebuilding. They include textures, fonts, license notices and the two supplied music tracks.
+
+To create the self-contained desktop file, run `python3 portable.py`. This bundles the current build and assets into `Dust-Riot-Apex.html`.
