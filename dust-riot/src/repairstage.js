@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {start,path,slope,height,clamp} from './physics.js'
-import {repairBot} from './repairbot.js'
+import {repairBot,hoodHeight} from './repairbot.js'
 const {sin,cos,atan,hypot,exp,max,min}=Math
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
 const V=T.Vector3
@@ -148,7 +148,7 @@ export function repairStage(sound){
   state.look+=((state.crew?0:input.look||autoLook||0)-state.look)*(1-exp(-dt*9))
   state.turn+=((state.crew?0:input.turn||0)-state.turn)*(1-exp(-dt*8))
   deploy=clamp(deploy+(drive?-dt:dt)*1.38,0,1)
-  const target=points[state.idx],u=ease((timer-stepAt)/walk)
+  const target=points[state.idx],progress=clamp((timer-stepAt)/walk,0,1),u=ease(progress)
   px=stepFrom+(target[0]-.038-stepFrom)*u
   pz=stepZ+(target[1]+.36-stepZ)*u
   const active=(!state.crew||crew)&&!drive&&u===1&&deploy>=1&&state.look<.38&&Math.abs(state.turn)<.55
@@ -168,20 +168,21 @@ export function repairStage(sound){
   stride=state.moving?1:0
   const d=ease(deploy)
   const z=-.31+(pz+.31)*d
+  const eyes=state.mode==='eyes'&&deploy>.8
+  // Preserve the calibrated visor height and the strike arc in first person.
   const scoop=.102*(1-ease((Math.abs(px)-.26)/.13))*(1-ease((-z-1.03)/.22))
-  bot.group.position.set(px*d,1.133+.063*(z+1.5)+scoop+.012*stride*sin(24*timer),z)
-  state.travel=u
+  const y=eyes?1.133+.063*(z+1.5)+scoop+.012*stride*sin(24*timer):hoodHeight(px*d,z)
+  bot.group.position.set(px*d,y,z)
+  state.travel=progress
   state.cheer=crew&&state.done?ease((timer-finishAt-.28)*3)*(1-ease((timer-finishAt-1.72)*2)):0
-  if(state.crew){
-   const climb=1-ease((timer-depart)/1.38)
-   bot.group.position.y+=.135*climb+.018*sin(timer*15)*stride
-   bot.group.rotation.y=.1*sin(14*timer)*stride-.44*state.cheer
-   bot.group.rotation.x=-.2*stride
-   if(!crew)stride=0
-  }else bot.group.rotation.x=0
+  // Keep the chassis frame level. Only the sprung body sways over the feet.
+  bot.group.rotation.set(0,0,0)
+  if(state.crew&&!crew)stride=0
   bot.group.visible=deploy>.015&&(!state.crew||crew)
   bot.group.scale.setScalar(max(.01,d))
-  bot.update(timer,hit,state.mode==='eyes'&&deploy>.8,stride,state.cheer)
+  bot.update(timer,hit,eyes,stride,state.cheer,{
+   progress,dx:target[0]-.038-stepFrom,dz:target[1]+.36-stepZ
+  })
   }
   pads.forEach((a,i)=>a.update(timer,state.fix[i],i===(state.pilot?state.target:state.idx)))
   state.speed=p.v;state.time=timer

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {hoodHeight} from './src/repairbot.js'
 import {repairStage} from './src/repairstage.js'
 import {fragments} from './src/fragments.js'
 import {Scene} from 'three'
@@ -144,3 +145,30 @@ assert.equal(p.hp,28);assert.ok(s.pilot&&s.mode==='eyes')
 run(2);assert.equal(p.hp,28)
 act('deploy');run(14);assert.ok(s.done)
 console.log('42 standby, bumper deploy, recall, redeploy, pilot handoff and full service passed')
+
+// Measure contacts in the Atlas frame, independently of road pitch and roll.
+act('standby');act('deploy')
+const feet=[]
+r.bot.group.traverse(part=>{if(part.name.startsWith('Grip '))feet.push(part)})
+assert.equal(feet.length,4)
+const lifted=feet.map(()=>0)
+let previous=[]
+for(let i=0;i<11*120;i++){
+ r.update(1/120,{})
+ const now=feet.map((foot,k)=>{
+  const v=foot.position.clone().multiplyScalar(foot.parent.scale.x).add(r.bot.group.position)
+  const clearance=v.y-hoodHeight(v.x,v.z)
+  assert.ok(clearance>=-1e-6)
+  if(clearance>.05)lifted[k]++
+  return {v,planted:clearance<1e-6}
+ })
+ assert.ok(now.filter(pt=>pt.planted).length>=2)
+ now.forEach(({v,planted},k)=>{
+  if(planted&&previous[k]?.planted)assert.ok(v.distanceTo(previous[k].v)<1e-5)
+ })
+ if(s.hit>.2)assert.ok(now.every(pt=>pt.planted))
+ previous=now
+}
+assert.ok(lifted.every(frames=>frames>35))
+assert.ok(s.done)
+console.log('42 crawl, planted contacts, lift clearance and four-foot hammer brace passed')

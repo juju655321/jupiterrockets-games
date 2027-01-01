@@ -9,23 +9,26 @@ export function repairLite(host,stage){
  const atlas={}
  for(const name of Object.keys(optics)){
   const img=atlas[name]=new Image()
-  img.src=name+'.webp?v=15'
+  img.src=name+'.webp?v=17'
  }
  // The same Atlas and 42 rigs rendered in advance. Each crawl and
  // blow is sampled from live progress, so recall stops it immediately.
+ // Frame 0 is standby. Each approach is followed by 8 hammer poses.
+ // The last seven frames (89–95) cover the completion gesture.
+ const approaches=[1,35,62],strikes=[27,54,81]
  const sheets=[]
  let lastPose=0
  function crewView(p){
-  if(!sheets.length)for(let i=0;i<6;i++){
-   const img=new Image();img.src='crawl-'+i+'.webp';sheets.push(img)
+  if(!sheets.length)for(let i=0;i<8;i++){
+   const img=new Image();img.src='crawl-'+i+'.webp?v=17';sheets.push(img)
   }
   const n=s.idx,blink=s.time%1.4,lit=blink<.14||blink>.24&&blink<.35
   let frame=0
   if(s.deployed){
-   if(s.done&&s.cheer>.05)frame=61+Math.floor(s.time*11)%5
-   else if(s.done)frame=65
-   else if(s.moving)frame=[1,23,41][n]+Math.floor(s.travel*(n?10:14))
-   else frame=15+18*n+(s.hit>.02?1+Math.round(s.hit*6):lit?0:1)
+   if(s.done&&s.cheer>.05)frame=89+Math.floor(s.time*11)%7
+   else if(s.done)frame=95
+   else if(s.moving)frame=approaches[n]+Math.floor(s.travel*(strikes[n]-approaches[n]))
+   else frame=strikes[n]+(s.hit>.02?1+Math.round(s.hit*6):lit?0:1)
   }
   if(!sheets[Math.floor(frame/12)]?.naturalWidth)frame=lastPose
   const img=sheets[Math.floor(frame/12)]

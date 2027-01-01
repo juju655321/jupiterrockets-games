@@ -3,6 +3,14 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 const V=T.Vector3, {sin,cos,PI}=Math
 const vertical=new V(0,1,0)
+const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
+// Atlas hood crown, intake and the base of the windscreen, in car coordinates.
+export function hoodHeight(x,z){
+ const width=Math.abs(x)
+ const crown=1.132+.049*(z+1.32)-.022*smooth((width-.25)/.31)
+ const intake=smooth((.355-width)/.055)*smooth((z+1.20)/.062)*smooth((-.51-z)/.08)
+ return crown+(1.216-crown)*intake+.71*Math.max(0,z+.43)*smooth((.78-width)/.24)
+}
 export function repairBot(){
  const group=new T.Group()
  group.name='42'
@@ -119,6 +127,8 @@ export function repairBot(){
  const limbs=[]
  for(const s of [-1,1])for(const front of [-1,1]){
   const foot=part(rig)
+  foot.name='Grip '+s+' '+front
+  foot.rotation.y=-s*(front<0?.54:2.43)
   box(foot,rubber,0,.011,0,.083,.022,.103,.008)
   box(foot,yellow,0,.027,0,.08,.028,.091,.009)
   for(const k of [-1,1])box(foot,steel,.023*k,.019,-.052,.015,.026,.036,.005).rotation.x=-.29
@@ -129,6 +139,8 @@ export function repairBot(){
   cyl(knee,black,s*.037,0,0,.011,.006,'x',6)
   limbs.push({s,front,foot,knee,upper:actuator(rig,.019,dark),lower:actuator(rig,.021)})
  }
+ const size=.85
+ rig.scale.setScalar(size)
  const hammer=part(group)
  // Black molded rubber faces with rounded shoulders and a single
  // turned ash handle. Grain follows the handle from tenon to heel.
@@ -178,42 +190,83 @@ export function repairBot(){
  const flash=new T.PointLight(0xffa135,0,.73,2)
  flash.position.set(.037,.075,-.36);group.add(flash)
  const a=new V(),b=new V()
- function update(time,hit,first,speed,celebrate=0){
-  const walk=time*15,step=sin(walk),roll=step*speed
+ function update(time,hit,first,speed,celebrate=0,path){
+  const {progress=1,dx=0,dz=0}=path||{}
+  const distance=Math.hypot(dx,dz)
+  const cycles=Math.max(2,Math.round(distance/.176))
+  const phase=progress*cycles
+  const moving=speed*smooth(progress*8)*smooth((1-progress)*8)
+  const roll=first?sin(time*15)*speed:sin(phase*2*PI)*moving
+  const lean=distance?moving*dx/distance:0
   rig.visible=!first
-  body.position.set(.014*roll,.342-.044*hit+.012*speed*cos(walk*2)+.003*sin(time*4),-.05*hit)
-  body.rotation.set(-.13*hit-.08*speed,.12*roll,.058*roll)
-  head.rotation.set(-.18-.24*hit+.038*sin(time*5),.16*sin(time*3.4),-.07*roll+.047*sin(time*3))
+  if(first){
+   body.position.set(.014*roll,.342-.044*hit+.012*speed*cos(time*30)+.003*sin(time*4),-.05*hit)
+   body.rotation.set(-.13*hit-.08*speed,.12*roll,.058*roll)
+  }else{
+   body.position.set(.019*roll+.022*lean,.215-.034*hit-.018*moving+.006*moving*cos(phase*4*PI)+.003*sin(time*4),-.035*hit-.015*moving)
+   body.rotation.set(-.36-.10*hit-.10*moving,.09*roll-.24*lean,.078*roll-.055*lean)
+   head.position.set(0,.123,-.067)
+   head.rotation.set(.25-.14*hit+.038*sin(time*5),.12*sin(time*3.4)-.26*lean,-.06*roll+.04*sin(time*3))
+  }
   const pulse=time%1.4
   const lit=pulse<.14||pulse>.24&&pulse<.35||celebrate>0
   led.color.setHex(lit?0xff6010:0x751707);halo.visible=lit
   beacon.scale.setScalar(lit?.021:.017)
   if(celebrate){
-   body.position.y+=.038*celebrate
-   body.rotation.z+=.21*sin(time*13)*celebrate
+   body.position.y+=.016*celebrate
+   body.rotation.z+=.115*sin(time*13)*celebrate
    head.rotation.y+=.27*cos(time*13)*celebrate
   }
-  antenna.rotation.set(.22+.21*speed+.16*sin(time*17),0,.15*sin(time*12))
+  antenna.rotation.set(.86+.31*moving+.12*sin(time*17),0,.15*sin(time*12))
   for(const iris of pupils){
    iris.position.x=.009*sin(time*3.4);iris.position.y=-.005-.006*hit
    iris.scale.y=1-.92*Math.pow(Math.max(0,cos(time*2.6)),170)
   }
   for(const {s,front,foot,knee,upper,lower} of limbs){
-   const gait=s*front*speed,lift=.057*max0(step*gait)
-   foot.position.set(.153*s,lift,.117*front+.061*cos(walk)*gait)
-   knee.position.set(.195*s,.169+.51*lift-.023*hit,.092*front+.042*cos(walk)*gait)
-   a.set(.048*s,-.105,.05*front).applyQuaternion(body.quaternion).add(body.position)
+   // A diagonal pair releases at a time. Sample the travel curve only
+   // at touchdown, holding that car-space contact until the next lift.
+   const offset=(s*front>0?.5:0)+(front>0?.055:0)
+   const cycle=Math.floor(phase-offset)
+   const t=(phase-offset-cycle)/.415
+   const start=cycle<=0?0:cycle>=cycles?1:smooth((cycle+offset-.29)/cycles)
+   const end=cycle<0?0:cycle>=cycles-1?1:smooth((cycle+offset+.71)/cycles)
+   const delta=(start+(end-start)*smooth(t)-smooth(progress))*group.scale.x
+   const lift=cycle>=0&&cycle<cycles&&t<1?.081*sin(PI*t)**2:0
+   const x=.264*s+delta*dx,z=.169*front+delta*dz
+   const origin=group.position
+   const y=hoodHeight(origin.x+x,origin.z+z)-origin.y
+   foot.position.set(x/size,y/size+lift,z/size)
+   foot.rotation.x=front*(.052+lift*3)
+   a.set(.072*s,-.076,.05*front).applyQuaternion(body.quaternion).add(body.position)
+   knee.position.lerpVectors(a,foot.position,.53)
+   knee.position.x+=.132*s
+   knee.position.z+=.085*front
+   knee.position.y+=.175+.42*lift-.022*hit-.014*moving
    fit(upper,a,knee.position)
    b.copy(foot.position);b.y+=.049;fit(lower,knee.position,b)
   }
-  hammer.position.set(.038+.087*(1-hit),.109+.286*(1-hit)+.008*roll+.17*celebrate,-.364+.089*(1-hit))
-  hammer.rotation.set(.96-1.04*hit+.59*celebrate,.41,0,'YXZ')
+  if(first){
+   hammer.position.set(.038+.087*(1-hit),.109+.286*(1-hit)+.008*roll+.17*celebrate,-.364+.089*(1-hit))
+   hammer.rotation.set(.96-1.04*hit+.59*celebrate,.41,0,'YXZ')
+  }else{
+   const raised=1-hit
+   hammer.position.set(.038+.135*raised,.109+(.201-.073*moving)*raised+.008*roll+.117*celebrate,-.364+.048*raised)
+   hammer.rotation.set((.77-.28*moving)*raised-.08+.54*celebrate,.41,0,'YXZ')
+  }
   for(const {s,elbow,hand,upper,fore} of arms){
    a.set(s*.126,.025,0).applyQuaternion(body.quaternion).add(body.position)
+   if(!first)a.multiplyScalar(size)
    if(s===1){
     hand.position.set(.013,0,.215).applyQuaternion(hammer.quaternion).add(hammer.position)
     hand.quaternion.copy(hammer.quaternion)
-    elbow.position.set(.231,.239-.091*hit,-.039+.024*roll)
+    if(first)elbow.position.set(.231,.239-.091*hit,-.039+.024*roll)
+    else elbow.position.set(.215,.18-.039*hit-.045*moving,-.051+.02*roll)
+   }else if(!first){
+    const x=-.12,z=-.226+.076*moving
+    const origin=group.position
+    hand.position.set(x,.036+hoodHeight(origin.x+x,origin.z+z)-origin.y+.072*moving,z)
+    hand.rotation.set(-.08,.28,.15+.27*moving)
+    elbow.position.set(-.192,.149-.044*hit,-.067+.018*roll)
    }else{
     hand.position.set(-.148,.058+.054*(1-hit)+.023*roll,-.241+.048*roll)
     hand.rotation.set(-.24+.09*roll,.4,.76)
@@ -233,7 +286,6 @@ export function repairBot(){
    p.scale.set(.003,.028,.003).multiplyScalar(spark*(1-t))
   }
  }
- function max0(x){return Math.max(0,x)}
  update(0,0,false,0)
  return {group,update}
 }
