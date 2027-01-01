@@ -326,3 +326,8 @@ body[data-series]:not([data-series="0"]) .pick .pic{flex:1;max-height:64%;margin
 #rivalState{color:var(--paper)}
 #rivalInfo small{font:11px Body;color:#ffc087}
 @media(max-height:480px){#rivalCam[aria-pressed=true]{top:88px}#rivalInfo{top:8px;padding:6px 9px}}
+
+#hostChoice{display:flex;gap:9px}
+#hostChoice .big{flex:1;letter-spacing:.02em;font-size:clamp(16px,3.6vw,20px);line-height:1.05;padding:9px}
+#hostChoice #httpsRoom{flex:1.5}
+#content #hostHint{margin:8px 0;color:#a8dce5;font-size:13px}

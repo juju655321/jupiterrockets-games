@@ -1,2 +1,4 @@
-node_modules/
-Dust-Riot-Royale.html
+/dist/client/
+/dist/server/
+/dist/.openai/
+/node_modules/

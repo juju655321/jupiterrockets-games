@@ -1,1 +1,16 @@
-{"name":"dust-riot","private":true,"type":"module","scripts":{"build":"esbuild src/main.js --bundle --minify --outfile=dist/race.js && esbuild src/repair.js --bundle --minify --outfile=dist/repair.js","test":"node test.mjs && node test-royale.mjs && node test-repair.mjs && node test-weapons.mjs && node test-service.mjs && node test-network.mjs && node test-fleet.mjs && node test-route.mjs"},"dependencies":{"three":"0.180.0","peerjs":"1.5.5"},"devDependencies":{"esbuild":"0.28.2"}}
+{
+  "name": "dust-riot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --outfile=dist/race.js && esbuild src/repair.js --bundle --minify --outfile=dist/repair.js && node scripts/pack.mjs",
+    "test": "node test.mjs && node test-royale.mjs && node test-repair.mjs && node test-weapons.mjs && node test-service.mjs && node test-network.mjs && node test-fleet.mjs && node test-route.mjs && node test-worker.mjs && node test-hosted.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "peerjs": "1.5.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -352,7 +352,7 @@ function launch(state,i=0,network=false,kit=null){
  sim.startAt=player.s
  clean=$('hud').hidden=$('pause').hidden=false
  $('garage').hidden=true;$('play').hidden=false
- if(!world){try{world=createWorld($('viewport'))}catch{}if(!world)world=fallback($('viewport'))}
+ if(!world){if(new URLSearchParams(location.search).get('lite')!=='1')try{world=createWorld($('viewport'))}catch{}if(!world)world=fallback($('viewport'))}
  if(!network&&!sim.test&&!sim.royale)sim.splits=splits(slot(sim.list[idx].model))
  world.reset(sim,idx,quality);if(quality&&!world.quality)notice('4K unavailable · Basic graphics active');motor.resume();music.currentTime=0;playMusic();last=performance.now()
 }
