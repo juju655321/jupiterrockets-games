@@ -315,3 +315,14 @@ body[data-series]:not([data-series="0"]) .pick .pic{flex:1;max-height:64%;margin
 #roomArmor span{font:14px Body;color:#82e1ff}
 #roomArmor[aria-pressed=true]{border-color:#f49352;background:#462414}
 #roomArmor[aria-pressed=true] span{color:#ffb780}
+#joinRoute{gap:6px;margin:4px 0 0}
+#joinRoute button{flex:1;font:17px Head;min-height:36px;padding:5px}
+#joinRoute [aria-pressed=true]{background:#153640;color:#90f3fe;border-color:#48c2d4}
+#joinForm #routeHint{margin:6px 0;font:13px Body;color:#a6d7de}
+#rivalCam,#rivalInfo{position:absolute;z-index:2;left:max(12px,min(2.66vw,4.7vh));background:#07151ef2;color:#95f2ff;border:1px solid #50c8df9c;letter-spacing:.06em}
+#rivalCam{top:29%;font:clamp(14px,1.28vw,22px) Head;padding:9px 13px;touch-action:manipulation}
+#rivalCam[aria-pressed=true]{color:#ffc087;border-color:var(--orange);top:114px}
+#rivalInfo{top:16px;display:grid;padding:10px 13px;gap:4px;border-left:4px solid var(--orange);font:clamp(15px,1.32vw,22px)/1.1 Head;text-transform:uppercase;pointer-events:none;max-width:76vw}
+#rivalState{color:var(--paper)}
+#rivalInfo small{font:11px Body;color:#ffc087}
+@media(max-height:480px){#rivalCam[aria-pressed=true]{top:88px}#rivalInfo{top:8px;padding:6px 9px}}

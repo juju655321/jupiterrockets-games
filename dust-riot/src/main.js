@@ -14,6 +14,7 @@ import {createWorld} from './world.js'
 import {drawHud,time} from './hud.js'
 import {Motor} from './audio.js'
 import {fallback} from './fallback.js'
+import {rivalView} from './rival.js'
 import {Lobby} from './lobby.js'
 const $=id=>document.getElementById(id),bind=(id,f)=>$(id).onclick=f
 const icons={
@@ -220,6 +221,8 @@ function help(back,tab='controls'){
  <label>Steering <b id="sg">${pct(pad.gain)}</b><input type="range" id="gain" min=".5" max="1.6" step=".05" value="${pad.gain}"></label><button id="defaultPad">Reset pad</button></div>
  <h4>42 · All classes</h4>
  <p>Every car carries 42 in solo and multiplayer. For a damaged start, select your car and press Y or click the left stick in the garage. After GO, press G, click the right stick or tap Deploy 42. Keep driving and firing while he repairs. Use the same control to recall him. 42 starts on the most damaged part. After nine swings he recharges for 15 seconds, or 5 if recalled before the first hit. Restore armor to unlock faster servos, a spare cell and a power wrist in Upgrade 42. On a phone your car accelerates automatically. Hold Brake to slow down.</p>
+ <h4>Multiplayer · Rival cam</h4>
+ <p>Tap Rival cam or press T to follow a friend for 12 seconds. Tap again to return. Drivers using 42 get priority. You still control your car and the race keeps going.</p>
  <h4>42 · Repair track</h4>
  <p>Press G or click the right stick in the garage to open the test track. 42 waits for you. On the track, press H or L1 to deploy or recall him. Press P or Start to pilot him yourself. The car drives itself during repairs.</p>
  <div class="line">Walk <span>WASD · Left stick</span></div>
@@ -276,6 +279,11 @@ function mixer(back){
 bind('music',()=>mixer())
 bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Use your browser’s full-screen shortcut.')}})
 const lobby=new Lobby({kit42:()=>shop42.config(),show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,series:()=>series,notice})
+const rivalCam=rivalView($,lobby)
+function watchFriend(){
+ if(online&&sim&&!finished&&!pop.open&&!clean)rivalCam.switchView(sim,sim.list[idx])
+}
+bind('rivalCam',watchFriend)
 bind('friends',()=>{motor.resume();motor.stop();lobby.open()})
 let orbit=null,drag=null
 function photo(studio=false){
@@ -329,9 +337,11 @@ bind('shot',()=>{
  },'image/jpeg',.97)
 })
 function garage(){
+ rivalCam.reset()
  field.hide();hide();sim=null;motor.stop();music.pause();mask=0;online=false;lobby.close();$('play').hidden=true;$('garage').hidden=false
 }
 function launch(state,i=0,network=false,kit=null){
+ rivalCam.reset()
  field.hide();hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
  if(network)chooseSeries(state.series??0,false)
  sim.series=series
@@ -464,6 +474,7 @@ addEventListener('keydown',e=>{
  if(e.code==='Escape')pause()
  if(e.code==='KeyG')deploy42()
  if(e.code==='KeyC')cycleCamera()
+ if(e.code==='KeyT'&&online)watchFriend()
  if(e.code==='KeyM'){muted=!muted;audioToggle();notice(muted?'Muted':'Sound on')}
  if(e.code==='KeyB'){choose(track===0?1:0);playMusic();if(!clean)notice(names[track])}
  if(e.code==='KeyH'){clean=!clean;$('hud').hidden=$('pause').hidden=clean}
@@ -602,7 +613,11 @@ function frame(now){
  }
  let p=sim.list[idx]
  if(sim.service)field.observe(sim)
- world.draw(sim,p,dt,camera);motor.update(p,sim,dt);if(!clean)drawHud($('hud'),world,sim,p,slow,camera,online,motor.ctx?motor.gear:undefined,pad.g?pad:null,!!sim.service&&field.coarse())
+ const watching=online&&rivalCam.draw(sim,p,world,dt,clean)
+ if(!watching)world.draw(sim,p,dt,camera)
+ $('hud').hidden=clean||watching
+ motor.update(p,sim,dt)
+ if(!clean&&!watching)drawHud($('hud'),world,sim,p,slow,camera,online,motor.ctx?motor.gear:undefined,pad.g?pad:null,!!sim.service&&field.coarse())
  if(sim.service)field.draw(sim,clean)
  // Let the last wreck play out before covering the track with results.
  if(p.done||p.out){

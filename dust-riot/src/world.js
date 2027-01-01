@@ -224,7 +224,8 @@ export function world(node,renderer,workshop=null){
    const angle=orbit.angle-p.yaw,dist=orbit.dist*Math.cos(orbit.elev)
    const cx=x+dist*sin(angle),cs=s-dist*cos(angle)
    cam.position.set(cx,max(y+1.05+orbit.dist*sin(orbit.elev),height(cx,cs)+.22),-cs)
-   aim.set(x,y+1.03,-s)
+   if(orbit.crew&&sim.services[p.i].active)aim.set(x+Math.sin(p.yaw)*1.24,y+1.27,-s-Math.cos(p.yaw)*1.24)
+   else aim.set(x,y+1.03,-s)
   }else if(mode===2){
    cam.position.set(x+8.93,y+1.33,-s+3.2+2.8*sin(sim.t*1.12))
    cam.position.y=max(cam.position.y,height(cam.position.x,-cam.position.z)+.32)

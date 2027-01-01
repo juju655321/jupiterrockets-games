@@ -1,6 +1,8 @@
 import {initFleet,updateFleet,toggleService} from './service.js'
 import {classId,seriesNames} from './series.js'
-import Peer from 'peerjs'
+import * as peerjs from 'peerjs'
+const {Peer,util}=peerjs.Peer?peerjs:peerjs.default
+import {checkRoute} from './link-status.js'
 import {objects, cars, grids, start, royale, step, clamp} from './physics.js'
 
 const $ = id => document.getElementById(id)
@@ -75,12 +77,26 @@ export class Lobby {
         <input id="roomKey" style="margin:0;text-transform:uppercase;letter-spacing:.14em;min-width:0;flex:1" maxlength="6" autocomplete="off" spellcheck="false" placeholder="6 letters or digits">
         <button style="padding:0 16px">Join room</button>
        </div>
+       <div class="tabs" id="joinRoute" role="group" aria-label="Guest connection">
+        <button type="button" id="autoRoute">Auto</button>
+        <button type="button" id="netRoute">WebRTC</button>
+        <button type="button" id="relayRoute">Relay only</button>
+       </div>
+       <p id="routeHint"></p>
       </form>
-      <p>Up to 10 drivers. The host picks the vehicle class in the garage. Each driver keeps their selected slot and 42 upgrades. Deploy or recall 42 after GO with G, right stick click or the on-screen button. Online rooms use PeerJS and a direct browser connection.</p>`)
+      <p>Up to 10 drivers. The host picks the vehicle class in the garage. Each driver keeps their selected slot and 42 upgrades. Deploy or recall 42 after GO with G, right stick click or the on-screen button. Press T or tap Rival cam to see another driver’s repairs.</p>`)
     $('netInfo').textContent=message
     if(message)$('netInfo').style.color='#ff9657'
     $('driverName').value=this.name||'Driver '+randomCode(3)
     $('roomKey').value=code
+    const choose=route=>{
+      this.route=route
+      for(const id of ['auto','net','relay'])$(id+'Route').setAttribute('aria-pressed',String(route===id))
+      $('routeHint').textContent=route==='relay'?'Requires a TURN relay. No direct or local fallback.':
+       route==='net'?'Connect via PeerJS even on this computer.':'Join a local tab if available, otherwise use WebRTC.'
+    }
+    for(const id of ['auto','net','relay'])$(id+'Route').onclick=()=>choose(id)
+    choose(this.route||'auto')
     $('createRoom').onclick=()=>this.connect(true, randomCode(6))
     $('joinForm').onsubmit=e=>{
       e.preventDefault()
@@ -95,7 +111,7 @@ export class Lobby {
     const me=driver({name:this.name,model:this.model(),kit:equipment(this.kit42())})
     this.close()
     const s=this.session={
-      host,code,me,series:classId(this.series()),royale:host,damaged:false,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v6-'+code,
+      host,code,me,route:host?'auto':this.route||'auto',series:classId(this.series()),royale:host,damaged:false,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v6-'+code,
       links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
       pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
     }
@@ -152,7 +168,7 @@ export class Lobby {
     }
     s.timer=setInterval(()=>this.heartbeat(s),500)
     // Same-origin tabs find each other before any guest opens a network connection.
-    try{
+    if(s.route==='auto')try{
       s.channel=new BroadcastChannel(s.key)
       s.channel.onmessage=({data})=>{
         if(s!==this.session||data?.to!==s.id||typeof data.from!=='string')return
@@ -176,10 +192,12 @@ export class Lobby {
         s.status='Online unavailable. Only tabs in this browser can join.'
         if(!s.channel&&!s.links.size)this.open('Could not open a room. Try a different browser or network.')
         else this.display(s)
-      }else if(!s.connected)this.open('Room unreachable. Check the code and internet connection, then retry.',s.code)
+      }else if(!s.connected)this.open(s.route==='relay'?'Relay unavailable. Try Auto or WebRTC with the same code.':'Room unreachable. Check the code and internet connection, then retry.',s.code)
     }
     try{
-      const peer=s.peer=new Peer(s.host?s.key:undefined,{debug:0,secure:true})
+      const options={debug:0,secure:true}
+      if(s.route==='relay')options.config={...util.defaultConfig,iceTransportPolicy:'relay'}
+      const peer=s.peer=new Peer(s.host?s.key:undefined,options)
       peer.on('error',error=>{
         if(s!==this.session)return
         if(s.host&&error.type==='unavailable-id'&&!s.sim)return this.open('That code is taken. Please create a new room.')
@@ -205,7 +223,7 @@ export class Lobby {
   }
 
   link(s,id,conn){
-    const link={id,conn,last:performance.now(),send:data=>{
+    const link={id,conn,route:conn?'WebRTC':'Local tab',last:performance.now(),send:data=>{
       if(conn){
         if(!conn.open||data.type==='frame'&&conn.dataChannel?.bufferedAmount>24000)return
         try{conn.send(data)}catch{}
@@ -214,11 +232,33 @@ export class Lobby {
     s.links.set(id,link)
     const hello=()=>{if(!s.host)link.send({type:'hello',driver:s.me})}
     if(conn){
-      conn.on('open',hello)
+      conn.on('open',()=>{
+        hello()
+        this.measure(s,link)
+      })
       conn.on('data',data=>this.receive(s,link,data))
       conn.on('close',()=>this.drop(s,link))
       conn.on('error',()=>this.drop(s,link))
     }else hello()
+  }
+
+  async measure(s,link){
+    if(!link.conn?.open||link.checking)return
+    link.checking=true
+    const route=await checkRoute(link)
+    link.checking=false
+    if(this.session!==s||s.links.get(link.id)!==link)return
+    if(route!==link.route){
+      link.route=route
+      this.display(s)
+    }
+  }
+
+  routeFor(index){
+    const s=this.session
+    if(!s)return ''
+    const link=s.host?[...s.links.values()].find(l=>l.index===index):s.links.get('host')
+    return link?.route||''
   }
 
   receive(s,link,msg){
@@ -289,7 +329,8 @@ export class Lobby {
 
   display(s){
     if(s.sim||s!==this.session||!$('drivers'))return
-    $('netStatus').textContent=s.status
+    const route=s.host?'':this.routeFor(0)
+    $('netStatus').textContent=s.status+(s.connected&&route?' · '+route:'')
     if(s.host){
       for(const id of ['roomRace','roomRoyale']){
         const active=s.royale===(id==='roomRoyale'),b=$(id)
@@ -311,7 +352,7 @@ export class Lobby {
     if(s.host||s.connected)$('modeHelp').textContent+=s.damaged?
       ' Everyone starts with 64 armor. Deploy 42 after GO.':' Everyone starts fully armored with 42 on standby.'
     $('drivers').innerHTML=`<h4>${seriesNames[s.series]} • ${s.drivers.length} / 10</h4>`+
-      s.drivers.map((d,i)=>`<div class="line"><span>${d.name} <small>${i===s.index?'YOU':i===0?'HOST':''}</small></span><span style="color:color-mix(in srgb,#${grids[s.series][d.model].color.toString(16).padStart(6,'0')} 57%,white)">${grids[s.series][d.model].name}</span></div>`).join('')
+      s.drivers.map((d,i)=>`<div class="line"><span>${d.name} <small>${i===s.index?'YOU':s.host?this.routeFor(i):i===0?'HOST':''}</small></span><span style="color:color-mix(in srgb,#${grids[s.series][d.model].color.toString(16).padStart(6,'0')} 57%,white)">${grids[s.series][d.model].name}</span></div>`).join('')
     $('netHelp').textContent=(s.host?hint:'Waiting for the host to start the race.')
     if(s.host){
       $('launchRoom').disabled=s.drivers.length<2
@@ -354,7 +395,7 @@ export class Lobby {
   heartbeat(s){
     if(s!==this.session)return
     const now=performance.now()
-    if(!s.host&&!s.connected&&now-s.created>13000)return this.open('The host did not answer. Check the room code or try a different network.',s.code)
+    if(!s.host&&!s.connected&&now-s.created>(s.route==='relay'?22000:15000))return this.open(s.route==='relay'?'No relay connection. Try Auto or WebRTC.':'The host did not answer. Check the room code or try a different network.',s.code)
     if(s.host&&!s.sim&&s.status.startsWith('Connecting')&&now-s.created>9000){
       s.status='Still trying to connect online. Other tabs can join here.'
       this.display(s)
@@ -362,7 +403,13 @@ export class Lobby {
     for(let l of s.links.values()){
       if(now-l.last>14000||s.host&&!l.driver&&now-l.last>6000){this.drop(s,l);continue}
       if(s.host&&l.driver&&now-l.inputAt>1000){s.keys[l.index]=0;s.pedals[l.index]=null}
-      if(s.host?l.driver:s.connected)l.send({type:'ping'})
+      if(s.host?l.driver:s.connected){
+        l.send({type:'ping'})
+        if(l.conn&&(!l.measured||now-l.measured>4000)){
+          l.measured=now
+          this.measure(s,l)
+        }
+      }
     }
     // The host may be viewing the results while other drivers are still racing.
     if(s.host&&s.sim&&now-s.lastTick>270){
