@@ -342,7 +342,7 @@ function garage(){
 }
 function launch(state,i=0,network=false,kit=null){
  rivalCam.reset()
- field.hide();hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
+ field.hide();hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=onlineTap=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
  if(network)chooseSeries(state.series??0,false)
  sim.series=series
  if(!network&&!sim.test)initFleet(sim,[shop42.config()],0,sim.damagedStart)
@@ -449,6 +449,7 @@ function results(p){
   $('restart').focus()
  }
 }
+let onlineTap=0
 const keys={KeyW:1,ArrowUp:1,KeyS:2,ArrowDown:2,KeyF:4,ShiftLeft:8,ShiftRight:8,KeyQ:16,KeyE:32,Space:64,KeyA:128,ArrowLeft:128,KeyD:256,ArrowRight:256,KeyR:512,KeyX:1024}
 addEventListener('keydown',e=>{
  if(pad.pending&&e.code==='Escape'){e.preventDefault();pad.pending=null;return}
@@ -469,7 +470,11 @@ addEventListener('keydown',e=>{
   return
  }
  if(e.code==='KeyP'&&!e.repeat){photo();return}
- if(keys[e.code]){e.preventDefault();mask|=keys[e.code]}
+ if(keys[e.code]){
+  e.preventDefault()
+  mask|=keys[e.code]
+  if(online&&!e.repeat)onlineTap|=keys[e.code]&(16|32|64|512|1024)
+ }
  if(e.repeat)return
  if(e.code==='Escape')pause()
  if(e.code==='KeyG')deploy42()
@@ -482,7 +487,7 @@ addEventListener('keydown',e=>{
  if(sim?.test&&e.code==='KeyT')slow=!slow
 })
 addEventListener('keyup',e=>mask&=~(keys[e.code]||0))
-addEventListener('blur',()=>{mask=0})
+addEventListener('blur',()=>{mask=onlineTap=0})
 document.addEventListener('visibilitychange',()=>{if(!orbit&&document.hidden&&sim&&!online&&!sim.test&&!finished&&!pop.open)pause()})
 function cycleCamera(){
  if(!sim)return
@@ -594,7 +599,8 @@ function frame(now){
  }
  if(!sim||paused||finished&&!online)return
  let dt=clamp((now-last)*.001,0,.1)*(slow?.35:1);last=now
- const [controls,analog]=pop.open||document.hidden?[0,null]:pad.combine(mask|field.mask())
+ const [controls,analog]=pop.open||document.hidden?[0,null]:pad.combine(mask|onlineTap|field.mask())
+ onlineTap=0
  if(online)lobby.tick(sim,controls,dt,analog)
  else{
   acc+=dt

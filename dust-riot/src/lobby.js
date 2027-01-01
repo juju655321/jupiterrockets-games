@@ -275,6 +275,7 @@ export class Lobby {
   routeFor(index){
     const s=this.session
     if(!s)return ''
+    if(s.hosted)return 'HTTPS'
     const link=s.host?[...s.links.values()].find(l=>l.index===index):s.links.get('host')
     return link?.route||''
   }
@@ -469,8 +470,12 @@ export class Lobby {
     }
     const queue=s.frames, newest=queue.at(-1)
     // Interpolate positions a little behind the host, catching up after a network stall.
+    // Never replay seconds of stale combat when a tab or renderer stalls.
+    // Stay behind the latest sample just enough to interpolate the next one.
+    const buffer=s.hosted?.18:.067
+    if(newest.t-sim.t>buffer+.28)sim.t=newest.t-buffer
     const lag=newest.t-sim.t
-    sim.t=clamp(sim.t+dt*clamp(1+(lag-(s.hosted?.215:.067))*3,.84,1.2),queue[0].t,newest.t)
+    sim.t=clamp(sim.t+dt*clamp(1+(lag-buffer)*3,.84,1.2),queue[0].t,newest.t)
     while(queue.length>2&&queue[1].t<=sim.t)queue.shift()
     const a=queue[0],b=queue[1]||a
     const k=b===a?1:clamp((sim.t-a.t)/(b.t-a.t),0,1)

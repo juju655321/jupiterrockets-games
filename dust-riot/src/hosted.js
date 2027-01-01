@@ -18,10 +18,14 @@ export function hosted(lobby,s,request=fetch){
    if(msg.type==='frame')output.frame=msg
    else if(msg.type==='room'){
     output.room={...msg,index:0}
-    ;(output.seats??={})[id]=msg.index
    }else if(msg.type==='keys'){
-    // Preserve a quick ram, item or fire tap until the next upload.
-    output.tap=(output.tap||0)|(msg.mask&(16|32|64|1024))
+    // Edge counters survive overwritten samples. Apply each tap only once
+    // even when a host misses the one upload that contained a pressed key.
+    const pressed=msg.mask&~(output.keys?.mask||0)
+    for(const bit of [16,32,64,512,1024])if(pressed&bit){
+     const edges=output.edges??={}
+     edges[bit]=(edges[bit]||0)+1
+    }
     output.keys=msg
    }else if(msg.type==='crew')output.crew=msg
    else if(msg.type==='denied')(output.denied??={})[id]=link.command
@@ -46,7 +50,18 @@ export function hosted(lobby,s,request=fetch){
    l.seq=data.seq;l.last=performance.now()
    if(!l.driver&&data.hello?.type==='hello')lobby.receive(s,l,data.hello)
    if(s.sim&&data.epoch===s.sim.epoch){
-    if(data.keys?.type==='keys')lobby.receive(s,l,data.keys)
+    if(data.keys?.type==='keys'&&Number.isInteger(data.keys.mask)&&age<1000){
+     if(l.epoch!==s.sim.epoch){l.edges={};l.epoch=s.sim.epoch}
+     let mask=data.keys.mask
+     for(const bit of [16,32,64,512,1024]){
+      const count=data.edges?.[bit]
+      if(Number.isSafeInteger(count)&&count>(l.edges[bit]||0)){
+       l.edges[bit]=count
+       mask|=bit
+      }
+     }
+     lobby.receive(s,l,{...data.keys,mask})
+    }
     if(data.crew?.type==='crew')lobby.receive(s,l,data.crew)
    }
   }else{
@@ -61,7 +76,7 @@ export function hosted(lobby,s,request=fetch){
    if(room?.type==='room'&&(!s.sim||s.sim.epoch!==room.seed)){
     lobby.receive(s,l,{...room,index})
     if(s.sim&&output.epoch!==s.sim.epoch){
-     l.denied=0;delete output.crew;delete output.keys;output.tap=0;output.epoch=s.sim.epoch
+     l.denied=0;delete output.crew;delete output.keys;delete output.edges;output.epoch=s.sim.epoch
     }
    }
    if(s.sim&&data.frame?.type==='frame')lobby.receive(s,l,data.frame)
@@ -82,9 +97,6 @@ export function hosted(lobby,s,request=fetch){
   const data={...output,seq:++output.seq}
   if(s.host){
    data.seats=Object.fromEntries([...s.links].filter(([,l])=>l.driver).map(([id,l])=>[id,l.index]))
-  }else if(data.keys){
-   data.keys={...data.keys,mask:data.keys.mask|data.tap}
-   output.tap=0
   }
   let retry=false,errDelay=650
   try{
@@ -101,7 +113,6 @@ export function hosted(lobby,s,request=fetch){
    }
   }catch(err){
    if(closed)return
-   if(!s.host)output.tap|=data.tap||0
    retry=true;if(err.reason==='rate')errDelay=105
    if(Object.hasOwn(errors,err.reason))return fail(errors[err.reason])
    if(performance.now()-lastOK>12000)return fail('HTTPS room unavailable. Please try another room.')

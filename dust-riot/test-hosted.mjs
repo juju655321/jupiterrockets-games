@@ -45,6 +45,7 @@ for(const [series,royale] of [[1,false],[2,true]]){
   room.display=()=>{}
   room.network=()=>assert.fail('attempted WebRTC')
   room.connect(host,'1TEST'+series)
+  clearInterval(room.session.timer) // The test controls the race clock, including deliberate stalls.
   return room
  }
  let tick
@@ -64,12 +65,28 @@ for(const [series,royale] of [[1,false],[2,true]]){
   assert.equal(b.list.length,royale?10:2)
   assert.equal(b.list[0].hp,64)
   assert.equal(a.list[1].hp,64)
+  // Throttle the guest renderer while host samples keep arriving.
+  for(let n=0;n<4;n++)host.tick(a,0,.84)
+  await until(()=>guest.session.frames.at(-1).t>0)
+  guest.tick(b,0,.016)
+  assert.ok(a.t-b.t<=.19,'guest held on to stale damage frames')
+  if(!royale){
+   guest.tick(b,16,.02)
+   guest.tick(b,0,.02)
+   await until(()=>host.session.keys[1]&16)
+   host.tick(a,32,.05)
+   assert.ok(a.list.every(p=>p.hp<64))
+   await until(()=>guest.session.frames.at(-1).t>=a.t-.001)
+   guest.tick(b,0,.4)
+   for(let i=0;i<2;i++)assert.deepEqual(a.services[i].damage,b.services[i].damage)
+  }
+  const baseline=a.list.slice(0,2).map(p=>p.hp)
   tick=setInterval(()=>{host.tick(a,0,.09);guest.tick(b,0,.09)},24)
   await until(()=>b.t>=0)
   assert.equal(guest.call42(),'')
   assert.equal(host.call42(),'')
   await until(()=>a.services[1].active&&b.services[0].active)
-  await until(()=>b.list[0].hp>64&&a.list[1].hp>64)
+  await until(()=>b.list[0].hp>baseline[0]&&a.list[1].hp>baseline[1])
   await until(()=>b.services[0].hits>0&&a.services[1].hits>0)
   clearInterval(tick)
   host.tick(a,0,.05)
