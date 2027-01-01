@@ -1,3 +1,4 @@
+import {botGarage,garageMenu,modules42} from './botgarage.js'
 import {initService} from './service.js'
 import {serviceControls} from './service-controls.js'
 import {weapon} from './weapons.js'
@@ -154,6 +155,7 @@ function hide(){onClose=null;if(pop.open)pop.close();$('content').replaceChildre
 function show(html,cb){
  $('content').innerHTML=html;onClose=cb;mask=0
  if(!pop.open)pop.showModal()
+ pop.scrollTop=0
 }
 $('close').onclick=e=>{e.preventDefault();close()}
 pop.oncancel=e=>{e.preventDefault();if(pad.pending)pad.pending=null;else close()}
@@ -167,7 +169,8 @@ function inspect(n){
 }
 bind('inspect',()=>inspect(model))
 const pad=new Controller()
-const field=serviceControls($,pad,motor,notice)
+const shop42=botGarage()
+const field=serviceControls($,pad,motor,notice,shop42)
 function deploy42(){
  if(sim?.service&&!online&&!finished&&!paused&&!pop.open&&!orbit)field.call(sim)
 }
@@ -216,7 +219,7 @@ function help(back,tab='controls'){
  <div class="tune"><label>Dead zone <b id="dz">${pct(pad.dead)}</b><input type="range" id="dead" min="0" max=".35" step=".01" value="${pad.dead}"></label>
  <label>Steering <b id="sg">${pct(pad.gain)}</b><input type="range" id="gain" min=".5" max="1.6" step=".05" value="${pad.gain}"></label><button id="defaultPad">Reset pad</button></div>
  <h4>Race with 42 · Atlas</h4>
- <p>Press Y or click the left stick in the garage for the Atlas battle. After GO, press G, click the right stick or tap Deploy 42. Keep driving and firing while he repairs. Use the same control to recall him. A full run restores up to 36 armor. He recharges for 15 seconds, or 5 if recalled before the first hit. On a phone the Atlas accelerates automatically. Hold Brake to slow down.</p>
+ <p>Press Y or click the left stick in the garage for the Atlas battle. After GO, press G, click the right stick or tap Deploy 42. Keep driving and firing while he repairs. Use the same control to recall him. 42 starts on the most damaged part. After nine swings he recharges for 15 seconds, or 5 if recalled before the first hit. Restore armor to unlock faster servos, a spare cell and a power wrist in Upgrade 42. On a phone the Atlas accelerates automatically. Hold Brake to slow down.</p>
  <h4>42 · Repair track</h4>
  <p>Press G or click the right stick in the garage to open the test track. 42 waits for you. On the track, press H or L1 to deploy or recall him. Press P or Start to pilot him yourself. The car drives itself during repairs.</p>
  <div class="line">Walk <span>WASD · Left stick</span></div>
@@ -347,10 +350,14 @@ function battle(){launch(royale(model))}
 function run42(){
  chooseSeries(3,false);select(2)
  const race=royale(2)
- initService(race)
+ initService(race,shop42.config())
  launch(race)
 }
+function workshop42(){
+ garageMenu(shop42,$,show,brief42)
+}
 function brief42(){
+ const config=shop42.config()
  const touch=field.coarse()
  const drive=touch?'Auto gas · Hold Brake to slow down':pad.g?'R2 gas · Left stick to steer':'W gas · A / D to steer'
  const call=touch?'Tap Deploy 42':pad.g?'Click '+pad.name('crew'):'G / Right stick click'
@@ -359,10 +366,11 @@ function brief42(){
  <div class="line">Drive<span>${drive}</span></div>
  <div class="line">Fire rocket<span>${touch?'Hold Fire':pad.g?pad.name('fire')+' button':'Space / Left face'}</span></div>
  <div class="line">Deploy / recall<span id="crewHint"></span></div>
- <p>Call 42 after GO. Keep driving while he hammers back up to 36 armor. Incoming fire still hurts.</p>
- <button class="big primary" id="start42">Start race</button>`)
+ <p>Call 42 after GO. He tackles the worst damage first. Keep driving and firing while he repairs.</p>
+ <div id="rigStats"><span>${config.armor} armor / hit</span><span>${config.speed===1?'Stock':'Fast'} servos</span><span>${config.recharge}s recharge</span></div>
+ <div id="raceActions"><button class="big primary" id="start42">Start race</button><button class="big" id="workshop42">Upgrade 42<small>${modules42.filter(shop42.active).length} / 3 fitted</small></button></div>`)
  $('crewHint').textContent=call
- bind('start42',run42)
+ bind('start42',run42);bind('workshop42',workshop42)
  $('start42').focus()
 }
 bind('ride42',brief42)
@@ -407,7 +415,11 @@ function results(p){
   const goal=win?(tally===5?'All five crowns secured':'Take a new buggy to victory'):p.cut?'Stay out of last place at the next cut':'Keep your armor up and look for green crates'
   report='<div class="line">Best finish · '+cars[p.model].name+'<span>#'+career[p.model].best+'</span></div><div class="line">Solo crowns<span>'+tally+' / 5</span></div><p>'+goal+'</p>'
  }
- if(sim.service)report+='<div class="line">Armor restored by 42<span>+'+sim.service.total+'</span></div>'
+ if(sim.service){
+  report+='<div class="line">Armor restored by 42<span>+'+sim.service.total+'</span></div>'
+  if(sim.service.earned.length)report+='<h4>Fitted for next race</h4><p>'+sim.service.earned.join(' · ')+'</p>'
+  else if(shop42.next)report+='<p>'+shop42.restored+' / '+shop42.next.at+' restored toward '+shop42.next.name+'</p>'
+ }
  const g=garageKits[p.model],up=g.record(p.s-sim.startAt)
  select(p.model)
  const next=kits[g.unlocked+1]
@@ -419,7 +431,10 @@ function results(p){
  if(online)bind('match',()=>lobby.replay())
  if(!online){
   bind('restart',rematch)
-  if(sim.service)$('swap').hidden=true
+  if(sim.service){
+   $('swap').textContent='Upgrade 42'
+   bind('swap',()=>{garage();workshop42()})
+  }
   else bind('swap',()=>{select(model+1);rematch()})
   $('restart').focus()
  }
@@ -471,6 +486,7 @@ function checkLink(){
  if(sim)return
  const hash=globalThis.location?.hash||''
  if(hash==='#42')brief42()
+ if(hash==='#workshop42')workshop42()
  if(hash==='#controller')check.open()
  const invite=hash.match(/^#room=([a-z0-9]{6})$/i)
  if(invite)lobby.open('',invite[1].toUpperCase())

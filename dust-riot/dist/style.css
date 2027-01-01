@@ -270,3 +270,41 @@ body[data-series]:not([data-series="0"]) .pick .pic{flex:1;max-height:64%;margin
 #touchRace button.held{background:var(--orange);color:black}
 #fieldControls.touch #call42{bottom:calc(var(--u) * 123 + clamp(44px,9vh,70px) + 7px)}
 @media(max-width:580px){#fieldControls.touch #call42{right:12px}#touchRace>div{gap:3px}}
+/* Atlas crew workshop */
+#rigStats,#raceActions,.workProgress,#call42 #parts42{display:flex;align-items:stretch;gap:8px}
+#rigStats{color:#80e9f5;text-transform:uppercase;justify-content:space-between;font:clamp(13px,2vw,17px) Head;letter-spacing:.02em}
+#raceActions button{height:58px;padding:5px}
+#raceActions #workshop42{flex-direction:column;gap:2px;font-size:19px}
+#workshop42 small{font:11px Body;color:#86edfe}
+#botGarage h3{padding-right:26px}
+.workProgress{align-items:center;gap:16px;font:20px Head;letter-spacing:.025em;text-transform:uppercase}
+.workProgress strong{font:50px/1 Head;color:var(--orange)}
+.workProgress small{color:#85f0ff;display:block;font:14px Body;text-transform:none}
+.unlockTrack{height:6px;background:#2d4550;margin-top:9px;transform:skewX(-20deg)}
+.unlockTrack div{height:100%;background:var(--orange)}
+.module42{width:100%;justify-content:flex-start;gap:13px;text-align:left;padding:12px 9px;margin:8px 0;font:21px/1 Head;letter-spacing:.02em}
+.module42 i{font:italic 23px Title;color:#99acb5}
+.module42 small{display:block;margin-top:5px;color:#c1d4df;font:14px/1.2 Body;letter-spacing:0;text-transform:none}
+.module42 b{margin-left:auto;white-space:nowrap;font:16px Head;color:#ff9651}
+.module42:disabled{cursor:default;color:#c8d4db;background:#081822}
+.module42[aria-pressed=true]{border-color:#6cf0fe88;background:#12303b;color:#f1f7fa}
+.module42[aria-pressed=true] :is(i,b){color:#7beff6}
+#botSave{font-size:13px;margin:8px 0;text-align:center}
+#call42 #parts42{gap:4px;margin:5px 0 1px}
+#parts42>span{height:4px;background:#475354;position:relative}
+#parts42>span:after{content:"";display:block;height:100%;background:var(--condition);transform-origin:left;transform:scaleX(var(--left))}
+#parts42 .target{outline:1px solid white;outline-offset:1px}
+@media(max-width:480px){
+ .module42{font-size:18px;gap:9px}.module42 i{font-size:16px}.module42 small{font-size:12px}
+ #rigStats{font-size:12px;gap:4px}#raceActions #workshop42{font-size:16px}
+}
+@media(max-height:530px){
+ #raceActions button{height:42px;margin-top:6px}
+ #botGarage>p{margin:5px 0;font-size:13px}
+ dialog:has(#botGarage){width:94vw;padding:12px 22px}
+ #botGarage h3{font-size:22px;margin:0}
+ #botGarage .module42{margin:5px 0;padding:7px;font-size:17px}
+ #botGarage .module42 small{display:inline;margin-left:8px}
+ #botGarage .workProgress strong{font-size:32px}
+ #botGarage #back42{font-size:18px;padding:6px;margin:0}
+}

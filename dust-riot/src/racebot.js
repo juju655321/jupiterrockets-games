@@ -1,15 +1,15 @@
 import * as T from 'three'
 import {repairBot,hoodHeight} from './repairbot.js'
-import {plate} from './plate.js'
+import {armor} from './armor.js'
 import {points} from './rover.js'
 import {clamp} from './physics.js'
 
 // Keep 42 and the three vents in the moving suspension frame. Only the
 // selected Atlas gets this module, so the other nine rigs stay untouched.
 export function raceBot(){
- const local=new T.Group(),bot=repairBot(),pads=points.map((_,i)=>plate(i))
+ const local=new T.Group(),bot=repairBot(),plates=armor(local)
  local.name='Atlas repair deck'
- local.add(bot.group,...pads.map(a=>a.part))
+ local.add(bot.group)
  const stops=[[-.13,-.34],...points.map(([x,z])=>[x-.038,z+.36])]
  let flashes=[]
  function attach(group){
@@ -23,19 +23,22 @@ export function raceBot(){
    base.position.set(0,.434,.62)
    pivot.position.set(0,2.1,.62)
   }
+  plates.reset()
   shell.add(local)
   local.visible=false
  }
  function update(service,p){
-  local.visible=service.active&&!p.out&&!p.done&&!p.reboot
+  local.visible=!p.out&&!p.reboot
+  bot.group.visible=service.active&&!p.done
   if(!local.visible)return
-  const {panel,elapsed,travel,hit,hits}=service
-  const [x,z]=stops[panel],[tx,tz]=stops[panel+1]
+  plates.update(service,p)
+  if(!bot.group.visible)return
+  const {panel,elapsed,travel,hit,from}=service
+  const [x,z]=stops[from+1],[tx,tz]=stops[panel+1]
   const dx=tx-x,dz=tz-z,u=travel*travel*(3-2*travel)
   const px=x+dx*u,pz=z+dz*u
   bot.group.position.set(px,hoodHeight(px,pz),pz)
   bot.update(elapsed,hit,false,travel<1?1:0,0,{progress:travel,dx,dz})
-  for(let i=0;i<pads.length;i++)pads[i].update(elapsed,clamp(hits-3*i,0,3),i===panel)
  }
  // A forward-facing windshield view leaves the racing line above the hood.
  // Pull the lens back on deployment, then slide with 42 on narrow screens.

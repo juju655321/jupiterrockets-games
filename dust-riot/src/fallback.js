@@ -384,13 +384,122 @@ export function fallback(node,armed=true){
  }
  // The software chase sprite hides the hood. Stage 42 on the visible
  // rear deck in shell coordinates so he follows body roll and landings.
- const stations=[[0,-1.77],[-.48,-1.44],[0,-1.27],[.48,-1.44]]
+ // The mallet reaches down and to screen left of the body. Its impact,
+ // arc sparks and the center of each repair socket share one anchor.
+ const sockets=[[-.66,-1.045],[0,-.962],[.66,-1.045]]
+ const stations=[[0,-1.77],...sockets.map(([x,y])=>[x+.42,y-.101])]
  const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
- function mechanic({elapsed,travel,panel,hit}){
-  const [x,y]=stations[panel],[tx,ty]=stations[panel+1]
-  const u=smooth(travel),dx=tx-x,dy=ty-y,cycles=panel?3:5,phase=travel*cycles
+ let exhaust
+ function soot(){
+  // A cached turbulent puff. Motion, spread and opacity are driven by
+  // the local panel, independently of the sand and weapon effects.
+  const tex=document.createElement('canvas')
+  tex.width=tex.height=80
+  const g=tex.getContext('2d')
+  for(let i=0;i<23;i++){
+   const x=19+hash(i+631)*42,y=19+hash(i+622)*42,r=9+hash(i+618)*10
+   const f=g.createRadialGradient(x,y,0,x,y,r)
+   f.addColorStop(0,y<35?'#534e47ae':'#151418d4');f.addColorStop(.58,'#27242675');f.addColorStop(1,'#211d1f00')
+   g.fillStyle=f;g.fillRect(x-r,y-r,r*2,r*2)
+  }
+  return tex
+ }
+ function plating(stage){
+  const cut=stage>1?.065:0
+  const metal=grad(-.14,.145,...(stage>1?['#d6cab7','#84756a','#332f2d']:['#f8ffff','#b5ccdb','#4a5972']))
+  shape(metal,-.29,-.093,-.225,-.136,.232,-.136,.29,-.081,.29,.068,.235,.126,-.105,.126,-.137,.126-cut,-.16,.126,-.237,.126,-.29,.067)
+  line('#f7f9e9',.015,-.276,-.09,-.224,-.13,.23,-.13,.282,-.08)
+  for(let j=-1;j<=1;j++){
+   const v=.066*j
+   line(black,.043,-.159,v-.014,.141,v-.014)
+   line(steel,.011,-.135,v+.01,.153,v+.01)
+  }
+  for(const d of [-1,1]){
+   rect(stage>1?'#71351a':'#0a3583',.206*d-.024,-.101,.048,.202)
+   for(const z of [-.075,.075])oval(ivory,.206*d,z,.015)
+  }
+  if(stage){
+   oval('#20141180',-.127,.007,.074,.063)
+   line('#26201f',.023,-.212,-.13,-.11,-.03,-.15,.025,-.067,.124)
+   line(ivory,.012,-.2,-.13,-.098,-.03,-.138,.025)
+  }
+ }
+ // Keep short-lived recoil and debris state local to this renderer.
+ const damageFx=sockets.map(()=>({previous:0,lost:-10,fixed:-10}))
+ let lastJob
+ function repairDeck(service,a){
+  const {clock,damage}=service
+  for(let i=0;i<3;i++){
+   const [x,y]=sockets[i],n=damage[i],fx=damageFx[i],d=i===0?-1:1
+   const stage=n>=24?4:n>=16?3:n>=8?2:n?1:0
+   if(service!==lastJob){fx.lost=fx.fixed=-10}
+   else{
+    if(n>=24&&fx.previous<24)fx.lost=clock
+    if(n<fx.previous)fx.fixed=clock
+   }
+   fx.previous=n
+   const since=clock-fx.fixed,age=clock-fx.lost
+   c.save();c.translate(x,y)
+   c.lineJoin='round'
+   const target=service.active&&service.panel===i
+   rect('#07101b',-.311,-.153,.622,.306)
+   if(target||since<.29){
+    const border=since<.29?'#78ffbf':'#ffbd40'
+    for(const sign of [-1,1])line(border,.034,sign*.2,-.16,sign*.315,-.16,sign*.315,.16,sign*.2,.16)
+   }
+   if(stage>=2){
+    for(let j=-2;j<=2;j++)rect(iron,.084*j-.024,-.126,.048,.248)
+    line('#dc581d',.025,-.28,-.09,-.125,.05,.073,-.057,.284,.05)
+    line('#ffd069',.013,-.28,.1,-.14,.05,-.09,.105,.24,-.07)
+    oval('#ff5c1488',0,0,.126+.03*sin(clock*19),.084)
+   }
+   if(stage<4){
+    c.save()
+    const loose=stage===3
+    c.translate(0,(loose?-.144:stage===2?-.042:0)-.09*max(0,1-since/.18)**2)
+    c.rotate(d*(loose?.46+.082*sin(clock*27):stage===2?.108:0))
+    plating(stage)
+    c.restore()
+   }
+   if(stage>=2){
+    exhaust??=soot()
+    const rate=.64+min(1,a.v/67)*.52
+    for(let j=0;j<9;j++){
+     const age=(clock*rate+j/9+i*.31)%1
+     const size=.26+age*(.46+.16*stage),drift=(i===1?-.33:d*.5)*age
+     c.save()
+     c.globalAlpha=(.135*(stage-1)+.07)*(1-age)**1.3
+     c.translate(d*.196+drift+age*.13*sin(j*32+clock*6),-.055-age*(.79+stage*.25))
+     c.rotate(j*5.1+age*.8)
+     c.drawImage(exhaust,-size/2,-size/2,size,size)
+     c.restore()
+    }
+   }
+   if(age>=0&&age<.84){
+    // A detached sheet tumbles towards the chase lens, plus four bolts.
+    c.save()
+    c.globalAlpha=min(1,(.84-age)*6)
+    c.translate(d*age*(i===1?1.75:2.7),age*(6.3*age-3.8))
+    c.rotate(age*12*d)
+    const k=1+age*1.6
+    c.scale(k,k*cos(age*16))
+    plating(3)
+    c.restore()
+    for(let j=0;j<4;j++){
+     const u=age*(j+1)*1.65
+     oval(steel,d*u*.8,age*age*7-u,.028)
+    }
+   }
+   c.restore()
+  }
+  lastJob=service
+  if(service.active)mechanic(service)
+ }
+ function mechanic({elapsed,travel,panel,hit,from}){
+  const [x,y]=stations[from+1],[tx,ty]=stations[panel+1]
+  const u=smooth(travel),dx=tx-x,dy=ty-y,cycles=from===-1?5:3,phase=travel*cycles
   const sway=sin(phase*2*PI)*.024,blue='#144dcc',white='#eff7ff'
-  c.save();c.translate(x+dx*u,y+dy*u)
+  c.save();c.translate(x+dx*u,y+dy*u);c.scale(.85,1)
   c.lineJoin=c.lineCap='round'
   oval('#07102488',0,0,.44,.105)
   // Each diagonal pair keeps its last contact while the opposite pair steps.
@@ -400,7 +509,7 @@ export function fallback(node,armed=true){
    const to=n<0?0:n>=cycles-1?1:smooth((n+off+.71)/cycles)
    const advance=from+(to-from)*smooth(t)-u
    const lift=n>=0&&n<cycles&&t<1?.085*sin(PI*t)**2:0
-   const fx=d*(.36+.061*f)+advance*dx,fy=.096*f+advance*dy-lift
+   const fx=min(d*(.36+.061*f)+advance*dx,(1.31-x-dx*u)/.85),fy=.096*f+advance*dy-lift
    const knee=d*.386+advance*dx*.4,h=-.21+f*.069-lift*.55+hit*.029
    const limb=[sway,-.136,knee,h,fx,fy]
    line(black,.085,...limb);line(f<0?iron:steel,.044,...limb)
@@ -443,9 +552,9 @@ export function fallback(node,armed=true){
   if(hit>.88){
    for(let i=0;i<7;i++){
     const a=i*.94,r=.11+.11*hash(i+floor(elapsed*24))
-    line(i%2?ivory:'#ff9c19',.025,-.5,0,-.5+r*cos(a),r*sin(a))
+    line(i%2?ivory:'#ff9c19',.025,-.5,.1,-.5+r*cos(a),.1+r*sin(a))
    }
-   oval('#fff6c0',-.5,0,.066)
+   oval('#fff6c0',-.5,.1,.066)
   }
   c.restore()
  }
@@ -481,7 +590,7 @@ export function fallback(node,armed=true){
    // Sprite silhouettes differ by class and roof equipment.
    mount(a,k,lean,series===1?-2.49:series===2?-2.02:a.model===0?-2.67:-2.31)
    shell(a,false)
-   if(service?.active)mechanic(service)
+   if(service)repairDeck(service,a)
    for(let d of [-1,1]){
     const ex=d*(series===1?.46:series===2?.164:.68)
     if(a.boost){
@@ -552,7 +661,7 @@ export function fallback(node,armed=true){
    c.restore()
   }
   if(a.hit>.29){c.globalAlpha=.3;rect('#ff5d0a',-.91,-1.26,1.82,.61)}
-  if(service?.active){c.globalAlpha=1;mechanic(service)}
+  if(service){c.globalAlpha=1;repairDeck(service,a)}
   c.restore()
  }
  function profile(a){
@@ -734,6 +843,6 @@ export function fallback(node,armed=true){
   shade.addColorStop(0,'#06101d00');shade.addColorStop(1,'#07101c55')
   rect(shade,0,0,W,H);c.restore()
  }
- function reset(){seen.length=bursts.length=spent=0;turn=0;clouds=[];impacts=[];hero=null}
+ function reset(){lastJob=null;seen.length=bursts.length=spent=0;turn=0;clouds=[];impacts=[];hero=null}
  return {draw,project,reset}
 }

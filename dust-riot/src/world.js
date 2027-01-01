@@ -3,6 +3,7 @@ import {fires} from "./fires.js"
 import {salvage} from './salvage.js'
 import * as T from 'three'
 import {vehicle} from './vehicle.js'
+import {vents} from './vents.js'
 import {raceBot} from './racebot.js'
 import {height,flat,clamp} from './physics.js'
 const {PI,sin,cos,abs,random,max,min}=Math,V=T.Vector3
@@ -133,7 +134,7 @@ export function world(node,renderer,workshop=null){
  scene.add(patches)
  const expose=lens(renderer),action=combat(scene)
  let fleet=[],kick=0,tilt=0,heading=0,fps=0,scale=1
- let ultraMode=false,frames=0,bay
+ let ultraMode=false,frames=0,bay,steam
  function reset(sim,idx=0,ultra=false){
   scale=1;fps=0;frames=0
   if(ultra!==ultraMode){
@@ -141,7 +142,7 @@ export function world(node,renderer,workshop=null){
    sun.shadow.mapSize.setScalar(min(renderer.capabilities.maxTextureSize,ultra?4096:2048))
    sun.shadow.map?.dispose();sun.shadow.map=null
   }
-  bay?.detach()
+  bay?.detach();steam?.detach()
   for(let v of fleet){scene.remove(v.group,v.shade);v.shade.geometry.dispose();v.shade.material.dispose();v.dispose?.()}
   action.reset();sand.clear();heading=tilt=kick=0
   fleet=sim.list.map(a=>{
@@ -151,6 +152,8 @@ export function world(node,renderer,workshop=null){
   if(sim.service){
    bay??=raceBot()
    bay.attach(fleet[idx].group)
+   steam??=vents()
+   steam.attach(fleet[idx].group)
   }
  }
  let aim=new V(),pt=new V()
@@ -162,7 +165,10 @@ export function world(node,renderer,workshop=null){
   terrain(p.s,p.x);if(!workshop)items(sim,p,dt);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
-  if(sim.service)bay.update(sim.service,p)
+  if(sim.service){
+   bay.update(sim.service,p)
+   steam.update(sim.service,p,!orbit&&mode===0&&sim.service.active)
+  }
   action.step(sim,p,fleet,dt)
   patches.count=0
   for(let a of sim.list){

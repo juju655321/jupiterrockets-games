@@ -1,4 +1,5 @@
 import {weapon,capacity,discharge,collectFury,gunDamage,tier,ROCKET_TIME} from './weapons.js'
+import {syncArmor} from './service.js'
 import {makeGrid} from './series.js'
 import {kits} from './suspension.js'
 export const cars=[
@@ -201,11 +202,12 @@ function checkpoint(sim){
  }
 }
 function event(a,code){a.event=code;a.flash=1.3}
-function damage(a,b,amount,side,code=0){
+function damage(sim,a,b,amount,side,code=0,offset=-side){
  if(b.field?.alive===1||b.shield>0||(code===-1&&b.gunLock>0)||b.reboot>0||b.done||b.out)return
  const speed=b.v,lateral=b.vx
  const f=1/Math.sqrt(cars[b.model].mass)
  b.hp=max(0,b.hp-Math.round(amount*f));b.hit=.46;if(code!==-1)b.shield=b.field?1.8:.96
+ if(sim.service&&b===sim.list[0])syncArmor(sim.service,b.hp,offset)
  if(code===-1){
   b.hit=.17
   if(a.bot)b.shield=b.field?.78:1.35
@@ -230,7 +232,7 @@ function ignite(sim,o,shooter){
  const y=height(o.x,o.s)
  for(const b of sim.list){
   const d=Math.hypot(b.x-o.x,b.s-o.s,(b.y-y)*1.6)
-  if(d<7)damage(shooter,b,d<2.2?23:17*(1-(d-2.2)/4.8)+3,b.x>=o.x?.55:-.55,3)
+  if(d<7)damage(sim,shooter,b,d<2.2?23:17*(1-(d-2.2)/4.8)+3,b.x>=o.x?.55:-.55,3,o.x-b.x)
  }
 }
 function interact(a,sim){
@@ -244,7 +246,7 @@ function interact(a,sim){
    if(gap<1.12){
     const direct=code===2&&abs(o.x-a.x)<1.12
     const impact=direct&&a.v>72?140:(code===2?18:11)+max(0,a.v-48)*(direct?.67:.21)
-    damage(null,a,impact,a.x>=o.x?.55:-.55,code)
+    damage(sim,null,a,impact,a.x>=o.x?.55:-.55,code,o.x-a.x)
    }
   }else if(gap<1.9){
    if(code>=8){
@@ -253,7 +255,10 @@ function interact(a,sim){
    }
    event(a,code)
    if(code===4){a.charge=100;a.nitro=4}
-   if(code===5)a.hp=min(100,a.hp+50)
+   if(code===5){
+    a.hp=min(100,a.hp+50)
+    if(sim.service&&a===sim.list[0])syncArmor(sim.service,a.hp)
+   }
    if(code===6)a.shield=8
    if(code===7)collectFury(a)
   }
@@ -296,7 +301,7 @@ function detonate(sim,a){
  a.det=a.use
  for(const b of sim.list){
   const d=Math.hypot(b.x-a.tx,b.s-a.ts,b.y+.45-a.ty)
-  if(d<10)damage(a,b,(a.bot?15:46)*(1-.78*d/10),b.x>=a.tx?.9:-.9,14)
+  if(d<10)damage(sim,a,b,(a.bot?15:46)*(1-.78*d/10),b.x>=a.tx?.9:-.9,14,a.tx-b.x)
  }
  for(const o of objects)if(o.kind==='barrel'&&Math.hypot(o.x-a.tx,o.s-a.ts)<9)ignite(sim,o,a)
 }
@@ -325,7 +330,7 @@ function explodeRocket(sim,a){
  for(const b of sim.list){
   if(b===a)continue
   const d=Math.hypot(b.x-a.ex,b.s-a.es,b.y+1-a.ey)
-  if(d<9)damage(a,b,(a.bot?17:48)*(1-.85*d/9),b.x>=a.ex?.9:-.9,14)
+  if(d<9)damage(sim,a,b,(a.bot?17:48)*(1-.85*d/9),b.x>=a.ex?.9:-.9,14,a.ex-b.x)
  }
  for(const o of objects)if(o.kind==='barrel'&&Math.hypot(o.x-a.ex,o.s-a.es)<8)ignite(sim,o,a)
 }
@@ -333,7 +338,7 @@ function attack(a,sim,keys){
  const list=sim.list
  if((keys&48)&&a.ram<=0){
   a.dir=keys&16?-1:1;a.ram=a.fury?.72:1.8
-  for(let b of list)if(b!==a&&abs(b.s-a.s)<5.3&&abs(b.y-a.y)<2&&(b.x-a.x)*a.dir>0&&abs(b.x-a.x)<6.5)damage(a,b,a.bot?(a.fury?25:16):(a.fury?37:21),a.dir)
+  for(let b of list)if(b!==a&&abs(b.s-a.s)<5.3&&abs(b.y-a.y)<2&&(b.x-a.x)*a.dir>0&&abs(b.x-a.x)<6.5)damage(sim,a,b,a.bot?(a.fury?25:16):(a.fury?37:21),a.dir)
  }
  if(keys&64&&a.shot<=0){
   const aim=Math.tan(a.yaw)
@@ -362,7 +367,7 @@ function attack(a,sim,keys){
   a.beam=best;a.target=target?target.i:drum?-2:-1
   if(weapon(a.model)==='rocket')return launchRocket(sim,a,target,drum)
   if(drum)ignite(sim,drum,a)
-  if(target)damage(a,target,gunDamage(a),0,-1)
+  if(target)damage(sim,a,target,gunDamage(a),0,-1,a.x-target.x)
  }
 }
 function botKeys(a,sim){
@@ -486,7 +491,7 @@ export function step(sim,input,dt,analog=[]){
    if(a.air>.14){
     const impact=abs(a.vy-(h-ground)/dt)
     a.land=clamp(impact*.052,.08,.56)
-    if(!sim.test&&impact>11.8)damage(null,a,min(12,4+(impact-11.8)*1.8)*(1-kit.absorb),0,8)
+    if(!sim.test&&impact>11.8)damage(sim,null,a,min(12,4+(impact-11.8)*1.8)*(1-kit.absorb),0,8)
     // Reward a committed jump that lands on the line and points down-course.
     if(!sim.test&&a.air>=.48&&a.v>18&&impact<=11.8&&a.charge<99&&
        abs(a.x-path(a.s))<width(a.s)&&abs(a.yaw-atan(slope(a.s)))<.31&&!a.hit){
@@ -507,7 +512,7 @@ export function step(sim,input,dt,analog=[]){
   const dx=b.x-a.x,d=b.s-a.s,side=Math.sign(dx)||1
   const impact=abs(d)<2.92?(a.vx-b.vx)*side:(a.v-b.v)*Math.sign(d)
   if(impact>12)for(const car of [a,b])
-   damage(null,car,impact>=65?140:min(72,impact*.35+max(0,impact-24)*1.55),0,9)
+   damage(sim,null,car,impact>=65?140:min(72,impact*.35+max(0,impact-24)*1.55),0,9,car===a?dx:-dx)
   if(a.out||b.out||a.reboot||b.reboot)continue
   if(abs(d)<2.92){
    let t=(2.42-abs(dx))*.52*side;a.x-=t;b.x+=t

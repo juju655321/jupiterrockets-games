@@ -129,9 +129,19 @@ export function repairAudio(race){
   sound('bandpass',3900,1560,.094,.079,-.22,.045)
   squeak(340,665,420,.1,.16,.073,.037)
  }
+ function shear(index){
+  connect()
+  const pan=(index-1)*.54
+  sound('bandpass',4600,420,.51,.29,pan)
+  sound('sawtooth',166,48,.078,.19,pan,.024)
+  for(const [hz,delay] of [[1733,.012],[1170,.062],[687,.12],[859,.223]]){
+   sound('sine',hz,hz*.82,.063,.23,pan,delay)
+   sound('bandpass',hz*2,hz,.21,.09,pan,delay)
+  }
+ }
  function success(){
   squeak(890,1320,880,.112,-.17,.08)
   squeak(1080,1980,1680,.218,.15,.19)
  }
- return {start,update,hammer,success,mute,call}
+ return {start,update,hammer,success,mute,call,shear}
 }
