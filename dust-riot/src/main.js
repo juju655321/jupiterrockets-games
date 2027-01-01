@@ -1,3 +1,5 @@
+import {initService} from './service.js'
+import {serviceControls} from './service-controls.js'
 import {weapon} from './weapons.js'
 const weaponName=i=>({twin:'Twin MG',heavy:'Heavy MG',rocket:'Rocket launcher'})[weapon(i)]
 import {factoryCoils,seriesNames,carKey,finishes} from './series.js'
@@ -165,6 +167,11 @@ function inspect(n){
 }
 bind('inspect',()=>inspect(model))
 const pad=new Controller()
+const field=serviceControls($,pad,motor,notice)
+function deploy42(){
+ if(sim?.service&&!online&&!finished&&!paused&&!pop.open&&!orbit)field.call(sim)
+}
+bind('call42',deploy42)
 let quality=false,testing=false
 try{quality=localStorage.getItem('dr-4k')==='on'}catch{}
 function graphics(){
@@ -208,6 +215,8 @@ function help(back,tab='controls'){
  <p id="mapHint"></p><div class="grid-map">${actions.map(([id,title,key])=>'<div><span>'+title+'</span><kbd>'+key+'</kbd><button id="map-'+id+'"></button></div>').join('')}</div>
  <div class="tune"><label>Dead zone <b id="dz">${pct(pad.dead)}</b><input type="range" id="dead" min="0" max=".35" step=".01" value="${pad.dead}"></label>
  <label>Steering <b id="sg">${pct(pad.gain)}</b><input type="range" id="gain" min=".5" max="1.6" step=".05" value="${pad.gain}"></label><button id="defaultPad">Reset pad</button></div>
+ <h4>Race with 42 · Atlas</h4>
+ <p>Press Y or click the left stick in the garage for the Atlas battle. After GO, press G, click the right stick or tap Deploy 42. Keep driving and firing while he repairs. Use the same control to recall him. A full run restores up to 36 armor. He recharges for 15 seconds, or 5 if recalled before the first hit. On a phone the Atlas accelerates automatically. Hold Brake to slow down.</p>
  <h4>42 · Repair track</h4>
  <p>Press G or click the right stick in the garage to open the test track. 42 waits for you. On the track, press H or L1 to deploy or recall him. Press P or Start to pilot him yourself. The car drives itself during repairs.</p>
  <div class="line">Walk <span>WASD · Left stick</span></div>
@@ -269,7 +278,7 @@ let orbit=null,drag=null
 function photo(studio=false){
  if(online||!sim||finished||orbit)return
  if(!world.quality){notice('Photo mode requires WebGL 2');return}
- hide();paused=true;motor.stop();music.pause();mask=0
+ field.hide();hide();paused=true;motor.stop();music.pause();mask=0
  if(studio)Object.assign(sim.list[0],{s:83,y:height(0,83),v:0})
  orbit={angle:studio?2.26:1.02,elev:studio?.086:.18,dist:7.55*clamp(1.45*innerHeight/innerWidth,1,2.1),studio}
  $('viewport').classList.add('orbit')
@@ -317,10 +326,10 @@ bind('shot',()=>{
  },'image/jpeg',.97)
 })
 function garage(){
- hide();sim=null;motor.stop();music.pause();mask=0;online=false;lobby.close();$('play').hidden=true;$('garage').hidden=false
+ field.hide();hide();sim=null;motor.stop();music.pause();mask=0;online=false;lobby.close();$('play').hidden=true;$('garage').hidden=false
 }
 function launch(state,i=0,network=false,kit=null){
- hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
+ field.hide();hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
  if(network)chooseSeries(state.series??0,false)
  sim.series=series
  const player=sim.list[idx]
@@ -335,9 +344,31 @@ function launch(state,i=0,network=false,kit=null){
 }
 function solo(test=false,kit=null){launch(start([{name:'You',model}],test),0,false,kit)}
 function battle(){launch(royale(model))}
+function run42(){
+ chooseSeries(3,false);select(2)
+ const race=royale(2)
+ initService(race)
+ launch(race)
+}
+function brief42(){
+ const touch=field.coarse()
+ const drive=touch?'Auto gas · Hold Brake to slow down':pad.g?'R2 gas · Left stick to steer':'W gas · A / D to steer'
+ const call=touch?'Tap Deploy 42':pad.g?'Click '+pad.name('crew'):'G / Right stick click'
+ show(`<div id="brief42"><h3><small>ATLAS 09 &nbsp; / &nbsp; BATTLE ROYALE</small><em></em>Race with 42</h3></div>
+ <p>Nine rivals. One life. You start with 64 armor and a roof launcher. Last place drops out every kilometer.</p>
+ <div class="line">Drive<span>${drive}</span></div>
+ <div class="line">Fire rocket<span>${touch?'Hold Fire':pad.g?pad.name('fire')+' button':'Space / Left face'}</span></div>
+ <div class="line">Deploy / recall<span id="crewHint"></span></div>
+ <p>Call 42 after GO. Keep driving while he hammers back up to 36 armor. Incoming fire still hurts.</p>
+ <button class="big primary" id="start42">Start race</button>`)
+ $('crewHint').textContent=call
+ bind('start42',run42)
+ $('start42').focus()
+}
+bind('ride42',brief42)
 function rematch(){
  if(track===0||track===1)choose(1-track)
- if(sim.royale)battle();else solo()
+ if(sim.service)run42();else if(sim.royale)battle();else solo()
 }
 bind('royale',battle)
 bind('go',()=>solo());bind('test',()=>solo(true))
@@ -346,7 +377,7 @@ function pause(){
  if(!sim||finished)return
  if(orbit){exitPhoto();return}
  if(sim.test){const trial=sim.trial;garage();if(trial)suspension();return}
- paused=!online;if(paused){motor.stop();music.pause()}
+ paused=!online;if(paused){field.hide();motor.stop();music.pause()}
  show('<h3><em></em>'+(online?'Race menu':'Paused')+'</h3>'+(online?'<p>The race continues while this menu is open.</p>':'')+'<button class="big primary" id="resume">Resume</button><button class="big" id="mix">Soundtrack</button><button class="big" id="help">Controls</button>'+(online||!world.quality?'':'<button class="big" id="freeze">Photo mode · P</button>')+(online?'':'<button class="big" id="restart">Restart race</button>')+'<button class="big" id="quit">Leave race</button>',unpause)
  if($('freeze'))bind('freeze',()=>photo())
  bind('resume',unpause);bind('mix',()=>mixer(pause));bind('help',()=>help(pause));bind('quit',garage)
@@ -354,7 +385,7 @@ function pause(){
 }
 bind('pause',pause)
 function results(p){
- finished=true;motor.stop();music.pause()
+ field.hide();finished=true;motor.stop();music.pause()
  const key='dust-riot-survival-time'+(series?'-'+series:''),complete=!sim.royale&&p.done&&p.s>=12000
  const run=sim.splits,mark=run?.latest
  let report=''
@@ -376,6 +407,7 @@ function results(p){
   const goal=win?(tally===5?'All five crowns secured':'Take a new buggy to victory'):p.cut?'Stay out of last place at the next cut':'Keep your armor up and look for green crates'
   report='<div class="line">Best finish · '+cars[p.model].name+'<span>#'+career[p.model].best+'</span></div><div class="line">Solo crowns<span>'+tally+' / 5</span></div><p>'+goal+'</p>'
  }
+ if(sim.service)report+='<div class="line">Armor restored by 42<span>+'+sim.service.total+'</span></div>'
  const g=garageKits[p.model],up=g.record(p.s-sim.startAt)
  select(p.model)
  const next=kits[g.unlocked+1]
@@ -386,7 +418,9 @@ function results(p){
  bind('quit',garage)
  if(online)bind('match',()=>lobby.replay())
  if(!online){
-  bind('restart',rematch);bind('swap',()=>{select(model+1);rematch()})
+  bind('restart',rematch)
+  if(sim.service)$('swap').hidden=true
+  else bind('swap',()=>{select(model+1);rematch()})
   $('restart').focus()
  }
 }
@@ -399,6 +433,7 @@ addEventListener('keydown',e=>{
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){select(model+(e.code==='ArrowLeft'?-1:1));document.activeElement?.blur()}
   else if((e.code==='KeyQ'||e.code==='KeyE')&&!e.repeat)chooseSeries((series+(e.code==='KeyQ'?3:1))%4)
   else if(e.code==='KeyV' &&!e.repeat)battle()
+  else if(e.code==='KeyY'&&!e.repeat)brief42()
   else if(e.code==='KeyG'&&!e.repeat)location.href='repair?crew=1'
   else if(e.code==='KeyU'&&!e.repeat)suspension()
   else if(e.code==='Enter'&&document.activeElement===document.body)battle()
@@ -412,6 +447,7 @@ addEventListener('keydown',e=>{
  if(keys[e.code]){e.preventDefault();mask|=keys[e.code]}
  if(e.repeat)return
  if(e.code==='Escape')pause()
+ if(e.code==='KeyG')deploy42()
  if(e.code==='KeyC')cycleCamera()
  if(e.code==='KeyM'){muted=!muted;audioToggle();notice(muted?'Muted':'Sound on')}
  if(e.code==='KeyB'){choose(track===0?1:0);playMusic();if(!clean)notice(names[track])}
@@ -434,6 +470,7 @@ bind('checkPad',check.open)
 function checkLink(){
  if(sim)return
  const hash=globalThis.location?.hash||''
+ if(hash==='#42')brief42()
  if(hash==='#controller')check.open()
  const invite=hash.match(/^#room=([a-z0-9]{6})$/i)
  if(invite)lobby.open('',invite[1].toUpperCase())
@@ -467,6 +504,7 @@ function padFrame(){
    if(e.ok||e.menu)$('take').click()
    return
   }
+  if(e.menu&&$('start42')){$('start42').click();return}
   if(e.menu&&finished&&online&&lobby.canReplay()){lobby.replay();return}
   if(e.menu&&finished&&$('restart')){rematch();return}
   if(e.menu&&$('resume')){unpause();return}
@@ -485,6 +523,7 @@ function padFrame(){
   return
  }
  if(!sim){
+  if(e.item){brief42();return}
   if(e.crew){location.href='repair?crew=1';return}
   if(e.reset){check.open();return}
   if(e.ramL||e.ramR){chooseSeries((series+(e.ramL?3:1))%4);return}
@@ -499,6 +538,7 @@ function padFrame(){
  }
  if(finished)return
  if(e.pause){pause();return}
+ if(e.crew)deploy42()
  if(e.cam)cycleCamera()
  if(e.reset&&sim.test)resetTest()
  if(e.slow&&sim.test)slow=!slow
@@ -523,11 +563,16 @@ function frame(now){
  }
  if(!sim||paused||finished&&!online)return
  let dt=clamp((now-last)*.001,0,.1)*(slow?.35:1);last=now
- const [controls,analog]=pop.open||document.hidden?[0,null]:pad.combine(mask)
+ const [controls,analog]=pop.open||document.hidden?[0,null]:pad.combine(mask|field.mask())
  if(online)lobby.tick(sim,controls,dt,analog)
  else{
   acc+=dt
-  while(acc>=1/120){step(sim,[controls],1/120,[analog]);sim.splits?.update(sim.list[idx].s,sim.t);acc-=1/120}
+  while(acc>=1/120){
+   step(sim,[controls],1/120,[analog])
+   if(sim.service)field.step(sim,1/120)
+   sim.splits?.update(sim.list[idx].s,sim.t)
+   acc-=1/120
+  }
   if(sim.test&&sim.t>5.8)resetTest()
  }
  if(!sim)return
@@ -536,7 +581,8 @@ function frame(now){
   return
  }
  let p=sim.list[idx]
- world.draw(sim,p,dt,camera);motor.update(p,sim,dt);if(!clean)drawHud($('hud'),world,sim,p,slow,camera,online,motor.ctx?motor.gear:undefined,pad.g?pad:null)
+ world.draw(sim,p,dt,camera);motor.update(p,sim,dt);if(!clean)drawHud($('hud'),world,sim,p,slow,camera,online,motor.ctx?motor.gear:undefined,pad.g?pad:null,!!sim.service&&field.coarse())
+ if(sim.service)field.draw(sim,clean)
  // Let the last wreck play out before covering the track with results.
  if(p.done||p.out){
   if(sim.endDelay===undefined)sim.endDelay=(p.out&&p.wreck&&!p.cut||p.done&&sim.list.some(a=>a.wreck&&a.out&&!a.cut&&Math.abs(a.out-p.done)<.15))?2.18:0

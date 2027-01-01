@@ -382,7 +382,74 @@ export function fallback(node,armed=true){
    c.restore()
   }
  }
- function buggy(a){
+ // The software chase sprite hides the hood. Stage 42 on the visible
+ // rear deck in shell coordinates so he follows body roll and landings.
+ const stations=[[0,-1.77],[-.48,-1.44],[0,-1.27],[.48,-1.44]]
+ const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
+ function mechanic({elapsed,travel,panel,hit}){
+  const [x,y]=stations[panel],[tx,ty]=stations[panel+1]
+  const u=smooth(travel),dx=tx-x,dy=ty-y,cycles=panel?3:5,phase=travel*cycles
+  const sway=sin(phase*2*PI)*.024,blue='#144dcc',white='#eff7ff'
+  c.save();c.translate(x+dx*u,y+dy*u)
+  c.lineJoin=c.lineCap='round'
+  oval('#07102488',0,0,.44,.105)
+  // Each diagonal pair keeps its last contact while the opposite pair steps.
+  for(let f of [-1,1])for(let d of [-1,1]){
+   const off=f*d>0?.5:0,n=floor(phase-off),t=(phase-off-n)/.43
+   const from=n<=0?0:n===cycles?1:smooth((n+off-.29)/cycles)
+   const to=n<0?0:n>=cycles-1?1:smooth((n+off+.71)/cycles)
+   const advance=from+(to-from)*smooth(t)-u
+   const lift=n>=0&&n<cycles&&t<1?.085*sin(PI*t)**2:0
+   const fx=d*(.36+.061*f)+advance*dx,fy=.096*f+advance*dy-lift
+   const knee=d*.386+advance*dx*.4,h=-.21+f*.069-lift*.55+hit*.029
+   const limb=[sway,-.136,knee,h,fx,fy]
+   line(black,.085,...limb);line(f<0?iron:steel,.044,...limb)
+   line(f<0?steel:white,.042,knee,h,knee*.5+fx*.5,(h+fy)*.5)
+   oval(iron,knee,h,.052);oval(white,knee,h,.027)
+   oval(black,fx,fy,.068,.033);oval(steel,fx,fy-.018,.053,.02)
+  }
+  const dip=.048*hit+.008*sin(elapsed*12)
+  const stem=.268+.042*sin(elapsed*16),pulse=elapsed%1.4
+  line(black,.022,.117,-.2,stem,-.63+dip)
+  const lit=pulse<.14||pulse>.24&&pulse<.35
+  if(lit)oval('#ff520063',stem,-.63+dip,.094)
+  oval(lit?'#ff4d08':'#611d11',stem,-.63+dip,.041)
+  if(lit)oval('#fff6ad',stem,-.64+dip,.022)
+  c.save();c.translate(sway,dip);c.rotate(sway*3)
+  rect(black,-.142,-.27,.284,.208);rect(blue,-.116,-.246,.232,.153)
+  label('42',0,-.112,.142,white)
+  const shell=grad(-.467,-.23,white,'#b9d3ec','#44546b')
+  line(black,.25,-.114,-.341,.114,-.341)
+  line(shell,.21,-.114,-.35,.114,-.35)
+  line(blue,.053,-.163,-.433,.163,-.433)
+  for(const d of [-1,1]){
+   const u=d*.098,v=-.323
+   oval(black,u,v,.099);oval('#56f1ff',u,v,.066);oval('#041023',u,v,.042)
+   oval(white,u-.022,v-.019,.017)
+  }
+  c.restore()
+  line(black,.077,.13,-.18,.26,-.13,.172,.082)
+  line(white,.041,.13,-.18,.26,-.13,.172,.082)
+  oval(blue,.172,.082,.062,.047)
+  // The wooden shaft swings around the blue gripper. The rubber head
+  // touches down at the same instant as the repair tick in the simulation.
+  c.save();c.translate(-.2,-.17+.055*hit);c.rotate(.97-1.24*hit)
+  line('#663712',.06,.05,0,-.307,0);line('#ecbe7e',.038,.05,0,-.307,0)
+  line('#10121a',.175,-.307,-.05,-.307,.05)
+  line('#363b48',.139,-.307,-.051,-.307,.051)
+  oval('#171822',-.307,-.091,.082,.041)
+  oval(blue,0,0,.065);oval(white,0,-.023,.039,.023)
+  c.restore()
+  if(hit>.88){
+   for(let i=0;i<7;i++){
+    const a=i*.94,r=.11+.11*hash(i+floor(elapsed*24))
+    line(i%2?ivory:'#ff9c19',.025,-.5,0,-.5+r*cos(a),r*sin(a))
+   }
+   oval('#fff6c0',-.5,0,.066)
+  }
+  c.restore()
+ }
+ function buggy(a,service){
   const [x,y,k]=point(a.x,a.y,a.s),col=paint[a.model],z=height(a.x,a.s),g=point(a.x,z,a.s)
   if(x<-4*k||x>W+4*k||y<0||y>H+4*k)return
   c.save();c.translate(...g.slice(0,2));c.scale(k,k)
@@ -414,6 +481,7 @@ export function fallback(node,armed=true){
    // Sprite silhouettes differ by class and roof equipment.
    mount(a,k,lean,series===1?-2.49:series===2?-2.02:a.model===0?-2.67:-2.31)
    shell(a,false)
+   if(service?.active)mechanic(service)
    for(let d of [-1,1]){
     const ex=d*(series===1?.46:series===2?.164:.68)
     if(a.boost){
@@ -484,6 +552,7 @@ export function fallback(node,armed=true){
    c.restore()
   }
   if(a.hit>.29){c.globalAlpha=.3;rect('#ff5d0a',-.91,-1.26,1.82,.61)}
+  if(service?.active){c.globalAlpha=1;mechanic(service)}
   c.restore()
  }
  function profile(a){
@@ -642,7 +711,7 @@ export function fallback(node,armed=true){
     const o=objs.pop()
     if(o.kind==='jump')launchSigns(o)
     else if(o.kind)cargo(o)
-    else buggy(o)
+    else buggy(o,o===p?sim.service:null)
    }
   }
  }

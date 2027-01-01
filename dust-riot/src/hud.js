@@ -13,7 +13,7 @@ for(let s=60;s<LENGTH-35;s+=4){
   if(Math.abs(bend)>Math.abs(last.bend))Object.assign(last,{s,bend})
  }else notes.push({s,bend})
 }
-export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
+export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=false){
  const mount=weapon(p.model),level=tier(p),infinite=level===3
  const gun=mount==='rocket'?'ROCKET':mount==='heavy'?'HEAVY':'TWIN'
  const ratio=Math.min(2,devicePixelRatio),w=innerWidth,h=innerHeight
@@ -114,7 +114,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
   let lineNo=0
   for(const [name,col,n,max] of [['SHIELD',powerColors[6],p.shield,8],['NITRO',C,p.nitro,4],[infinite?'INFINITE AMMO':mount==='rocket'?'FAST RELOAD':'RAM FURY',powerColors[7],p.fury,8]]){
    if(!n||p.reboot||name==='SHIELD'&&n<=.96&&p.event!==6)continue
-   let y=H-153-(lineNo++)*36
+   let y=H-153-(lineNo++)*36-(touch?Math.ceil((clamp(h*.09,44,70)+8)/s):0)
    rect(32,y,218,33);rect(32,y+31,218*n/max,2,col)
    label(name,47,y+16,18,col);label(n.toFixed(1)+' s',230,y+16,17,B,'right')
   }
@@ -176,11 +176,13 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
   if(p.slot||p.jam){
    const ink=p.jam?F:powerColors[10+p.slot],cx=W/2,cy=H-117
    rect(cx-134,cy-18,268,37);rect(cx-134,cy+16,268*(p.jam?p.jam/1.65:p.ttl/7),3,ink)
-   const button=pad?pad.name('item').toUpperCase():'X'
+   const button=touch?'ITEM':pad?pad.name('item').toUpperCase():'X'
    label(p.jam?'EMP   /   OFFLINE':button+'    '+['','BOMB','EMP','SMOKE'][p.slot],cx-121,cy,19,ink)
    label((p.jam||p.ttl).toFixed(1)+' s',cx+121,cy,17,B,'right')
   }
   if(sim.t>=.7)for(let [i,key,name,val] of [[-1,'Q','LEFT RAM',p.ram],[0,'SPACE','GUNS',p.shot],[1,'E','RIGHT RAM',p.ram]]){
+   if(touch&&i)continue
+   if(touch)key='FIRE'
    if(pad)key=pad.name(['ramL','fire','ramR'][i+1]).toUpperCase()
    const x=W/2+i*123,y=H-61
    if(!i){
@@ -201,7 +203,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    c.shadowColor='#0006';c.shadowOffsetY=4
    label(sim.t>0?'GO!':Math.min(3,Math.ceil(-sim.t)),W/2,H*.36,122,sim.t>0?A:B,'center')
    c.shadowOffsetY=0;rect(W/2-255,H-87,510,58)
-   label(pad?(pad.name('gas')+'  GAS      STICK  STEER      '+pad.name('brake')+'  BRAKE      '+pad.name('nitro')+'  NITRO').toUpperCase():'W  GAS      A / D  STEER      S  BRAKE      SHIFT  NITRO',W/2,H-58,17,B,'center')
+   label(touch?'AUTO GAS     /     HOLD BRAKE TO SLOW DOWN':pad?(pad.name('gas')+'  GAS      STICK  STEER      '+pad.name('brake')+'  BRAKE      '+pad.name('nitro')+'  NITRO').toUpperCase():'W  GAS      A / D  STEER      S  BRAKE      SHIFT  NITRO',W/2,H-58,17,B,'center')
   }
  }else{
   rect(32,28,278,85);rect(32,28,5,85,A);label('SAND TEST',52,56,30)

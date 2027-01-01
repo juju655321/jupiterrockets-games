@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09151d"><title>Dust Riot — Survival Rally</title><link rel="stylesheet" href="style.css?v=15"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09151d"><title>Dust Riot — Survival Rally</title><link rel="stylesheet" href="style.css?v=18"></head>
 <body>
 <main id="garage">
 <div class="art"></div>
@@ -6,13 +6,19 @@
 <nav><button id="checkPad" class="tool" title="Controller check" aria-label="Controller check"><i data-i="pad"></i><span>Controller</span></button><button id="test" class="tool"><i data-i="sand"></i>Sand test</button><button id="controls" class="tool"><i data-i="keys"></i>How to play</button><button id="music" class="tool" aria-label="Soundtrack" title="Soundtrack"><i data-i="music"></i><span>Chase Riffs</span></button><button id="graphics" class="square" aria-label="Graphics" title="Graphics · Auto / 4K"><i data-i="screen"></i></button><button id="sound" class="square" aria-label="Toggle sound"></button><button class="square" id="full" aria-label="Toggle fullscreen"><i data-i="full"></i></button></nav></header>
 <div class="intro">
 <h1 aria-label="Dust Riot"><canvas id="title" width="850" height="850"></canvas></h1>
-<a class="mechanic" href="repair?crew=1">42 &nbsp; / &nbsp; Repair track ↗</a><div class="route"><i data-i="pin"></i>Empty Quarter <b></b> 12 km <b></b> Survival rally</div>
+<div class="mechanic"><button id="ride42" title="Atlas battle royale · Y or left stick click"><span>42</span>Race with 42</button><a href="repair?crew=1">Repair track ↗</a></div><div class="route"><i data-i="pin"></i>Empty Quarter <b></b> 12 km <b></b> Survival rally</div>
 </div>
 <section id="dock"><div class="selection"><div class="row"><div class="classes" role="group" aria-label="Vehicle class"><button id="class1">Dune Beetles</button><button id="class2">Apex</button><button id="class3">Raid</button><button id="class0">Originals</button></div><button id="inspect">Inspect</button><button id="tune" title="Suspension · U">Suspension</button><div class="stats" id="stats"></div></div><div id="cars"></div></div>
 <div class="actions"><button class="primary" id="royale" title="One life against nine bots · Enter"><i data-i="crown"></i>Battle royale</button><button id="go"><i data-i="flag"></i>Solo duel</button><button id="friends"><i data-i="people"></i>Multiplayer</button></div></section>
 </main>
 <div id="play" hidden><div id="viewport"></div><canvas id="hud"></canvas><button class="square" id="pause" aria-label="Pause or exit"><i data-i="pause"></i></button>
+<div id="fieldControls" hidden>
+<button id="call42" type="button"><i aria-hidden="true">42</i><span><strong id="serviceName">Deploy 42</strong><small id="serviceStatus"></small></span><kbd id="serviceKey">G</kbd><b id="serviceBar"></b></button>
+<div id="touchRace" hidden>
+<div class="helm"><button data-drive="128" aria-label="Left">◀</button><button data-drive="256" aria-label="Right">▶</button><button data-drive="2">Brake</button></div>
+<div class="payload"><button data-drive="1024">Item</button><button data-drive="8">Boost</button><button data-drive="64">Fire</button></div>
+</div></div>
 <div id="photo" hidden><strong id="subject"></strong><span>Drag to orbit · Scroll to zoom</span><button id="shot">Save photo</button><button class="primary" id="exitPhoto">Resume</button></div></div>
 <dialog id="pop"><form method="dialog"><button class="square" aria-label="Close" id="close"><i data-i="x"></i></button></form><div id="content"></div></dialog>
 <div id="toast" hidden></div>
-<script src="race.js?v=15"></script></body></html>
+<script src="race.js?v=18"></script></body></html>

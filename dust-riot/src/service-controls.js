@@ -1,0 +1,79 @@
+import {toggleService,updateService} from './service.js'
+import {repairAudio} from './repairaudio.js'
+
+// The practice track owns H and L1. In combat they still toggle the HUD
+// and ram left. Reuse the garage crew action (G / R3) for the live call.
+export function serviceControls($,pad,motor,notice){
+ const audio=repairAudio(motor)
+ const tray=$('fieldControls'),button=$('call42'),key=$('serviceKey')
+ const touch=$('touchRace'),held=new Map()
+ const coarse=()=>!!globalThis.matchMedia?.('(pointer: coarse)').matches&&!pad.g
+ const release=id=>{
+  const b=held.get(id)
+  held.delete(id)
+  if(b&&![...held.values()].includes(b))b.classList.remove('held')
+ }
+ const clear=()=>{for(const id of held.keys())release(id)}
+ for(const b of touch.querySelectorAll('button')){
+  b.onpointerdown=e=>{
+   if(tray.hidden||touch.hidden)return
+   e.preventDefault()
+   b.setPointerCapture?.(e.pointerId)
+   b.classList.add('held')
+   held.set(e.pointerId,b)
+  }
+  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>release(e.pointerId)
+  b.oncontextmenu=e=>e.preventDefault()
+ }
+ function hide(){
+  clear();tray.hidden=true;touch.hidden=true
+ }
+ function mask(){
+  if(tray.hidden||touch.hidden)return 0
+  let command=0
+  for(const b of held.values())command|=Number(b.dataset.drive)
+  // Auto-throttle only in the touch layout. Braking cuts the throttle.
+  return command&2?command:command|1
+ }
+ function call(sim){
+  if(!sim?.service)return
+  const reason=toggleService(sim)
+  if(reason){notice(reason);return}
+  audio.start()
+  audio.call(sim.service.active?'out':'home')
+  button.blur()
+ }
+ function step(sim,dt){
+  const s=sim.service
+  if(!s)return
+  const {hits,panel,active}=s
+  updateService(sim,dt)
+  if(!active||sim.list[0].out||sim.list[0].done)return
+  if(s.hits>hits)audio.hammer()
+  if(s.panel!==panel)audio.call('move')
+  if(!s.active)audio.success()
+ }
+ const write=(node,text)=>{if(node.textContent!==text)node.textContent=text}
+ function draw(sim,clean){
+  const s=sim.service,p=sim.list[0]
+  if(!s||p.out||p.done){if(!tray.hidden)hide();return}
+  const phone=coarse()
+  if(clean&&!phone){hide();return}
+  if(s.active)audio.update(p.v,s.travel<1?1:0)
+  tray.hidden=false
+  tray.classList.toggle('touch',phone)
+  if(!phone&&!touch.hidden)clear()
+  touch.hidden=!phone
+  key.hidden=phone
+  write(key,pad.g?pad.name('crew'):'G')
+  const wait=sim.t<0||s.cooldown>0||p.hp===100
+  const display=s.active?'working':wait?'waiting':'ready'
+  if(button.dataset.state!==display)button.dataset.state=display
+  const title=s.active?'Recall 42':sim.t<0?'42 on standby':s.cooldown?'42 · '+Math.ceil(s.cooldown)+'s':p.hp===100?'Armor full':'Deploy 42'
+  const status=s.active?s.hits+' / 9  ·  '+p.hp+' ARMOR':p.hp+' / 100 ARMOR'
+  write($('serviceName'),title);write($('serviceStatus'),status)
+  const progress=s.active?s.hits/9:s.cooldown?1-s.cooldown/(s.hits?15:5):1
+  $('serviceBar').style.transform='scaleX('+progress+')'
+ }
+ return {hide,mask,call,step,draw,coarse}
+}

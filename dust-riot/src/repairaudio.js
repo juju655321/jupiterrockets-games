@@ -1,11 +1,18 @@
 // Standalone repair bench. Build the sound graph on the first user gesture.
-export function repairAudio(){
+export function repairAudio(race){
  let ac,master,motor,wind,air,muted=false,nextStep=0,foot=1
  function mute(flag){
   muted=!!flag
-  if(master)master.gain.setTargetAtTime(muted?0:.69,ac.currentTime,.012)
+  if(master&&!race)master.gain.setTargetAtTime(muted?0:.69,ac.currentTime,.012)
+ }
+ // In a race, use the existing mixer for pause and mute, without adding
+ // another engine, wind loop or browser audio context.
+ function connect(){
+  if(!race||!race.bus)return
+  ac=race.ctx;master=race.bus;air=race.noise
  }
  function start(){
+  if(race){connect();return}
   const AC=globalThis.AudioContext||globalThis.webkitAudioContext
   if(!AC)return
   if(!ac){
@@ -92,12 +99,14 @@ export function repairAudio(){
  function update(speed=0,walking=0){
   if(!ac||ac.state!=='running')return
   const t=ac.currentTime,v=Math.min(1,Math.abs(speed)/54)
-  const rate=.54+1.29*v+.014*Math.sin(21*t)+.009*Math.sin(13*t)
-  motor.rate.setTargetAtTime(rate,t,.06)
-  motor.cut.setTargetAtTime(205+v*610,t,.08)
-  motor.gain.setTargetAtTime(.069+.066*v,t,.05)
-  wind.cut.setTargetAtTime(460+v*1250,t,.12)
-  wind.gain.setTargetAtTime(.019+.245*v,t,.1)
+  if(!race){
+   const rate=.54+1.29*v+.014*Math.sin(21*t)+.009*Math.sin(13*t)
+   motor.rate.setTargetAtTime(rate,t,.06)
+   motor.cut.setTargetAtTime(205+v*610,t,.08)
+   motor.gain.setTargetAtTime(.069+.066*v,t,.05)
+   wind.cut.setTargetAtTime(460+v*1250,t,.12)
+   wind.gain.setTargetAtTime(.019+.245*v,t,.1)
+  }
   if(walking>.025&&t>=nextStep){
    nextStep=t+.28-.12*walking;foot*=-1
    const p=.32*foot,k=.38+.62*walking

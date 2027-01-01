@@ -3,6 +3,7 @@ import {fires} from "./fires.js"
 import {salvage} from './salvage.js'
 import * as T from 'three'
 import {vehicle} from './vehicle.js'
+import {raceBot} from './racebot.js'
 import {height,flat,clamp} from './physics.js'
 const {PI,sin,cos,abs,random,max,min}=Math,V=T.Vector3
 function texture(n,draw){
@@ -132,7 +133,7 @@ export function world(node,renderer,workshop=null){
  scene.add(patches)
  const expose=lens(renderer),action=combat(scene)
  let fleet=[],kick=0,tilt=0,heading=0,fps=0,scale=1
- let ultraMode=false,frames=0
+ let ultraMode=false,frames=0,bay
  function reset(sim,idx=0,ultra=false){
   scale=1;fps=0;frames=0
   if(ultra!==ultraMode){
@@ -140,12 +141,17 @@ export function world(node,renderer,workshop=null){
    sun.shadow.mapSize.setScalar(min(renderer.capabilities.maxTextureSize,ultra?4096:2048))
    sun.shadow.map?.dispose();sun.shadow.map=null
   }
+  bay?.detach()
   for(let v of fleet){scene.remove(v.group,v.shade);v.shade.geometry.dispose();v.shade.material.dispose();v.dispose?.()}
   action.reset();sand.clear();heading=tilt=kick=0
   fleet=sim.list.map(a=>{
    let v=vehicle(a.model,a.i===idx,a.i===idx?a.shockColor:null,sim.series||0,!!workshop&&a.i===idx);v.shade=new T.Mesh(new T.PlaneGeometry(3.8,5.85,5,8).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x472116,map:shadow,depthWrite:false,transparent:true}))
    scene.add(v.group,v.shade);return v
   })
+  if(sim.service){
+   bay??=raceBot()
+   bay.attach(fleet[idx].group)
+  }
  }
  let aim=new V(),pt=new V()
  function draw(sim,p,dt,mode,orbit=null){
@@ -156,6 +162,7 @@ export function world(node,renderer,workshop=null){
   terrain(p.s,p.x);if(!workshop)items(sim,p,dt);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
+  if(sim.service)bay.update(sim.service,p)
   action.step(sim,p,fleet,dt)
   patches.count=0
   for(let a of sim.list){
@@ -226,6 +233,7 @@ export function world(node,renderer,workshop=null){
   if(!orbit)action.follow(p,cam,aim)
   if(!orbit)cam.position.y+=rumble*(random()-.5)*4
   cam.fov=orbit?34:mode===3?23:mode===2?40:(mode===1?64:mode===4?54:58)+fast*8.5+kick*5.5
+  if(!orbit&&mode===0&&sim.service?.active&&!p.out&&!p.done&&!p.reboot)bay.view(cam,aim,w/h,sim.service.elapsed)
   if(workshop){cam.aspect=w/h;workshop.view(cam,aim,fleet[0].group,dt)}
   cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit&&!workshop)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
   action.update(dt,cam)

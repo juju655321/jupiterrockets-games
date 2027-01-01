@@ -304,7 +304,9 @@ function detonate(sim,a){
 // while firing the launcher, and clients interpolate both independently.
 function launchRocket(sim,a,target,drum){
  a.rocketT=sim.t
- a.rx=a.x+2.3*sin(a.yaw);a.rs=a.s+2.3*cos(a.yaw);a.ry=a.y+1.7
+ // The Atlas carries the launcher above the cabin to clear the repair deck.
+ const roof=sim.service&&a===sim.list[0],forward=roof?.4:2.3
+ a.rx=a.x+forward*sin(a.yaw);a.rs=a.s+forward*cos(a.yaw);a.ry=a.y+(roof?2.1:1.7)
  a.ex=a.x+a.dx+(target?target.vx*ROCKET_TIME:0)
  a.es=a.s+a.beam+(target?target.v*cos(target.yaw)*ROCKET_TIME:0)
  a.ey=height(a.ex,a.es)+(target?1.1:drum?.6:.12)
