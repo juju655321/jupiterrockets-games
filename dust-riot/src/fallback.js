@@ -1,5 +1,5 @@
+import {factoryCoils} from './series.js'
 import {damperColors} from './paint.js'
-const coil=a=>'#'+(a.shockColor??damperColors[a.model]).toString(16).padStart(6,'0')
 // Software-rendered chase and trackside cameras for devices without WebGL 2.
 import {objects,ridges,cars, path, height, width, flat, clamp, LENGTH} from './physics.js'
 
@@ -10,6 +10,17 @@ const hash=n=>{let v=sin(n*834.127)*6173.54;return v-floor(v)}
 const nums=['07','21','46','13','88']
 
 export function fallback(node){
+ // Rendered from the same body meshes as WebGL. Tires and shocks remain
+ // separate, so their movement follows steering and jump progress.
+ const rigs=new Image()
+ let series=0,ready=false
+ rigs.onload=()=>{ready=true}
+ rigs.src='rigs.webp'
+ const coil=a=>'#'+(a.shockColor??damperColors[factoryCoils[series][a.model]]).toString(16).padStart(6,'0')
+ function shell(a,side){
+  const k=side?1.06:1.23
+  c.drawImage(rigs,480*(series-1),280*(a.model+(side?5:0)),480,280,-2.4*k,-2.65*k,4.8*k,2.8*k)
+ }
  const cv=document.createElement('canvas'),c=cv.getContext('2d',{alpha:false})
  node.replaceChildren(cv)
  let W,H,F,camX,camS,camY,horizon,turn=0,side=false,hero,sideScale,sideFloor
@@ -117,12 +128,30 @@ export function fallback(node){
   c.restore()
  }
  const aft=[-450,-100,-60,-39,-26,-19,-16,-13,-10,-7,-4,0,4,7,10,13,16,19,26,39,60,100,450]
+ let detourView=false
  function row(s){
   let middle=path(s),w=width(s),a=[]
+  // Keep the software terrain under the driver beyond the marked trail.
+  // Preserve the indices used for grooves and the centre strip.
+  const detour=abs(hero.x-middle)
   for(const n of aft){
    const dx=abs(n)<=16?n*w/16:n+Math.sign(n)*(w-16)
-   const xx=middle+dx
+   const xx=middle+(abs(n)===450?Math.sign(n)*max(450,detour+460):dx)
    a.push(point(xx,height(xx,s),s))
+  }
+  if(detourView){
+   const edge=a[22],start=a[0]
+   const bands=[]
+   for(const side of [-1,1]){
+    const r=[a[11+side*5]]
+    for(let d=14;d<=246;d+=8){
+     const xx=middle+side*d
+     r.push(point(xx,height(xx,s),s))
+    }
+    r.push(side<0?start:edge)
+    bands.push(r)
+   }
+   a.bands=bands
   }
   return a
  }
@@ -133,14 +162,17 @@ export function fallback(node){
  function groundBand(s,a,b){
   let salt=flat(s),mid=path(s),grade=height(mid,s+1)-height(mid,s)
   let fog=clamp((s-hero.s)/270,0,.79)
-  for(let j=0;j<a.length-1;j++){
-   const [x,y]=a[j],[r,t]=a[j+1],[xx,yy]=b[j],[rr,tt]=b[j+1]
-   if(max(x,r,xx,rr)<0||min(x,r,xx,rr)>W||min(y,t,yy,tt)>H)continue
-   let road=j>=6&&j<16
-   const lateral=(t-y)*(r-x>0?1/(r-x):0)
-   let light=clamp(grade*-.54+lateral*.31+(road?-.135:.003)+.032*sin(j*.83+s*.034)+.03*hash(s),-.3,.17)
-   let col='rgb('+floor(236+light*121+salt*3)+','+floor(166+light*144+salt*51+fog*24)+','+floor(93+light*106+salt*84+fog*40)+')'
-   shape(col,x-.75,y-.35,r+.75,t-.35,rr+.75,tt+1,xx-.75,yy+1)
+  for(const strip of a.bands?[-1,0,1]:[-1]){
+   const u=strip<0?a:a.bands[strip],v=strip<0?b:b.bands[strip]
+   for(let j=strip<0&&a.bands?6:0;j<(strip<0&&a.bands?16:u.length-1);j++){
+    const [x,y]=u[j],[r,t]=u[j+1],[xx,yy]=v[j],[rr,tt]=v[j+1]
+    if(max(x,r,xx,rr)<0||min(x,r,xx,rr)>W||min(y,t,yy,tt)>H)continue
+    let road=strip<0&&j>=6&&j<16
+    const lateral=r===x?0:(t-y)/(r-x)
+    let light=clamp(grade*-.54+lateral*.31+(road?-.135:.003)+.032*sin(j*.83+s*.034)+.03*hash(s),-.3,.17)
+    let col='rgb('+floor(236+light*121+salt*3)+','+floor(166+light*144+salt*51+fog*24)+','+floor(93+light*106+salt*84+fog*40)+')'
+    shape(col,x-.75,y-.35,r+.75,t-.35,rr+.75,tt+1,xx-.75,yy+1)
+   }
   }
   if(detail&&s-hero.s<28&&a[11][1]<H&&b[11][1]>0){
    const k=(a[11][2]+b[11][2])*.5,dy=max(.2,b[11][1]-a[11][1])
@@ -212,6 +244,21 @@ export function fallback(node){
    }
   }
   c.translate(0,sink);c.rotate(-roll)
+  if(series&&ready){
+   shell(a,false)
+   for(let d of [-1,1]){
+    const ex=d*(series===1?.46:series===2?.164:.68)
+    if(a.boost){
+     shape('#51e9ff',ex-.09,-.81,ex,.04+sin(a.s)*.08,ex+.09,-.81)
+     shape(ivory,ex-.05,-.81,ex,-.32,ex+.05,-.81)
+    }
+    if(a.ram>1.34&&a.dir===d){
+     const dist=d*(1+2.6*sin((1.8-a.ram)*6.82))
+     rect(iron,0,-.89,dist,.16);rect(col,dist-.19,-1.1,.38,.62)
+    }
+   }
+   c.restore();return
+  }
   let roof=-1.88-tall
   rect(black,-.88,-1.17,1.76,.74)
   shape(col,-.95,-.97,-1.13,-1.24,-.8,-1.38,.82,-1.38,1.13,-1.24,.95,-.97)
@@ -282,6 +329,8 @@ export function fallback(node){
    for(let n=0;n<7;n++)line(n%3?coil(a):steel,.06,j-d*(n*.11),-.66-n*(.1-sink/7),j-d*(n*.11+.11),-.51-n*(.1-sink/7))
   }
   c.save();c.translate(0,sink)
+  if(series&&ready)shell(a,true)
+  else {
   shape(black,-2,-.78,-1.87,-1.34,-1,-1.42,-.78,-2.05,.46,-2.05,1.08,-1.42,2.15,-1.21,2.23,-.87,.8,-.63,-1.04,-.64)
   shape('#245364',-.83,-1.44,-.66,-1.94,.32,-1.94,.92,-1.44)
   line(black,.07,-.59,-1.96,.24,-1.34)
@@ -291,7 +340,9 @@ export function fallback(node){
   rect(col,-.86,-2.09,1.38,.092);rect(iron,-.42,-2.31,.59,.23);rect(black,0,-2.29,1.05,.126)
   rect(ivory,1.93,-1.2,.209,.122);rect(red,-1.91,-1.28,.14,.12)
   line(black,.026,-1.41,-1.14,-1.55,-2.93);shape(red,-1.55,-2.93,-2.39,-2.73,-1.53,-2.6)
-  label(nums[a.model],-.21,-.94,.41,ivory);c.restore()
+  label(nums[a.model],-.21,-.94,.41,ivory)
+  }
+  c.restore()
   for(let d of [-1,1]){
    c.save();c.translate(d*1.45,-.56+min(.1,a.air));c.rotate(a.s*1.7)
    oval(black,0,0,.58);oval(iron,0,0,.47);oval(black,0,0,.41);oval(col,0,0,.32);oval(black,0,0,.27)
@@ -396,7 +447,7 @@ export function fallback(node){
   }
  }
  function chase(sim,p,mode){
-  let dist=mode===3?18:mode===1?13.8:10.25,up=mode===3?2.68:mode===1?6.18:4.15
+  let dist=mode===3?18:mode===1?13.8:mode===4?7.8:10.25,up=mode===3?2.68:mode===1?6.18:mode===4?3.13:4.15
   F=mode===3?min(W*1.66,H*2.18):min(W*.89,H*.93)*(1-p.v*.00155-p.boost*.041)
   camX=p.x-dist*turn;camS=p.s-dist
   let tilt=clamp(p.pitch,-.25,.24)*.56
@@ -412,6 +463,7 @@ export function fallback(node){
    }
    objs.sort((a,b)=>a.s-b.s)
   }
+  detourView=abs(p.x-path(p.s))>12
   let far=floor(p.s+280),a=row(far)
   for(let s=far-1;s>camS+.29;s--){
    let dist=s-p.s
@@ -427,6 +479,7 @@ export function fallback(node){
   }
  }
  function draw(sim,p,dt,mode){
+  series=sim.series||0
   W=innerWidth;H=innerHeight
   let dpr=min(devicePixelRatio,1.6,2048/W)
   if(cv.width!==floor(W*dpr)||cv.height!==floor(H*dpr)){cv.width=floor(W*dpr);cv.height=floor(H*dpr)}

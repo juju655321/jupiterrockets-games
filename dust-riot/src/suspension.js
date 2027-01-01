@@ -7,13 +7,13 @@ export const kits=[
  {name:'Long travel',meters:12000,absorb:.50,loss:.20,grip:.08}
 ]
 export function level(m){return m>=kits[2].meters?2:m>=kits[1].meters?1:0}
-export function setup(model){
+export function setup(model,defaultCoil=model){
  const key='dr-suspension-v1-'+model
  let data
  try{data=JSON.parse(localStorage.getItem(key))}catch{}
  let meters=Number.isSafeInteger(data?.meters)&&data.meters>=0?data.meters:0
  let fitted=Number.isInteger(data?.fitted)&&data.fitted>=0&&data.fitted<=level(meters)?data.fitted:level(meters)
- let paint=Number.isInteger(data?.paint)&&damperColors[data.paint]?data.paint:model
+ let paint=Number.isInteger(data?.paint)&&damperColors[data.paint]?data.paint:defaultCoil
  function save(){try{localStorage.setItem(key,JSON.stringify({meters,fitted,paint}))}catch{}}
  return {
   get meters(){return meters},get fitted(){return fitted},get unlocked(){return level(meters)},

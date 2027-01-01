@@ -112,26 +112,40 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    rect(32,y,218,33);rect(32,y+31,218*n/max,2,col)
    label(name,47,y+16,18,col);label(n.toFixed(1)+' s',230,y+16,17,B,'right')
   }
+  const lateral=p.x-path(p.s),off=Math.abs(lateral)-width(p.s)
   const crest=ridges.find(([s])=>s>p.s)
-  if(crest&&crest[0]-p.s<Math.max(150,p.v*3)&&p.air<.1){
+  if(off<=0&&crest&&crest[0]-p.s<Math.max(150,p.v*3)&&p.air<.1){
    rect(32,140,201,34,D);label('JUMP',49,157,17,'#ffd761')
    label(Math.ceil((crest[0]-p.s)/5)*5+' M',215,157,20,B,'right')
   }
+  // Use the nearest edge at this course distance. Keep both the bearing
+  // and the mini-map readable even when a driver takes a wide detour.
+  if(off>0){
+   const dir=lateral>0?-1:1
+   rect(32,140,201,58,D);rect(32,140,4,58,'#ffd761')
+   c.save();c.translate(60,169);c.scale(dir,1)
+   c.strokeStyle='#ffd761';c.lineWidth=3.5;c.lineJoin='round';c.lineCap='round'
+   c.beginPath();c.moveTo(-10,0);c.lineTo(10,0);c.lineTo(1,-9);c.moveTo(10,0);c.lineTo(1,9);c.stroke()
+   c.restore()
+   label('OFF TRACK',86,158,19,'#ffd761')
+   label('TRAIL   '+Math.ceil(off)+' M',86,181,16,B)
+  }
+  const zoom=Math.min(.55,49/Math.max(1,Math.abs(lateral)))
   // Rolling roadbook
   let x=W-102,y=228
   c.save();c.beginPath();c.arc(x,y-52,71,0,Math.PI*2);c.clip();rect(x-72,y-125,144,145,'#081624ab')
   c.translate(x,y);c.rotate(-p.yaw)
   c.beginPath()
-  for(let i=-80;i<=320;i+=4)c.lineTo((path(p.s+i)-p.x)*.55,-i*.55)
+  for(let i=-22;i<=80;i++)c.lineTo((path(p.s+i*2.2/zoom)-p.x)*zoom,-i*2.2)
   c.strokeStyle='#d99758';c.lineWidth=11;c.stroke();c.strokeStyle='#fbe9c6';c.lineWidth=2;c.stroke()
   for(let i=p.cursor;i<objects.length&&objects[i].s-p.s<238;i++){
    const o=objects[i]
-   rect((o.x-p.x)*.55-2,(p.s-o.s)*.55-2,4,4,navColors[o.kind]||F)
+   rect((o.x-p.x)*zoom-2,(p.s-o.s)*zoom-2,4,4,navColors[o.kind]||F)
   }
-  for(let a of sim.list){if(a.out)continue;c.beginPath();c.fillStyle=a===p?C:'#152839';c.arc((a.x-p.x)*.55,(p.s-a.s)*.55,a===p?5:3,0,7);c.fill()}
+  for(let a of sim.list){if(a.out)continue;c.beginPath();c.fillStyle=a===p?C:'#152839';c.arc((a.x-p.x)*zoom,(p.s-a.s)*zoom,a===p?5:3,0,7);c.fill()}
   c.restore()
   const note=notes.find(n=>n.s>p.s+4)
-  if(note&&note.s-p.s<210){
+  if(off<=0&&note&&note.s-p.s<210){
    const d=note.s-p.s,urgent=d<Math.max(55,p.v*1.1)
    const ink=urgent?A:B
    rect(x-74,259,148,49,D)
@@ -159,7 +173,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    rect(x-57,y-27,114,57);rect(x-57,y+27,114*clamp(1-val/(p.fury?(i?.72:.66):(i?1.8:2.35)),0,1),3,val?F:A)
    label(val?val.toFixed(1)+' s':key,x,y-10,13,val?F:A,'center','Body');label(name,x,y+10,18,B,'center')
   }
-  let banner=p.reboot?'REPAIRING  '+p.reboot.toFixed(1):p.flash>0?powerNames[p.event]:p.hit?'HIT!':Math.abs(p.x-path(p.s))>width(p.s)?'DEEP SAND   •   '+(pad?pad.name('reset').toUpperCase():'R')+' TO RECOVER':p.air>.45?'AIR  +'+p.air.toFixed(1)+' s':''
+  let banner=p.reboot?'REPAIRING  '+p.reboot.toFixed(1):p.flash>0?powerNames[p.event]:p.hit?'HIT!':p.air>.45?'AIR  +'+p.air.toFixed(1)+' s':''
   if(banner){rect(W/2-140,H*.23-20,280,40);label(banner,W/2,H*.23,21,p.flash&&!p.reboot?powerColors[p.event]:B,'center')}
   if(sim.t<.7){
    c.shadowColor='#0006';c.shadowOffsetY=4

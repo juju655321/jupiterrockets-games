@@ -1,3 +1,7 @@
+import {beetle} from './beetle.js'
+import {apex} from './apex.js'
+import {raid} from './raid.js'
+import {factoryCoils} from './series.js'
 import {damperColors} from './paint.js'
 import {makeSuspension} from './articulation.js'
 import * as T from 'three'
@@ -27,8 +31,8 @@ export function kit(){
 // Local coordinates in metres. Front points down -Z. The two chassis use
 // separate nose, roof, side panel, trailing arm and rear rack profiles.
 const wheels=new Map(),chassis=new Map(),numbers=['07','21','46','13','88']
-const metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.49,roughness:.35})
-const lacquer=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.28,metalness:.14})
+const metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.72,roughness:.243})
+const lacquer=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.208,metalness:.28})
 const rubber=new T.MeshStandardMaterial({vertexColors:true,roughness:.94})
 const sandColor=0x86725e,carbon=0x24272a,iron=0x4b4949,dark=0x121317,al=0xb8b6af
 const {PI,sin,cos}=Math
@@ -66,9 +70,34 @@ function ensureWear(ultra){
  grit.colorSpace=T.NoColorSpace
  abrasion.value?.dispose();abrasion.value=grit
 }
+// The sky texture lights the whole course. Small specular lobes recover
+// the bright horizon, dark dune band and solar disc lost in the filtered
+// environment. Shared by clearcoat, turned alloy and suspension hardware.
+function reflectDesert(shader,strength){
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 raidEye=normalize(vViewPosition);
+   vec3 rayRaid=inverseTransformDirection(reflect(-raidEye,normal),viewMatrix);
+   float raidEdge=pow(clamp(1.-dot(normal,raidEye),0.,1.),4.);
+   float azRaid=rayRaid.x*7.+rayRaid.z*2.;
+   float crestRaid=.046*sin(azRaid)+.018*cos(3.7*azRaid);
+   float altitudeRaid=rayRaid.y-crestRaid;
+   float widthRaid=.008+.28*roughnessFactor*roughnessFactor;
+   vec3 bankRaid=mix(vec3(.11,.065,.045),vec3(.89,.54,.29),smoothstep(-1.,-.14,altitudeRaid));
+   bankRaid*=1.-.87*exp(-abs(altitudeRaid+.052)*13.);
+   vec3 vaultRaid=mix(vec3(1.2,1.13,1.),vec3(.085,.22,.39),smoothstep(.05,.81,altitudeRaid));
+   vec3 skyRaid=mix(bankRaid,vaultRaid,smoothstep(-widthRaid,widthRaid,altitudeRaid));
+   float sunRaid=max(0.,dot(rayRaid,normalize(vec3(42.,29.,-33.))));
+   skyRaid+=vec3(1.5,1.29,1.)*pow(sunRaid,28.);
+   vec3 F0Raid=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);
+   vec3 levelRaid=mix(F0Raid,vec3(.84),raidEdge);
+   outgoingLight+=skyRaid*levelRaid*(1.-roughnessFactor*.79)*(${strength});
+   #include <opaque_fragment>
+ `)
+}
+metal.onBeforeCompile=shader=>reflectDesert(shader,'.95')
 function weathered(base,wear){
  const m=base.clone()
- m.customProgramCacheKey=()=> 'raid-v3-'+wear
+ m.customProgramCacheKey=()=> 'raid-v4-'+wear
  m.onBeforeCompile=shader=>{
   shader.uniforms.raidWearMap=abrasion
   shader.vertexShader='varying vec3 vRaidPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
@@ -82,7 +111,7 @@ function weathered(base,wear){
     vec3 fineGrit=texture2D(raidWearMap,raidUV.yx*vec2(.94,3.76)).rgb;
     grit.r=mix(grit.r,fineGrit.r,.14);
     grit.g+=fineGrit.g*.27;
-    float patina=(.11+grit.r*.46+grit.g*.63)*${wear.toFixed(2)};
+    float patina=(.027+grit.r*.43+grit.g*.63)*${wear.toFixed(2)};
     patina*=.17+.65*(1.-smoothstep(.53,1.59,vRaidPos.y));
     diffuseColor.rgb*=1.-grit.g*.21;
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.344,.177,.076),min(.55,patina));
@@ -91,16 +120,11 @@ function weathered(base,wear){
     #include <roughnessmap_fragment>
     roughnessFactor=clamp(roughnessFactor+patina*.49-grit.b*.24,.13,.97);
   `)
-  if(base===lacquer)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-    vec3 eye=normalize(vViewPosition);
-    vec3 reflection=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
-    float gloss=pow(1.-max(dot(normal,eye),0.),3.);
-    float horizon=reflection.y+.035*sin(reflection.x*13.);
-    vec3 tint=mix(vec3(.51,.275,.085),vec3(.63,.83,1.),smoothstep(-.07,.08,horizon));
-    tint*=.28+.52*exp(-abs(horizon-.12)*3.8);
-    outgoingLight+=tint*(.09+gloss*.48)*(1.-min(1.,patina*3.));
-    #include <opaque_fragment>
-  `)
+  if(base===lacquer||base===metal||base===paint){
+   // Limit clear-coat highlights to clean areas. Dust breaks the lobe
+   // up into a satin response without lifting the dark seams between panels.
+   reflectDesert(shader,(base===paint?'.39':base===metal?'.95':'1.13')+'*(1.-min(.95,patina*2.7))')
+  }
  }
  return m
 }
@@ -129,9 +153,10 @@ nickel.onBeforeCompile=shader=>{
 // Retain a small amount of sky fill on painted surfaces inside the arches.
 const springFinish=new T.MeshStandardMaterial({vertexColors:true,metalness:.21,roughness:.24})
 springFinish.onBeforeCompile=shader=>{
+ reflectDesert(shader,'.91')
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
   float chroma=max(max(vColor.r,vColor.b),vColor.g)-min(min(vColor.r,vColor.b),vColor.g);
-  outgoingLight+=vColor.rgb*smoothstep(.2,.95,chroma)*.19;
+  outgoingLight+=vColor.rgb*smoothstep(.2,.95,chroma)*.15;
   #include <opaque_fragment>
  `)
 }
@@ -150,7 +175,8 @@ function mapOf(w,h,draw){
  return map
 }
 function placard(root,map,x,y,z,w,h,ry=0,rx=0){
- const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.63}))
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.332,metalness:.12}))
+ m.material.onBeforeCompile=shader=>reflectDesert(shader,'.51')
  if(ry){
   const p=m.geometry.attributes.position
   for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-p.getX(i)*Math.sign(ry)*.087)
@@ -240,13 +266,81 @@ casing.onBeforeCompile=shader=>{
   diffuseColor.rgb+=rubberInk*vec3(.46,.41,.32)*smoothstep(.12,.15,vTire.x);
  `)
 }
-function tire(c,detail=true){
- const key=c+(detail?0x1000000:0)
+// Both series use the same rolling radius, but the forged coupé wheel
+// trades some sidewall for a larger brake rotor and a concave alloy face.
+// Positions in the rim profile are [distance along axle, radial distance].
+function raceRim(rim,apex,pressed,detail){
+ const outer=apex?.252:.21,lip=apex?.227:.17,n=detail?48:24
+ const polished=0xe2dfd9,gunmetal=0x34363a,recess=0x111217
+ const turn=(color,points)=>rim.put(new T.LatheGeometry(points.map(([x,r])=>new T.Vector2(r,x)),n),color,0,0,0,0,0,-PI/2)
+ const boss=(color,r,x0,x1,a=0,offset=0,sides=8)=>{
+  const y=offset*cos(a),z=offset*sin(a)
+  rim.bar(color,r,[x0,y,z],[x1,y,z],sides)
+ }
+ boss(recess,outer-.006,-.128,.049,0,0,n)
+ boss(0x77716b,lip*.88,.049,.061,0,0,n)
+ boss(0x29272b,lip*.64,.061,.068,0,0,n)
+ // Machined outer return, bright face and a dark recessed barrel.
+ turn(gunmetal,[[.145,lip],[.115,lip-.006],[.046,lip-.004]])
+ turn(polished,[[.126,outer-.007],[.144,outer],[.152,outer-.005],[.152,lip+.008],[.147,lip]])
+ const count=apex?5:pressed?12:8
+ const finish=apex?0xbbb8b0:pressed?0xa9a7a2:0x18191c
+ // Each section describes the swept centreline and the width of the
+ // forging. Chamfered side cuts catch the sun as the wheel rotates.
+ const stations=apex?[[.052,.098,.031],[.093,.113,.018],[.181,.145,.014],[.228,.145,.033]]:
+  pressed?[[.079,.121,.018],[.13,.115,.014],[.17,.127,.034]]:
+  [[.066,.103,.024],[.119,.119,.015],[.172,.132,.037]]
+ for(let i=0;i<count;i++){
+  const a=i*PI*2/count,cy=cos(a),sz=sin(a)
+  const point=(r,x,t)=>[x,r*cy-t*sz,r*sz+t*cy]
+  for(let j=1;j<stations.length;j++){
+   const [l,x,w]=stations[j-1],[h,u,v]=stations[j]
+   panel(rim,finish,point(l,x,-w),point(h,u,-v),point(h,u,v),point(l,x,w))
+   if(!detail)continue
+   for(const d of [-1,1]){
+    const bevel=[point(l,x,w*d),point(h,u,v*d),point(h,u-.008,(v+.006)*d),point(l,x-.008,(w+.006)*d)]
+    const wall=[bevel[3],bevel[2],point(h,u-.039,v*d),point(l,x-.039,w*d)]
+    panel(rim,apex?polished:pressed?0xccc9c5:gunmetal,...(d>0?bevel:bevel.reverse()))
+    panel(rim,gunmetal,...(d>0?wall:wall.reverse()))
+   }
+  }
+  if(detail&&apex){
+   // Tapered graphite pockets in the five arms.
+   panel(rim,gunmetal,point(.094,.114,-.005),point(.18,.146,-.004),point(.219,.147,0),point(.18,.146,.004),point(.094,.114,.005))
+  }
+ }
+ boss(finish,apex?.067:.085,.064,pressed?.127:.11,0,0,detail?24:12)
+ boss(gunmetal,.039,.108,.141,0,0,detail?20:10)
+ boss(pressed?polished:recess,.031,.14,.148,0,0,detail?20:10)
+ if(detail){
+  const nuts=apex?5:6
+  for(let i=0;i<nuts;i++){
+   const a=(i+.5)*2*PI/nuts
+   boss(recess,.012,.108,.128,a,.053,8)
+   boss(polished,.008,.128,.139,a,.053,6)
+  }
+  for(let i=0;i<24;i++){
+   const a=i*PI/12
+   boss(recess,.005,.061,.062,a,lip*.785,6)
+  }
+ }
+ if(!apex){
+  for(let i=0;i<(detail?24:12);i++){
+   const a=i*2*PI/(detail?24:12)
+   boss(gunmetal,.008,.151,.156,a,.19,6)
+   if(detail)boss(polished,.0055,.156,.161,a,.19,6)
+  }
+ }
+}
+function tire(c,detail=true,series=0,j=0){
+ const apex=series===2,pressed=series===1&&j===2
+ const key=series?'race-'+series+'-'+pressed+'-'+detail:c+(detail?0x1000000:0)
  if(wheels.has(key))return wheels.get(key).clone()
  const root=new T.Group(),k=kit(),rim=kit(),tread=kit()
  // Staggered tread elements with tapered moulded sides and a rounded
  // crown. Build each lug in the tangent plane and roll it onto the tyre.
- const profile=[[.196,-.128],[.29,-.152],[.36,-.155],[.389,-.142],[.408,-.112],[.416,-.055],[.417,.055],[.408,.112],[.389,.142],[.36,.155],[.29,.152],[.196,.128],[.196,-.128]]
+ const bead=apex?.244:.196
+ const profile=[[bead,-.128],[.29,-.152],[.36,-.155],[.389,-.142],[.408,-.112],[.416,-.055],[.417,.055],[.408,.112],[.389,.142],[.36,.155],[.29,.152],[bead,.128],[bead,-.128]]
  k.put(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),detail?48:24),0x292729,0,0,0,0,0,-PI/2)
  const mould=(shape,cx,cz)=>{
   let v=[],N=shape.length
@@ -265,10 +359,12 @@ function tire(c,detail=true){
   g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(index)
   const flat=g.toNonIndexed();flat.computeVertexNormals();return flat
  }
- const centre=mould([[-.016,-.017],[.027,.037],[.069,.026],[.078,-.005],[.045,-.031],[.032,-.018]],.034,0)
- const shoulder=mould([[.076,-.019],[.092,.024],[.123,.036],[.155,.024],[.153,-.015],[.106,-.031]],.12,0)
+ const centre=mould(apex?[[-.01,-.021],[.003,.021],[.069,.036],[.087,.018],[.077,-.02],[.027,-.032]]:
+  [[-.016,-.017],[.027,.037],[.069,.026],[.078,-.005],[.045,-.031],[.032,-.018]],.034,0)
+ const shoulder=mould(series===1?[[.07,-.026],[.08,.021],[.122,.042],[.155,.032],[.155,-.031],[.11,-.042]]:
+  [[.076,-.019],[.092,.024],[.123,.036],[.155,.024],[.153,-.015],[.106,-.031]],.12,0)
  const edge=mould([[.115,-.024],[.134,.018],[.156,.022],[.161,-.021]],.14,0)
- const count=detail?30:21
+ const count=apex?(detail?32:23):series===1?(detail?28:20):detail?30:21
  for(let i=0;i<count;i++){
   const a=i*2*PI/count
   for(let d of [-1,1]){
@@ -281,9 +377,11 @@ function tire(c,detail=true){
    place(centre,i%4===1?0x50463b:0x423c37,t)
    place(shoulder,0x403b36,t+.058*d)
    if(detail&&!(i%2))place(edge,0x37322d,t-.035*d)
-   if(detail||!(i%3))tread.box(0x36332f,.153*d,.362*cos(t),.362*sin(t),.018,.068,.032,t)
+   if(detail||!(i%3))tread.box(0x36332f,.153*d,.362*cos(t),.362*sin(t),.018,series===1?.092:.068,series===1?.046:.032,t)
   }
  }
+ if(series)raceRim(rim,apex,pressed,detail)
+ else{
  rim.bar(0x1d1d22,.205,[-.134,0,0],[.09,0,0],24)
  rim.bar(0x736b5e,.154,[.09,0,0],[.097,0,0],32)
  if(detail){
@@ -313,6 +411,7 @@ function tire(c,detail=true){
  for(let i=0;i<6;i++){
   let a=i*PI/3
   rim.bar(0xddd5c9,.011,[.126,.071*cos(a),.071*sin(a)],[.151,.071*cos(a),.071*sin(a)],6)
+ }
  }
  }
  // Merge tread and casing to keep each wheel down to two draw calls.
@@ -412,6 +511,16 @@ function body(j){
   const u=d*wide,rail=d*mid
   overfender(panels,trim,k,led,d,c,j,low,false)
   if(j!==2)overfender(panels,trim,k,led,d,c,j,low,true)
+  // Turned-up skid plate, countersunk studs and slotted cooler grille.
+  panel(panels,0x989289,[0,.391,-1.327],[d*.46,.409,-1.344],[d*.367,.619,-1.879],[0,.618,-1.901])
+  trim.bar(al,.014,[d*.371,.618,-1.882],[0,.618,-1.908],8)
+  for(let n=0;n<3;n++){
+   const x=d*(.056+.112*n)
+   trim.bar(iron,.014,[x,.597,-1.85],[x,.59,-1.871],6)
+   trim.bar(chrome,.01,[x,.59,-1.87],[x,.582,-1.879],6)
+   k.bar(black,.02,[x,.568,-1.785],[x,.506,-1.642],7)
+  }
+  for(let n=0;n<7;n++)trim.box(0x777979,d*(.021+n*.045),.798,-1.794,.008,.226,.008)
   // Rear steel belly pan with turned up corners and captive shackles.
   panel(panels,iron,[0,.384,1.351],[d*.384,.414,1.26],[d*.273,.521,1.796],[0,.508,1.808])
   panel(panels,carbon,[0,.508,1.808],[d*.273,.521,1.796],[d*.406,.641,1.776],[0,.692,1.796])
@@ -584,6 +693,13 @@ function body(j){
  panel(glass,0x73949f,[-wide,1.135,-.928],[wide,1.135,-.928],[mid,h-.027,front-.025],[-mid,h-.027,front-.025])
  const screen=glass.finish(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.129,metalness:.05,transparent:true,opacity:.285,depthWrite:false}))
  screen.material.forceSinglePass=true
+ screen.material.onBeforeCompile=shader=>{
+  reflectDesert(shader,'3.8')
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   diffuseColor.a=.215+.58*raidEdge;
+   #include <opaque_fragment>
+  `)
+ }
  root.add(screen)
  k.box(0x171c1f,0,h-.092,front-.065,mid*2,.098,.015,.666)
  // Steering column and wheel, harness webbing and brow guard.
@@ -772,7 +888,7 @@ function linkage(c,detail){
   const u=i/steps,t=u+.036*sin(u*PI)-.012*sin(2*PI*u),a=u*turns*2*PI
   points.push(new V(.069*cos(a),.117+.737*t,.069*sin(a)))
  }
- const enamel=new T.Color(c).multiplyScalar(1.72)
+ const enamel=new T.Color(c).multiplyScalar(1.47)
  spring.put(new T.TubeGeometry(new T.CatmullRomCurve3(points),steps,.0165,detail?7:5,false),enamel,0,0,0)
  spring.bar(0xe8edf5,.029,[0,0,0],[0,1,0],10)
  spring.bar(0x34383e,.044,[0,.056,0],[0,.27,0],10)
@@ -826,19 +942,26 @@ function linkage(c,detail){
 // Integrate the two exhaust plumes through small local volumes. Looking
 // down the tailpipes shows hot cores; the sides show expanding shock
 // cells, drifting cobalt edges and a thinner, turbulent tip. One draw.
-function exhaustJets(detail){
- const bounds=[-1,1].map(d=>new T.CylinderGeometry(.282,.282,2.52,16).rotateX(PI/2).translate(d*.377,.937,2.99))
+function exhaustJets(detail,series){
+ const [x,y,z]=series===2?[.133,.805,2.105]:series===3?[.558,.714,2.035]:[.377,.937,1.88]
+ const bounds=[-1,1].map(d=>{
+  const tube=new T.CylinderGeometry(.282,.282,2.52,16).rotateX(PI/2).translate(d*x,y,z+1.11)
+  const side=new Float32Array(tube.attributes.position.count).fill(d)
+  tube.setAttribute('sideSign',new T.BufferAttribute(side,1))
+  return tube
+ })
  const geometry=mergeGeometries(bounds)
  for(const g of bounds)g.dispose()
  const material=new T.ShaderMaterial({
   transparent:true,side:T.FrontSide,depthWrite:false,
   uniforms:{time:{value:0},thrust:{value:1}},
   vertexShader:`
+   attribute float sideSign;
    varying vec4 jet;
    varying vec3 ray;
    void main(){
-    float d=sign(position.x);
-    jet=vec4(position-vec3(.377*d,.937,1.88),d);
+    float d=sideSign;
+    jet=vec4(position-vec3(${x}*d,${y},${z}),d);
     vec4 mv=modelViewMatrix*vec4(position,1.);
     ray=mv.xyz*mat3(modelViewMatrix);
     gl_Position=projectionMatrix*mv;
@@ -933,16 +1056,29 @@ function exhaustDamage(){
   geo.attributes.position.needsUpdate=geo.attributes.phase.needsUpdate=true
  }}
 }
-export function vehicle(j,ultra=false,shockColor=null){
+const glass=new T.MeshStandardMaterial({vertexColors:true,metalness:.4,roughness:.136,side:T.DoubleSide})
+glass.onBeforeCompile=shader=>reflectDesert(shader,'.65')
+const coachwork=[body,beetle,apex,raid]
+const models=new Map()
+function shellFor(series,j){
+ if(!series)return body(j)
+ const key=series*5+j
+ if(!models.has(key)){
+  const shell=coachwork[series](j,{kit,metal,paint:dusty,lacquer:dustyPaint,nickel,rubber,bulb,glass,tire})
+  models.set(key,shell)
+ }
+ return models.get(key).clone()
+}
+export function vehicle(j,ultra=false,shockColor=null,series=0){
  // Only cache templates for the garage enamels at two detail levels.
- const enamel=damperColors.includes(shockColor)?shockColor:damperColors[j]
+ const enamel=damperColors.includes(shockColor)?shockColor:damperColors[factoryCoils[series][j]]
  ensureWear(ultra)
- const group=new T.Group(),shell=body(j),tires=[],rams=[],v=new V(),r=.448
+ const group=new T.Group(),shell=shellFor(series,j),tires=[],rams=[],v=new V(),r=.448
  const c=j===2?0xf1f5fb:cars[j].color,half=j===1||j===3?1.37:1.327
  group.add(shell)
  for(const d of [-1,1]){
   for(const z of [-half,half]){
-   const w=tire(c,ultra),parts=linkage(enamel,ultra)
+   const w=tire(c,ultra,series,j),parts=linkage(enamel,ultra)
    const [lower,upper,spring,sleeve,blade]=parts.slice(0,z<0?4:5).map(x=>x.clone())
    sleeve.scale.x=d
    w.position.set(d*.93,r,z)
@@ -958,7 +1094,7 @@ export function vehicle(j,ultra=false,shockColor=null){
   k.box(0xab9e8d,.046*d,-.066,0,.048,.033,1.187)
   for(let a of [-1,1])for(let z of [.16,.35,.547])k.bar(al,.012,[.053*d,.048,a*z],[.071*d,.048,a*z],6)
   for(let i=-1;i<=1;i++)k.box(iron,.035*d,0,i*.508,.054,.139,.086)
-  k.box(c,.051*d,0,0,.027,.037,.85)
+  k.box(series?enamel:c,.051*d,0,0,.027,.037,.85)
   const head=k.finish(guard),rod=kit();head.castShadow=true
   for(let m of [-1,1])rod.bar(chrome,.027,[0,0,.38*m],[d,0,.38*m])
   const shaft=rod.finish(metal)
@@ -968,7 +1104,7 @@ export function vehicle(j,ultra=false,shockColor=null){
  }
  const fire=new T.Mesh(new T.CylinderGeometry(.04,.04,1,6),new T.MeshBasicMaterial({color:0xffef91}))
  group.add(fire)
- const flame=exhaustJets(ultra)
+ const flame=exhaustJets(ultra,series)
  shell.add(flame)
  fire.visible=flame.visible=false
  // One emitter per damaged car. Positions follow a short decaying
@@ -984,6 +1120,7 @@ export function vehicle(j,ultra=false,shockColor=null){
  }
  glow.box(0xffffff,0,h-.028,.728,1.305,.033,.016)
  const halo=glow.finish(new T.MeshBasicMaterial({color:0x46dcff,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}))
+ if(series===2)halo.scale.set(1.1,.88,1.12)
  halo.visible=false;shell.add(halo)
  const suspension=makeSuspension(shell,tires,r)
  let clock=0,shielded=false,ramTime=1.8,shotTime=2.35,oldRam=0,oldShot=0

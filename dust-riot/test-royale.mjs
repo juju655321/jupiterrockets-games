@@ -26,6 +26,17 @@ for(let n=1;n<=10;n++){
  assert.deepEqual(a,b)
  assert.ok(a.list.every(p=>p.hp===100&&p.v>0&&Number.isFinite(p.y)))
 }
+// Off-course human drivers keep their line and can still survive a cut.
+{
+ const sim=royale(0,players,432)
+ sim.t=2
+ const a=sim.list[4],s=999.9,x=path(s)-46
+ Object.assign(a,{s,x,y:height(x,s),v:38})
+ step(sim,[],dt)
+ assert.ok(!a.out&&sim.lastCut&&a.s>1000)
+ assert.equal(a.x,x)
+ assert.equal(a.reset,0)
+}
 // Simulate the nine cuts without waiting between gates. A shield protects
 // against weapons, never against being last. No repeat cut on later ticks.
 {

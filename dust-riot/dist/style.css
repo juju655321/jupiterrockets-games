@@ -211,3 +211,19 @@ dialog:has(#padCheck){width:min(94vw,790px);padding:26px 32px 28px;background:li
 .swatches button:hover,.swatches button[aria-pressed=true]{border-color:#fff}
 .swatches button[aria-pressed=true]::after{content:"";width:11px;height:6px;border:solid white;border-width:0 0 3px 3px;transform:rotate(-45deg) translateY(-2px);filter:drop-shadow(0 1px 2px #000)}
 @media(max-height:800px){dialog:has(.swatches){padding:20px 26px}.shock{padding:10px 0}.shock h4{margin:0 0 5px}dialog:has(.swatches) h3{margin-bottom:7px}}
+
+/* Garage class selector and views rendered from the race models */
+.classes{display:flex;gap:3px;min-width:0;flex-shrink:0;background:#06131dd6;transform:skew(-7deg)}
+.classes button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:.38em .61em .25em;white-space:nowrap;font:clamp(15px,1.34vw,28px)/1 Head}
+.classes button[aria-pressed=true]{background:#ff6c1c;color:#0b1721;border-color:#ffae5b}
+body[data-series="1"]{--garage-image:url(beetles.webp);--grid-image:url(beetle-cars.webp)}
+body[data-series="2"]{--garage-image:url(apex.webp);--grid-image:url(apex-cars.webp)}
+body[data-series="3"]{--garage-image:url(raid.webp);--grid-image:url(raid-cars.webp)}
+body[data-series]:not([data-series="0"]) .art{background-image:linear-gradient(to top,#051019 0%,#051019fc 11%,#051019d9 22%,transparent 40%),linear-gradient(90deg,#041019b8,transparent 51%),var(--garage-image)}
+body[data-series]:not([data-series="0"]) .pic{background-image:var(--grid-image);background-size:100% 500%;mix-blend-mode:normal}
+body[data-series]:not([data-series="0"]) .pick .pic{aspect-ratio:2.1;width:100%;height:auto;max-height:74%;flex:none}
+body[data-series]:not([data-series="0"]) #detail .pic{aspect-ratio:2.1}
+@media(max-width:1460px){.stats{gap:9px}.measure{gap:4px;font-size:11px}.row{gap:9px}#tune strong{display:none}}
+@media(max-width:1190px){.stats{display:none}.classes{margin-right:auto}#tune{margin-right:0}}
+@media(max-width:680px){.classes button{font-size:13px;padding:6px 5px}.row{gap:5px}.classes{gap:0}}
+@media(max-width:500px){.row{flex-wrap:wrap}.classes{transform:none}.classes button{font-size:12px;padding:5px 4px}}

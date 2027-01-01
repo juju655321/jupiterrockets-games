@@ -1,5 +1,6 @@
+import {classId,seriesNames} from './series.js'
 import Peer from 'peerjs'
-import {cars, start, royale, step, clamp} from './physics.js'
+import {cars, grids, start, royale, step, clamp} from './physics.js'
 
 const $ = id => document.getElementById(id)
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -28,8 +29,8 @@ const hint='Keep this tab open until everyone finishes.'
 const refused = {full:'All 10 seats are taken.', racing:'This race has already started.', left:'The host closed the room.'}
 
 export class Lobby {
-  constructor({show,launch,quit,model,notice}){
-    Object.assign(this,{show,launch,quit,model,notice})
+  constructor({show,launch,quit,model,series=()=>0,notice}){
+    Object.assign(this,{show,launch,quit,model,series,notice})
     globalThis.addEventListener?.('pagehide',()=>this.close())
   }
 
@@ -47,7 +48,7 @@ export class Lobby {
         <button style="padding:0 16px">Join room</button>
        </div>
       </form>
-      <p>Up to 10 drivers. Friends need access to the game and your room code. Online rooms use PeerJS and a direct browser connection.</p>`)
+      <p>Up to 10 drivers. The host picks the vehicle class in the garage. Each driver keeps their selected slot. Online rooms use PeerJS and a direct browser connection.</p>`)
     $('netInfo').textContent=message
     if(message)$('netInfo').style.color='#ff9657'
     $('driverName').value=this.name||'Driver '+randomCode(3)
@@ -66,7 +67,7 @@ export class Lobby {
     const me=driver({name:this.name,model:this.model()})
     this.close()
     const s=this.session={
-      host,code,me,royale:host,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v3-'+code,
+      host,code,me,series:classId(this.series()),royale:host,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v3-'+code,
       links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
       pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
     }
@@ -210,6 +211,7 @@ export class Lobby {
         Number.isInteger(msg.index)&&msg.index>0&&msg.index<msg.drivers.length){
       if(msg.royale===true&&(!Number.isInteger(msg.seed)||msg.seed<0||msg.seed>4294967295))return
       s.royale=msg.royale===true
+      s.series=classId(msg.series)
       s.seed=msg.seed>>>0
       s.connected=true
       s.drivers=msg.drivers.map(driver)
@@ -231,7 +233,7 @@ export class Lobby {
     s.drivers=[s.me,...guests.map(l=>l.driver)]
     guests.forEach((l,i)=>{
       l.index=i+1
-      l.send({type:'room',drivers:s.drivers,index:l.index,go,rematch:go&&!!s.sim,royale:s.royale,seed:s.seed})
+      l.send({type:'room',series:s.series,drivers:s.drivers,index:l.index,go,rematch:go&&!!s.sim,royale:s.royale,seed:s.seed})
     })
     if(!go)this.display(s)
   }
@@ -253,8 +255,8 @@ export class Lobby {
       'One life. Last place is eliminated each time the leader clears a kilometre. '+
        (bots?bots+' AI rival'+(bots===1?'':'s')+' fill'+(bots===1?'s':'')+' the grid.':'All ten seats are filled.'):
       'Three lives. Race your friends to the 12 km finish.'
-    $('drivers').innerHTML=`<h4>Drivers • ${s.drivers.length} / 10</h4>`+
-      s.drivers.map((d,i)=>`<div class="line"><span>${d.name} <small>${i===s.index?'YOU':i===0?'HOST':''}</small></span><span style="color:#${cars[d.model].color.toString(16).padStart(6,'0')}">${cars[d.model].name}</span></div>`).join('')
+    $('drivers').innerHTML=`<h4>${seriesNames[s.series]} • ${s.drivers.length} / 10</h4>`+
+      s.drivers.map((d,i)=>`<div class="line"><span>${d.name} <small>${i===s.index?'YOU':i===0?'HOST':''}</small></span><span style="color:color-mix(in srgb,#${grids[s.series][d.model].color.toString(16).padStart(6,'0')} 57%,white)">${grids[s.series][d.model].name}</span></div>`).join('')
     $('netHelp').textContent=(s.host?hint:'Waiting for the host to start the race.')
     if(s.host){
       $('launchRoom').disabled=s.drivers.length<2
@@ -286,6 +288,7 @@ export class Lobby {
       // per-car physics, shared survival count and seeded bot strategies.
       s.sim=royale(s.drivers[0].model,s.drivers,s.seed)
     }else s.sim=start(s.drivers)
+    s.sim.series=s.series
     s.lastTick=performance.now()
     if(!s.host)s.frames.push(frame(s.sim))
     this.launch(s.sim,s.index)

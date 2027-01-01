@@ -53,7 +53,8 @@ function race(active){
  return {time:p.done,rival:rival.done,near:near/total,off:off/total,resets}
 }
 let skilled=race(true),unattended=race(false)
-assert.ok(skilled.time<260 && skilled.near>.6 && skilled.off<.12 && skilled.resets<4)
+assert.ok(skilled.time<260 && skilled.near>.6 && skilled.off<.12)
+assert.equal(skilled.resets+unattended.resets,0)
 assert.ok(unattended.time>skilled.time*1.4 && unattended.rival<unattended.time && unattended.off>.25)
 
 assert.equal(ridges.length,36)
@@ -63,6 +64,37 @@ const duel=()=>{
  run.t=1
  return run
 }
+// Leave the course on either side, pass the old 27 m reset line, and
+// drive back under steering input. Exercise every chassis and both seats.
+for(const side of [-1,1])for(let model=0;model<cars.length;model++){
+ const run=duel(),seat=side<0?0:1,p=run.list[seat],s=4100
+ Object.assign(p,{model,s,x:path(s),y:height(path(s),s),v:47,yaw:Math.atan(slope(s))})
+ const keys=[0,0]
+ let returning=false
+ for(let i=0;i<120*13;i++){
+  const q=side*(p.x-path(p.s))
+  if(q>38)returning=true
+  if(returning&&q<width(p.s))break
+  keys[seat]=1|((returning?-side:side)>0?256:128)
+  const x=p.x,station=p.s
+  step(run,keys,dt)
+  assert.equal(p.reset,0)
+  assert.ok(Math.abs(p.x-x)<.75&&p.s>station&&Number.isFinite(p.y+p.roll+p.pitch))
+ }
+ assert.ok(returning&&Math.abs(p.x-path(p.s))<width(p.s))
+}
+{
+ const sim=duel(),[p]=sim.list
+ Object.assign(p,{x:350,s:1100,y:0,yaw:.6,v:18})
+ for(let i=0;i<120;i++)step(sim,[1],dt)
+ assert.ok(p.x>350&&p.s>1100&&p.reset===0)
+ assert.equal(p.yaw,.6)
+ const station=p.s
+ step(sim,[512],dt)
+ assert.equal(p.reset,3)
+ assert.ok(Math.abs(p.x-path(p.s))<.2&&p.s>=station)
+}
+console.log('Both shoulders, deep-sand cuts, unassisted steering and manual recovery passed.')
 function crossing(kind,opts={}){
  const run=duel(),[p]=run.list
  const o=objects.find(o=>o.kind===kind)
@@ -234,4 +266,25 @@ import {makeSuspension} from './src/articulation.js'
   assert.deepEqual(tires.map(t=>t.w.position.toArray()),pos)
  }
  console.log('Per-buggy paint storage, droop, landing loads and pause passed.')
+}
+
+import {factoryCoils,carKey} from './src/series.js'
+import {grids} from './src/physics.js'
+{
+ const keys=new Set()
+ for(const [series,grid] of grids.entries()){
+  assert.equal(grid.length,5)
+  for(const [model,m] of grid.entries()){
+   const key=carKey(series,model)
+   keys.add(key)
+   assert.equal(setup(key,factoryCoils[series][model]).paint,factoryCoils[series][model])
+   const sim=start([{model,name:m.name}],true)
+   sim.series=series
+   for(let i=0;i<500;i++)step(sim,[1],1/120)
+   const p=sim.list[0]
+   assert.ok(Number.isFinite(p.x+p.s+p.y+p.v)&&p.s>50&&m.top>0,m.name)
+  }
+ }
+ assert.equal(keys.size,20)
+ console.log('All 20 garage slots have independent keys, factory coils and working Sand Test physics.')
 }

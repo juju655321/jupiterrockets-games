@@ -1,9 +1,10 @@
+import {factoryCoils,seriesNames,carKey,finishes} from './series.js'
 import {damperColors,coilNames} from './paint.js'
 import {kits,setup} from './suspension.js'
 import {makeCheck} from './padcheck.js'
 import {Controller,actions} from './controller.js'
 import {splits,stagePB} from './splits.js'
-import {cars,step,start,rank,clamp,height,royale} from './physics.js'
+import {grids,step,start,rank,clamp,height,royale} from './physics.js'
 import {createWorld} from './world.js'
 import {drawHud,time} from './hud.js'
 import {Motor} from './audio.js'
@@ -70,7 +71,14 @@ function audioToggle(){
 }
 audioToggle()
 bind('sound',()=>{muted=!muted;audioToggle()})
-const garageKits=cars.map((_,i)=>setup(i))
+const garages=grids.map((grid,group)=>grid.map((_,i)=>setup(carKey(group,i),factoryCoils[group][i])))
+let series=1
+try{
+ const last=localStorage.getItem('dr-class')
+ if(last!==null&&/^[0-3]$/.test(last))series=Number(last)
+}catch{}
+let cars=grids[series],garageKits=garages[series]
+const slot=i=>carKey(series,i)
 const km=m=>m%1000?(m/1000).toFixed(2):String(m/1000)
 function suspension(){
  const g=garageKits[model]
@@ -99,15 +107,16 @@ bind('tune',suspension)
 const careerKey='dr-royale-v1'
 let saved
 try{saved=JSON.parse(localStorage.getItem(careerKey))}catch{}
-const career=cars.map((_,i)=>{
+const allCareers=grids.flat().map((_,i)=>{
  const row=saved?.[i]
  return {wins:Number.isSafeInteger(row?.wins)&&row.wins>0?row.wins:0,best:Number.isInteger(row?.best)&&row.best>=1&&row.best<=10?row.best:11}
 })
+let career=allCareers.slice(slot(0),slot(0)+5)
 function award(n,place,won){
  const row=career[n]
  row.best=Math.min(row.best,place)
  if(won)row.wins++
- try{localStorage.setItem(careerKey,JSON.stringify(career))}catch{}
+ try{localStorage.setItem(careerKey,JSON.stringify(allCareers))}catch{}
  select(n)
 }
 function select(n){
@@ -122,7 +131,20 @@ cars.forEach((car,i)=>{
  let e=document.createElement('button');e.className='pick';e.title=car.role+' • '+Math.round(car.top*2.23694)+' MPH';e.style.setProperty('--pos',offsets[i]+'%')
  e.innerHTML='<i class="pic"></i><i class="trophy" hidden title="Solo Battle Royale winner">'+icon('crown')+'</i><span>'+car.name+'</span>';e.onclick=()=>i===model?inspect(i):select(i);$('cars').append(e)
 })
-select(0)
+function chooseSeries(n,persist=true){
+ series=n;cars=grids[series];garageKits=garages[series];career=allCareers.slice(slot(0),slot(0)+5)
+ if(persist)try{localStorage.setItem('dr-class',String(n))}catch{}
+ document.body.setAttribute('data-series',n)
+ seriesNames.forEach((_,i)=>$('class'+i).setAttribute('aria-pressed',String(i===n)))
+ document.querySelectorAll('.pick').forEach((e,i)=>{
+  e.querySelector('span').textContent=cars[i].name
+  e.title=cars[i].role+' • '+Math.round(cars[i].top*2.23694)+' MPH'
+  e.style.setProperty('--pos',n?i*25+'%':offsets[i]+'%')
+ })
+ select(model)
+}
+seriesNames.forEach((_,i)=>bind('class'+i,()=>chooseSeries(i)))
+chooseSeries(series,false)
 const close=()=>{let cb=onClose;hide();cb?.()}
 function hide(){onClose=null;if(pop.open)pop.close();$('content').replaceChildren()}
 function show(html,cb){
@@ -132,11 +154,10 @@ function show(html,cb){
 $('close').onclick=e=>{e.preventDefault();close()}
 pop.oncancel=e=>{e.preventDefault();if(pad.pending)pad.pending=null;else close()}
 pop.onclick=e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}
-const finishes=["Riveted steel  ·  Twin recovery hooks","Slotted guards  ·  Cyan plate","Chrome armor  ·  Quad lamps","Twin stripes  ·  Alloy sliders","Rear spoiler  ·  Steel skid plate"]
 function inspect(n){
  n=(n+5)%5
- const m=cars[n],pb=stagePB(n)
- show('<h3><em></em>'+m.name+'</h3><div id="detail"><i class="pic" style="--pos:'+offsets[n]+'%"></i></div><h4>'+finishes[n]+'</h4><div class="line">'+m.role+'<span>'+Math.round(m.top*2.23694)+' MPH</span></div>'+(career[n].best<=10?'<div class="line">Solo royale · Best #'+career[n].best+'<span>'+career[n].wins+' wins</span></div>':'')+(pb?'<div class="line">Solo best · 12 km<span>'+time(pb)+'</span></div>':'')+'<div class="browse"><button id="prev" aria-label="Previous buggy">‹</button><button id="take" class="primary">Select '+m.name+'</button><button id="next" aria-label="Next buggy">›</button></div><button class="big" id="look">View in 3D</button>')
+ const m=cars[n],pb=stagePB(slot(n))
+ show('<h3><em></em>'+m.name+'</h3><div id="detail"><i class="pic" style="--pos:'+(series?25*n:offsets[n])+'%"></i></div><h4>'+finishes[series][n]+'</h4><div class="line">'+m.role+'<span>'+Math.round(m.top*2.23694)+' MPH</span></div>'+(career[n].best<=10?'<div class="line">Solo royale · Best #'+career[n].best+'<span>'+career[n].wins+' wins</span></div>':'')+(pb?'<div class="line">Solo best · 12 km<span>'+time(pb)+'</span></div>':'')+'<div class="browse"><button id="prev" aria-label="Previous buggy">‹</button><button id="take" class="primary">Select '+m.name+'</button><button id="next" aria-label="Next buggy">›</button></div><button class="big" id="look">View in 3D</button>')
  bind('look',()=>{select(n);solo(true);if(world.quality)photo(true);else notice('3D inspection needs WebGL 2 · Showing Sand Test')})
  bind('prev',()=>inspect(n-1));bind('next',()=>inspect(n+1));bind('take',()=>{select(n);hide()})
 }
@@ -185,13 +206,14 @@ function help(back,tab='controls'){
  <p id="mapHint"></p><div class="grid-map">${actions.map(([id,title,key])=>'<div><span>'+title+'</span><kbd>'+key+'</kbd><button id="map-'+id+'"></button></div>').join('')}</div>
  <div class="tune"><label>Dead zone <b id="dz">${pct(pad.dead)}</b><input type="range" id="dead" min="0" max=".35" step=".01" value="${pad.dead}"></label>
  <label>Steering <b id="sg">${pct(pad.gain)}</b><input type="range" id="gain" min=".5" max="1.6" step=".05" value="${pad.gain}"></label><button id="defaultPad">Reset pad</button></div>
- <p>8BitDo Pro 2 · With Bluetooth connected, click in the game and press a button. If undetected, use X mode on Windows or D mode on macOS 13.2+ and pair again. In the garage press Select for the controller check. Use the D-pad to pick a buggy. Start or D-pad down enters Battle Royale. The bottom button starts a duel. D-pad up opens suspension upgrades. The top button inspects and the left button opens Sand Test. In menus, the bottom button selects and the right button goes back. A click or keypress may be needed for browser audio.</p><p>Press P in a solo race or Sand Test to freeze the action in 3D. Drag to rotate, scroll to zoom and save a photo up to 4K. Press P again to resume.</p>`
- const rules=`<h4>Duel · Three lives · 12 km</h4><p>Cross first or be the last driver running. A wreck costs one life. With lives left, your crew repairs you in 2.25 seconds. At zero you’re out.</p>
+ <p>8BitDo Pro 2 · With Bluetooth connected, click in the game and press a button. If undetected, use X mode on Windows or D mode on macOS 13.2+ and pair again. In the garage press Select for the controller check. Use the D-pad to pick a buggy. Tap the left and right bumpers or Q and E in the garage to switch classes. Start or D-pad down enters Battle Royale. The bottom button starts a duel. D-pad up opens suspension upgrades. The top button inspects and the left button opens Sand Test. In menus, the bottom button selects and the right button goes back. A click or keypress may be needed for browser audio.</p><p>Cycle chase, wide and close cameras with C or the top face button in a race. Press P in a solo race or Sand Test to freeze the action in 3D. Drag to rotate, scroll to zoom and save a photo up to 4K. Press P again to resume.</p>`
+ const rules=`<h4>Vehicle classes</h4><p>In the garage, switch classes with Q and E or the controller bumpers. Dune Beetles have extra grip. Apex trades grip for speed. Raid mixes expedition coupes and electric prototypes. Each vehicle has its own suspension, paint and records. Room hosts set the class for everyone.</p>
+ <h4>Duel · Three lives · 12 km</h4><p>Cross first or be the last driver running. A wreck costs one life. With lives left, your crew repairs you in 2.25 seconds. At zero you’re out.</p>
  <h4>Battle Royale · V in the garage</h4><p>One life. Ten drivers. Last place drops out each time the leader crosses another kilometre. Wrecks count too. Stay alive and keep someone behind you. Win solo with all five buggies to collect their crowns.</p>
  <h4>Nitrous</h4><p>Hold Shift or the bottom face button while accelerating. A clean jump on the racing line restores up to 12% of your tank. Blue crates refill it and trigger four seconds of boost.</p>
  <h4>Suspension · U in the garage</h4><p>Pick a shock color for each buggy. Start on stock shocks. Unlock Sport after 3 km and Long travel after 12 km. Your distance counts when you finish or get eliminated.</p>
  <h4>Beat your best</h4><p>Each buggy has its own solo records on this device. At each kilometre, see how far ahead of or behind your best time you are. Only a full 12 km finish counts for your stage record.</p>
- <h4>Pick a line</h4><p>Follow the yellow chevrons to launch off crests. Approach straight and fast to clear debris. Dodge tires, engines and drums when you can’t clear them. Deep sand slows you down. Use Recover to reset on the road.</p>
+ <h4>Pick a line</h4><p>Follow the yellow chevrons to launch off crests. Approach straight and fast to clear debris. Dodge tires, engines and drums when you can’t clear them. Cut through the dunes to dodge a wreck or shorten a bend. Deep sand costs speed. Follow the off-track arrow to rejoin anywhere. Press R or your Recover button only if you want a tow back onto the trail.</p>
  <h4>Supply crates</h4><p>Drive through a crate to use it immediately. Each driver gets a separate chance to collect each supply.</p>
  ${[['#37eaff','Nitro','Full tank + 4 s auto boost'],['#73fb9f','Repair','Restore up to 50 armor'],['#69aaff','Shield','Block damage for 8 s'],['#ff8337','Fury','Faster pulses and rams for 8 s']].map(([color,n,e])=>'<div class="line"><strong style="color:'+color+'">'+n+'</strong><span>'+e+'</span></div>').join('')}
  <h4>Combat</h4><p>Line up behind a rival to fire a pulse. Pull alongside to ram. Keep an eye on the weapon cooldowns and the armor meter. Try Sand Test to practice camera controls during an automatic jump.</p>`
@@ -229,7 +251,7 @@ function mixer(back){
 }
 bind('music',()=>mixer())
 bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Use your browser’s full-screen shortcut.')}})
-const lobby=new Lobby({show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,notice})
+const lobby=new Lobby({show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,series:()=>series,notice})
 bind('friends',()=>{motor.resume();motor.stop();lobby.open()})
 let orbit=null,drag=null
 function photo(studio=false){
@@ -287,6 +309,8 @@ function garage(){
 }
 function launch(state,i=0,network=false,kit=null){
  hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
+ if(network)chooseSeries(state.series??0,false)
+ sim.series=series
  const player=sim.list[idx]
  player.suspension=network?0:kit??garageKits[player.model].fitted
  player.shockColor=damperColors[garageKits[player.model].paint]
@@ -294,7 +318,7 @@ function launch(state,i=0,network=false,kit=null){
  clean=$('hud').hidden=$('pause').hidden=false
  $('garage').hidden=true;$('play').hidden=false
  if(!world){try{world=createWorld($('viewport'))}catch{}if(!world)world=fallback($('viewport'))}
- if(!network&&!sim.test&&!sim.royale)sim.splits=splits(sim.list[idx].model)
+ if(!network&&!sim.test&&!sim.royale)sim.splits=splits(slot(sim.list[idx].model))
  world.reset(sim,idx,quality);if(quality&&!world.quality)notice('4K unavailable · Basic graphics active');motor.resume();music.currentTime=0;playMusic();last=performance.now()
 }
 function solo(test=false,kit=null){launch(start([{name:'You',model}],test),0,false,kit)}
@@ -319,11 +343,11 @@ function pause(){
 bind('pause',pause)
 function results(p){
  finished=true;motor.stop();music.pause()
- const key='dust-riot-survival-time',complete=!sim.royale&&p.done&&p.s>=12000
+ const key='dust-riot-survival-time'+(series?'-'+series:''),complete=!sim.royale&&p.done&&p.s>=12000
  const run=sim.splits,mark=run?.latest
  let report=''
  if(run&&mark){
-  const pb=stagePB(p.model)
+  const pb=stagePB(slot(p.model))
   const delta=mark.delta
   const desc=delta===null?'First time':Math.abs(delta)<.005?'Matched best':Math.abs(delta).toFixed(2)+' s '+(delta<0?'faster':'behind')
   report='<div class="line">'+mark.km+' km · '+cars[p.model].name+'<span>'+desc+'</span></div>'
@@ -361,7 +385,8 @@ addEventListener('keydown',e=>{
  if(pop.open||e.ctrlKey||e.altKey||e.metaKey)return
  if(!sim){
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){select(model+(e.code==='ArrowLeft'?-1:1));document.activeElement?.blur()}
-  else if(e.code==='KeyV'&&!e.repeat)battle()
+  else if((e.code==='KeyQ'||e.code==='KeyE')&&!e.repeat)chooseSeries((series+(e.code==='KeyQ'?3:1))%4)
+  else if(e.code==='KeyV' &&!e.repeat)battle()
   else if(e.code==='KeyU'&&!e.repeat)suspension()
   else if(e.code==='Enter'&&document.activeElement===document.body)battle()
   return
@@ -374,7 +399,7 @@ addEventListener('keydown',e=>{
  if(keys[e.code]){e.preventDefault();mask|=keys[e.code]}
  if(e.repeat)return
  if(e.code==='Escape')pause()
- if(e.code==='KeyC')camera=(camera+1)%(sim?.test?4:2)
+ if(e.code==='KeyC')cycleCamera()
  if(e.code==='KeyM'){muted=!muted;audioToggle();notice(muted?'Muted':'Sound on')}
  if(e.code==='KeyB'){choose(track===0?1:0);playMusic();if(!clean)notice(names[track])}
  if(e.code==='KeyH'){clean=!clean;$('hud').hidden=$('pause').hidden=clean}
@@ -384,7 +409,13 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>mask&=~(keys[e.code]||0))
 addEventListener('blur',()=>{mask=0})
 document.addEventListener('visibilitychange',()=>{if(!orbit&&document.hidden&&sim&&!online&&!sim.test&&!finished&&!pop.open)pause()})
-function resetTest(){const {trial,list}=sim;sim=start([{name:'You',model}],true);sim.trial=trial;sim.list[0].suspension=list[0].suspension;sim.list[0].shockColor=list[0].shockColor;world.replay?world.replay():world.reset(sim,idx,quality);acc=0}
+function cycleCamera(){
+ if(!sim)return
+ if(sim.test){camera=(camera+1)%4;return}
+ camera=camera===0?1:camera===1?4:0
+ notice(camera===4?'Close chase':camera===1?'Wide chase':'Chase')
+}
+function resetTest(){const {trial,list}=sim;sim=start([{name:'You',model}],true);sim.series=series;sim.trial=trial;sim.list[0].suspension=list[0].suspension;sim.list[0].shockColor=list[0].shockColor;world.replay?world.replay():world.reset(sim,idx,quality);acc=0}
 const check=makeCheck({pad,show,close,play:battle,remap:back=>help(back)})
 bind('checkPad',check.open)
 function checkLink(){
@@ -442,6 +473,7 @@ function padFrame(){
  }
  if(!sim){
   if(e.reset){check.open();return}
+  if(e.ramL||e.ramR){chooseSeries((series+(e.ramL?3:1))%4);return}
   if(e.next||e.prev)select(model+(e.prev?-1:1))
   if(e.menu||e.down)battle()
   else if(e.up)suspension()
@@ -453,7 +485,7 @@ function padFrame(){
  }
  if(finished)return
  if(e.pause){pause();return}
- if(e.cam)camera=(camera+1)%(sim.test?4:2)
+ if(e.cam)cycleCamera()
  if(e.reset&&sim.test)resetTest()
  if(e.slow&&sim.test)slow=!slow
  if(e.hud){clean=!clean;$('hud').hidden=$('pause').hidden=clean}

@@ -239,28 +239,20 @@ function builder(){
  return {pt,quad,panel,post,finish,tri:(a,b,c)=>idx.push(a,b,c)}
 }
 
-// Long windward ramps and narrow lee faces. Large swells change orientation
-// along the stage. Preserve the entire drivable shoulder out to recovery.
-function duneHeight(x,s,d,salt){
- const base=height(x,s)
- if(d<=27)return base
- const a=.019*x+.012*s+.44*sin(.024*s-.013*x)+.15*sin(.038*x+.017*s)-1.22
- const b=.021*x-.028*s+.29*cos(s*.052+x*.017)
- const crossWind=.058*x-.019*s+.81*sin(.018*x+.027*s)
- const wave=sin(a+.24*cos(2*a)+.065*sin(crossWind))
- const ridge=1.11-1.1*Math.sqrt(wave*wave+.012)
- const flank=sin(crossWind*.73+sin(a)*1.23)
- const spur=1.08-1.07*Math.sqrt(flank*flank+.008)
- const far=1.7+(1-.91*salt)*(ridge*(20.8+7.6*cos(b))+5.2*sin(b*.73)+
-   2.3*sin(.041*x+.023*s)+spur*(2.3+2.8*ridge))
- return base+smooth((d-27)/39)*(far-base)
-}
+// Small lateral cells over the shoulders and every drivable ridge. At
+// 240 metres the physics surface flattens. Sparse rings then carry the
+// world-space sand shader across the entire reachable plain.
+const offsets=[0]
+for(let j=1;j<=40;j++)offsets.push(j*.3)
+for(let j=1;j<=7;j++)offsets.push(12+j*6/7)
+for(let j=1;j<=72;j++)offsets.push(18+j*1.75)
+for(let j=1;j<=31;j++)offsets.push(144+j*2.4)
+for(let j=1;j<=6;j++)offsets.push(218.4+j*3.6)
+for(let j=1;j<=12;j++)offsets.push(240+8*2**j)
+offsets.unshift(...offsets.slice(1).reverse().map(v=>-v))
+
 function* landMesh(begin,span,mat){
- const side=104,size=side*2+1,rows=span/2,offsets=[]
- for(let k=-side;k<=side;k++){
-  const s=abs(k),e=s-47,f=e-18,h=f-29
-  offsets.push(Math.sign(k)*(s<=40?s*.3:s<=47?12+(s-40)*.86:f<=0?18.02+.82*e+.049*e*e:h<=0?48.656+2.58*f+.026*f*f:145.342+4.09*h+.74*h*h+.239*h**3))
- }
+ const size=offsets.length,rows=span/2
  let g=new T.BufferGeometry(),points=size*(rows+1),pos=new Float32Array(points*3),uv=new Float32Array(points*2),
      grooves=new Float32Array(points*4),skid=new Float32Array(points),
      rgb=new Float32Array(points*3),idx=new Uint16Array(rows*(size-1)*6),index=0
@@ -271,7 +263,7 @@ function* landMesh(begin,span,mat){
   const nearGate=abs(s-gateS)<2.5&&gateS<=LENGTH
   for(let j=0;j<size;j++){
    const q=offsets[j],d=abs(q),x=mid+q
-   let y=duneHeight(x,s,d,salt)
+   let y=height(x,s)
    // Broad, shallow grooves are geometric, leaving the fine shoulder and
    // tread to the normal shader. Keep the visual sink under two centimetres.
    if(d<w){
@@ -287,14 +279,14 @@ function* landMesh(begin,span,mat){
    skid[b]=lines[4]
    pos[3*b]=x;pos[3*b+1]=y;pos[3*b+2]=-s
    uv[2*b]=q;uv[2*b+1]=w
-   let tone=.962+.052*cos(x*.19+s*.1)+.079*sin(y*.32+x*.04)
+   let tone=.962+(1-smooth((d-156)/84))*(.052*cos(x*.19+s*.1)+.079*sin(y*.32+x*.04))
    // Sample the horizon in the solar azimuth. A dune crest can shade
    // the valley floor even when the crest is outside the shadow camera.
    if(d>16&&d<178&&salt<.95){
     let shade=0
     for(const gap of [7,17,29]){
      const xx=x+gap*.786,ss=s+gap*.618
-     const rise=duneHeight(xx,ss,abs(xx-path(ss)),flat(ss))-y
+     const rise=height(xx,ss)-y
      shade=max(shade,smooth((rise/gap-.411)/.215))
     }
     tone*=1-.44*shade*smooth((d-16)/12)*smooth((178-d)/60)
@@ -306,8 +298,24 @@ function* landMesh(begin,span,mat){
    }
    rgb[3*b]=(.887-.076*salt)*tone;rgb[3*b+1]=(.484+.226*salt)*tone;rgb[3*b+2]=(.219+.328*salt)*tone
    if(i&&j){
-    idx[index++]=b-size-1;idx[index++]=b-size;idx[index++]=b
-    idx[index++]=b-size-1;idx[index++]=b;idx[index++]=b-1
+    const a=b-size-1,c=b-size,e=b-1
+    // Pick the diagonal that follows the crest. Fixed diagonals can leave
+    // a visible gap beneath a tire on the sharp lee side of a dune.
+    let alternate=false
+    if(d>13&&d<240){
+     const ab=pos[a*3+1]+y,ce=pos[c*3+1]+pos[e*3+1]
+     if(abs(ab-ce)>.01){
+      const middle=2*height((x+pos[a*3])*.5,s-1)
+      alternate=abs(ab-middle)>abs(ce-middle)
+     }
+    }
+    if(alternate){
+     idx[index++]=a;idx[index++]=c;idx[index++]=e
+     idx[index++]=c;idx[index++]=b;idx[index++]=e
+    }else{
+     idx[index++]=a;idx[index++]=c;idx[index++]=b
+     idx[index++]=a;idx[index++]=b;idx[index++]=e
+    }
    }
   }
  }
@@ -317,11 +325,10 @@ function* landMesh(begin,span,mat){
  g.setIndex(new T.BufferAttribute(idx,1));g.computeVertexNormals()
  // Adjacent chunks use identical normals at the shared driving-surface edge.
  for(const row of [0,rows]){
-  const s=begin+row*2,salt=flat(s)
+  const s=begin+row*2
   for(let j=0;j<size;j++){
    const i=row*size+j,x=pos[i*3]
-   const surface=(x,s)=>duneHeight(x,s,abs(x-path(s)),salt)
-   let a=surface(x-.65,s)-surface(x+.65,s),b=surface(x,s+.65)-surface(x,s-.65),k=1/Math.hypot(a,1.3,b)
+   let a=height(x-.65,s)-height(x+.65,s),b=height(x,s+.65)-height(x,s-.65),k=1/Math.hypot(a,1.3,b)
    g.attributes.normal.setXYZ(i,k*a,k*1.3,k*b)
   }
  }
@@ -345,7 +352,7 @@ function sandstone(t){
   shader.vertexShader='varying vec3 vButte;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vButte=position;
-   float horizon=smoothstep(370.,512.,distance(cameraPosition.xz,position.xz));
+   float horizon=smoothstep(370.,512.,distance(cameraPosition.xz,(modelMatrix*vec4(position,1.)).xz));
    transformed.y-=(position.y+48.)*horizon;
   `)
   shader.fragmentShader='varying vec3 vButte;uniform sampler2D scree;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -377,7 +384,7 @@ function sandstone(t){
    vec3 grad=(dFdx(stoneHeight)*rx+dFdy(stoneHeight)*ry)*sign(det);
    normal=normalize(max(.00000001,abs(det))*normal-grad*.67*exposed);
   `).replace('#include <fog_fragment>',`
-   float rDist=distance(cameraPosition,vButte);
+   float rDist=length(vViewPosition);
    float rHaze=clamp(.075+.87*smoothstep(85.,530.,rDist)+.19*(1.-smoothstep(6.,46.,vButte.y)),.085,.96);
    vec3 hazeColor=mix(vec3(.72,.469,.306),vec3(.516,.375,.308),smoothstep(9.,43.,vButte.y));
    gl_FragColor.rgb=mix(gl_FragColor.rgb,hazeColor,rHaze);
@@ -533,7 +540,7 @@ function brokenRail(b,from,d,r){
  let prev
  for(let i=0;i<=count;i++){
   const s=from+i*span,q=width(s)+offset+.48*sin(i*.87)
-  const x=path(s)+d*q,z=-s,y=duneHeight(x,s,q,flat(s))
+  const x=path(s)+d*q,z=-s,y=height(x,s)
   const bent=i===drop||i===count
   const rise=.92-.36*r()-(bent?.83:0)
   const lean=d*(.21*r()+(bent?.57:0))
@@ -598,8 +605,8 @@ function* roadside(begin,span,material,boards,rock){
   yield
   if(salt<.5&&r()<(canyon?.81:.24)){
    const s=begin+r()*span
-   const xx=path(s)+d*(canyon?117+r()*65:146+r()*76)
-   const h=canyon?36+r()*38:18+r()*24
+   const xx=path(s)+d*(canyon?164+r()*51:184+r()*65)
+   const h=canyon?41+r()*44:22+r()*26
    // A broad table and offset lower satellites break the repeated skyline.
    const count=canyon?2+Math.floor(r()*3):2
    for(let i=0;i<count;i++){
@@ -618,13 +625,13 @@ function* roadside(begin,span,material,boards,rock){
     const tufts=2+random()*3
     for(let j=0;j<tufts;j++){
      let xx=x+random()-.5,ss=s+random()-.5
-     tuft(b,random,xx,duneHeight(xx,ss,abs(xx-path(ss)),flat(ss))-.045,-ss,.15+random()*.77)
+     tuft(b,random,xx,height(xx,ss)-.045,-ss,.15+random()*.77)
     }
    }else if(salt<.5||random()>.57){
     const cluster=1+random()*2.3
     for(let k=0;k<cluster;k++){
      let xx=x+random()-.5,ss=s+random()-.5
-     stones(b,random,xx,duneHeight(xx,ss,abs(xx-path(ss)),flat(ss))-size*.21,-ss,size,random()>.42?0x995734:0xc28853)
+     stones(b,random,xx,height(xx,ss)-size*.21,-ss,size,random()>.42?0x995734:0xc28853)
      size*=.47
     }
    }
@@ -667,7 +674,7 @@ export function ground(scene){
   const props=yield* roadside(begin,span,objects,boards,rock)
   return [land,...props]
  }
- return s=>{
+ return (s,x=path(s))=>{
   const center=Math.floor(s/span)
   for(const [i,pieces] of active)if(i<center-1||i>center+5){
    for(const mesh of pieces){scene.remove(mesh);mesh.geometry.dispose()}
@@ -683,6 +690,12 @@ export function ground(scene){
     active.set(i,part.value);scene.add(...part.value);pending.delete(i)
    }
    if(i>center+2)break
+  }
+  // The mesas are distant scenery like the sky panorama. Keep them in
+  // the distance on wide detours instead of driving into an empty shell.
+  const q=x-path(s),offset=Math.sign(q)*max(0,abs(q)-20)*smooth((abs(q)-20)/20)
+  for(const pieces of active.values())for(const mesh of pieces){
+   if(mesh.material===rock)mesh.position.x=offset
   }
  }
 }

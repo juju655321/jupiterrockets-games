@@ -2,11 +2,21 @@
 
 [Play the hosted game](https://dust-riot-rally-07x.juju655321.chatgpt.site/)
 
-A desktop browser rally game with a 12 km dune course, five buggies, solo duels, ten-driver Battle Royale and friend rooms. Open **How to play** for keyboard and controller bindings.
+A desktop browser rally game with a 12 km dune course, 20 vehicle choices across four classes, solo duels, ten-driver Battle Royale and friend rooms. Open **How to play** for keyboard and controller bindings.
 
 ![Outlaw on the dune stage](Dust-Riot-4K.jpg)
 
 ## Garage and suspension
+
+Switch classes with **Q / E** or the controller bumpers. Use left and right to choose a vehicle. Hosts set the class for the entire room. Every class has five choices with separate tuning and records.
+
+- **Dune Beetles** favor grip. Quicksilver is the chrome #526 with blue coils.
+- **Apex** trades some grip for top speed. Aurum has a bronze finish and gold coils.
+- **Raid** includes Ranger with a roof rack and spare, the lighter Sprint, the white and blue Atlas #09 with a light bar, and the Circuit and Glacier electric prototypes.
+- **Originals** keeps the original five buggies and their progress.
+
+In a race, press **C** twice for close chase. The first press gives a wider view and the third returns to standard chase. Leave the track to cut across the sand and follow the warning arrow back. Recovery is manual with **R** or Select. Deep sand slows the vehicle.
+
 
 Press **U** in the garage or tap D-pad up. Pick one of six shock colors per buggy. Each color is saved in this browser and stays visible to you in online rooms. **Test** runs the selected kit over a jump, even before it unlocks. Press **T** for slow motion, **R** to replay or **P** for photo mode.
 
@@ -44,4 +54,4 @@ npm run build
 
 Edit the JavaScript modules in `src/` and the HTML and CSS in `dist/`. The build generates `dist/race.js`. Keep the other files in `dist/` when rebuilding. They include textures, fonts, license notices and the two supplied music tracks.
 
-To create the self-contained desktop file, run `python3 portable.py`. This bundles the current build and assets into `Dust-Riot-Overdrive.html`.
+To create the self-contained desktop file, run `python3 portable.py`. This bundles the current build and assets into `Dust-Riot-Freeride.html`.

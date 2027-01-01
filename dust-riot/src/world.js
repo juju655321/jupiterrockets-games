@@ -142,7 +142,7 @@ export function world(node,renderer){
   for(let v of fleet){scene.remove(v.group,v.shade);v.shade.geometry.dispose();v.shade.material.dispose();v.dispose?.()}
   sand.clear();heading=tilt=kick=0
   fleet=sim.list.map(a=>{
-   let v=vehicle(a.model,a.i===idx,a.i===idx?a.shockColor:null);v.shade=new T.Mesh(new T.PlaneGeometry(3.8,5.85,5,8).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x472116,map:shadow,depthWrite:false,transparent:true}))
+   let v=vehicle(a.model,a.i===idx,a.i===idx?a.shockColor:null,sim.series||0);v.shade=new T.Mesh(new T.PlaneGeometry(3.8,5.85,5,8).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x472116,map:shadow,depthWrite:false,transparent:true}))
    scene.add(v.group,v.shade);return v
   })
  }
@@ -152,12 +152,12 @@ export function world(node,renderer){
   const bound=min(3840/w,2160/h,(renderer.capabilities.maxTextureSize||4096)/max(w,h))
   let res=ultraMode||orbit?.capture?bound:min(max(1,devicePixelRatio),bound)*scale
   if(renderer.domElement.width!==Math.floor(w*res)||renderer.domElement.height!==Math.floor(h*res)){renderer.setDrawingBufferSize(w,h,res)}
-  terrain(p.s);items(sim,p,dt);burn(sim,p,dt)
+  terrain(p.s,p.x);items(sim,p,dt);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
   patches.count=0
   for(let a of sim.list){
-   let v=fleet[a.i];v.group.visible=v.shade.visible=!a.out&&abs(a.s-s)<290&&(!a.done||a===p)
+   let v=fleet[a.i];v.group.visible=v.shade.visible=!a.out&&abs(a.s-s)<290&&abs(a.x-x)<290&&(!a.done||a===p)
    if(!v.group.visible)continue
    v.update(a,dt)
    let g=height(a.x,a.s)
@@ -182,7 +182,7 @@ export function world(node,renderer){
     patch.updateMatrix()
     patches.setMatrixAt(patches.count++,patch.matrix)
    }
-   if(abs(a.s-s)<130)sand.emit(a,dt,abs(a.s-s)<24,v.tires,a===p)
+   if(abs(a.s-s)<130&&abs(a.x-x)<130)sand.emit(a,dt,abs(a.s-s)<24,v.tires,a===p)
   }
   patches.instanceMatrix.needsUpdate=true
   sand.update(dt,h*res*.89)
@@ -190,7 +190,7 @@ export function world(node,renderer){
   heading+=(p.yaw*.78+Math.atan2(p.vx,Math.max(p.v,4))*.13-heading)*damp
   const fast=clamp((p.v-10)/55,0,1)
   kick+=(p.boost-kick)*damp
-  const d=mode===1?13.1:10.36+.48*fast+.29*kick,up=mode===1?6.07:3.98+.32*fast
+  const d=mode===1?13.1:mode===4?7.35+.49*fast+.4*kick:10.36+.48*fast+.29*kick,up=mode===1?6.07:mode===4?2.83+.25*fast:3.98+.32*fast
   const rumble=.049*p.hit+.034*p.land
   if(orbit){
    const angle=orbit.angle-p.yaw,dist=orbit.dist*Math.cos(orbit.elev)
@@ -208,15 +208,22 @@ export function world(node,renderer){
    aim.set(x,y+1.02,-s-.47)
   }else{
    const cx=x-d*sin(heading),cs=s-d*cos(heading)
-   cam.position.set(cx,max(y+up+.16*kick,height(cx,cs)+1.34),-cs)
+   // Keep the line from the chase camera to the body above dune crests.
+   // Raising just the camera endpoint leaves the car hidden on a downslope.
+   let camY=max(y+up+.16*kick,height(cx,cs)+1.34)
+   for(let k=2;k<6;k++){
+    const f=k/6,crest=height(x+f*(cx-x),s+f*(cs-s))
+    camY=max(camY,y+1+(crest+.48-y-1)/f)
+   }
+   cam.position.set(cx,camY,-cs)
    const rise=height(x+sin(heading)*14,s+14*cos(heading))-height(x,s)
    tilt+=(clamp(rise*.52,-1.12,1.07)-tilt)*damp
-   aim.set(x+sin(heading)*11,y+1.28+tilt,-s-11*cos(heading))
+   aim.set(x+sin(heading)*11,y+1.28+tilt-max(0,camY-y-up-.16*kick)*11/d,-s-11*cos(heading))
   }
   if(!orbit)cam.position.y+=rumble*(random()-.5)*4
-  cam.fov=orbit?34:mode===3?23:mode===2?40:(mode===1?64:58)+fast*8.5+kick*5.5
+  cam.fov=orbit?34:mode===3?23:mode===2?40:(mode===1?64:mode===4?54:58)+fast*8.5+kick*5.5
   cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
-  if(orbit||scale>.72)expose(scene,cam,orbit||mode>=2?0:fast*fast*.009+kick*.024,sim.t)
+  if(orbit||scale>.72)expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t)
   else renderer.render(scene,cam)
   if(!ultraMode&&!orbit&&dt>.001){
    fps=fps*.95+min(.08,dt)*.05;frames++

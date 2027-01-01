@@ -1,3 +1,4 @@
+import {makeGrid} from './series.js'
 import {kits} from './suspension.js'
 export const cars=[
  {name:'Outlaw',role:'All-rounder',color:0xff6712,top:60,acc:15.4,grip:6.1,mass:1},
@@ -6,6 +7,7 @@ export const cars=[
  {name:'Blaze',role:'Top speed',color:0xf82227,top:65,acc:14.1,grip:5.2,mass:.94},
  {name:'Specter',role:'Acceleration',color:0xb643f2,top:59,acc:18.5,grip:5.7,mass:.88}
 ]
+export const grids=makeGrid(cars)
 export const LENGTH=12000,zones=['Red Basin','Knife Ridge','Salt Flats','The Narrows','Star Dunes','Sunset Run']
 export const {sin,cos,abs,atan,exp,max,min}=Math,clamp=(v,a,b)=>max(a,min(v,b)),zone=s=>clamp(Math.floor(s/2000),0,5)
 function smooth(x){x=clamp(x,0,1);return x*x*(3-2*x)}
@@ -82,11 +84,31 @@ export function altitude(s){
  let i=Math.floor(s),lip=s>0&&s<LENGTH?lips[i]+(s-i)*(lips[i+1]-lips[i]):0
  return lip+(1-flat(s))*(3.5*sin(s*.011)+1.3*sin(s*.023)+.28*sin(s*.047))+.19*sin(s*.031)
 }
+// One height field for tires, roost, shadows and the rendered dunes. The
+// shoulder rolls into the wind-carved ridges, then into open desert beyond
+// the valley. The outer blend ends flat, without a wall or invisible fence.
 export function height(x,s){
- const q=x-path(s),d=abs(q),f=1-flat(s),k=smooth((d-width(s)+1.1)/51)
- let base=altitude(s)+f*(q*.019*sin(s*.026)+.067*sin(s*.095+x*.22)+.028*cos(s*.159-x*.16))
- if(k===0)return base
- return base+k*(13+8*sin(s/48+x/26)+3*sin(x/11+s/17)+6*cos(s/77-x/25))*(.4+.6*f)
+ const q=x-path(s),d=abs(q)
+ if(d>=240)return 0
+ const f=1-flat(s)
+ let sand=0
+ if(d<84){
+  sand=altitude(s)+f*(q*.019*sin(s*.026)+.067*sin(s*.095+x*.22)+.028*cos(s*.159-x*.16))
+  const k=smooth((d-width(s)+1.1)/51)
+  if(k)sand+=k*(13+8*sin(s/48+x/26)+3*sin(x/11+s/17)+6*cos(s/77-x/25))*(.4+.6*f)
+  if(d<=20)return sand
+ }
+ const a=.019*x+.012*s+.44*sin(.024*s-.013*x)+.15*sin(.038*x+.017*s)-1.22
+ const b=.021*x-.028*s+.29*cos(s*.052+x*.017)
+ const crossWind=.058*x-.019*s+.81*sin(.018*x+.027*s)
+ const wave=sin(a+.24*cos(2*a)+.065*sin(crossWind))
+ const ridge=1.17-1.155*Math.sqrt(wave*wave+.025)
+ const flank=sin(crossWind*.73+sin(a)*1.23)
+ const spur=1.1-1.09*Math.sqrt(flank*flank+.018)
+ const far=1.7+(.09+.91*f)*(ridge*(16.8+6.5*cos(b))+5.2*sin(b*.73)+
+   2.3*sin(.041*x+.023*s)+spur*(2.3+2.8*ridge))
+ if(d<84)return sand+smooth((d-20)/64)*(far-sand)
+ return far*(1-smooth((d-120)/120))
 }
 const names=['Rook','Indigo','Knox','Jett','Mako','Ember','Ash','Cruz','Echo','Rex']
 export function racer(i,driver={},test=false){
@@ -242,6 +264,7 @@ function racingLine(a,lane){
 }
 function recover(a,s){
  a.x=path(s);a.v*=.47;a.y=height(a.x,s);a.vy=0;a.yaw=atan(slope(s));a.vx=sin(a.yaw)*a.v;a.steer=0;a.reset=3;a.air=0
+ a.pitch=a.roll=a.land=0
 }
 // Input mask: throttle, brake, handbrake, boost, left ram, right ram, pulse, left, right, recovery
 export function step(sim,input,dt,analog=[]){
@@ -256,11 +279,15 @@ export function step(sim,input,dt,analog=[]){
  for(let a of list){
   if(a.done||a.out)continue
   let k=sim.test?1:a.bot?botKeys(a,sim):input[a.i]||0
-  const m=cars[a.model],s=a.s,kit=kits[a.suspension]||kits[0]
+  const m=(grids[sim.series]||cars)[a.model],s=a.s,kit=kits[a.suspension]||kits[0]
   for(let n of ['hit','land','ram','shot','shield','reset','fury','nitro','flash'])a[n]=max(0,a[n]-dt)
   if(a.reboot>0){k=0;a.reboot=max(0,a.reboot-dt);if(!a.reboot)a.hp=100}
-  if(((k&512)&&!a.reset)||abs(a.x-path(s))>27)recover(a,s)
-  const q=a.x-path(s),edge=width(s),soft=smooth((abs(q)-edge+.8)/6)
+  // Only the driver's recovery control can put a buggy back on the road.
+  if((k&512)&&!a.reset)recover(a,s)
+  const q=a.x-path(s),edge=width(s),outside=abs(q)-edge,soft=smooth((outside+.8)/6)
+  // Carry speed over a short cut. Sustained running in deep sand costs
+  // more, but leaves enough traction and torque to climb back out.
+  const sink=.22*soft+.53*smooth((outside-4)/22)
   const pad=(!sim.test&&!a.bot&&!a.reboot)?analog[a.i]:null
   const gas=pad?clamp(pad.gas||0,0,1):Number(!!(k&1))
   const brake=pad?clamp(pad.brake||0,0,1):Number(!!(k&2))
@@ -285,11 +312,12 @@ export function step(sim,input,dt,analog=[]){
   a.steer+=(steer-a.steer)*dt*(steer?9:13)
   // Modest airborne attitude control keeps analog and keyboard steering responsive.
   a.yaw=clamp(a.yaw+a.steer*dt*response*(contact?1:.38),-.94,.94)
-  const grade=(height(a.x,s+1)-height(a.x,s-1))*.5
+  const sx=sin(a.yaw),cs=cos(a.yaw)
+  const grade=clamp((height(a.x+sx,s+cs)-height(a.x-sx,s-cs))*.5,-.88,.88)
   const force=gas*m.acc+(boost?15+4*(1-clamp(a.v/45,0,1)):0)-brake*29-(drift?8:0)-grade*9.81
-  a.v=clamp(a.v+dt*((contact?force:0)-m.acc*(a.v/m.top)**2-(gas?0:1.6)-soft*a.v*.84*(1-kit.loss)-abs(a.steer)*a.v*.05),0,78)
-  a.vx+=(a.v*sin(a.yaw)-a.vx)*min(1,dt*grip)
-  const vz=a.v*cos(a.yaw)
+  a.v=clamp(a.v+dt*((contact?force:0)-m.acc*(a.v/m.top)**2-(gas?0:1.6)-(contact?sink*a.v*(1-kit.loss):0)-abs(a.steer)*a.v*.05),0,78)
+  a.vx+=(a.v*sx-a.vx)*min(1,dt*grip)
+  const vz=a.v*cs
   a.x+=dt*a.vx;a.s+=dt*vz
   const h=height(a.x,a.s)
   a.vy-=dt*9.81;a.y+=a.vy*dt
@@ -306,9 +334,11 @@ export function step(sim,input,dt,analog=[]){
    }
    a.vy=(h-ground)/dt;a.y=h;a.air=0
   }else a.air+=dt
-  let p=atan((height(a.x,a.s+1.5)-height(a.x,a.s-1.5))/3)
+  // Resolve the slope along each axle, including diagonal approaches.
+  const p=atan((height(a.x+1.5*sx,a.s+1.5*cs)-height(a.x-1.5*sx,a.s-1.5*cs))/3)
+  const bank=atan((height(a.x+cs,a.s-sx)-height(a.x-cs,a.s+sx))*.5)
   a.pitch+=((a.air>.065?atan(a.vy/max(vz,1))*.85:p)-a.pitch)*dt*10
-  a.roll+=((height(a.x+1,a.s)-height(a.x-1,a.s))*.5+a.steer*.095-a.roll)*dt*8
+  a.roll+=(bank+a.steer*.095-a.roll)*dt*8
   if(!sim.test)interact(a)
   if(!a.out&&a.s>=LENGTH){a.done=sim.t;a.s=LENGTH;a.v=0}
  }
