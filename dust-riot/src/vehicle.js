@@ -1,6 +1,6 @@
 import {beetle} from './beetle.js'
 import {apex} from './apex.js'
-import {raid} from './raid.js'
+import {raid,raidAxle} from './raid.js'
 import {factoryCoils} from './series.js'
 import {damperColors} from './paint.js'
 import {makeSuspension} from './articulation.js'
@@ -1074,7 +1074,7 @@ export function vehicle(j,ultra=false,shockColor=null,series=0){
  const enamel=damperColors.includes(shockColor)?shockColor:damperColors[factoryCoils[series][j]]
  ensureWear(ultra)
  const group=new T.Group(),shell=shellFor(series,j),tires=[],rams=[],v=new V(),r=.448
- const c=j===2?0xf1f5fb:cars[j].color,half=j===1||j===3?1.37:1.327
+ const c=j===2?0xf1f5fb:cars[j].color,half=series===3?raidAxle(j):j===1||j===3?1.37:1.327
  group.add(shell)
  for(const d of [-1,1]){
   for(const z of [-half,half]){
@@ -1105,6 +1105,7 @@ export function vehicle(j,ultra=false,shockColor=null,series=0){
  const fire=new T.Mesh(new T.CylinderGeometry(.04,.04,1,6),new T.MeshBasicMaterial({color:0xffef91}))
  group.add(fire)
  const flame=exhaustJets(ultra,series)
+ if(series===3&&j===2)flame.position.y=.714*(.927-1)
  shell.add(flame)
  fire.visible=flame.visible=false
  // One emitter per damaged car. Positions follow a short decaying

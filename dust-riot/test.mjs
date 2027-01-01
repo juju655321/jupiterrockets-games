@@ -288,3 +288,7 @@ import {grids} from './src/physics.js'
  assert.equal(keys.size,20)
  console.log('All 20 garage slots have independent keys, factory coils and working Sand Test physics.')
 }
+
+// Track the visual wheel and fender centres together on each Raid trim.
+import {raidAxle} from './src/raid.js'
+assert.deepEqual([0,1,2,3,4].map(i=>Math.round(2000*raidAxle(i))),[2446,2740,2654,2459,2654])

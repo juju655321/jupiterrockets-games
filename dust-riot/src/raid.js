@@ -2,6 +2,9 @@ import * as T from 'three'
 
 // Two bodies on the same wide-track running gear. All stations use metres,
 // from the front grille (-Z) to the rear carrier (+Z).
+// Axle centres in metres. The expedition and sprint coupes use the
+// 1999 Z3 2.8 and M coupe wheelbases. Long-travel axles remain wider.
+export const raidAxle=j=>[1.223,1.37,1.327,1.2295,1.327][j]
 export function raid(j,{kit,metal,paint,lacquer,nickel,bulb,glass,tire}){
  const body=new T.Group(),ev=j===1||j===4,pack=j===0,atlas=j===2
  const skin=kit(),bright=kit(),glazing=kit(),trim=kit(),led=kit(),vinyl=kit()
@@ -9,7 +12,7 @@ export function raid(j,{kit,metal,paint,lacquer,nickel,bulb,glass,tire}){
  const accent=[0xc8effc,0x88f02c,0x0648cb,0xf1f1eb,0x008aff][j]
  const stripe=ev?0xeaf4ee:0x152031
  const black=0x131619,grey=0x41434a,ink=0x06090b,alloy=0xb8b5aa,smoke=0x13222a
- const L=j===1||j===3?1.37:1.327
+ const L=raidAxle(j)
  const {sin,cos,PI}=Math
  const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
  function line(k,c,r,...p){
@@ -114,7 +117,7 @@ export function raid(j,{kit,metal,paint,lacquer,nickel,bulb,glass,tire}){
    const arch=[],cut=[],edge=[]
    const end=ev?1.62:1.45
    for(let i=0;i<=26;i++){
-    const t=end*(2*i/26-1),z=L*sign+.647*sin(t),y=.62+.657*cos(t)
+    const t=end*(2*i/26-1),z=L*sign+(.647+Math.max(0,1.327-L)*Math.max(0,sign*sin(t)))*sin(t),y=.62+.657*cos(t)
     const out=1.116+.046*cos(t)
     const ax=.642+.179*cos(t),ay=.702+(ev?.706:.604)*cos(t)
     arch.push([p(ax-.043,ay-.046,z),p(ax+.015,ay,z),p(.946,y+.055,z),p(out-.027,y+.007,z),p(out,y-.024,z)])
@@ -195,19 +198,42 @@ export function raid(j,{kit,metal,paint,lacquer,nickel,bulb,glass,tire}){
    bar(trim,black,.027,[.39,.668,z],[.725,.737,z],[.864,1.044,-1.928])
    for(let i=0;i<3;i++)bar(trim,grey,.013,[.473,.766+i*.052,z],[.689,.824+i*.052,z])
   }else if(atlas){
-   trim.box(ink,d*.543,.991,z,.396,.138,.054)
+   // Tapered smoked headlamp surround, recessed projectors and brow.
+   pane(vinyl,ink,[.313,.917,z-.012],[.715,.924,z+.006],[.796,1.084,z+.052],[.34,1.047,z-.01])
+   trim.box(ink,d*.529,.985,z,.378,.118,.036)
+   for(const x of [.428,.588]){
+    bright.bar(grey,.043,p(x,.997,z-.022),p(x,.997,z-.027),20)
+    trim.bar(smoke,.032,p(x,.997,z-.028),p(x,.997,z-.031),16)
+    led.bar(0xffefca,.012,p(x,.997,z-.032),p(x,.997,z-.033),12)
+   }
    for(const a of [.354,.515]){
     bar(led,0xffab0a,.014,[a,1.005,z-.036],[a+.04,.956,z-.036],[a+.112,.961,z-.036],[a+.166,1.024,z-.036])
    }
    bar(led,0xffb91a,.009,[.34,1.017,z-.036],[.569,1.027,z-.036],[.732,1.041,z-.036])
-   skin.box(col,d*.428,.838,front-.051,.856,.082,.092)
+   // Swept bumper corners run continuously back into the front arches.
+   const rows=[
+    [0,z-.056, .83,.584],[.46,z-.053,.849,.584],[.74,z-.029,.884,.598],
+    [.87,z+.008,.922,.605],[1.013,z+.061,.979,.639],[1.12,z+.134,1.015,.703]]
+   const profile=rows.map(([x,a,b,c])=>[p(x,b+.023,a+.084),p(x,b,a),p(x,b-.057,a-.016),p(x,b-.079,a+.014)])
+   sweep(skin,col,profile,d<0)
+   sweep(skin,col,rows.slice(3).map(([x,a,b,c])=>[p(x,b-.05,a-.006),p(x,c+.041,a-.008),p(x,c,a-.025)]),d<0)
+   sweep(trim,ink,rows.map(([x,a,b,c])=>[p(x,c+.035,a+.074),p(x,c+.031,a-.056),p(x,c,a-.055),p(x,c,a+.13)]),d<0)
+   pane(vinyl,ink,[.514,.6,z-.021],[.873,.628,z+.001],[.867,.865,z+.015],[.548,.796,z-.02])
+   for(let i=0;i<8;i++)trim.box(black,d*(.589+.027*i),.713,z-.022,.01,.15,.012)
+   bar(vinyl,accent,.017,[0,1.085,front-.012],[.29,1.084,front-.012],[.714,1.102,front+.028],[.88,1.149,front+.147])
+   for(const x of [.278,.578])bright.bar(alloy,.017,p(x,1.161,-1.811),p(x,1.177,-1.811),14)
    skin.box(col,d*.516,.701,front-.057,.058,.23,.099,0,0,d*.126)
-   skin.box(col,d*.835,.718,front-.051,.086,.246,.108)
-   trim.box(ink,d*.413,.584,front-.06,.826,.037,.146)
+   skin.box(col,d*.851,.718,front-.057,.065,.246,.108,0,-d*.22,-d*.09)
+
    trim.box(ink,d*.245,.712,front-.051,.489,.166,.02)
    for(let a=0;a<4;a++)trim.box(grey,d*.249,.65+.033*a,front-.067,.391,.01,.014)
    bar(vinyl,accent,.024,[.713,.868,z-.041],[.893,.978,-1.921],[1.03,1.118,-1.791])
   }else{
+   // Paint the bumper below the lamps and tie its corners into the flares.
+   sweep(skin,col,[[0,.393],[.494,.386],[.731,.374],[.906,.315],[1.113,.217]].map(([x,reach])=>{
+    const a=front+.317-reach
+    return [p(x,.903,a+.031),p(x,.88,a),p(x,.853,a+.01),p(x,.848,a+.067)]
+   }),d<0)
    trim.box(ink,d*.525,.985,front-.036,.395,.157,.073)
    for(const x of [.444,.596]){
     trim.bar(grey,.067,p(x,.989,z),p(x,.989,z-.034),18)
@@ -220,9 +246,21 @@ export function raid(j,{kit,metal,paint,lacquer,nickel,bulb,glass,tire}){
   }
   if(!atlas)bar(bright,alloy,.023,[.498,.533,front+.386],[.599,.634,front-.044],[.764,.684,front-.038])
   // Rear powertrain armor, exposed dual outlets and recovery loops.
-  bar(trim,0x36383b,.062,[.452,.61,1.34],[.558,.714,1.948])
-  bar(bright,alloy,.088,[.558,.714,1.931],[.558,.714,2.035])
-  bar(trim,ink,.07,[.558,.714,2.03],[.558,.714,2.041])
+  if(ev){
+   trim.box(ink,d*.558,.704,2.006,.228,.109,.065)
+   for(let y of [.684,.715])bar(bright,alloy,.006,[.47,y,2.041],[.646,y,2.041])
+   led.box(0xb2eeff,d*.558,.739,2.041,.17,.008,.007)
+  }else if(atlas){
+   for(const x of [.487,.629]){
+    trim.bar(ink,.069,p(x,.714,1.858),p(x,.714,2.016),24)
+    bright.bar(alloy,.065,p(x,.714,2.015),p(x,.714,2.035),24)
+    trim.bar(ink,.052,p(x,.714,2.035),p(x,.714,2.041),24)
+   }
+  }else{
+   bar(trim,0x36383b,.062,[.452,.61,1.34],[.558,.714,1.948])
+   bar(bright,alloy,.088,[.558,.714,1.931],[.558,.714,2.035])
+   bar(trim,ink,.07,[.558,.714,2.03],[.558,.714,2.041])
+  }
   trim.put(new T.TorusGeometry(.052,.014,6,14),0xf4410f,d*.331,.55,1.974)
   for(let x of [.074,.224,.369])trim.box(black,x*d,.528,1.819,.027,.133,.342,-.15)
   if(ev){
@@ -234,10 +272,26 @@ export function raid(j,{kit,metal,paint,lacquer,nickel,bulb,glass,tire}){
    bar(bright,accent,.019,[.3,.652,2.018],[.766,.821,2.016],[.84,1.08,1.981])
    bar(trim,black,.036,[0,1.516,1.822],[.683,1.5,1.838],[.823,1.438,1.786])
   }else{
-   const x=.63
-   trim.bar(ink,.121,p(x,1.075,1.83),p(x,1.075,1.934),24)
-   led.put(new T.TorusGeometry(.088,.019,6,24),0xff1909,d*x,1.075,1.943)
-   led.box(0xffbd77,d*x,1.074,1.947,.104,.017,.013)
+   if(atlas){
+    // A different tail panel for 09. Red light guides wrap the shoulders.
+    trim.box(ink,d*.566,1.081,1.93,.468,.159,.037)
+    pane(vinyl,ink,[.751,1.01,1.946],[.947,1.079,1.875],[.92,1.203,1.858],[.753,1.161,1.946])
+    bar(led,0xff2112,.015,[.351,1.108,1.953],[.69,1.117,1.953],[.797,1.147,1.949],[.925,1.175,1.888])
+    bar(led,0xff1904,.02,[.47,1.05,1.953],[.689,1.061,1.953],[.785,1.097,1.949],[.924,1.141,1.887])
+    bar(led,0xffccb4,.007,[.368,1.059,1.953],[.452,1.059,1.953])
+    bar(skin,col,.042,[0,.833,1.923],[.707,.843,1.925],[.858,.882,1.914],[1.064,.94,1.864])
+    bar(led,0xff230c,.014,[.773,.764,1.938],[.779,.849,1.94])
+    trim.box(black,d*.422,1.707,.107,.052,.112,.094)
+   }else{
+    const x=.63
+    trim.bar(ink,.121,p(x,1.075,1.83),p(x,1.075,1.934),24)
+    led.put(new T.TorusGeometry(.088,.019,6,24),0xff1909,d*x,1.075,1.943)
+    led.box(0xffbd77,d*x,1.074,1.947,.104,.017,.013)
+    if(!pack){
+     for(let k=0;k<4;k++)trim.box(grey,d*.214,.809+.046*k,1.924,.419,.012,.021)
+     bar(skin,col,.029,[0,.765,1.92],[.404,.764,1.92],[.702,.883,1.92])
+    }
+   }
    bar(trim,grey,.034,[.461,1.21,1.726],[.538,1.558,1.88],[.553,1.218,1.86])
    trim.box(black,d*.913,1.554,1.881,.032,.145,.21,-.095)
    bar(trim,grey,.031,[.73,.602,1.652],[.71,.658,pack?2.286:1.995],[0,.658,pack?2.286:1.995])
@@ -265,7 +319,7 @@ export function raid(j,{kit,metal,paint,lacquer,nickel,bulb,glass,tire}){
   }
   trim.box(black,0,1.256,-.86,.667,.095,.611,.127)
   trim.box(ink,0,1.308,-1.168,.59,.065,.022)
-  skin.box(accent,0,1.007,1.922,.957,.267,.058)
+  skin.box(accent,0,1.007,1.908,.683,.267,.058)
   trim.box(ink,0,.995,1.956,.598,.164,.034)
   for(let i=-1;i<=1;i++)bright.box(grey,0,.995+i*.041,1.978,.559,.009,.009)
  }
