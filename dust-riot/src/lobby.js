@@ -66,7 +66,7 @@ export class Lobby {
     const me=driver({name:this.name,model:this.model()})
     this.close()
     const s=this.session={
-      host,code,me,royale:false,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v3-'+code,
+      host,code,me,royale:host,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v3-'+code,
       links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
       pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
     }
@@ -76,7 +76,7 @@ export class Lobby {
        <div style="display:flex;gap:6px;font-size:13px"><button id="copy">Copy code</button>
        ${invite?'<button id="copyInvite" style="padding:10px">Copy invite</button>':''}</div>
       </div>
-      ${host?'<div class="tabs" role="group" aria-label="Race mode" style="margin-top:14px;gap:8px"><button type="button" id="roomRace">Standard race</button><button type="button" id="roomRoyale">Battle royale</button></div>':'<h4 id="roomMode"></h4>'}
+      ${host?'<div class="tabs" role="group" aria-label="Race mode" style="margin-top:14px;gap:8px"><button type="button" id="roomRoyale">Battle royale</button><button type="button" id="roomRace">Standard race</button></div>':'<h4 id="roomMode"></h4>'}
       <p id="modeHelp"></p>
       <p id="netStatus" role="status">Looking for the host…</p>
       <div id="drivers"></div>

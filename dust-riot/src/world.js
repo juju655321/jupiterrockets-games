@@ -1,3 +1,4 @@
+import {fires} from "./fires.js"
 import {salvage} from './salvage.js'
 import * as T from 'three'
 import {vehicle} from './vehicle.js'
@@ -112,7 +113,7 @@ function lens(renderer){
 }
 import {trail} from "./roost.js"
 export function world(node,renderer){
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.14,1500),skybox=sky(scene),terrain=ground(scene),items=salvage(scene),sand=trail(scene)
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.14,1500),skybox=sky(scene),terrain=ground(scene),items=salvage(scene),sand=trail(scene),burn=fires(scene)
  scene.fog=new T.FogExp2(0xffd6a5,.00345)
  let sun=new T.DirectionalLight(0xffe8c7,3.2);scene.add(sun,sun.target,new T.HemisphereLight(0xe7f3ff,0xe1a878,1.25))
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
@@ -142,7 +143,7 @@ export function world(node,renderer){
   const bound=min(3840/w,2160/h,(renderer.capabilities.maxTextureSize||4096)/max(w,h))
   let res=ultraMode||orbit?.capture?bound:min(max(1,devicePixelRatio),bound)*scale
   if(renderer.domElement.width!==Math.floor(w*res)||renderer.domElement.height!==Math.floor(h*res)){renderer.setDrawingBufferSize(w,h,res)}
-  terrain(p.s);items(sim,p,dt)
+  terrain(p.s);items(sim,p,dt);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
   for(let a of sim.list){
@@ -164,7 +165,7 @@ export function world(node,renderer){
   heading+=(p.yaw*.78+Math.atan2(p.vx,Math.max(p.v,4))*.13-heading)*damp
   const fast=clamp((p.v-10)/55,0,1)
   kick+=(p.boost-kick)*damp
-  const d=mode===1?11.6:8.75+.41*fast,up=mode===1?5.52:3.45+.26*fast
+  const d=mode===1?12.25:9.48+.46*fast+.29*kick,up=mode===1?5.77:3.73+.31*fast
   const rumble=.049*p.hit+.034*p.land
   if(orbit){
    const angle=orbit.angle-p.yaw,dist=orbit.dist*Math.cos(orbit.elev)
@@ -173,6 +174,7 @@ export function world(node,renderer){
    aim.set(x,y+1.03,-s)
   }else if(mode===2){
    cam.position.set(x+8.4,y+1.33,-s+3.2+2.8*sin(sim.t*1.12))
+   cam.position.y=max(cam.position.y,height(cam.position.x,-cam.position.z)+.32)
    aim.set(x,y+1.03,-s+.55)
   }else if(mode===3){
    const t=clamp(sim.t/5.8,0,1)
@@ -187,9 +189,9 @@ export function world(node,renderer){
    aim.set(x+sin(heading)*10,y+1.13+tilt,-s-10*cos(heading))
   }
   if(!orbit)cam.position.y+=rumble*(random()-.5)*4
-  cam.fov=orbit?34:mode===3?23:mode===2?39:(mode===1?63:56)+fast*9+kick*4.2
+  cam.fov=orbit?34:mode===3?23:mode===2?39:(mode===1?63:56)+fast*8.5+kick*5.5
   cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
-  if(orbit||scale>.72)expose(scene,cam,orbit||mode>=2?0:fast*fast*.009+kick*.016,sim.t)
+  if(orbit||scale>.72)expose(scene,cam,orbit||mode>=2?0:fast*fast*.009+kick*.024,sim.t)
   else renderer.render(scene,cam)
   if(!ultraMode&&!orbit&&dt>.001){
    fps=fps*.95+min(.08,dt)*.05;frames++

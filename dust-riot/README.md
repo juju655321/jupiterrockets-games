@@ -6,6 +6,16 @@ A desktop browser rally game with a 12 km dune course, five buggies, solo duels,
 
 ![Outlaw on the dune stage](Dust-Riot-4K.jpg)
 
+## Battle Royale
+
+![Nitrous on the Battle Royale grid](Dust-Riot-Nitro.jpg)
+
+Press Enter or controller Start for Battle Royale. Each driver has one life. Every kilometre the leader clears eliminates last place. Standard racing remains available in the garage and friend rooms.
+
+Hold Shift or the bottom face button while accelerating for nitrous. A clean landing can replenish up to 12% of your tank. Burning drums on the shoulders mark the route and do no damage.
+
+Open **Suspension** with U or D-pad up. Each buggy unlocks Sport at 3 km and Long travel at 12 km, counted on a finish or elimination. Test any kit in the garage before unlocking it. Friend rooms use stock shocks for everyone.
+
 ## Run the backup
 
 The published build and its local assets are in `dist/`. Serve that directory from a static web host or start a local server from this project directory.
@@ -28,4 +38,4 @@ npm run build
 
 Edit the JavaScript modules in `src/` and the HTML and CSS in `dist/`. The build generates `dist/race.js`. Keep the other files in `dist/` when rebuilding. They include textures, fonts, license notices and the two supplied music tracks.
 
-To create the self-contained desktop file, run `python3 portable.py`. This bundles the current build and assets into `Dust-Riot-Apex.html`.
+To create the self-contained desktop file, run `python3 portable.py`. This bundles the current build and assets into `Dust-Riot-Royale.html`.

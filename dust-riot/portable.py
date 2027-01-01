@@ -15,5 +15,5 @@ assert 'sand.webp' not in js
 assert '</script' not in js.lower()
 html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>').replace('<script src="race.js"></script>','<script>'+js+'</script>')
 html=html.replace('</body>','<div hidden>'+'\n'.join(p.read_text() for p in [root/'licenses.txt',*(root/'fonts').glob('*.txt')])+'</div></body>')
-Path('Dust-Riot-Apex.html').write_text(html)
+Path('Dust-Riot-Royale.html').write_text(html)
 print(len(html))

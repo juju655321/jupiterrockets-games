@@ -1,3 +1,4 @@
+import {kits,setup} from './suspension.js'
 import {makeCheck} from './padcheck.js'
 import {Controller,actions} from './controller.js'
 import {splits,stagePB} from './splits.js'
@@ -68,6 +69,26 @@ function audioToggle(){
 }
 audioToggle()
 bind('sound',()=>{muted=!muted;audioToggle()})
+const garageKits=cars.map((_,i)=>setup(i))
+const km=m=>m%1000?(m/1000).toFixed(2):String(m/1000)
+function suspension(){
+ const g=garageKits[model]
+ const progress=Math.min(100,g.meters/120)
+ show(`<h3><em></em>Suspension</h3><div class="line">${cars[model].name}<span>${km(g.meters)} km raced</span></div>
+ <div class="travel"><b><i style="width:${progress}%"></i></b></div>
+ <p>Race this buggy to unlock new shocks. Finish or get knocked out to bank your distance. New kits fit automatically.</p>
+ ${kits.map((kit,i)=>`<div class="shock"><div><h4>${kit.name}</h4><small>${i?kit.absorb*100+'% less landing damage · '+kit.loss*100+'% less deep sand drag':'Standard travel and damping'}</small></div>
+ <button id="try${i}" title="Preview in Sand Test">Test</button>
+ <button id="fit${i}" aria-pressed="${i===g.fitted}" ${i>g.unlocked?'disabled':''}>${i>g.unlocked?'At '+km(kit.meters)+' km':i===g.fitted?'Fitted':'Fit'}</button></div>`).join('')}
+ <p>Try any kit in Sand Test. Multiplayer uses stock suspension for everyone. Online races still earn distance.</p>
+ <button class="big primary" id="doneKit">Garage</button>`)
+ kits.forEach((kit,i)=>{
+  bind('try'+i,()=>{solo(true,i);sim.trial=true})
+  bind('fit'+i,()=>{if(g.fit(i)){select(model);suspension()}})
+ })
+ bind('doneKit',close)
+}
+bind('tune',suspension)
 const careerKey='dr-royale-v1'
 let saved
 try{saved=JSON.parse(localStorage.getItem(careerKey))}catch{}
@@ -86,6 +107,7 @@ function select(n){
  model=(n+5)%5
  document.querySelectorAll('.pick').forEach((e,i)=>{e.classList.toggle('active',i===model);e.setAttribute('aria-pressed',i===model);e.querySelector('.trophy').hidden=!career[i].wins})
  let m=cars[model]
+ $('tune').innerHTML='Suspension<strong> · '+kits[garageKits[model].fitted].name+'</strong>'
  $('stats').innerHTML=['Speed','Grip','Armor'].map((k,i)=>'<div class="measure">'+k+'<div class="bars">'+Array.from({length:7},(_,j)=>'<b class="'+(j<[Math.round((m.top-46)*.37),Math.round(m.grip*.87),Math.round(m.mass*4.4)][i]?'on':'')+'"></b>').join('')+'</div></div>').join('')
 }
 const offsets=[.86,25.75,50.4,75.3,99.35]
@@ -156,9 +178,11 @@ function help(back,tab='controls'){
  <p id="mapHint"></p><div class="grid-map">${actions.map(([id,title,key])=>'<div><span>'+title+'</span><kbd>'+key+'</kbd><button id="map-'+id+'"></button></div>').join('')}</div>
  <div class="tune"><label>Dead zone <b id="dz">${pct(pad.dead)}</b><input type="range" id="dead" min="0" max=".35" step=".01" value="${pad.dead}"></label>
  <label>Steering <b id="sg">${pct(pad.gain)}</b><input type="range" id="gain" min=".5" max="1.6" step=".05" value="${pad.gain}"></label><button id="defaultPad">Reset pad</button></div>
- <p>8BitDo Pro 2 · With Bluetooth connected, click in the game and press a button. If undetected, use X mode on Windows or D mode on macOS 13.2+ and pair again. In the garage press Select for the controller check. Use the D-pad to pick a buggy. Start enters a duel, D-pad down enters Battle Royale and the top button inspects and the left button opens Sand Test. In menus, the bottom button selects and the right button goes back. A click or keypress may be needed for browser audio.</p><p>Press P in a solo race or Sand Test to freeze the action in 3D. Drag to rotate, scroll to zoom and save a photo up to 4K. Press P again to resume.</p>`
+ <p>8BitDo Pro 2 · With Bluetooth connected, click in the game and press a button. If undetected, use X mode on Windows or D mode on macOS 13.2+ and pair again. In the garage press Select for the controller check. Use the D-pad to pick a buggy. Start or D-pad down enters Battle Royale. The bottom button starts a duel. D-pad up opens suspension upgrades. The top button inspects and the left button opens Sand Test. In menus, the bottom button selects and the right button goes back. A click or keypress may be needed for browser audio.</p><p>Press P in a solo race or Sand Test to freeze the action in 3D. Drag to rotate, scroll to zoom and save a photo up to 4K. Press P again to resume.</p>`
  const rules=`<h4>Duel · Three lives · 12 km</h4><p>Cross first or be the last driver running. A wreck costs one life. With lives left, your crew repairs you in 2.25 seconds. At zero you’re out.</p>
  <h4>Battle Royale · V in the garage</h4><p>One life. Ten drivers. Last place drops out each time the leader crosses another kilometre. Wrecks count too. Stay alive and keep someone behind you. Win solo with all five buggies to collect their crowns.</p>
+ <h4>Nitrous</h4><p>Hold Shift or the bottom face button while accelerating. A clean jump on the racing line restores up to 12% of your tank. Blue crates refill it and trigger four seconds of boost.</p>
+ <h4>Suspension · U in the garage</h4><p>Each buggy starts on stock shocks. Unlock Sport after 3 km and Long travel after 12 km. Your distance counts when you finish or get eliminated.</p>
  <h4>Beat your best</h4><p>Each buggy has its own solo records on this device. At each kilometre, see how far ahead of or behind your best time you are. Only a full 12 km finish counts for your stage record.</p>
  <h4>Pick a line</h4><p>Follow the yellow chevrons to launch off crests. Approach straight and fast to clear debris. Dodge tires, engines and drums when you can’t clear them. Deep sand slows you down. Use Recover to reset on the road.</p>
  <h4>Supply crates</h4><p>Drive through a crate to use it immediately. Each driver gets a separate chance to collect each supply.</p>
@@ -254,15 +278,18 @@ bind('shot',()=>{
 function garage(){
  hide();sim=null;motor.stop();music.pause();mask=0;online=false;lobby.close();$('play').hidden=true;$('garage').hidden=false
 }
-function launch(state,i=0,network=false){
+function launch(state,i=0,network=false,kit=null){
  hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
+ const player=sim.list[idx]
+ player.suspension=network?0:kit??garageKits[player.model].fitted
+ sim.startAt=player.s
  clean=$('hud').hidden=$('pause').hidden=false
  $('garage').hidden=true;$('play').hidden=false
  if(!world){try{world=createWorld($('viewport'))}catch{}if(!world)world=fallback($('viewport'))}
  if(!network&&!sim.test&&!sim.royale)sim.splits=splits(sim.list[idx].model)
  world.reset(sim,idx,quality);if(quality&&!world.quality)notice('4K unavailable · Basic graphics active');motor.resume();music.currentTime=0;playMusic();last=performance.now()
 }
-function solo(test=false){launch(start([{name:'You',model}],test))}
+function solo(test=false,kit=null){launch(start([{name:'You',model}],test),0,false,kit)}
 function battle(){launch(royale(model))}
 function rematch(){
  if(track===0||track===1)choose(1-track)
@@ -274,7 +301,7 @@ function unpause(){hide();paused=false;mask=0;last=performance.now();motor.resum
 function pause(){
  if(!sim||finished)return
  if(orbit){exitPhoto();return}
- if(sim.test){garage();return}
+ if(sim.test){const trial=sim.trial;garage();if(trial)suspension();return}
  paused=!online;if(paused){motor.stop();music.pause()}
  show('<h3><em></em>'+(online?'Race menu':'Paused')+'</h3>'+(online?'<p>The race continues while this menu is open.</p>':'')+'<button class="big primary" id="resume">Resume</button><button class="big" id="mix">Soundtrack</button><button class="big" id="help">Controls</button>'+(online||!world.quality?'':'<button class="big" id="freeze">Photo mode · P</button>')+(online?'':'<button class="big" id="restart">Restart race</button>')+'<button class="big" id="quit">Leave race</button>',unpause)
  if($('freeze'))bind('freeze',()=>photo())
@@ -305,6 +332,11 @@ function results(p){
   const goal=win?(tally===5?'All five crowns secured':'Take a new buggy to victory'):p.cut?'Stay out of last place at the next cut':'Keep your armor up and look for green crates'
   report='<div class="line">Best finish · '+cars[p.model].name+'<span>#'+career[p.model].best+'</span></div><div class="line">Solo crowns<span>'+tally+' / 5</span></div><p>'+goal+'</p>'
  }
+ const g=garageKits[p.model],up=g.record(p.s-sim.startAt)
+ select(p.model)
+ const next=kits[g.unlocked+1]
+ const status=up?kits[g.fitted].name+' fitted':next?km(Math.ceil((next.meters-g.meters)/10)*10)+' km to '+next.name:'All kits unlocked'
+ report+='<div class="line">Suspension<span style="color:#72e6ec">'+status+'</span></div>'
  const title=sim.royale?(p.out?(p.cut?'Missed the cut':'Wrecked'):'Royale winner'):p.out?'Eliminated':!complete?'Last survivor':place===1?'Victory':'Stage complete'
  show('<h3><em></em>'+title+'</h3><h4>Place '+place+' / '+sim.list.length+'  ·  '+cars[p.model].name+'</h4><div class="line">Time <span>'+time(p.out||p.done)+'</span></div><div class="line">Distance <span>'+(p.s/1000).toFixed(2)+' km</span></div><div class="line">Lives left <span>'+p.lives+'</span></div><div class="line">Knockouts <span>'+p.kos+'</span></div>'+report+(best?'<div class="line">Overall best <span>'+time(best)+'</span></div>':'')+(online?'<p>'+(lobby.session?.host?'When all players finish, start another round in this room. Leaving closes it.':'Stay for a rematch or leave for the garage.')+'</p><button id="match" hidden class="big primary">Rematch</button><div id="ranks"></div>':'<button id="restart" class="big primary">Race again</button><button id="swap" class="big">Try '+cars[(model+1)%cars.length].name+'</button>')+'<button class="big" id="quit">Garage</button>',garage)
  bind('quit',garage)
@@ -322,7 +354,8 @@ addEventListener('keydown',e=>{
  if(!sim){
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){select(model+(e.code==='ArrowLeft'?-1:1));document.activeElement?.blur()}
   else if(e.code==='KeyV'&&!e.repeat)battle()
-  else if(e.code==='Enter'&&document.activeElement===document.body)solo()
+  else if(e.code==='KeyU'&&!e.repeat)suspension()
+  else if(e.code==='Enter'&&document.activeElement===document.body)battle()
   return
  }
  if(orbit){
@@ -343,8 +376,8 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>mask&=~(keys[e.code]||0))
 addEventListener('blur',()=>{mask=0})
 document.addEventListener('visibilitychange',()=>{if(!orbit&&document.hidden&&sim&&!online&&!sim.test&&!finished&&!pop.open)pause()})
-function resetTest(){sim=start([{name:'You',model}],true);world.replay?world.replay():world.reset(sim,idx,quality);acc=0}
-const check=makeCheck({pad,show,close,play:()=>solo(),remap:back=>help(back)})
+function resetTest(){const {trial,list}=sim;sim=start([{name:'You',model}],true);sim.trial=trial;sim.list[0].suspension=list[0].suspension;world.replay?world.replay():world.reset(sim,idx,quality);acc=0}
+const check=makeCheck({pad,show,close,play:battle,remap:back=>help(back)})
 bind('checkPad',check.open)
 function checkLink(){
  if(sim)return
@@ -402,8 +435,9 @@ function padFrame(){
  if(!sim){
   if(e.reset){check.open();return}
   if(e.next||e.prev)select(model+(e.prev?-1:1))
-  if(e.menu||e.ok)solo()
-  else if(e.down)battle()
+  if(e.menu||e.down)battle()
+  else if(e.up)suspension()
+  else if(e.ok)solo()
   else if(e.cam)inspect(model)
   else if(e.fire)solo(true)
   else if(e.back)help()

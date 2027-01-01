@@ -18,8 +18,11 @@ function noiseTex(){
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   let i=(y*n+x)*4
   const low=value(x,y,4),mid=value(x,y,16),fine=value(x,y,32)
-  let wave=(y*24+x*5)*PI*2/n+low*16+mid*2+fine*.9
-  a[i]=r()*255;a[i+1]=122+sin(wave)*86+cos(2*wave+.7)*36
+  // Intersect two wind directions so the crests fork and end in drifts.
+  const angle=(y*22+x*4)*PI*2/n+low*14+mid*1.3+fine*.62
+  const gust=(y*19+x*7)*PI*2/n+low*11+mid*2.2
+  let wave=angle+.31*cos(angle)+.33*sin(gust-angle)
+  a[i]=r()*255;a[i+1]=clamp(125+sin(wave)*83+cos(2*wave+.7)*25+sin(gust)*27,0,255)
   a[i+2]=(low*.57+mid*.31+fine*.12)*255;a[i+3]=183
  }
  for(let i=0;i<3100;i++){
@@ -45,16 +48,39 @@ function racingLines(s){
   6.13+1.78*sin(.043*s+2.45)+.74*cos(.112*s),3.6*sin(.031*s+.17)+.56*cos(.106*s)]
 }
 
+// Pre-filter the slopes of the wind ripples and gravel. A separate mip
+// chain prevents screen-space derivative blocks on grazing camera angles.
+function driftSlopes(atlas){
+ const {width:n,data}=atlas.image
+ const bytes=new Uint8Array(n*n*4),mask=n-1
+ const gradient=(a,b,c,gain)=>clamp(128+(data[a+c]-data[b+c])*gain,0,255)
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const i=4*(y*n+x)
+  const l=4*(y*n+((x-1)&mask)),r=4*(y*n+((x+1)&mask))
+  const u=4*(((y-1)&mask)*n+x),d=4*(((y+1)&mask)*n+x)
+  bytes[i]=gradient(r,l,1,1.43)
+  bytes[i+1]=gradient(d,u,1,1.43)
+  bytes[i+2]=gradient(r,l,3,.72)
+  bytes[i+3]=gradient(d,u,3,.72)
+ }
+ const slopes=new T.DataTexture(bytes,n,n,T.RGBAFormat)
+ slopes.wrapS=slopes.wrapT=T.RepeatWrapping;slopes.anisotropy=4
+ slopes.minFilter=T.LinearMipmapLinearFilter;slopes.magFilter=T.LinearFilter
+ slopes.generateMipmaps=true;slopes.needsUpdate=true
+ return slopes
+}
+
 function sandMaterial(t){
  const mat=new T.MeshStandardMaterial({roughness:.97,vertexColors:true})
  // Sample the photo as data. Its local contrast drives grain and relief,
  // independently of the colour grading between the basin and the salt flats.
- const ready={value:0}
+ const ready={value:0},slopes=driftSlopes(t)
  const sand=new T.TextureLoader().load('sand.webp',()=>{ready.value=1})
  sand.wrapT=sand.wrapS=T.MirroredRepeatWrapping;sand.anisotropy=8
  mat.onBeforeCompile=shader=>{
   shader.uniforms.driftAtlas={value:t}
   shader.uniforms.sandPhoto={value:sand}
+  shader.uniforms.driftSlopes={value:slopes}
   shader.uniforms.photoReady=ready
   shader.vertexShader=`
    attribute vec4 grooves;
@@ -70,7 +96,7 @@ function sandMaterial(t){
   shader.fragmentShader=`
    varying vec4 vDrift,vGrooves;
    varying float vSkid;
-   uniform sampler2D driftAtlas,sandPhoto;
+   uniform sampler2D driftAtlas,sandPhoto,driftSlopes;
    uniform float photoReady;
    // Each pair contributes a cut, an upturned edge and a signed distance
    // from the nearest tyre centre. Width varies with churn and speed.
@@ -88,31 +114,40 @@ function sandMaterial(t){
    float pix=fwidth(q);
    vec4 coarse=texture2D(driftAtlas,mat2(.013,-.004,.004,.013)*p);
    vec4 basin=texture2D(driftAtlas,mat2(.046,.021,-.021,.046)*p);
-   vec2 wind=mat2(.139,-.044,.044,.139)*p+.19*vec2(coarse.b,basin.b);
+   // Wind streams curl along the hill flanks. Break up the source image
+   // with two non-parallel, smoothly warped world-space projections.
+   mat2 windDir=mat2(.82,.57,-.57,.82);
+   vec2 warp=vec2(coarse.b-.5,basin.b-.5);
+   vec2 wind=windDir*p*.116+warp*.157;
    vec4 rip=texture2D(driftAtlas,wind);
    vec4 grit=texture2D(driftAtlas,mat2(.36,.093,-.093,.36)*p);
-   vec4 fineSand=texture2D(driftAtlas,p.yx*.858);
+   vec4 fineSand=texture2D(driftAtlas,mat2(.573,.713,-.713,.573)*p);
+   vec4 slip=texture2D(driftAtlas,mat2(.037,.045,-.045,.037)*p+.126*warp);
+   float erosion=smoothstep(.27,.67,slip.b+.13*(slip.g-.5)+.28*warp.y);
    float loose=basin.b-.5;
    float rough=grit.b-.5;
    float cloud=coarse.b-.5;
-   float verge=abs(q)-vDrift.w+2.1*loose+1.9*cloud+.7*(rip.b-.5)+.3*rough;
+   float verge=abs(q)-vDrift.w+2.1*loose+2.2*cloud+1.1*(rip.b-.5)+.4*rough+1.32*(erosion-.5);
    float road=1.-smoothstep(-2.4,1.03,verge);
    float shoulder=1.-smoothstep(.03,2.,abs(verge+.26));
    // Cluster pebbles on shoulders and in small washouts.
    float rubble=smoothstep(.45,.72,rip.b+.43*rough+.43*loose);
    float gravel=clamp(.12+1.31*rubble+.62*shoulder,0.,1.);
-   float gravelColor=gravel*(1.31*(rip.a-.717)+1.11*(grit.a-.717));
+   float gravelColor=gravel*(1.04*(rip.a-.717)+.86*(grit.a-.717));
    // Blend two non-parallel projections so a feature in the source does
    // not become a recognisable stamp (or a mirror seam) beside the road.
-   vec2 shift=vec2(cloud,loose);
-   float sand1=texture2D(sandPhoto,wind+shift*.061).g;
-   float sand2=texture2D(sandPhoto,mat2(.248,.151,-.151,.248)*p+.087*shift).g;
-   float sandDetail=photoReady*(mix(sand1,sand2,.37+.47*loose+.45*cloud)-.69);
+   vec2 photoUV=wind+warp*.036;
+   vec3 sand1=texture2D(sandPhoto,photoUV).rgb;
+   vec3 sand2=texture2D(sandPhoto,mat2(.217,-.083,.083,.217)*p+.12*warp).rgb;
+   vec3 sandBlend=mix(sand1,sand2,.18+.52*erosion+.068*road);
+   float sandDetail=photoReady*(dot(sandBlend,vec3(.28,.63,.09))-.705);
+   vec2 gradPhoto=vec2(texture2D(sandPhoto,photoUV+vec2(.0016,0.)).g,
+                       texture2D(sandPhoto,photoUV+vec2(0.,.0016)).g)-sand1.gg;
    vec4 braid=texture2D(driftAtlas,vec2(q*.54+basin.b*.12,p.y*.049));
    vec4 scour=texture2D(driftAtlas,vec2((q-.41*vSkid)*1.46+rough*.037,p.y*.135));
    float threads=braid.b-.5;
    float broken=scour.b-.5;
-   float lane=q+rough*.084+.027*(grit.r-.5)+.057*threads;
+   float lane=q+rough*.071+.043*(rip.b-.5)+.072*threads+.031*broken;
    float aa=min(pix*.65,.27);
    vec3 a=sandTrack(lane-vGrooves.x,.963,.88+loose*.29+threads*.44,aa);
    vec3 b=sandTrack(lane-vGrooves.y,.963,.86-cloud*.32+threads*.52,aa);
@@ -121,29 +156,42 @@ function sandMaterial(t){
    vec3 e=sandTrack(lane-vSkid,.897,.48+.66*loose-.56*cloud,aa);
    vec2 pair=max(max(a.xy,b.xy),max(c.xy,d.xy));
    vec2 print=max(pair,e.xy)*road*(1.-smoothstep(.11,.43,pix));
+   // Wind fills old indentations first. Exposed lips stay crisp where
+   // the surface has been freshly disturbed.
+   float scuff=smoothstep(.22,.69,.49+.6*cloud+.44*loose+1.17*broken+.46*rough);
+   print*=.68+.32*scuff;
    float cut=print.x;
    float lip=print.y*(1.-cut*.66);
    // Filter the chevrons according to the projected footprint, to avoid
    // aliasing from the chase camera as the surface recedes.
    float axis=min(min(abs(a.z),abs(b.z)),min(min(abs(c.z),abs(d.z)),abs(e.z)));
-   float treadPhase=p.y*6.7+axis*4.9+threads*.35;
+   float treadPhase=p.y*6.7+axis*4.9+threads*.22;
+   float shoe=smoothstep(.004,.019,abs(axis-.103));
    float tread=(smoothstep(.05,.32,abs(fract(treadPhase)-.5))-.63)
-               *cut*(1.-smoothstep(.16,.56,fwidth(treadPhase)));
-   float furrow=road*(.49*threads+.38*broken+.14*(braid.r-.5));
+               *cut*shoe*(1.-smoothstep(.16,.56,fwidth(treadPhase)));
+   float furrow=road*(.46*threads+.39*broken+.08*(braid.r-.5));
    float gust=smoothstep(.13,.69,basin.b+.52*cloud+.25*(rip.b-.5));
    float rippleFade=1.-smoothstep(.046,.163,length(fwidth(p)));
-   float dunes=(rip.g-.5)*(.08+.69*gust)*(1.-road*.93)*rippleFade;
-   float mineral=.17*(fineSand.r-.5)+.19*(grit.r-.5)+.12*(rip.r-.5);
-   float albedo=1.+2.06*sandDetail+.18*dunes+.16*rough+.27*loose+.28*cloud+mineral;
-   albedo+=furrow+.18*lip-.27*cut+.18*tread+gravelColor;
+   float windAmount=(.13+.83*gust)*(.72+.38*erosion)*(1.-road*.94);
+   float dunes=(rip.g-.5)*windAmount*rippleFade;
+   float banks=(slip.g-.5)*(.34+.66*erosion)*(1.-road*.91);
+   vec4 windSlope=texture2D(driftSlopes,wind)-vec4(.502);
+   vec2 gravelSlope=texture2D(driftSlopes,mat2(.36,.093,-.093,.36)*p).ba-.502;
+   vec2 driftSlope=(windSlope.rg*windAmount*.91+windSlope.ba*.44*gravel
+                   +gradPhoto*photoReady*1.95)*windDir+gravelSlope*.27*gravel;
+   float mineral=.17*(fineSand.r-.5)+.142*(grit.r-.5)+.073*(rip.r-.5);
+   float silt=mix(.75,1.,smoothstep(.18,.64,sandBlend.g))*photoReady;
+   float albedo=1.+(2.35-.64*cut)*sandDetail+.19*dunes+.135*banks+.14*rough+.27*loose+.28*cloud+mineral;
+   albedo-=.36*(photoReady-silt)+.051*shoulder*erosion;
+   albedo+=furrow+.207*lip-.291*cut+.31*tread+gravelColor;
    vec3 compacted=mix(vec3(1.),vec3(.75,.712,.662),road);
    float dust=smoothstep(.17,.82,coarse.b+.59*loose);
    vec3 mineralTint=mix(vec3(.94,.889,.799),vec3(1.011,1.051,1.085),dust);
    diffuseColor.rgb*=compacted*mineralTint*clamp(albedo,.17,1.68);
    // Heights in metres. Layer broad corrugations, ridges and wind-carved
    // crests, retaining fine sand and gravel relief only under the camera.
-   float relief=.035*dunes+.042*furrow-.041*cut+.019*lip+.008*tread;
-   relief+=.013*sandDetail+.0045*gravelColor+.008*rough+.0016*mineral;
+   float relief=.043*banks+.036*road*(.52*threads+.22*broken)-.046*cut+.022*lip+.006*tread;
+   relief+=.006*rough+.008*(rip.b-.5);
    relief*=1.-smoothstep(44.,105.,viewDist);
   `).replace('#include <normal_fragment_maps>',`
    #include <normal_fragment_maps>
@@ -154,6 +202,10 @@ function sandMaterial(t){
    float det=dot(sx,rx);
    vec3 grad=(dFdx(relief)*rx+dFdy(relief)*ry)*sign(det);
    normal=normalize(max(.00000001,abs(det))*normal-grad);
+   float sunward=dot(normal,mat3(viewMatrix)*vec3(.692,.478,-.544));
+   float slopeFade=(.31+.69*smoothstep(.02,.39,sunward))*(1.-smoothstep(21.,67.,viewDist));
+   vec3 slopeView=mat3(viewMatrix)*vec3(driftSlope.x,0.,-driftSlope.y)*slopeFade;
+   normal=normalize(normal-(slopeView-dot(normal,slopeView)*normal));
   `)
  }
  return mat
@@ -194,16 +246,20 @@ function duneHeight(x,s,d,salt){
  if(d<=27)return base
  const a=.019*x+.012*s+.44*sin(.024*s-.013*x)+.15*sin(.038*x+.017*s)-1.22
  const b=.021*x-.028*s+.29*cos(s*.052+x*.017)
- const wave=sin(a+.14*cos(2*a))
- const ridge=1.21-1.19*Math.sqrt(wave*wave+.034)
- const far=2.8+(1-.91*salt)*(ridge*(13.5+5.9*cos(b))+4.7*sin(b*.73)+2.3*sin(.041*x+.023*s))
- return base+smooth((d-27)/43)*(far-base)
+ const crossWind=.058*x-.019*s+.81*sin(.018*x+.027*s)
+ const wave=sin(a+.24*cos(2*a)+.065*sin(crossWind))
+ const ridge=1.11-1.1*Math.sqrt(wave*wave+.012)
+ const flank=sin(crossWind*.73+sin(a)*1.23)
+ const spur=1.08-1.07*Math.sqrt(flank*flank+.008)
+ const far=1.7+(1-.91*salt)*(ridge*(15.4+5.9*cos(b))+4.7*sin(b*.73)+
+   2.3*sin(.041*x+.023*s)+spur*(1.9+2.1*ridge))
+ return base+smooth((d-27)/39)*(far-base)
 }
 function* landMesh(begin,span,mat){
- const side=86,size=side*2+1,rows=span/2,offsets=[]
+ const side=104,size=side*2+1,rows=span/2,offsets=[]
  for(let k=-side;k<=side;k++){
-  const s=abs(k),e=s-47,f=e-18
-  offsets.push(Math.sign(k)*(s<=40?s*.3:s<=47?12+(s-40)*.86:f<=0?18.02+.82*e+.049*e*e:48.656+2.58*f+.24*f*f+.032*f**3))
+  const s=abs(k),e=s-47,f=e-18,h=f-29
+  offsets.push(Math.sign(k)*(s<=40?s*.3:s<=47?12+(s-40)*.86:f<=0?18.02+.82*e+.049*e*e:h<=0?48.656+2.58*f+.026*f*f:145.342+4.09*h+.74*h*h+.239*h**3))
  }
  let g=new T.BufferGeometry(),points=size*(rows+1),pos=new Float32Array(points*3),uv=new Float32Array(points*2),
      grooves=new Float32Array(points*4),skid=new Float32Array(points),
@@ -231,7 +287,18 @@ function* landMesh(begin,span,mat){
    skid[b]=lines[4]
    pos[3*b]=x;pos[3*b+1]=y;pos[3*b+2]=-s
    uv[2*b]=q;uv[2*b+1]=w
-   let tone=.971+.049*cos(x*.19+s*.1)+.083*sin(y*.32+x*.04)
+   let tone=.962+.052*cos(x*.19+s*.1)+.079*sin(y*.32+x*.04)
+   // Sample the horizon in the solar azimuth. A dune crest can shade
+   // the valley floor even when the crest is outside the shadow camera.
+   if(d>16&&d<178&&salt<.95){
+    let shade=0
+    for(const gap of [7,17,29]){
+     const xx=x+gap*.786,ss=s+gap*.618
+     const rise=duneHeight(xx,ss,abs(xx-path(ss)),flat(ss))-y
+     shade=max(shade,smooth((rise/gap-.411)/.215))
+    }
+    tone*=1-.44*shade*smooth((d-16)/12)*smooth((178-d)/60)
+   }
    // Retain contact under the gate footings even outside the moving shadow map.
    if(nearGate){
     const pd=abs(x-path(gateS))-width(gateS)-1.38
@@ -263,8 +330,8 @@ function* landMesh(begin,span,mat){
  const normal=g.attributes.normal.array
  for(let k=0;k<normal.length;k+=3){
   const exposure=.69*normal[k]+.48*normal[k+1]-.54*normal[k+2]
-  const shade=smooth((.39-exposure)/.45)
-  rgb[k]*=1-.31*shade;rgb[k+1]*=1-.34*shade;rgb[k+2]*=1-.18*shade
+  const shade=smooth((.43-exposure)/.48)
+  rgb[k]*=1-.42*shade;rgb[k+1]*=1-.43*shade;rgb[k+2]*=1-.21*shade
  }
  const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;return mesh
 }
@@ -455,10 +522,74 @@ function gate(b,s,boards){
  return sign
 }
 
+// Leftovers from an earlier course. Form the corrugations with strips of
+// bent steel so they catch the sun. Several loose ends sink into the drifts.
+function brokenRail(b,from,d,r){
+ const offset=9+r()*7,span=3.6+r()*1.4,count=4+Math.floor(r()*5)
+ const oxide=0x73462f,metal=0x776c5e,cap=0xc19c72
+ const drop=Math.floor(r()*(count-2))+1
+ const crossSection=[[.02,-.27],[.104,-.24],[.137,-.18],[.092,-.095],
+  [.019,-.038],[.019,.041],[.112,.111],[.138,.178],[.104,.238],[.016,.264]]
+ let prev
+ for(let i=0;i<=count;i++){
+  const s=from+i*span,q=width(s)+offset+.48*sin(i*.87)
+  const x=path(s)+d*q,z=-s,y=duneHeight(x,s,q,flat(s))
+  const bent=i===drop||i===count
+  const rise=.92-.36*r()-(bent?.83:0)
+  const lean=d*(.21*r()+(bent?.57:0))
+  const edge=crossSection.map(([w,h])=>[x+lean*h-d*(w+.08),y+rise+h,z+.18*h])
+  if(!bent){
+   b.post(x,y-.81,z,.143,rise+1.23,.171,oxide)
+   b.post(x,y+rise+.306,z,.167,.095,.197,cap)
+   b.post(x-d*.134,y+rise-.034,z,.142,.068,.072,0x292725)
+  }
+  if(i&&i!==drop+1){
+   const bleached=r()>.5
+   for(let j=1;j<edge.length;j++){
+    const hue=j===9||j===4?oxide:bleached&&j>5?cap:metal
+    b.panel(prev[j-1],edge[j-1],edge[j],prev[j],hue,.64+.31*r(),.75+.33*r())
+   }
+  }
+  prev=edge
+ }
+}
+
+// World-space abrasion for oxidised barriers, chipped route stakes,
+// weathered rock fragments and sun-bleached grass. No extra draw calls.
+function roadsideMaterial(atlas){
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide})
+ mat.onBeforeCompile=shader=>{
+  shader.uniforms.wearAtlas={value:atlas}
+  shader.vertexShader='varying vec3 vSurface;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   vSurface=position;
+  `)
+  shader.fragmentShader='varying vec3 vSurface;uniform sampler2D wearAtlas;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec2 local=vec2(vSurface.x*.76+vSurface.z*.63,vSurface.y-.12*vSurface.z);
+   vec4 corrosion=texture2D(wearAtlas,local*vec2(.42,.13));
+   vec4 grit=texture2D(wearAtlas,local*vec2(2.9,2.38));
+   float gritAmount=.64*corrosion.b+.28*grit.b+.08*grit.r;
+   float metal=1.-smoothstep(.017,.115,abs(diffuseColor.r-diffuseColor.g));
+   float rust=smoothstep(.58,.71,gritAmount)*metal;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.19,.055,.016),rust*.82);
+   diffuseColor.rgb*=.47+.93*gritAmount+.11*grit.r;
+  `)
+ }
+ return mat
+}
+
 function* roadside(begin,span,material,boards,rock){
  const buttes=builder(),r=rng(38708+begin);let rocky=false
  const b=builder(),random=rng(begin+9476),wash=rng(8517+begin),items=[]
  const salt=flat(begin),canyon=begin<2000||begin>5900&&begin<8100
+ const scrap=rng(11689+begin*23)
+ if(begin>=0&&begin<LENGTH&&salt<.65){
+  if(begin===0){
+   brokenRail(b,19,1,scrap)
+   brokenRail(b,74,-1,scrap)
+  }else if(scrap()<(canyon?.67:.32))brokenRail(b,begin+7+scrap()*67,scrap()>.5?1:-1,scrap)
+ }
  for(let d of [-1,1]){
   for(let i=0;i<span;i+=12){
    const s=begin+i
@@ -525,7 +656,7 @@ function* roadside(begin,span,material,boards,rock){
 
 export function ground(scene){
  const atlas=noiseTex(),sand=sandMaterial(atlas),rock=sandstone(atlas)
- const objects=new T.MeshStandardMaterial({vertexColors:true,roughness:.93,side:T.DoubleSide})
+ const objects=roadsideMaterial(atlas)
  const span=120,active=new Map(),boards=new Map()
  const pending=new Map()
  // Prefetch the next section over several frames. A teleport/restart may

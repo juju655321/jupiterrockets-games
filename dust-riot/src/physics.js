@@ -1,3 +1,4 @@
+import {kits} from './suspension.js'
 export const cars=[
  {name:'Outlaw',role:'All-rounder',color:0xff6712,top:60,acc:15.4,grip:6.1,mass:1},
  {name:'Viper',role:'Agility',color:0x03d6ea,top:58.5,acc:16.5,grip:8,mass:.84},
@@ -211,8 +212,8 @@ function botKeys(a,sim){
   return k
  }
  const human=sim.list.find(b=>!b.bot&&!b.out&&!b.done),gap=human?human.s-a.s:0
- const v=55+2.8*sin(a.i*29+sim.t*.55)+clamp(gap*.16,-16,12)-11*curve
- let k=(a.v<v?1:0)|(gap>21&&a.charge>(a.boost?1:18)&&curve<.29?8:0)
+ const v=55+2.8*sin(a.i*29+sim.t*.55)+clamp(gap*.23,-16,17)-11*curve
+ let k=(a.v<v?1:0)|(gap>16&&a.charge>(a.boost?1:18)&&curve<.29?8:0)
  if(sim.t>8&&sin(a.i*6.8+sim.t*.73)>.90)for(const b of sim.list){
   if(a===b||b.out||b.done)continue
   if(abs(b.s-a.s)<4&&abs(b.x-a.x)<6)k|=b.x<a.x?16:32
@@ -255,7 +256,7 @@ export function step(sim,input,dt,analog=[]){
  for(let a of list){
   if(a.done||a.out)continue
   let k=sim.test?1:a.bot?botKeys(a,sim):input[a.i]||0
-  const m=cars[a.model],s=a.s
+  const m=cars[a.model],s=a.s,kit=kits[a.suspension]||kits[0]
   for(let n of ['hit','land','ram','shot','shield','reset','fury','nitro','flash'])a[n]=max(0,a[n]-dt)
   if(a.reboot>0){k=0;a.reboot=max(0,a.reboot-dt);if(!a.reboot)a.hp=100}
   if(((k&512)&&!a.reset)||abs(a.x-path(s))>27)recover(a,s)
@@ -266,11 +267,11 @@ export function step(sim,input,dt,analog=[]){
   const drift=k&4,boost=a.nitro>0||(k&8&&a.charge>.35&&gas>0)
   a.boost=boost?1:0
   const lag=(sim.royale?sim.front:list[0].s)-s
-  const regen=a.bot?5+(sim.royale?12:19)*smooth((lag-18)/58):5
+  const regen=a.bot?5+(sim.royale?12:24)*smooth((lag-18)/58):5
   a.charge=clamp(a.charge+dt*(a.nitro>0?0:boost?-29:k&8?0:regen),0,100)
   if(k&112)attack(a,list,k)
   const ground=height(a.x,s),contact=a.y-ground<.045&&a.air<.065
-  const grip=m.grip*(drift?.46:1)*(contact?1:.075)*(1-.27*soft)
+  const grip=m.grip*(drift?.46:1)*(contact?1:.075)*(1-(.27-kit.grip)*soft)
   // Keyboard input operates the rack. Letting go unwinds the front wheels
   // but preserves the driver's chosen heading, including on a bend.
   let steer=pad?clamp(pad.steer||0,-1,1):Number(!!(k&256))-Number(!!(k&128))
@@ -285,8 +286,8 @@ export function step(sim,input,dt,analog=[]){
   // Modest airborne attitude control keeps analog and keyboard steering responsive.
   a.yaw=clamp(a.yaw+a.steer*dt*response*(contact?1:.38),-.94,.94)
   const grade=(height(a.x,s+1)-height(a.x,s-1))*.5
-  const force=gas*m.acc+(boost?15:0)-brake*29-(drift?8:0)-grade*9.81
-  a.v=clamp(a.v+dt*((contact?force:0)-m.acc*(a.v/m.top)**2-(gas?0:1.6)-soft*a.v*.84-abs(a.steer)*a.v*.05),0,78)
+  const force=gas*m.acc+(boost?15+4*(1-clamp(a.v/45,0,1)):0)-brake*29-(drift?8:0)-grade*9.81
+  a.v=clamp(a.v+dt*((contact?force:0)-m.acc*(a.v/m.top)**2-(gas?0:1.6)-soft*a.v*.84*(1-kit.loss)-abs(a.steer)*a.v*.05),0,78)
   a.vx+=(a.v*sin(a.yaw)-a.vx)*min(1,dt*grip)
   const vz=a.v*cos(a.yaw)
   a.x+=dt*a.vx;a.s+=dt*vz
@@ -296,7 +297,12 @@ export function step(sim,input,dt,analog=[]){
    if(a.air>.14){
     const impact=abs(a.vy-(h-ground)/dt)
     a.land=clamp(impact*.052,.08,.56)
-    if(!sim.test&&impact>11.8)damage(null,a,min(12,4+(impact-11.8)*1.8),0,8)
+    if(!sim.test&&impact>11.8)damage(null,a,min(12,4+(impact-11.8)*1.8)*(1-kit.absorb),0,8)
+    // Reward a committed jump that lands on the line and points down-course.
+    if(!sim.test&&a.air>=.48&&a.v>18&&impact<=11.8&&a.charge<99&&
+       abs(a.x-path(a.s))<width(a.s)&&abs(a.yaw-atan(slope(a.s)))<.31&&!a.hit){
+     a.charge=min(100,a.charge+12);event(a,10)
+    }
    }
    a.vy=(h-ground)/dt;a.y=h;a.air=0
   }else a.air+=dt

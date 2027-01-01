@@ -388,7 +388,7 @@ function body(j){
   for(let i=0;i<3;i++)k.box(black,.111*d,.677+.021*i,1.809,.195,.012,.023)
   trim.bar(iron,.034,[.799*d,.502,-.714],[.799*d,.502,.718],8)
   for(let z of [-.737,.737])trim.bar(iron,.031,[.802*d,.503,z],[.613*d,.527,z*1.103],8)
-  k.bar(ink,.045,[u*.77,.52,-1.59],[u,.53,1.48])
+  k.bar(ink,.045,[u*.77,.52,-.882],[u,.53,.869])
   k.bar(0x37363a,.036,[u,.537,-.96],[u,.538,.83])
   k.bar(ink,.035,[u,1.09,-.957],[rail,h,front])
   k.bar(ink,.033,[rail,h,front],[rail,h,back])
@@ -502,8 +502,18 @@ function body(j){
    trim.bar(0xefe0c7,.007,[d*.375+.078*cos(q),.931+.077*sin(q),1.856],[d*.377+.078*cos(q),.934+.077*sin(q),1.883],5)
   }
 
-  trim.bar(iron,.055,[d*.492,.503,.314],[d*.79,.458,1.398])
-  trim.bar(iron,.039,[d*.212,.682,1.61],[d*.803,.477,1.456])
+  // Boxed pivots and shock towers. All bars between the chassis and
+  // uprights are built separately so the tyres can move below the body.
+  trim.bar(iron,.061,[d*.414,.497,.417],[d*.62,.497,.417],10)
+  trim.bar(al,.024,[d*.616,.497,.417],[d*.65,.497,.417],6)
+  for(const axle of [-1,1]){
+   const gz=axle*(low?1.37:1.327),sz=gz+axle*.136
+   const top=axle<0?1.043:1.167
+   k.bar(ink,.053,[d*.424,.666,gz],[d*.538,top,sz],8)
+   trim.bar(iron,.036,[d*.53,top,sz],[d*.675,top,sz],9)
+   trim.bar(al,.022,[d*.676,top,sz],[d*.703,top,sz],6)
+   for(const a of [-1,1])trim.bar(iron,.041,[d*.177,.462,gz+.173*a],[d*.378,.685,gz+.174*a],7)
+  }
   trim.bar(0xc5b49a,.046,[d*.563,.907,1.146],[d*.555,1.403,1.083],10)
   for(let y of [.965,1.35])k.box(ink,.558*d,y,1.114,.122,.04,.13)
   k.bar(0x29292c,.03,[d*.53,.636,1.592],[d*.48,1.192,1.799])
@@ -687,30 +697,222 @@ function body(j){
  attach(root,k,dusty);attach(root,trim,roadMetal);attach(root,panels,j===2?nickel:dustyPaint);attach(root,led,bulb)
  chassis.set(j,root);return root.clone()
 }
-// Each wheel has its own linkage travel. Stretch the coilover along its
-// attachment axis and follow the lower arm pivot as the wheel drops.
+// Build the suspension once per finish. The spring, inner rod, outer
+// damper and links have separate attachment points. The upper canister
+// stays rigid while the piston slides inside it and spring pitch changes.
 const template=new Map()
-function linkage(c){
- if(template.has(c))return template.get(c)
- let damper=kit(),arms=kit(),points=[]
- for(let i=0;i<=110;i++){let a=i*.571;points.push(new V(.065*cos(a),.147+i*.00632,.065*sin(a)))}
- const enamel=new T.Color(c).lerp(new T.Color(0xffefa0),.075).multiplyScalar(1.7)
- damper.put(new T.TubeGeometry(new T.CatmullRomCurve3(points),110,.014,6,false),enamel,0,0,0)
- damper.bar(0xf4f8ff,.034,[0,0,0],[0,1,0],12)
- damper.bar(0x94989c,.044,[0,.545,0],[0,.84,0],12)
- for(let y of [.076,.59,.897])damper.bar(0xf2efeb,.058,[0,y,0],[0,y+.033,0],12)
- for(let y of [.05,.117,.857,.918])damper.bar(iron,.074,[0,y,0],[0,y+.034,0],10)
- for(let d of [-1,1]){
-  arms.bar(0x676564,.032,[0,0,d*.19],[0,1,0])
-  arms.bar(0xb5a994,.022,[0,.05,d*.192],[0,.303,d*.14])
+function linkage(c,detail){
+ const key=c+(detail?0x1000000:0)
+ if(template.has(key))return template.get(key)
+ const spring=kit(),lower=kit(),upper=kit(),blade=kit(),sleeve=kit(),points=[]
+ const steps=detail?128:64,turns=detail?10:8
+ for(let i=0;i<=steps;i++){
+  const t=i/steps,a=t*turns*2*PI
+  points.push(new V(.068*cos(a),.118+.745*t,.068*sin(a)))
  }
- arms.bar(0x4e4841,.049,[0,.047,0],[0,.981,0])
- for(let i=0;i<6;i++)arms.bar(0x28252a,.067,[0,.569+i*.045,0],[0,.609+i*.045,0],7,.045)
- let a=arms.finish(roadMetal),s=damper.finish(springFinish);a.castShadow=s.castShadow=true
- template.set(c,[a,s]);return [a,s]
+ const enamel=new T.Color(c).lerp(new T.Color(0xffdc72),.12).multiplyScalar(1.82)
+ spring.put(new T.TubeGeometry(new T.CatmullRomCurve3(points),steps,.015,detail?7:4,false),enamel,0,0,0)
+ spring.bar(0xe8edf5,.029,[0,0,0],[0,1,0],10)
+ spring.bar(0x34383e,.044,[0,.056,0],[0,.27,0],10)
+ for(const y of [.075,.846]){
+  spring.bar(iron,.083,[0,y,0],[0,y+.047,0],10)
+  spring.bar(0xffd793,.0835,[0,y+.015,0],[0,y+.026,0],10)
+ }
+ // Local origin of the sleeve sits on the tower. Positive Y points
+ // down at the hub. Silver piston is exposed below the gold tube.
+ sleeve.bar(0xd69b45,.048,[0,.02,0],[0,.339,0],12)
+ for(const y of [.059,.274,.321])sleeve.bar(0x3b3c41,.055,[0,y,0],[0,y+.019,0],10)
+ sleeve.bar(al,.03,[-.084,0,0],[.084,0,0],8)
+ sleeve.bar(0x28292b,.06,[-.043,0,0],[.043,0,0],10)
+ // Lower A arm, CV shaft, knuckle and ribbed inboard rubber boot.
+ for(let d of [-1,1]){
+  lower.bar(0x57534b,.034,[0,0,d*.184],[0,1,0],7)
+  lower.bar(al,.039,[0,0,d*.184],[0,.135,d*.159],7)
+  upper.bar(0x7a7976,.026,[0,0,d*.156],[0,1,0],7)
+  upper.bar(0xc0b4a1,.031,[0,.72,d*.044],[0,.91,d*.014],7)
+ }
+ lower.bar(0x676664,.046,[0,.09,0],[0,.998,0],8)
+ lower.bar(0x22242a,.086,[0,.89,0],[0,1.082,0],10)
+ for(let i=0;i<5;i++)lower.bar(0x28252a,.069,[0,.515+i*.061,0],[0,.569+i*.061,0],8,.045)
+ lower.bar(al,.021,[0,.934,-.108],[0,.934,.108],8)
+ lower.bar(iron,.042,[0,.84,-.128],[0,.84,.128],8)
+ for(let sign of [-1,1])lower.bar(al,.026,[0,.84,.115*sign],[0,.975,.012*sign],7)
+ spring.bar(0x3a3935,.043,[-.051,.023,0],[.051,.023,0],8)
+ spring.bar(al,.019,[-.063,.023,0],[.063,.023,0],8)
+ upper.bar(iron,.045,[0,.943,0],[0,1.054,0],8)
+ // A boxed trailing link with two pressed flanges.
+ blade.box(0x4d4c4c,0,.496,0,.071,.985,.113)
+ for(const sign of [-1,1])blade.box(0x868279,0,.502,.052*sign,.093,.876,.014)
+ for(const y of [.045,.944])blade.bar(iron,.064,[-.056,y,0],[.056,y,0],8)
+ const parts=[lower.finish(metal),upper.finish(metal),spring.finish(springFinish),sleeve.finish(metal),blade.finish(roadMetal)]
+ for(const mesh of parts)mesh.castShadow=true
+ template.set(key,parts);return parts
 }
-function connect(o,a,b,v){
- o.position.copy(a);v.subVectors(b,a);o.scale.y=v.length();o.quaternion.setFromUnitVectors(dir,v.normalize())
+function connect(o,a,b,v,fixed=false){
+ o.position.copy(a);v.subVectors(b,a)
+ if(!fixed)o.scale.y=v.length()
+ o.quaternion.setFromUnitVectors(dir,v.normalize())
+}
+// Loaded ride height, maximum downstroke and bump stops in metres.
+// Firmer high-speed damping arrests the extra stroke in upgraded kits.
+const suspensionKits=[
+ {ride:0,drop:.192,front:.155,rear:.183,damping:10.4,rate:193,shock:23},
+ {ride:.027,drop:.263,front:.181,rear:.219,damping:16.8,rate:214,shock:30},
+ {ride:.052,drop:.342,front:.204,rear:.257,damping:21.5,rate:244,shock:36}
+]
+function makeSuspension(shell,tires,r){
+ const pivot=new V(),hub=new V(),delta=new V()
+ let heave=0,speed=0,nod=0,nodRate=0,lean=0,leanRate=0
+ let previousS,previousV=0,priorLand=0
+ return (a,dt)=>{
+  if(!dt&&previousS!==undefined)return
+  const tune=suspensionKits[a.suspension]||suspensionKits[0]
+  const reset=previousS===undefined||a.s<previousS-4||a.s>previousS+22
+  if(reset){
+   heave=speed=nod=nodRate=lean=leanRate=priorLand=0
+   previousV=a.v
+  }
+  const time=clamp(dt,0,.075),sy=sin(a.yaw),cy=cos(a.yaw),sp=sin(a.pitch),cp=cos(a.pitch),sr=sin(a.roll),cr=cos(a.roll)
+  const accel=clamp((a.v-previousV)/Math.max(.001,time),-29,23)
+  previousV=a.v;previousS=a.s
+  let front=0,rear=0
+  // Resolve the actual contact point under each axle in the pitched and
+  // banked car frame. Sample four patches even when the centre is aloft.
+  for(const t of tires){
+   const x=t.d*.93,z=t.z,dx=x*cr,dz=z*cp+x*sr*sp
+   const floor=height(a.x+dx*cy-dz*sy,a.s-dz*cy-dx*sy)
+   t.ground=(floor-a.y+z*sp-x*sr*cp)/Math.max(.65,cp*cr)
+   t.bump=z<0?tune.front:tune.rear
+   if(z<0)front+=t.ground*.5;else rear+=t.ground*.5
+  }
+  const supported=clamp(1-a.air*9,0,1)
+  const terrainTilt=clamp((front-rear)*.32,-.128,.128)*supported
+  const noseTarget=terrainTilt+accel*.00164*supported
+  const leanTarget=a.steer*clamp(a.v*.001,0,.042)*supported
+  const centreTarget=clamp((front+rear)*.37,-.045,.105)*supported
+  // Integrate the sprung shell independently of the authoritative race
+  // body. A landing impulse is applied once, even in slow-motion replay.
+  if(a.land>priorLand+.06){
+   speed-=a.land*(5.25+7*tune.ride)
+   nodRate+=clamp(front-rear,-.3,.3)*a.land*3
+  }
+  priorLand=a.land
+  const substeps=Math.max(1,Math.ceil(time*180)),h=time/substeps
+  for(let i=0;i<substeps;i++){
+   speed+=((centreTarget-heave)*tune.rate-speed*tune.damping)*h
+   heave+=speed*h
+   nodRate+=((noseTarget-nod)*205-nodRate*(14+tune.damping*.42))*h
+   nod+=nodRate*h
+   leanRate+=((leanTarget-lean)*146-leanRate*(10+tune.damping*.39))*h
+   lean+=leanRate*h
+  }
+  // At maximum jounce the urethane stops transfer load to the frame.
+  let stop=-.3
+  for(const t of tires){
+   t.bias=t.d*.93*lean-t.z*nod
+   stop=Math.max(stop,t.ground-t.bias-t.bump-.015)
+  }
+  if(heave<stop){
+   heave=Math.min(.33,stop)
+   if(speed<0)speed*=-.13
+  }
+  shell.position.y=heave+tune.ride
+  shell.rotation.set(nod,0,lean)
+  shell.updateMatrix()
+  for(const t of tires){
+   const {w,d,z,lower,upper,spring,sleeve,blade}=t
+   const centre=heave+t.bias
+   const demand=clamp(t.ground-centre,-tune.drop,t.bump)
+   if(reset){t.stroke=demand;t.rate=0;t.spin=0}
+   for(let i=0;i<substeps;i++){
+    // The ground pushes the tyre up as soon as contact is established.
+    // Rebound is spring driven, so a departing wheel can hang, then drop.
+    t.rate+=((demand-t.stroke)*489-t.rate*tune.shock)*h
+    t.stroke=clamp(t.stroke+h*t.rate,-tune.drop,t.bump)
+    if(t.stroke<demand-.009){t.stroke=demand-.009;t.rate=Math.max(0,t.rate)}
+   }
+   const travel=t.stroke-tune.ride
+   // The fixed-length lower arm traces an arc about its inner bushings.
+   const x=d*(.931+Math.sqrt(Math.max(.18,.682**2+.068**2-(travel-.068)**2))-.682)
+   const y=r+centre+t.stroke
+   t.spin=(t.spin-d*a.v*time/r)%(2*PI)
+   w.position.set(x,y,z)
+   w.rotation.set(t.spin,(d<0?PI:0)+(z<0?-a.steer*.37:0),d*travel*.196,'ZYX')
+   const link=(mesh,px,py,pz,ox,oy,oz,fixed=false)=>{
+    pivot.set(d*px,py,pz).applyMatrix4(shell.matrix)
+    hub.set(x-d*ox,y+oy,z+oz)
+    connect(mesh,pivot,hub,delta,fixed)
+   }
+   link(lower,.159,.462,z,.09,-.054,0)
+   link(upper,.291,.646,z,.128,.083,0)
+   if(blade)link(blade,.555,.497,.417,.119,-.066,.048)
+   const axle=z<0?-1:1,top=z<0?1.043:1.167
+   link(spring,.596,top,z+axle*.136,.194,-.036,axle*.114)
+   link(sleeve,.596,top,z+axle*.136,.194,-.036,axle*.114,true)
+  }
+ }
+}
+// Integrate the two exhaust plumes through small local volumes. Looking
+// down the tailpipes shows hot cores; the sides show expanding shock
+// cells, drifting cobalt edges and a thinner, turbulent tip. One draw.
+function exhaustJets(detail){
+ const bounds=[-1,1].map(d=>new T.CylinderGeometry(.282,.282,2.52,16).rotateX(PI/2).translate(d*.377,.937,2.99))
+ const geometry=mergeGeometries(bounds)
+ for(const g of bounds)g.dispose()
+ const material=new T.ShaderMaterial({
+  transparent:true,side:T.FrontSide,depthWrite:false,
+  uniforms:{time:{value:0},thrust:{value:1}},
+  vertexShader:`
+   varying vec4 jet;
+   varying vec3 ray;
+   void main(){
+    float d=sign(position.x);
+    jet=vec4(position-vec3(.377*d,.937,1.88),d);
+    vec4 mv=modelViewMatrix*vec4(position,1.);
+    ray=mv.xyz*mat3(modelViewMatrix);
+    gl_Position=projectionMatrix*mv;
+   }`,
+  fragmentShader:`
+   uniform float time,thrust;
+   varying vec4 jet;
+   varying vec3 ray;
+   const int STEPS=${detail?16:8};
+   void main(){
+    vec3 dir=-normalize(ray);
+    float a=dot(jet.xy,dir.xy),b=max(.00001,dot(dir.xy,dir.xy));
+    float radial=(a+sqrt(max(0.,a*a+b*(.079524-dot(jet.xy,jet.xy)))))/b;
+    float axial=dir.z>0.?(jet.z+.15)/max(.0001,dir.z):(2.37-jet.z)/max(.0001,-dir.z);
+    float ds=min(axial,radial)/float(STEPS);
+    float t=time*31.+jet.w*2.77;
+    float len=thrust*(1.54+.109*sin(t)+.079*sin(t*1.79));
+    vec3 light=vec3(0.);
+    for(int i=0;i<STEPS;i++){
+     vec3 p=jet.xyz-(float(i)+.5)*ds*dir;
+     float u=p.z/len;
+     float fade=smoothstep(-.025,.025,p.z)*(1.-smoothstep(.44,1.09,u));
+     p.xy-=vec2(.043*jet.w,.026)*p.z;
+     p.xy-=u*u*vec2(.027*sin(16.*p.z-t),.04*sin(13.*p.z-t*.84));
+     float wave=.5+.5*sin(21.*p.z-t*.4);
+     float r=length(p.xy);
+     float width=.064+.033*smoothstep(.0,.26,u)+.018*wave-.066*clamp(u,0.,1.);
+     float ratio=r/width;
+     float cone=exp(-ratio*ratio*1.65)*fade;
+     float core=exp(-ratio*ratio*4.)*fade*(1.-smoothstep(.04,.58,u));
+     float bloom=exp(-r*r*51.)*fade*(1.-smoothstep(.13,.86,u));
+     light+=vec3(.005,.063,1.)*(cone*1.6+.078*bloom)
+           +vec3(.087,.82,1.)*cone*(.53+.42*wave)
+           +vec3(2.85,2.8,2.)*core;
+    }
+    vec3 radiance=light*ds;
+    float coverage=1.-exp(-radiance.b*13.);
+    vec3 rgb=1.-exp(-radiance*vec3(3.7,4.3,13.));
+    gl_FragColor=vec4(rgb+vec3(.019,.093,.47),coverage);
+    #include <colorspace_fragment>
+   }`
+ })
+ const mesh=new T.Mesh(geometry,material)
+ mesh.name='twin-exhaust';mesh.renderOrder=3
+ return mesh
 }
 function exhaustDamage(){
  const n=19,positions=new Float32Array(3*n),phases=new Float32Array(n)
@@ -762,15 +964,20 @@ function exhaustDamage(){
 }
 export function vehicle(j,ultra=false){
  ensureWear(ultra)
- const group=new T.Group(),shell=body(j),tires=[],rams=[],v=new V(),a1=new V(),a2=new V(),r=.448
+ const group=new T.Group(),shell=body(j),tires=[],rams=[],v=new V(),r=.448
  const c=j===2?0xf1f5fb:cars[j].color,half=j===1||j===3?1.37:1.327
  group.add(shell)
  for(const d of [-1,1]){
   for(const z of [-half,half]){
-   const w=tire(c,ultra),[arms,damper]=linkage(j===2?0xffb500:c).map(x=>x.clone())
+   const w=tire(c,ultra),parts=linkage(j===2?0xffb500:c,ultra)
+   const [lower,upper,spring,sleeve,blade]=parts.slice(0,z<0?4:5).map(x=>x.clone())
    w.position.set(d*.93,r,z)
    w.rotation.y=d<0?PI:0
-   tires.push({w,d,z,arms,damper});group.add(w,arms,damper)
+   w.name=(z<0?'front':'rear')+(d<0?'-left':'-right')
+   spring.name=w.name+'-spring'
+   tires.push({w,d,z,lower,upper,spring,sleeve,blade})
+   group.add(w,lower,upper,spring,sleeve)
+   if(blade)group.add(blade)
   }
   const k=kit()
   k.box(0x646566,0,0,0,.082,.137,1.199)
@@ -787,10 +994,9 @@ export function vehicle(j,ultra=false){
  }
  const fire=new T.Mesh(new T.CylinderGeometry(.04,.04,1,6),new T.MeshBasicMaterial({color:0xffef91}))
  group.add(fire)
- const flame=new T.Mesh(new T.ConeGeometry(.076,1,10),new T.MeshBasicMaterial({color:0x77cfff,transparent:true,opacity:.82,blending:T.AdditiveBlending,depthWrite:false}))
- flame.rotation.x=PI/2;flame.position.set(.377,.937,2.131)
- const twin=flame.clone();twin.position.x=-.377;shell.add(flame,twin)
- fire.visible=flame.visible=twin.visible=false
+ const flame=exhaustJets(ultra)
+ shell.add(flame)
+ fire.visible=flame.visible=false
  // One emitter per damaged car. Positions follow a short decaying
  // ballistic wake instead of staying glued to the moving rear axle.
  const smoke=exhaustDamage()
@@ -805,7 +1011,8 @@ export function vehicle(j,ultra=false){
  glow.box(0xffffff,0,h-.028,.728,1.305,.033,.016)
  const halo=glow.finish(new T.MeshBasicMaterial({color:0x46dcff,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}))
  halo.visible=false;shell.add(halo)
- let bob=0,speed=0,priorLand=0,clock=0,shielded=false,ramTime=1.8,shotTime=2.35,oldRam=0,oldShot=0
+ const suspension=makeSuspension(shell,tires,r)
+ let clock=0,shielded=false,ramTime=1.8,shotTime=2.35,oldRam=0,oldShot=0
  return {group,dispose(){
   // Chassis, tires and shock templates are shared between race starts.
   // Only the moving rams and temporary effects are owned per vehicle.
@@ -826,36 +1033,16 @@ export function vehicle(j,ultra=false){
    halo.material.opacity=.76+.21*sin(clock*9.5)
   }
   smoke.update(a,dt)
-  if(a.land>priorLand+.08)speed=-3.2*a.land
-  priorLand=a.land
-  const t=clamp(dt,0,.075)
-  for(let sub=0;sub<5;sub++){
-   speed+=(-bob*232-speed*12.3)*(t/5)
-   bob+=speed*(t/5)
-  }
-  shell.position.y=bob+.006*sin(a.s*2.5)
-  shell.rotation.z=a.steer*.035
-  const sy=sin(a.yaw),cy=cos(a.yaw)
-  for(const {w,d,z,arms,damper} of tires){
-   const x=w.position.x
-   const terrain=height(a.x+x*cy-z*sy,a.s-z*cy-x*sy)-a.y+z*sin(a.pitch)-x*sin(a.roll)
-   const y=r+clamp(terrain,-.216,.195)
-   w.position.y=y
-   w.rotation.order='YXZ';w.rotation.x=(w.rotation.x-d*a.v*dt/r)%(PI*2);w.rotation.y=(d<0?PI:0)+(z<0?-a.steer*.37:0)
-   const shift=shell.position.y+d*shell.rotation.z*.52
-   a1.set(d*.159,.531+shift,z+.06);a2.set(d*.835,y-.048,z)
-   connect(arms,a1,a2,v)
-   a1.set(d*.564,(z<0?(j===1||j===3?.947:1.005):1.243)+shift,z*.91);a2.set(d*.723,y-.012,z)
-   connect(damper,a1,a2,v)
-  }
+  suspension(a,dt)
   for(const {head,shaft,d} of rams){
    const offset=a.dir===d&&a.ram>ramTime-.46?2.6*sin((ramTime-a.ram)*6.82):0
    head.position.x=d*(.791+offset);shaft.scale.x=.251+offset
   }
-  flame.visible=twin.visible=!!a.boost
-  if(a.boost){
-   flame.scale.y=twin.scale.y=.42+.19*sin(a.s*1.51)
-   flame.position.z=twin.position.z=1.87+.5*flame.scale.y
+  flame.visible=!!a.boost&&!a.out
+  if(flame.visible){
+   const jets=flame.material.uniforms
+   jets.time.value=clock
+   jets.thrust.value=.86+.26*clamp(a.v/78,0,1)+(a.nitro>0?.12:0)
   }
   fire.visible=a.shot>shotTime-.16
   if(fire.visible){

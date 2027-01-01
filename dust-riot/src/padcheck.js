@@ -45,7 +45,7 @@ export function makeCheck({pad,show,close,play,remap}){
    '<div class="pcMeters">'+[['steer','Steer'],['gas','Gas'],['brake','Brake']].map(([id,n])=>'<div>'+n+' <b id="pcVal-'+id+'"></b><div class="gauge"><i id="pcBar-'+id+'"></i></div></div>').join('')+'</div><p id="lastInput"></p></div>'+
    '<div id="checklist">'+checks.map(([key,name])=>'<div id="step-'+key+'"><i></i><span>'+name+'</span><b id="binding-'+key+'"></b></div>').join('')+'</div></div>'+
    '<div id="pcCue" role="status"><strong id="pcCount"></strong><span id="nextMove"></span></div>'+
-   '<div id="pcButtons"><button id="pcReset">Retest</button><button id="pcEdit">Remap</button><button id="pcGarage">Garage</button><button id="pcGo" class="primary">Start duel</button></div></section>')
+   '<div id="pcButtons"><button id="pcReset">Retest</button><button id="pcEdit">Remap</button><button id="pcGarage">Garage</button><button id="pcGo" class="primary">Battle Royale</button></div></section>')
   $('devices').onchange=e=>{pad.select(Number(e.target.value));restart()}
   $('pcReset').onclick=restart
   $('pcEdit').onclick=()=>remap(open)

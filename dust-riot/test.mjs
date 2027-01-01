@@ -175,3 +175,23 @@ import {splits,stagePB} from './src/splits.js'
  assert.equal(third.latest.record,false);assert.equal(third.latest.delta,5)
  console.log('Solo records, partial races, repeat crossings and model separation passed.')
 }
+
+import {setup} from './src/suspension.js'
+{
+ const kit=setup(3)
+ assert.equal(kit.fitted,0);assert.equal(kit.fit(2),false)
+ assert.equal(kit.record(2999),false);assert.equal(kit.record(1),true)
+ assert.equal(kit.fitted,1);assert.equal(kit.record(9000),true)
+ assert.equal(kit.fitted,2);assert.ok(kit.fit(0))
+ function drop(tier,vy){
+  const sim=start([driver]),p=sim.list[0];sim.t=1
+  Object.assign(p,{s:30,x:0,y:height(0,30)+.001,vy,air:.61,v:40,charge:10,suspension:tier})
+  step(sim,[1],1/120)
+  return p
+ }
+ const soft=drop(0,-6)
+ assert.equal(soft.event,10);assert.ok(soft.charge>=22)
+ const health=[0,1,2].map(i=>drop(i,-18).hp)
+ assert.ok(health[0]<health[1]&&health[1]<health[2])
+ console.log('Suspension unlock distances, landing protection and clean jump nitrous passed.')
+}

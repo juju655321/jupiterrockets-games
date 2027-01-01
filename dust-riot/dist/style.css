@@ -167,9 +167,9 @@ dialog:has(#padCheck){width:min(94vw,790px);padding:26px 32px 28px;background:li
 @media(max-width:720px){#photo span{display:none}#photo{padding:6px;gap:6px}#photo button{font-size:17px;padding:8px}}
 
 @media(min-aspect-ratio:11/10){#dock .actions{align-self:stretch;height:auto;gap:clamp(5px,.95vh,12px)}}
-#royale{background:linear-gradient(110deg,#173541f5,#092330ee);border-color:#64c4cd9e}
-#royale:hover,#royale:focus-visible{background:#245363;border-color:#91f7ff}
-#royale i{color:#65e5e9}
+#go{background:linear-gradient(110deg,#173541f5,#092330ee);border-color:#64c4cd9e}
+#go:hover,#go:focus-visible{background:#245363;border-color:#91f7ff}
+#go i{color:#65e5e9}
 .pick .trophy{position:absolute;top:.3em;left:.45em;color:#ffd369;filter:drop-shadow(0 1px 2px #000);font-size:15px}
 #go,#royale,#friends{white-space:nowrap}
 @media(max-width:740px){.actions button i{display:none}#go,#royale,#friends{font-size:clamp(13px,3.15vw,18px);padding:0 3px}}
@@ -186,3 +186,19 @@ dialog:has(#padCheck){width:min(94vw,790px);padding:26px 32px 28px;background:li
 @media(min-aspect-ratio:3/2) and (max-height:620px){
  h1{width:43vh;height:43vh}
 }
+
+#tune{font:14px Body;padding:4px 10px;border-color:#67c8c7a6;color:#98f8ff;margin-right:auto}
+#inspect{margin-right:0}
+#tune strong{color:white;font-weight:400}
+.shock{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.shock div{flex:1}
+.shock small{display:block;font:14px Body;color:#b9ced9;margin-top:4px}
+.shock button{font:19px Head;padding:8px 12px}
+.shock button[aria-pressed=true]{border-color:var(--orange);color:#ff9850}
+.travel{display:flex;align-items:center;gap:8px;margin:12px 0 10px}
+.travel b{height:5px;flex:1;background:#374654;overflow:hidden}
+.travel i{height:100%;display:block;background:#62ecec}
+@media(max-width:1260px){#tune strong{display:none}.stats{gap:.85vw}}
+@media(max-width:1080px){.stats .measure:last-child{display:none}}
+@media(max-width:900px){.stats{display:none}#tune{font-size:12px;padding:4px 7px}}
+@media(max-width:500px){.row{gap:4px}.row h2{font-size:17px}#tune,#inspect{font-size:11px;padding:4px}}

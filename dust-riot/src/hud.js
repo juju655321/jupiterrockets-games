@@ -1,3 +1,4 @@
+import {kits} from './suspension.js'
 import {objects,ridges,zones,zone,path,width,slope,rank,clamp,LENGTH,height} from './physics.js'
 export const time=t=>Math.floor(Math.max(t,0)/60)+':'+(Math.max(t,0)%60).toFixed(2).padStart(5,'0')
 // Compute navigation notes from the actual centerline so the signs and
@@ -93,8 +94,8 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    label(km+' KM  /  '+(delta===null?'SPLIT':'VS BEST'),W/2-95,121,14,B)
    label(text,W/2+95,121,21,ink,'right')
   }
-  const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F]
-  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE','FURY  •  RAPID FIRE','HARD LANDING','COLLISION']
+  const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F,C]
+  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE','FURY  •  RAPID FIRE','HARD LANDING','COLLISION','CLEAN LANDING  •  NITRO']
   const navColors={nitro:C,repair:'#68ff9c',shield:'#72acff',fury:'#ff8b42'}
   rect(32,101,201,31,D)
   if(royale){
@@ -145,7 +146,12 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
   }
   rect(32,H-115,218,83);rect(32,H-115,4,83,A)
   for(let [i,name,val,col] of [[0,'ARMOR',p.hp,p.hp<35?F:A],[1,'NITRO',p.charge,C]]){
-   const y=H-90+i*32;label(name,47,y,16);rect(108,y-4,124,9,'#33434b');rect(108,y-4,124*val/100,9,col)
+   const y=H-90+i*32;if(!i||!p.boost)label(name,47,y,16);rect(108,y-4,124,9,'#33434b');rect(108,y-4,124*val/100,9,col)
+  }
+  if(p.boost){
+   rect(32,H-115,4,83,C)
+   rect(108,H-64,124*p.charge/100,2,'#eaffff')
+   label('BOOST',47,H-58,16,C)
   }
   if(sim.t>=.7)for(let [i,key,name,val] of [[-1,'Q','LEFT RAM',p.ram],[0,'SPACE','PULSE',p.shot],[1,'E','RIGHT RAM',p.ram]]){
    if(pad)key=pad.name(['ramL','fire','ramR'][i+1]).toUpperCase()
@@ -164,6 +170,8 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
  }else{
   rect(32,28,278,85);rect(32,28,5,85,A);label('SAND TEST',52,56,30)
   label(['CHASE CAMERA','WIDE CAMERA','SIDE CAMERA','TELEPHOTO'][camera],52,91,14,A,'left','Body');label(slow?'0.35×':'1.0×',285,57,23,C,'right')
+  rect(32,116,278,32)
+  label((kits[p.suspension]||kits[0]).name.toUpperCase()+'  /  SUSPENSION',52,132,16,C)
   rect(32,H-105,637,73);label(pad?([['cam','CAMERA'],['slow','SLOW'],['reset','REPLAY'],['hud','HUD'],['pause','EXIT']].map(([id,text])=>pad.name(id).toUpperCase()+' '+text).join('    ')):'C   CAMERA      T   SLOW MOTION      R   REPLAY      H   HUD      P   PHOTO      ESC   EXIT',50,H-78,17)
   label('AUTO DRIVE     /     '+(p.land>.22?'IMPACT':p.air>.12?'AIRBORNE     '+Math.max(0,p.y-height(p.x,p.s)).toFixed(1)+' M':'ON SAND'),50,H-50,13,A,'left','Body')
  }
