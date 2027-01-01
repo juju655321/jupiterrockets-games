@@ -3,7 +3,9 @@ import {kit} from './vehicle.js'
 import {objects,ridges,height,path,width,slope,clamp} from './physics.js'
 
 const {sin,cos,PI,abs,max,min}=Math
-const supplies={nitro:0x00ecff,repair:0x4eff85,shield:0x4794ff,fury:0xff6921}
+const supplies={nitro:0x00ecff,repair:0x4eff85,shield:0x4794ff,fury:0xff6921,bomb:0xff9c16,emp:0xb767ff,smoke:0xd6e2ec}
+const supplyTint={4:supplies.nitro,5:supplies.repair,6:supplies.shield,7:supplies.fury,
+ 11:supplies.bomb,12:supplies.emp,13:supplies.smoke}
 const ink=0x1a2023,rubber=0x23201f,tread=0x312c29,steel=0x8f8d83,alloy=0x4c4843,rust=0x864429,yellow=0xffba14
 function paint(draw,w=256,h=w){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -93,7 +95,18 @@ function model(kind,material){
   box(steel,0,4.17,0,1.23,.045,.075)
  }else{
   const col=supplies[kind]
+  const arsenal=kind==='smoke'||kind==='emp'||kind==='bomb'
   box(ink,0,.54,0,1.48,.94,1.11)
+  if(arsenal){
+   // Reinforced charcoal case, bright corner insets and top carrying bail.
+   box(0x354353,0,.574,0,1.46,.612,1.192)
+   for(const d of [-1,1]){
+    bar(steel,.027,[.352*d,1.09,0],[.352*d,1.24,0])
+    for(let i=0;i<3;i++)box(col,.66*d,.429+i*.093,.627,.134,.05,.025,0,0,d*.25)
+    for(const y of [.253,.848])box(col,0,y,.614*d,1.068,.039,.026)
+   }
+   bar(ink,.04,[-.37,1.237,0],[.37,1.237,0])
+  }
   box(col,0,.58,0,1.55,.71,1.165)
   box(alloy,0,1.06,0,1.55,.124,1.14)
   for(const d of [-1,1]){
@@ -152,6 +165,31 @@ function symbol(kind){
    shape([[128,52],[190,78],[180,153],[159,183],[128,207],[97,183],[76,153],[66,78]],white)
    shape([[128,76],[166,93],[159,144],[145,168],[128,182]],col)
   }
+  if(kind==='bomb'){
+   // Short fuse, burst and diagonally striped casing.
+   const circle=(x,y,r,tint)=>{c.fillStyle=tint;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()}
+   shape([[128,88],[148,69],[174,97],[154,117]],white)
+   circle(114,146,52,white)
+   circle(114,146,36,col)
+   shape([[77,151],[132,106],[148,126],[93,170]],white)
+   shape([[174,42],[180,61],[201,57],[185,73],[198,89],[176,83],[167,98],[165,78],[149,73],[167,65]],col)
+  }
+  if(kind==='emp'){
+   c.lineWidth=17
+   for(const d of [-1,1])for(const r of [53,78]){
+    const a=d<0?PI:0
+    c.beginPath();c.arc(128,128,r,a-.69,a+.69);c.strokeStyle=r===53?col:white;c.stroke()
+   }
+   shape([[139,42],[83,141],[119,141],[108,213],[173,111],[137,111],[160,42]],white)
+  }
+  if(kind==='smoke'){
+   c.fillStyle=white
+   for(const [x,y,r] of [[77,127,24],[110,108,35],[139,95,37],[172,119,28],[151,125,31],[108,132,26]]){
+    c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()
+   }
+   shape([[57,163],[183,163],[167,176],[76,176]],col)
+   shape([[106,184],[169,184],[150,196],[91,196]],white)
+  }
   if(kind==='fury'){
    for(const x of [100,156])shape([[x,58],[x+17,83],[x+17,130],[x+25,145],[x+25,163],[x-25,163],[x-25,145],[x-17,130],[x-17,83]],white)
    c.fillStyle=col;c.fillRect(90,170,20,25);c.fillRect(146,170,20,25)
@@ -160,7 +198,7 @@ function symbol(kind){
 }
 
 function batch(scene,geo,mat,cast=false){
- const mesh=new T.InstancedMesh(geo,mat,36)
+ const mesh=new T.InstancedMesh(geo,mat,64)
  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
  mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=cast
  mesh.visible=false;scene.add(mesh)
@@ -180,7 +218,7 @@ function bursts(scene){
    const prev=seen.get(a.i)||[0,0]
    const flash=a.flash||0,hit=a.hit||0
    if(!sim.test&&abs(a.s-p.s)<70&&(flash>prev[0]+.15||hit>prev[1]+.08)){
-    const power=a.event>=4&&a.event<=7&&flash>prev[0],color=power?Object.values(supplies)[a.event-4]:0xff8a24
+    const color=flash>prev[0]&&supplyTint[a.event]||0xff8a24
     for(let i=0;i<42&&live.length<N;i++){
      const d=i%2?1:-1,r=Math.random
      live.push({x:a.x+d*.92,y:a.y+.47+r()*.8,z:-a.s-.53,dx:d*(1+r()*10)+a.vx,dy:1+r()*9,dz:-a.v*(.32+r()*.81)+r()*6,life:.2+r()*.4,c:new T.Color(i%4?color:0xfffce0)})
@@ -246,7 +284,7 @@ export function salvage(scene){
    for(let i=p.cursor||0;i<objects.length;i++){
     const {x,s,kind}=objects[i],dist=s-p.s
     if(dist>196)break
-    if(dist<0)continue
+    if(dist<0||kind==='barrel'&&sim.spent.includes(i))continue
     const y=height(x,s),yaw=-Math.atan(slope(s)),col=supplies[kind],z=-s
     const dx=cos(yaw),ds=sin(yaw)
     const pitch=Math.atan(height(x-ds*.5,s+dx*.5)-height(x+ds*.5,s-dx*.5))

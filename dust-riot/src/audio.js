@@ -1,3 +1,4 @@
+import {objects} from './physics.js'
 // Synthesized mechanical sounds only. The soundtrack has its own transport.
 const limit = (x, hi = 1) => Math.max(0, Math.min(hi, x))
 const approach = (param, value, t, lag = .045) => param.setTargetAtTime(value, t, lag)
@@ -124,6 +125,14 @@ export class Motor {
     else src.start(t)
     src.stop(t+seconds+.01)
   }
+  explosion(distance,pan,big) {
+    const power=(big?1:.73)/(1+distance*.028)
+    this.fx('lowpass',5800,154,1.36*power,.63,pan)
+    this.fx('sine',126,27,.74*power,.94,pan,.013)
+    this.fx('lowpass',740,67,1.61*power,1.97,pan,.062)
+    this.fx('bandpass',4400,480,.57*power,1.11,-pan*.65,.159)
+    this.fx('lowpass',1700,132,.63*power,1.76,pan,.32)
+  }
   update(p,sim,dt) {
     if (!this.running || !p || !this.ctx) return
     const t = this.ctx.currentTime
@@ -207,19 +216,42 @@ export class Motor {
         this.fx('sine',95,29,.36,.79)
       }
     }
+    if(sim!==this.race){this.race=sim;this.drums=0}
+    while(this.drums<sim.spent.length){
+      const o=objects[sim.spent[this.drums++]],d=Math.hypot(p.x-o.x,p.s-o.s)
+      if(d<100)this.explosion(d,(o.x-p.x)/Math.max(4,d),false)
+    }
     let nearest, distance=32
     for (const car of sim.list) {
       const prev = this.previous[car.i]
       const d = Math.hypot(car.x-p.x,car.s-p.s)
-      if (car.i!==p.i && !car.done && d<distance) { distance=d; nearest=car }
-      if (prev && d<35 && !car.done) {
-        const power = car.i===p.i?1:.46*(1-d/35)
+      if (car.i!==p.i && !car.out && !car.done && d<distance) { distance=d; nearest=car }
+      if(car.det>(prev?.det||0)){
+        const reach=Math.hypot(car.tx-p.x,car.ts-p.s)
+        if(reach<100)this.explosion(reach,(car.tx-p.x)/Math.max(4,reach),true)
+      }
+      if(car.use>(prev?.use||0)&&d<45){
+        const vol=.63/(1+d*.07)
+        if(car.used===1)this.fx('lowpass',2500,110,vol,.41)
+        if(car.used===2){this.fx('sawtooth',1240,41,vol*.18,.53);this.fx('bandpass',6100,130,vol,.72)}
+        if(car.used===3)this.fx('bandpass',5600,980,vol,1.76)
+      }
+      if(car.wreck>(prev?.wreck||0)&&d<95)this.explosion(d,(car.x-p.x)/Math.max(4,d),true)
+      if (prev && d<55 && !car.done) {
+        const power = car.i===p.i?1:.46*(1-d/55)
         const pan = (car.x-p.x)/Math.max(4,d)
-        if (car.shot>prev.shot+.56) {
-          this.fx('triangle',690,54,.31*power,.25,pan)
-          this.fx('bandpass',5100,390,.61*power,.18,pan)
-          this.fx('sine',142,42,.24*power,.31,pan)
+        if(car.round>prev.round){
+          const hand=car.round%2?1:-1,dir=pan+hand*.24,variation=.94+Math.random()*.12
+          this.fx('bandpass',5630*variation,650,.94*power,.096,dir)
+          this.fx('lowpass',2800*variation,190,.84*power,.29,dir,.004)
+          this.fx('sine',190*variation,50,.34*power,.128,dir)
+          this.fx('bandpass',820,290,.36*power,.42,-dir,.068)
+          if(car===p){
+            this.fx('bandpass',8100,4200,.117,.071,hand*.87,.048)
+            if(!car.ammo)for(const delay of [.11,.23,.52])this.fx('bandpass',2250,660,.32,.13,.3,delay)
+          }
         }
+        if(car===p&&!prev.ammo&&car.ammo)this.fx('bandpass',4700,290,.4,.147,.42)
         if (car.ram>prev.ram+.45) {
           const side = car.i===p.i?car.dir*.68:pan
           this.fx('bandpass',370,3200,.42*power,.17,side)
@@ -227,7 +259,7 @@ export class Motor {
           this.fx('bandpass',2800,340,.74*power,.24,side,.053)
         }
       }
-      this.previous[car.i] = {v:car.v,boost:car.boost,flash:car.flash,land:car.land,hit:car.hit,reboot:car.reboot,shot:car.shot,ram:car.ram}
+      this.previous[car.i] = {use:car.use,det:car.det,round:car.round,ammo:car.ammo,wreck:car.wreck,v:car.v,boost:car.boost,flash:car.flash,land:car.land,hit:car.hit,reboot:car.reboot,shot:car.shot,ram:car.ram}
     }
     approach(this.rival.gain,nearest ? .083*(1-distance/32) : 0,t,.12)
     if (nearest) {

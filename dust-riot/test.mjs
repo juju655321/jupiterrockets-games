@@ -292,3 +292,45 @@ import {grids} from './src/physics.js'
 // Track the visual wheel and fender centres together on each Raid trim.
 import {raidAxle} from './src/raid.js'
 assert.deepEqual([0,1,2,3,4].map(i=>Math.round(2000*raidAxle(i))),[2446,2740,2654,2459,2654])
+
+// Exercise the same triggers as a player. Crates expire, damage is
+// authoritative, and holding the button never queues the next item.
+{
+ const fixture=()=>{const s=duel();for(const a of s.list)a.cursor=objects.length;return s}
+ const tick=(s,n,k=0)=>{for(let i=0;i<n;i++)step(s,[k],dt)}
+ for(const [i,name] of ['bomb','emp','smoke'].entries()){
+  const s=crossing(name),[a]=s.list
+  assert.equal(a.slot,i+1);assert.equal(a.ttl,7)
+  a.cursor=objects.length
+  tick(s,841)
+  assert.equal(a.slot,0);assert.equal(a.use,0)
+ }
+ const s=fixture(),[a,b]=s.list
+ Object.assign(a,{slot:1,ttl:7});Object.assign(b,{s:14,x:a.x,y:height(a.x,14)})
+ tick(s,1,1024)
+ assert.equal(a.slot,0);assert.equal(a.use,1);assert.equal(a.used,1)
+ tick(s,94);assert.equal(b.hp,100)
+ tick(s,4);assert.ok(b.hp<100);assert.equal(a.det,1)
+ const hp=b.hp;tick(s,120);assert.equal(b.hp,hp)
+ const shock=fixture(),[u,v]=shock.list
+ Object.assign(u,{slot:2,ttl:7})
+ step(shock,[1024,73],dt)
+ assert(v.jam>1.6&&!v.round&&!v.boost);tick(shock,200);assert.equal(v.jam,0)
+ const fog=fixture(),[f,g]=fog.list
+ Object.assign(f,{s:18,y:height(f.x,18),slot:3,ttl:7});g.x=f.x
+ step(fog,[1024,64],dt)
+ assert.equal(g.target,-1);assert.equal(f.hp,100)
+ tick(fog,481);step(fog,[0,64],dt);assert(f.hp<100)
+ const gun=fixture(),[w]=gun.list
+ while(w.ammo&&gun.t<7)tick(gun,1,64)
+ assert.equal(w.round,36);assert.equal(w.ammo,0);assert(w.shot>1)
+ tick(gun,100,64);assert.equal(w.round,36)
+ tick(gun,103);assert.equal(w.ammo,36)
+ const drums=duel(),[x]=drums.list,o=objects.find(o=>o.kind==='barrel')
+ Object.assign(x,{s:o.s-18,x:o.x,y:height(o.x,o.s-18),cursor:o.id})
+ tick(drums,30,64);assert.deepEqual(drums.spent,[o.id]);assert.deepEqual(duel().spent,[])
+ const crashed=crossing('wreck',{v:77}),[c]=crashed.list
+ assert.equal(c.wreck,1);assert(c.launchV>70&&c.reboot>2)
+ tick(crashed,278);assert.equal(c.hp,100);assert.equal(c.wreck,1)
+ console.log('Timed pickups, smoke, EMP, bomb blast, belt reload, spent drums and wreck recovery passed.')
+}

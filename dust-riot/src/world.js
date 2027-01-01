@@ -1,3 +1,4 @@
+import {combat} from './combat.js'
 import {fires} from "./fires.js"
 import {salvage} from './salvage.js'
 import * as T from 'three'
@@ -129,7 +130,7 @@ export function world(node,renderer){
  patches.instanceMatrix.setUsage(T.DynamicDrawUsage)
  patches.renderOrder=-1
  scene.add(patches)
- const expose=lens(renderer)
+ const expose=lens(renderer),action=combat(scene)
  let fleet=[],kick=0,tilt=0,heading=0,fps=0,scale=1
  let ultraMode=false,frames=0
  function reset(sim,idx=0,ultra=false){
@@ -140,7 +141,7 @@ export function world(node,renderer){
    sun.shadow.map?.dispose();sun.shadow.map=null
   }
   for(let v of fleet){scene.remove(v.group,v.shade);v.shade.geometry.dispose();v.shade.material.dispose();v.dispose?.()}
-  sand.clear();heading=tilt=kick=0
+  action.reset();sand.clear();heading=tilt=kick=0
   fleet=sim.list.map(a=>{
    let v=vehicle(a.model,a.i===idx,a.i===idx?a.shockColor:null,sim.series||0);v.shade=new T.Mesh(new T.PlaneGeometry(3.8,5.85,5,8).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x472116,map:shadow,depthWrite:false,transparent:true}))
    scene.add(v.group,v.shade);return v
@@ -155,9 +156,11 @@ export function world(node,renderer){
   terrain(p.s,p.x);items(sim,p,dt);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
+  action.step(sim,p,fleet,dt)
   patches.count=0
   for(let a of sim.list){
    let v=fleet[a.i];v.group.visible=v.shade.visible=!a.out&&abs(a.s-s)<290&&abs(a.x-x)<290&&(!a.done||a===p)
+   if(a.reboot||a.out){v.group.visible=v.shade.visible=false;action.tumble(a,v,dt);continue}
    if(!v.group.visible)continue
    v.update(a,dt)
    let g=height(a.x,a.s)
@@ -191,7 +194,7 @@ export function world(node,renderer){
   const fast=clamp((p.v-10)/55,0,1)
   kick+=(p.boost-kick)*damp
   const d=mode===1?13.1:mode===4?7.35+.49*fast+.4*kick:10.36+.48*fast+.29*kick,up=mode===1?6.07:mode===4?2.83+.25*fast:3.98+.32*fast
-  const rumble=.049*p.hit+.034*p.land
+  const rumble=.091*action.shake+.049*p.hit+.034*p.land
   if(orbit){
    const angle=orbit.angle-p.yaw,dist=orbit.dist*Math.cos(orbit.elev)
    const cx=x+dist*sin(angle),cs=s-dist*cos(angle)
@@ -220,9 +223,11 @@ export function world(node,renderer){
    tilt+=(clamp(rise*.52,-1.12,1.07)-tilt)*damp
    aim.set(x+sin(heading)*11,y+1.28+tilt-max(0,camY-y-up-.16*kick)*11/d,-s-11*cos(heading))
   }
+  if(!orbit)action.follow(p,cam,aim)
   if(!orbit)cam.position.y+=rumble*(random()-.5)*4
   cam.fov=orbit?34:mode===3?23:mode===2?40:(mode===1?64:mode===4?54:58)+fast*8.5+kick*5.5
   cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
+  action.update(dt,cam)
   if(orbit||scale>.72)expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t)
   else renderer.render(scene,cam)
   if(!ultraMode&&!orbit&&dt>.001){
@@ -231,7 +236,7 @@ export function world(node,renderer){
    if(frames>220&&fps<.018&&scale<1){scale=min(1,scale/.84);frames=0;fps=.021}
   }
  }
- return {quality:true,reset,replay(){heading=tilt=kick=0;sand.clear()},draw,project(a){pt.set(a.x,a.y+3,-a.s).project(cam);return pt.z<1&&pt.z>0?[(pt.x+1)*innerWidth/2,(1-pt.y)*innerHeight/2]:null}}
+ return {quality:true,reset,replay(){heading=tilt=kick=0;action.reset();sand.clear()},draw,project(a){pt.set(a.x,a.y+3,-a.s).project(cam);return pt.z<1&&pt.z>0?[(pt.x+1)*innerWidth/2,(1-pt.y)*innerHeight/2]:null}}
 }
 export function createWorld(node){
  let canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:false,alpha:false})

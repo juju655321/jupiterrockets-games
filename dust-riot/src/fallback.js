@@ -209,16 +209,62 @@ export function fallback(node){
   if(s%16===0)flags(s)
   if(s===46||s>0&&s<=LENGTH&&s%1000===0)gate(s)
  }
+ const seen=[],bursts=[]
+ let spent=0
  function gun(a){
-  let f=point(a.x,a.y+2.08,a.s),b=point(a.x+a.dx,a.y+2.08+a.dy,a.s+a.beam)
+  const d=a.round%2?1:-1
+  const f=point(a.x+d*.98,a.y+1.77,a.s+1.26),b=point(a.x+a.dx,a.y+1.91+a.dy,a.s+a.beam)
   if(!f||!b)return
-  line('#ff522495',6,f[0],f[1],b[0],b[1]);line('#fff9b4',2,f[0],f[1],b[0],b[1])
-  oval('#ffe05a',b[0],b[1],b[2]*.38)
+  line('#ff9424af',4,f[0],f[1],b[0],b[1]);line('#fff9b4',1.6,f[0],f[1],b[0],b[1])
+  oval('#ffe05a',f[0],f[1],f[2]*.22);oval(ivory,f[0],f[1],f[2]*.13)
+ }
+ function effects(sim,dt){
+  while(spent<sim.spent.length){
+   const o=objects[sim.spent[spent++]]
+   bursts.push({x:o.x,s:o.s,y:height(o.x,o.s),t:0})
+  }
+  for(const a of sim.list){
+   const q=seen[a.i]??={}
+   if(a.wreck&&q.wreck!==a.wreck)bursts.push({x:a.x,s:a.s,y:a.y,t:0,driver:true})
+   if(a.det&&q.det!==a.det)bursts.push({x:a.tx,s:a.ts,y:a.ty,t:0})
+   if(a.use&&q.use!==a.use&&a.used!==1)bursts.push({x:a.ox,s:a.os,y:a.oy,t:0,kind:a.used})
+   if(a.used===1&&sim.t-a.useT<.8){
+    const t=clamp((sim.t-a.useT)/.8,0,1),b=point(a.ox+t*(a.tx-a.ox),a.oy+t*(a.ty-a.oy)+20*t*(1-t),a.os+t*(a.ts-a.os))
+    if(b){oval(black,b[0],b[1],b[2]*.24);oval('#ff7821',b[0],b[1],b[2]*.17)}
+   }
+   q.wreck=a.wreck;q.det=a.det;q.use=a.use
+  }
+  for(let i=bursts.length-1;i>=0;i--){
+   const b=bursts[i],t=b.t+=dt,life=b.kind===3?4:b.kind===2?.65:2.2
+   if(t>life){bursts.splice(i,1);continue}
+   const p=point(b.x,b.y,b.s)
+   if(!p)continue
+   const [x,y,k]=p
+   c.save();c.translate(x,y);c.scale(k,k)
+   c.globalAlpha=clamp((life-t)*1.7,0,1)
+   if(b.kind===2){
+    c.beginPath();c.ellipse(0,0,22*t,4*t,0,0,PI*2);c.lineWidth=.145;c.strokeStyle='#de92ff';c.stroke()
+   }else{
+    for(let j=0;j<16;j++){
+     const r=(1+hash(23*j))*min(1,.2+4*t),u=cos(j*2.4)*r*1.2,v=-r*(1+.6*sin(j))-t*2
+     const g=c.createRadialGradient(u,v,0,u,v,r*1.8)
+     if(!b.kind&&t<.5+.18*hash(j)){g.addColorStop(0,'#fffadc');g.addColorStop(.38,'#ffb911');g.addColorStop(.72,'#fc4300bd')}
+     else{g.addColorStop(0,'#26242bd9');g.addColorStop(.51,'#504b49b3')}
+     g.addColorStop(1,'#52453700');oval(g,u,v,r*1.8)
+    }
+    if(b.driver){
+     c.translate(6*t,-1.3-max(0,t*(10-6*t)));c.rotate(t*6)
+     line(black,.36,0,-.3,0,.37);oval(steel,0,-.57,.22)
+     for(let d of [-1,1]){line(black,.145,0,-.21,d*.52,-.36,d*.73,.06);line(iron,.18,0,.27,d*.32,.61,d*.46,1.02)}
+    }
+   }
+   c.restore()
+  }
  }
  function buggy(a){
   const [x,y,k]=point(a.x,a.y,a.s),col=paint[a.model],z=height(a.x,a.s),g=point(a.x,z,a.s)
   if(x<-4*k||x>W+4*k||y<0||y>H+4*k)return
-  if(a.shot>2.18)gun(a)
+  if(a.round&&(a.shot>.047&&a.ammo||!a.ammo&&a.shot>(a.fury?.68:1.58)))gun(a)
   c.save();c.translate(...g.slice(0,2));c.scale(k,k)
   c.globalAlpha=clamp(.71-(a.y-z)*.11,.1,.7);oval('#51291e',-.17,.015,1.87,.28);c.restore()
   c.save();c.translate(x,y);c.scale(k,k)
@@ -244,6 +290,10 @@ export function fallback(node){
    }
   }
   c.translate(0,sink);c.rotate(-roll)
+  for(let d of [-1,1]){
+   rect(black,d*1.04-.115,-1.91,.23,.59);rect(steel,d*1.04-.089,-1.87,.178,.08)
+   rect('#cf8e27',d*1.04-.035,-1.7,.07,.037)
+  }
   if(series&&ready){
    shell(a,false)
    for(let d of [-1,1]){
@@ -285,7 +335,7 @@ export function fallback(node){
   rect(iron,-.84,-.61,1.68,.102);rect(steel,-.84,-.62,1.68,.028)
   rect(black,lean-.82,roof-.12,1.64,.17);rect(col,lean-.8,roof-.099,1.6,.084)
   rect(iron,lean-.28,roof-.36,.56,.27);rect(black,lean-.21,roof-.31,.42,.17)
-  rect(a.shot>0?red:'#51e6f2',lean-.12,roof-.24,.24,.061)
+  rect(!a.ammo?red:'#51e6f2',lean-.12,roof-.24,.24,.061)
   if([1,3,4].includes(a.model)){
    for(let d of [-1,1])rect(d===1?iron:black,d*.72,-1.64,.084,.33)
    rect(black,-1.18,-1.76,2.36,.17);rect(col,-1.16,-1.75,2.32,.064)
@@ -414,7 +464,7 @@ export function fallback(node){
   if(!pt)return
   const [x,y,k]=pt
   if(x<-k*3||x>W+k*3||y<-k*4)return
-  const hue={nitro:'#38e9ff',repair:'#74ffa2',shield:'#579aff',fury:'#ff7b22'}[o.kind]
+  const hue={bomb:'#ff982c',emp:'#bc71ff',smoke:'#b5c6d8',nitro:'#38e9ff',repair:'#74ffa2',shield:'#579aff',fury:'#ff7b22'}[o.kind]
   const far=clamp((o.s-hero.s)*.014,1,2.5)
   c.save();c.translate(x,y);c.scale(k,k)
   oval('#491c1088',0,.04,1.45,.22)
@@ -423,7 +473,7 @@ export function fallback(node){
    for(let d of [-1,1]){rect(iron,d*.66-.07,-1.33,.14,1.28);rect(hue,d*.49-.035,-1.27,.07,1.16)}
    rect(hue,-.81,-1.3,1.62,.14)
    oval(black,0,-2.4*far,.75*far);oval(hue,0,-2.4*far,.68*far)
-   label(({nitro:'N',repair:'+',shield:'S',fury:'F'})[o.kind],0,-2.09*far,.87*far,black)
+   label(({bomb:'B',emp:'E',smoke:'S',nitro:'N',repair:'+',shield:'S',fury:'F'})[o.kind],0,-2.09*far,.87*far,black)
   }else{
    if(o.kind==='tires')for(let i=0;i<3;i++){
     rect(i===1?'#38373a':black,-.85,-.36*(i+1),1.7,.33)
@@ -454,9 +504,9 @@ export function fallback(node){
   camY=max(p.y+up-tilt*dist,height(camX,camS)+1.6)
   horizon=H*(mode===3?.75:.787)-(camY-p.y)*F/dist
   sky()
-  const objs=sim.list.filter(a=>!a.out&&a.s>camS+2.4&&a.s<hero.s+278&&(!a.done||a===p)).sort((a,b)=>a.s-b.s)
+  const objs=sim.list.filter(a=>!a.out&&!a.reboot&&a.s>camS+2.4&&a.s<hero.s+278&&(!a.done||a===p)).sort((a,b)=>a.s-b.s)
   if(!sim.test){
-   for(let i=p.cursor;i<objects.length&&objects[i].s-p.s<210;i++)objs.push(objects[i])
+   for(let i=p.cursor;i<objects.length&&objects[i].s-p.s<210;i++)if(!sim.spent.includes(i))objs.push(objects[i])
    for(const [r,,half] of ridges){
     let s=r-half*.57
     if(s>p.s-5&&s<p.s+212)objs.push({kind:'jump',s})
@@ -489,12 +539,13 @@ export function fallback(node){
   c.save()
   if(side)trackside(p)
   else chase(sim,p,mode)
-  for(let a of sim.list)if(!a.out&&(!side||a===p)&&abs(a.s-p.s)<125)emit(a,dt)
+  for(let a of sim.list)if(!a.out&&!a.reboot&&(!side||a===p)&&abs(a.s-p.s)<125)emit(a,dt)
   particles(dt)
+  if(!side)effects(sim,dt)
   let shade=c.createRadialGradient(W*.5,H*.48,H*.25,W*.5,H*.48,Math.hypot(W,H)*.55)
   shade.addColorStop(0,'#06101d00');shade.addColorStop(1,'#07101c55')
   rect(shade,0,0,W,H);c.restore()
  }
- function reset(){turn=0;clouds=[];impacts=[];hero=null}
+ function reset(){seen.length=bursts.length=spent=0;turn=0;clouds=[];impacts=[];hero=null}
  return {draw,project,reset}
 }

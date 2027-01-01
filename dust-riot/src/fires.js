@@ -69,6 +69,7 @@ function plume(uniforms){
    uniform float clock;
    varying vec2 v;
    varying vec4 data;
+   varying vec2 spin;
    void main(){
     vec3 p=source.xyz;
     float seed=source.w;
@@ -78,23 +79,28 @@ function plume(uniforms){
     float r=fract(sin(theta)*231.12);
     vec2 size;
     v=uv;
+    float turn=seed+kind*2.4+t*(r-.5)*1.73;
+    spin=vec2(cos(turn),sin(turn));
     if(kind<0.){
      // The oldest smoke is highest and mostly dispersed.
      age=fract(t*.32-kind/12.);
      float drift=age*age;
-     p+=vec3(drift*4.1+age*sin(theta+t*1.4)*.55,age*6.8+.42,age*cos(theta)*.74-drift*.68);
-     size=vec2(.83+age*(3.3+1.13*r));
+     p+=vec3(drift*4.1+age*sin(theta+t*1.4)*.79,age*7.1+.62,age*cos(theta)*.74-drift*.68);
+     size=vec2(1.42+age*(3.42+1.13*r));
     }else if(kind>0.){
      age=fract(t*(.9+r*.64)+r);
-     p+=vec3(.76*age*age+sin(theta+age*2.)*(.19+.42*age),age*(1.24+1.41*r),cos(theta)*.41);
-     size=vec2(.012+.017*r,.042+.062*r);
+     p+=vec3(.98*age*age+sin(theta+age*3.4)*(.19+.47*age),age*(1.86+1.93*r),cos(theta+age*3.)*.41);
+     size=vec2(.017+.023*r,.05+.081*r);
     }else{
      size=vec2(2.55,2.56+.33*sin(t*7.)+.22*sin(t*17.));
      p.y+=size.y*.42;
     }
     vec4 mv=viewMatrix*vec4(p,1.);
-    data=vec4(kind,age,seed, smoothstep(.75,2.5,-mv.z)*(1.-smoothstep(85.,156.,-mv.z)));
-    mv.xy+=position.xy*size;
+    data=vec4(kind,age,seed, smoothstep(1.5,4.7,-mv.z)*(1.-smoothstep(85.,156.,-mv.z)));
+    if(data.w<.005){gl_Position=vec4(2.,2.,2.,1.);return;}
+    vec2 offset=position.xy*size;
+    if(kind>0.)offset.x+=offset.y*(.48*age+.39*cos(theta+age*3.4));
+    mv.xy+=offset;
     gl_Position=projectionMatrix*mv;
    }`,
   fragmentShader:`
@@ -102,34 +108,42 @@ function plume(uniforms){
    uniform float clock;
    varying vec2 v;
    varying vec4 data;
+   varying vec2 spin;
    void main(){
     float age=data.y;
     float t=clock+data.z;
     vec2 q=v-.5;
     if(data.x<0.){
-     vec3 f=texture2D(noiseMap,v*.56+vec2(data.x*.23-t*.035,data.z-t*.082)).rgb;
-     float d=length(q)+.37*(f.x-.5)+.089*(f.y-.5);
-     float opacity=(1.-smoothstep(.4,.5,length(q)))*(1.-smoothstep(.13,.47,d))*(1.-age)*.48;
-     vec3 smoke=mix(vec3(.021,.014,.012),vec3(.24,.19,.14),age+.33*(f.x-.5)+q.y*.54);
+     float radius=length(q);
+     if(radius>.5)discard;
+     vec2 u=mat2(spin,vec2(-spin.y,spin.x))*(q*(.76-.64*radius*radius)-vec2(0.,age*.15))+vec2(data.x*.23,data.z);
+     vec2 curl=texture2D(noiseMap,u*.72+vec2(0.,t*.023)).ra-.5;
+     vec4 f=texture2D(noiseMap,u+curl*vec2(.27,.12));
+     float d=radius+.44*(f.x-.5)+.063*(f.y-.5)+.14*curl.x;
+     float opacity=(1.-smoothstep(.37,.5,radius))*(1.-smoothstep(.17,.47,d))*(1.-age*age)*.62;
+     float lit=clamp(.38+.7*q.y+.3*q.x+.89*(f.a-.5)+.41*(f.x-.5),0.,1.);
+     vec3 smoke=mix(vec3(.011,.009,.008),vec3(.229,.197,.178),lit*lit+.19*age);
      smoke+=vec3(.51,.079,.004)*pow(1.-age,13.);
      gl_FragColor=vec4(smoke,opacity*data.w);
     }else if(data.x>0.){
-     gl_FragColor=vec4(1.,.44,.04,(1.-age)*data.w*(1.-smoothstep(.14,.50,length(q))));
+     float glint=.73+.27*sin(t*28.+data.x*1.7);
+     gl_FragColor=vec4(1.,.19+.56*glint,.065,(1.-age)*glint*data.w*(1.-smoothstep(.14,.50,length(q))));
     }else{
      float y=v.y-.047;
      vec2 p=vec2(q.x,y);
      vec2 flow=vec2(p.x*1.91,p.y*.80-t*.79);
-     vec2 warp=texture2D(noiseMap,flow*.58+data.z).rg-.5;
+     vec2 warp=texture2D(noiseMap,flow*.58+data.z).ra-.5;
      float curl=texture2D(noiseMap,flow*.89+warp*.142+vec2(.27,t*.21)).x-.5;
-     float detail=texture2D(noiseMap,flow*2.95+warp*.26).x-.5;
+     vec4 fine=texture2D(noiseMap,flow*2.95+warp*.26);
+     float detail=fine.x-.5+.27*(fine.a-.5);
      float x=p.x-y*(.077+.054*sin(t*4.))+(curl*.47+warp.x*.3)*(.24+y);
-     float fire=1.-abs(x)*5.1-y*1.41+(curl*1.36+detail*.48+warp.x*1.09)*(.44+y);
+     float fire=1.-abs(x)*5.1-y*1.37+(curl*1.46+detail*.63+warp.x*1.09)*(.49+y);
      float under=smoothstep(-.025,.038,y);
      float intensity=smoothstep(-.029,.375,fire)*under*(1.-smoothstep(.74,.91,y));
      float halo=smoothstep(.0,.06,v.y)*.44*exp(-5.6*length(vec2(q.x*1.48,y-.12)))*(1.-smoothstep(.35,.49,abs(q.x)));
      vec3 color=mix(vec3(1.,.045,.001),vec3(1.,.45,.01),smoothstep(.05,.63,fire));
      color=mix(color,vec3(1.,.982,.57),smoothstep(.42,.86,fire));
-     gl_FragColor=vec4(color,max(intensity,halo)*data.w);
+     gl_FragColor=vec4(color,max(intensity,halo)*data.w*(1.-smoothstep(.41,.5,abs(q.x))));
     }
     if(gl_FragColor.a<.004)discard;
     #include <colorspace_fragment>
@@ -153,7 +167,8 @@ function noiseTexture(){
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const i=(y*n+x)*4
   pixels[i]=255*(.51*noise(x,y,8)+.26*noise(x,y,16)+.14*noise(x,y,32)+.06*noise(x,y,64)+.03*noise(x,y,128))
-  pixels[i+1]=255*noise(x,y,64);pixels[i+2]=255*rand();pixels[i+3]=255
+  pixels[i+1]=255*noise(x,y,64);pixels[i+2]=255*rand()
+  pixels[i+3]=255*(.7*noise(x,y,16)+.3*noise(x,y,32))
  }
  const map=new T.DataTexture(pixels,n,n)
  map.wrapS=map.wrapT=T.RepeatWrapping;map.generateMipmaps=true

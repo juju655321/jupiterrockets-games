@@ -1,3 +1,5 @@
+import {scars} from './scars.js'
+import {armament} from './armament.js'
 import {beetle} from './beetle.js'
 import {apex} from './apex.js'
 import {raid,raidAxle} from './raid.js'
@@ -36,7 +38,6 @@ const lacquer=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,ro
 const rubber=new T.MeshStandardMaterial({vertexColors:true,roughness:.94})
 const sandColor=0x86725e,carbon=0x24272a,iron=0x4b4949,dark=0x121317,al=0xb8b6af
 const {PI,sin,cos}=Math
-const dir=new V(0,1,0)
 // One UV-projected atlas across the chassis. Grit accumulates near the
 // floorpan and wheel wells. Exposed edges get fine bare-metal scoring.
 // The high resolution map spans four metres of bodywork horizontally.
@@ -1073,9 +1074,10 @@ export function vehicle(j,ultra=false,shockColor=null,series=0){
  // Only cache templates for the garage enamels at two detail levels.
  const enamel=damperColors.includes(shockColor)?shockColor:damperColors[factoryCoils[series][j]]
  ensureWear(ultra)
- const group=new T.Group(),shell=shellFor(series,j),tires=[],rams=[],v=new V(),r=.448
+ const group=new T.Group(),shell=shellFor(series,j),tires=[],rams=[],r=.448
  const c=j===2?0xf1f5fb:cars[j].color,half=series===3?raidAxle(j):j===1||j===3?1.37:1.327
  group.add(shell)
+ const wear=scars(shell,series,j,kit,glass,bulb)
  for(const d of [-1,1]){
   for(const z of [-half,half]){
    const w=tire(c,ultra,series,j),parts=linkage(enamel,ultra)
@@ -1102,12 +1104,11 @@ export function vehicle(j,ultra=false,shockColor=null,series=0){
   shaft.position.set(d*.544,.635,0);shaft.scale.x=.25
   rams.push({head,shaft,d});shell.add(head,shaft)
  }
- const fire=new T.Mesh(new T.CylinderGeometry(.04,.04,1,6),new T.MeshBasicMaterial({color:0xffef91}))
- group.add(fire)
+ const pods=armament(group,shell,series,kit,dusty)
  const flame=exhaustJets(ultra,series)
  if(series===3&&j===2)flame.position.y=.714*(.927-1)
  shell.add(flame)
- fire.visible=flame.visible=false
+ flame.visible=false
  // One emitter per damaged car. Positions follow a short decaying
  // ballistic wake instead of staying glued to the moving rear axle.
  const smoke=exhaustDamage()
@@ -1124,26 +1125,27 @@ export function vehicle(j,ultra=false,shockColor=null,series=0){
  if(series===2)halo.scale.set(1.1,.88,1.12)
  halo.visible=false;shell.add(halo)
  const suspension=makeSuspension(shell,tires,r)
- let clock=0,shielded=false,ramTime=1.8,shotTime=2.35,oldRam=0,oldShot=0
+ let clock=0,shielded=false,ramTime=1.8,oldRam=0
  return {group,tires,dispose(){
   // Chassis, tires and shock templates are shared between race starts.
   // Only the moving rams and temporary effects are owned per vehicle.
   for(const {head,shaft} of rams){head.geometry.dispose();shaft.geometry.dispose()}
-  for(const o of [flame,fire,smoke.points,halo]){o.geometry.dispose();o.material.dispose()}
+  pods.dispose()
+  for(const o of [flame,smoke.points,halo]){o.geometry.dispose();o.material.dispose()}
   group.clear()
  },update(a,dt){
   group.position.set(a.x,a.y,-a.s);group.rotation.set(a.pitch,-a.yaw,a.roll,'YXZ')
   clock+=dt
   if(a.shield>1&&!a.out)shielded=true
   if(!a.shield||a.out)shielded=false
-  if(a.shot>oldShot+.01)shotTime=a.fury?.66:2.35
   if(a.ram>oldRam+.01)ramTime=a.fury?.72:1.8
-  oldShot=a.shot;oldRam=a.ram
+  oldRam=a.ram
   halo.visible=!!(shielded||a.fury||a.hit>.28)&&!a.out
   if(halo.visible){
    halo.material.color.setHex(a.hit>.28?0xff9d37:a.fury&&(!shielded||sin(clock*5)>0)?0xff3020:0x1ecaff)
    halo.material.opacity=.76+.21*sin(clock*9.5)
   }
+  wear(a.hp,clock,a.v)
   smoke.update(a,dt)
   suspension(a,dt)
   for(const {head,shaft,d} of rams){
@@ -1156,12 +1158,6 @@ export function vehicle(j,ultra=false,shockColor=null,series=0){
    jets.time.value=clock
    jets.thrust.value=.86+.26*clamp(a.v/78,0,1)+(a.nitro>0?.12:0)
   }
-  fire.visible=a.shot>shotTime-.16
-  if(fire.visible){
-   fire.material.color.setHex(a.fury?0xff4621:0xffef91)
-   const vec=v.set(a.dx,a.dy,-a.beam).applyQuaternion(group.quaternion.clone().invert())
-   fire.position.copy(vec).multiplyScalar(.5);fire.position.y+=1.91
-   fire.scale.y=vec.length();fire.quaternion.setFromUnitVectors(dir,vec.normalize())
-  }
+  pods.update(a,dt)
  }}
 }

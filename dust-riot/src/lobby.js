@@ -1,25 +1,26 @@
 import {classId,seriesNames} from './series.js'
 import Peer from 'peerjs'
-import {cars, grids, start, royale, step, clamp} from './physics.js'
+import {objects, cars, grids, start, royale, step, clamp} from './physics.js'
 
 const $ = id => document.getElementById(id)
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const randomCode = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => alphabet[b%32]).join('')
 const nameOf = x => typeof x==='string' ? x.replace(/[^a-zA-Z0-9 _.-]/g,'').trim().slice(0,14) : ''
 const driver = d => ({name:nameOf(d?.name)||'Racer',model:Number.isInteger(d?.model)&&cars[d.model]?d.model:0})
-const fields='x s y v vx vy yaw steer pitch roll air land charge boost hp hit shield shot ram dir beam dx dy kos done reboot reset bot cursor lives out nitro fury event flash'.split(' ')
-// Preserve the standard race packet layout for existing copies of the game.
+const fields='x s y v vx vy yaw steer pitch roll air land charge boost hp hit shield shot ram dir beam dx dy kos done reboot reset bot cursor lives out nitro fury event flash round ammo target wreck launchV launchX slot ttl jam use used useT det ox oy os tx ty ts fogT fx fs'.split(' ')
+// Incompatible physics revisions use distinct room namespaces.
 const royaleFields=fields.concat('cut')
 const fieldsFor=sim=>sim.royale?royaleFields:fields
 const doneIndex=fields.indexOf('done'),outIndex=fields.indexOf('out')
 // Elimination state belongs to the same snapshot as health and position.
 // Send the eliminated driver's seat, never markup or a remote display name.
 const frame = sim => ({
-  type:'frame', t:sim.t, royale:!!sim.royale, nextCut:sim.nextCut||0,
+  type:'frame', spent:sim.spent.slice(), t:sim.t, royale:!!sim.royale, nextCut:sim.nextCut||0,
   lastCut:sim.lastCut?[sim.lastCut.i,sim.lastCut.s,sim.lastCut.t]:null,
   data:sim.list.map(a=>fieldsFor(sim).map(f=>Math.round((a[f]??0)*1000)))
 })
-const valid = msg => Number.isFinite(msg.t)&&
+const valid = msg => Number.isFinite(msg.t)&&Array.isArray(msg.spent)&&
+  msg.spent.length<=objects.length&&msg.spent.every(n=>Number.isInteger(n)&&objects[n]?.kind==='barrel')&&
   (!msg.royale||Number.isInteger(msg.nextCut)&&msg.nextCut>=1000&&msg.nextCut<=12000&&
     (msg.lastCut===null||Array.isArray(msg.lastCut)&&msg.lastCut.length===3&&
       Number.isInteger(msg.lastCut[0])&&msg.lastCut[0]>=0&&msg.lastCut[0]<10&&
@@ -67,7 +68,7 @@ export class Lobby {
     const me=driver({name:this.name,model:this.model()})
     this.close()
     const s=this.session={
-      host,code,me,series:classId(this.series()),royale:host,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v3-'+code,
+      host,code,me,series:classId(this.series()),royale:host,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v4-'+code,
       links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
       pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
     }
@@ -201,7 +202,7 @@ export class Lobby {
         link.driver=driver(msg.driver)
         this.roster(s)
       }else if(s.sim&&link.driver&&msg.type==='keys'&&Number.isInteger(msg.mask)){
-        s.keys[link.index]=msg.mask&1023
+        s.keys[link.index]=msg.mask&2047
         const a=msg.analog
         s.pedals[link.index]=a&&[a.steer,a.gas,a.brake].every(Number.isFinite)?
           {steer:clamp(a.steer,-1,1),gas:clamp(a.gas,0,1),brake:clamp(a.brake,0,1)}:null
@@ -333,6 +334,7 @@ export class Lobby {
     const a=queue[0],b=queue[1]||a
     const k=b===a?1:clamp((sim.t-a.t)/(b.t-a.t),0,1)
     const state=k<.5?a:b
+    sim.spent=state.spent
     if(sim.royale){
       sim.nextCut=state.nextCut
       const cut=state.lastCut

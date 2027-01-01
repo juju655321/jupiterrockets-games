@@ -4,7 +4,7 @@ const checks=[
  ['left','Steer left','Move the left stick left'],['right','Steer right','Move the left stick right'],
  ['gas','Accelerate','Squeeze the right trigger'],['brake','Brake','Squeeze the left trigger'],
  ['ramL','Ram left','Tap the left bumper'],['ramR','Ram right','Tap the right bumper'],
- ['nitro','Nitro','Press the bottom face button'],['fire','Fire pulse','Press the left face button'],
+ ['nitro','Nitro','Press the bottom face button'],['fire','Fire twin guns','Press the left face button'],
  ['hand','Handbrake','Press the right face button'],['cam','Camera','Press the top face button']
 ]
 export class CheckRun{

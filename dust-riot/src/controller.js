@@ -4,8 +4,8 @@ export const actions=[
  ['gas','Accelerate','W',7,'R2'],['brake','Brake','S',6,'L2'],
  ['left','Steer left','A','a0-','Stick ←'],['right','Steer right','D','a0+','Stick →'],
  ['nitro','Nitro','Shift',0,'Bottom'],['hand','Handbrake','F',1,'Right'],
- ['fire','Fire pulse','Space',2,'Left'],['ramL','Ram left','Q',4,'L1'],['ramR','Ram right','E',5,'R1'],
- ['cam','Camera','C',3,'Top'],['reset','Recover / replay','R',8,'Select'],['pause','Pause / exit test','Esc',9,'Start'],
+ ['fire','Fire twin guns','Space',2,'Left'],['ramL','Ram left','Q',4,'L1'],['ramR','Ram right','E',5,'R1'],
+ ['item','Use pickup','X',10,'L3'],['cam','Camera','C',3,'Top'],['reset','Recover / replay','R',8,'Select'],['pause','Pause / exit test','Esc',9,'Start'],
  ['song','Next track','B',15,'D-pad →'],['mute','Mute','M',14,'D-pad ←'],['hud','Toggle HUD','H',12,'D-pad ↑'],['slow','Slow sand test','T',13,'D-pad ↓']
 ]
 const unit=x=>Math.min(1,Math.max(0,x||0))
@@ -84,7 +84,7 @@ export class Controller{
    up:+(button(g,12)>.5||axis(g,1)<-.65),down:+(button(g,13)>.5||axis(g,1)>.65)}
   if(!this.pending&&!this.suppress)for(const k in bits)if(bits[k]>.5&&!(old[k]>.5))this.edges[k]=true
   this.suppress=false;this.lastButtons=bits
-  this.mask=(v.gas?1:0)|(v.brake?2:0)|(v.hand>.5?4:0)|(v.nitro>.5?8:0)|(v.ramL>.5?16:0)|(v.ramR>.5?32:0)|(v.fire>.5?64:0)|(v.steer<0?128:v.steer>0?256:0)|(this.edges.reset?512:0)
+  this.mask=(v.item>.5?1024:0)|(v.gas?1:0)|(v.brake?2:0)|(v.hand>.5?4:0)|(v.nitro>.5?8:0)|(v.ramL>.5?16:0)|(v.ramR>.5?32:0)|(v.fire>.5?64:0)|(v.steer<0?128:v.steer>0?256:0)|(this.edges.reset?512:0)
   this.analog={gas:v.gas,brake:v.brake,steer:v.steer}
  }
  combine(keys){

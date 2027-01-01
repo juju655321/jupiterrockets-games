@@ -215,8 +215,9 @@ function help(back,tab='controls'){
  <h4>Beat your best</h4><p>Each buggy has its own solo records on this device. At each kilometre, see how far ahead of or behind your best time you are. Only a full 12 km finish counts for your stage record.</p>
  <h4>Pick a line</h4><p>Follow the yellow chevrons to launch off crests. Approach straight and fast to clear debris. Dodge tires, engines and drums when you can’t clear them. Cut through the dunes to dodge a wreck or shorten a bend. Deep sand costs speed. Follow the off-track arrow to rejoin anywhere. Press R or your Recover button only if you want a tow back onto the trail.</p>
  <h4>Supply crates</h4><p>Drive through a crate to use it immediately. Each driver gets a separate chance to collect each supply.</p>
- ${[['#37eaff','Nitro','Full tank + 4 s auto boost'],['#73fb9f','Repair','Restore up to 50 armor'],['#69aaff','Shield','Block damage for 8 s'],['#ff8337','Fury','Faster pulses and rams for 8 s']].map(([color,n,e])=>'<div class="line"><strong style="color:'+color+'">'+n+'</strong><span>'+e+'</span></div>').join('')}
- <h4>Combat</h4><p>Line up behind a rival to fire a pulse. Pull alongside to ram. Keep an eye on the weapon cooldowns and the armor meter. Try Sand Test to practice camera controls during an automatic jump.</p>`
+ ${[['#37eaff','Nitro','Full tank + 4 s auto boost'],['#73fb9f','Repair','Restore up to 50 armor'],['#69aaff','Shield','Block damage for 8 s'],['#ff8337','Fury','Faster guns and rams for 8 s']].map(([color,n,e])=>'<div class="line"><strong style="color:'+color+'">'+n+'</strong><span>'+e+'</span></div>').join('')}
+ <h4>Special weapons</h4><p>Drive through a marked crate to carry one item for seven seconds. Press X or click the left stick to use it. A bomb arcs toward a rival ahead and explodes on landing. EMP cuts power and weapons within 25 m for 1.65 seconds. Smoke breaks targeting behind you for four seconds.</p>
+ <h4>Combat</h4><p>Hold Space or the left face button for twin guns. Aim down the road at a rival or a red fuel drum. Each belt holds 36 rounds and reloads automatically. Keep clear of exploding drums. Ram alongside with Q or E. A wreck throws the driver clear when armor runs out. You can fire during Sand Test too.</p>`
  show('<div id="guide"><h3><em></em>How to play</h3><div class="tabs"><button id="driveTab" aria-pressed="'+(tab==='controls')+'">Controls</button><button id="surviveTab" aria-pressed="'+(tab==='race')+'">Survival rules</button></div>'+(tab==='controls'?controls:rules)+'</div>',()=>{pad.pending=null;back?.()})
  pop.scrollTop=0
  bind('driveTab',()=>help(back));bind('surviveTab',()=>{pad.pending=null;help(back,'race')})
@@ -378,7 +379,7 @@ function results(p){
   $('restart').focus()
  }
 }
-const keys={KeyW:1,ArrowUp:1,KeyS:2,ArrowDown:2,KeyF:4,ShiftLeft:8,ShiftRight:8,KeyQ:16,KeyE:32,Space:64,KeyA:128,ArrowLeft:128,KeyD:256,ArrowRight:256,KeyR:512}
+const keys={KeyW:1,ArrowUp:1,KeyS:2,ArrowDown:2,KeyF:4,ShiftLeft:8,ShiftRight:8,KeyQ:16,KeyE:32,Space:64,KeyA:128,ArrowLeft:128,KeyD:256,ArrowRight:256,KeyR:512,KeyX:1024}
 addEventListener('keydown',e=>{
  if(pad.pending&&e.code==='Escape'){e.preventDefault();pad.pending=null;return}
  if(pop.open&&$('detail')&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();$(e.code==='ArrowLeft'?'prev':'next').click();return}
@@ -523,6 +524,11 @@ function frame(now){
  }
  let p=sim.list[idx]
  world.draw(sim,p,dt,camera);motor.update(p,sim,dt);if(!clean)drawHud($('hud'),world,sim,p,slow,camera,online,motor.ctx?motor.gear:undefined,pad.g?pad:null)
- if(p.done||p.out)results(p)
+ // Let the last wreck play out before covering the track with results.
+ if(p.done||p.out){
+  if(sim.endDelay===undefined)sim.endDelay=(p.out&&p.wreck&&!p.cut||p.done&&sim.list.some(a=>a.wreck&&a.out&&!a.cut&&Math.abs(a.out-p.done)<.15))?2.18:0
+  sim.endDelay-=dt
+  if(sim.endDelay<=0)results(p)
+ }
 }
 requestAnimationFrame(frame)

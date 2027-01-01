@@ -36,7 +36,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
   const danger=last===p&&sim.t>0&&!p.out
   // In a crowded pack, give nearby targets first choice of screen space.
   const tags=[]
-  const targets=sim.t<.7||camera===2?[]:standings.filter(a=>a!==p&&!a.out&&!a.done&&a.s>p.s+2&&a.s<p.s+65)
+  const targets=sim.t<.7||camera===2?[]:standings.filter(a=>a!==p&&!a.out&&!a.done&&!a.reboot&&a.s>p.s+2&&a.s<p.s+65)
   const distance=a=>Math.hypot(a.x-p.x,a.s-p.s)
   targets.sort((a,b)=>distance(a)-distance(b))
   for(const a of targets){
@@ -49,6 +49,9 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    if(tags.some(t=>Math.abs(t.x-x)<102&&Math.abs(t.y-y)<31))continue
    tags.push({x,y})
    c.globalAlpha=clamp(1.5-(a.s-p.s)/50,.32,1)
+   if(a.i===p.target&&p.shot>.012&&p.ammo){
+    rect(x-54,y-24,3,25,A);rect(x+51,y-24,3,25,A)
+   }
    rect(x-48,y-24,96,22,'#09131bcc');label(a.name,x,y-13,13,a.bot?B:C,'center','Body',88)
    rect(x-48,y-2,96*a.hp/100,3,a.bot?A:C)
   }
@@ -94,9 +97,9 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    label(km+' KM  /  '+(delta===null?'SPLIT':'VS BEST'),W/2-95,121,14,B)
    label(text,W/2+95,121,21,ink,'right')
   }
-  const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F,C]
-  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE','FURY  •  RAPID FIRE','HARD LANDING','COLLISION','CLEAN LANDING  •  NITRO']
-  const navColors={nitro:C,repair:'#68ff9c',shield:'#72acff',fury:'#ff8b42'}
+  const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F,C,'#ff912c','#d89cff','#d6e5ef',F]
+  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE','FURY  •  RAPID FIRE','HARD LANDING','COLLISION','CLEAN LANDING  •  NITRO','BOMB READY','EMP READY','SMOKE READY','BLAST DAMAGE']
+  const navColors={bomb:'#ffa53b',emp:'#da9aff',smoke:'#d9efff',nitro:C,repair:'#68ff9c',shield:'#72acff',fury:'#ff8b42'}
   rect(32,101,201,31,D)
   if(royale){
    label('ROYALE',49,117,16,A)
@@ -139,7 +142,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
   for(let i=-22;i<=80;i++)c.lineTo((path(p.s+i*2.2/zoom)-p.x)*zoom,-i*2.2)
   c.strokeStyle='#d99758';c.lineWidth=11;c.stroke();c.strokeStyle='#fbe9c6';c.lineWidth=2;c.stroke()
   for(let i=p.cursor;i<objects.length&&objects[i].s-p.s<238;i++){
-   const o=objects[i]
+   const o=objects[i];if(sim.spent.includes(i))continue
    rect((o.x-p.x)*zoom-2,(p.s-o.s)*zoom-2,4,4,navColors[o.kind]||F)
   }
   for(let a of sim.list){if(a.out)continue;c.beginPath();c.fillStyle=a===p?C:'#152839';c.arc((a.x-p.x)*zoom,(p.s-a.s)*zoom,a===p?5:3,0,7);c.fill()}
@@ -167,13 +170,29 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
    rect(108,H-64,124*p.charge/100,2,'#eaffff')
    label('BOOST',47,H-58,16,C)
   }
-  if(sim.t>=.7)for(let [i,key,name,val] of [[-1,'Q','LEFT RAM',p.ram],[0,'SPACE','PULSE',p.shot],[1,'E','RIGHT RAM',p.ram]]){
+  if(p.slot||p.jam){
+   const ink=p.jam?F:powerColors[10+p.slot],cx=W/2,cy=H-117
+   rect(cx-134,cy-18,268,37);rect(cx-134,cy+16,268*(p.jam?p.jam/1.65:p.ttl/7),3,ink)
+   const button=pad?pad.name('item').toUpperCase():'X'
+   label(p.jam?'EMP   /   OFFLINE':button+'    '+['','BOMB','EMP','SMOKE'][p.slot],cx-121,cy,19,ink)
+   label((p.jam||p.ttl).toFixed(1)+' s',cx+121,cy,17,B,'right')
+  }
+  if(sim.t>=.7)for(let [i,key,name,val] of [[-1,'Q','LEFT RAM',p.ram],[0,'SPACE','GUNS',p.shot],[1,'E','RIGHT RAM',p.ram]]){
    if(pad)key=pad.name(['ramL','fire','ramR'][i+1]).toUpperCase()
    const x=W/2+i*123,y=H-61
-   rect(x-57,y-27,114,57);rect(x-57,y+27,114*clamp(1-val/(p.fury?(i?.72:.66):(i?1.8:2.35)),0,1),3,val?F:A)
+   if(!i){
+    const reload=!p.ammo
+    rect(x-60,y-27,120,57)
+    const progress=reload?1-p.shot/(p.fury?.75:1.65):p.ammo/36
+    rect(x-60,y+27,120*clamp(progress,0,1),3,reload?F:A)
+    label(reload?'RELOADING':key+'   HOLD',x,y-10,12,reload?F:A,'center','Body',113)
+    label(reload?p.shot.toFixed(1)+' s':'TWIN MG   '+String(p.ammo).padStart(2,'0'),x,y+10,18,B,'center')
+    continue
+   }
+   rect(x-57,y-27,114,57);rect(x-57,y+27,114*clamp(1-val/(p.fury?.72:1.8),0,1),3,val?F:A)
    label(val?val.toFixed(1)+' s':key,x,y-10,13,val?F:A,'center','Body');label(name,x,y+10,18,B,'center')
   }
-  let banner=p.reboot?'REPAIRING  '+p.reboot.toFixed(1):p.flash>0?powerNames[p.event]:p.hit?'HIT!':p.air>.45?'AIR  +'+p.air.toFixed(1)+' s':''
+  let banner=p.out&&!p.cut?'WRECKED':p.reboot?'REPAIRING  '+p.reboot.toFixed(1):p.flash>0?powerNames[p.event]:p.hit?'HIT!':p.air>.45?'AIR  +'+p.air.toFixed(1)+' s':''
   if(banner){rect(W/2-140,H*.23-20,280,40);label(banner,W/2,H*.23,21,p.flash&&!p.reboot?powerColors[p.event]:B,'center')}
   if(sim.t<.7){
    c.shadowColor='#0006';c.shadowOffsetY=4
@@ -186,6 +205,8 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad){
   label(['CHASE CAMERA','WIDE CAMERA','SIDE CAMERA','TELEPHOTO'][camera],52,91,14,A,'left','Body');label(slow?'0.35×':'1.0×',285,57,23,C,'right')
   rect(32,116,278,32)
   label((kits[p.suspension]||kits[0]).name.toUpperCase()+'  /  SUSPENSION',52,132,16,C)
+  rect(32,151,278,32)
+  label((pad?pad.name('fire').toUpperCase():'SPACE')+'   HOLD TO FIRE     /     '+(p.ammo?p.ammo+' RDS':'RELOAD'),52,167,15,A,'left','Body')
   rect(32,H-105,637,73);label(pad?([['cam','CAMERA'],['slow','SLOW'],['reset','REPLAY'],['hud','HUD'],['pause','EXIT']].map(([id,text])=>pad.name(id).toUpperCase()+' '+text).join('    ')):'C   CAMERA      T   SLOW MOTION      R   REPLAY      H   HUD      P   PHOTO      ESC   EXIT',50,H-78,17)
   label('AUTO DRIVE     /     '+(p.land>.22?'IMPACT':p.air>.12?'AIRBORNE     '+Math.max(0,p.y-height(p.x,p.s)).toFixed(1)+' M':'ON SAND'),50,H-50,13,A,'left','Body')
  }

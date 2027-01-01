@@ -54,7 +54,7 @@ export const ridges=[
 ]
 // One approach choice per jump. The same object may be collected by
 // different cars. The cursor records only an individual driver's progress.
-const kinds=['tires','wreck','barrel','nitro','repair','shield','fury']
+const kinds=['tires','wreck','barrel','nitro','repair','shield','fury','bomb','emp','smoke']
 export const objects=[]
 function place(s,lane,kind){objects.push({s,x:path(s)+lane,kind})}
 place(65,-2.65,'nitro')
@@ -75,6 +75,22 @@ for(let i=0;i<ridges.length;i++){
  }
  if(i+1<ridges.length&&d>270){
   place(next-76,-side*(i%4===1?.25:2.8),kinds[3+[0,2,1,3,2,0][i%6]])
+ }
+}
+// Shoulder drums leave the centre line open. Each race owns its spent set.
+for(let i=0;i<62;i++){
+ const s=94+191*i
+ if(objects.every(o=>abs(o.s-s)>14)&&ridges.every(r=>abs(r[0]-s)>22))
+  place(s,(i%2?1:-1)*(i?5.65:4.8),'barrel')
+}
+// Each driver gets one chance at each crate, including in friend rooms.
+for(let i=0;i<70;i++){
+ const s=42+i*171
+ for(const offset of [0,23,-23,45,-45]){
+  const n=s+offset
+  if(objects.some(o=>abs(o.s-n)<14)||ridges.some(r=>n>=r[0]-13&&n<r[0]+48))continue
+  place(n,i?(i%2?-1:1)*[2.65,1.5,3.3,0][i%4]:-2.65,['bomb','emp','smoke'][i%3])
+  break
  }
 }
 objects.sort((a,b)=>a.s-b.s).forEach((o,i)=>{o.id=i})
@@ -113,13 +129,13 @@ export function height(x,s){
 const names=['Rook','Indigo','Knox','Jett','Mako','Ember','Ash','Cruz','Echo','Rex']
 export function racer(i,driver={},test=false){
  const s=test?48:Math.floor(i/2)*7, x=test?0:(i%2?2.65:-2.65)
- return {i,name:driver.name||names[i],model:driver.model??(i%5),bot:!driver.name,x,s,y:height(x,s),v:test?40:0,vx:0,vy:0,yaw:0,steer:0,pitch:0,roll:0,air:0,land:0,charge:100,boost:0,cursor:0,lives:3,out:0,nitro:0,fury:0,event:0,flash:0,hp:100,hit:0,shield:0,shot:0,ram:0,dir:0,beam:0,dx:0,dy:0,kos:0,done:0,reboot:0,reset:0}
+ return {i,name:driver.name||names[i],model:driver.model??(i%5),bot:!driver.name,x,s,y:height(x,s),v:test?40:0,vx:0,vy:0,yaw:0,steer:0,pitch:0,roll:0,air:0,land:0,charge:100,boost:0,cursor:0,lives:3,out:0,nitro:0,fury:0,event:0,flash:0,hp:100,hit:0,shield:0,gunLock:0,slot:0,ttl:0,jam:0,use:0,used:0,useT:-20,det:0,ox:0,oy:0,os:0,tx:0,ty:0,ts:0,fogT:-20,fx:0,fs:0,round:0,ammo:36,target:-1,wreck:0,launchV:0,launchX:0,shot:0,ram:0,dir:0,beam:0,dx:0,dy:0,kos:0,done:0,reboot:0,reset:0}
 }
 export function start(players=[],test=false){
  const count=test?1:clamp(players.length,2,10)
  let list=Array.from({length:count},(_,i)=>racer(i,players[i],test))
  if(count===2&&list[1].bot&&list[0].model===1)list[1].model=0
- return {t:test?0:-3.2,test,list}
+ return {t:test?0:-3.2,test,list,spent:[]}
 }
 // Fill unoccupied grid slots with AI. An optional seed reproduces AI choices
 // for testing. Gameplay after launch uses no external random state.
@@ -169,51 +185,138 @@ function checkpoint(sim){
 }
 function event(a,code){a.event=code;a.flash=1.3}
 function damage(a,b,amount,side,code=0){
- if(b.field?.alive===1||b.shield>0||b.reboot>0||b.done||b.out)return
+ if(b.field?.alive===1||b.shield>0||(code===-1&&b.gunLock>0)||b.reboot>0||b.done||b.out)return
+ const speed=b.v,lateral=b.vx
  const f=1/Math.sqrt(cars[b.model].mass)
- b.hp=max(0,b.hp-Math.round(amount*f));b.hit=.46;b.shield=b.field?1.8:.96
- if(code)event(b,code)
- if(code!==8&&code!==9){
+ b.hp=max(0,b.hp-Math.round(amount*f));b.hit=.46;if(code!==-1)b.shield=b.field?1.8:.96
+ if(code===-1){
+  b.hit=.17
+  if(a.bot)b.shield=b.field?.78:1.35
+  else b.gunLock=.27
+ }else if(code)event(b,code)
+ if(code!==8&&code!==9&&code!==-1){
   b.vx+=side*7*f
   b.v*=1-(a ? .105 : .22)*f
  }
  if(!b.hp){
-  if(a)a.kos++
-  b.lives--;b.v*=.38;b.shield=6;b.nitro=0;b.fury=0;b.boost=0
+  b.wreck++;b.launchV=speed;b.launchX=lateral
+  if(a&&a!==b)a.kos++
+  b.slot=b.ttl=b.jam=0;b.lives--;b.v*=.38;b.shield=6;b.nitro=0;b.fury=0;b.boost=0
   if(b.lives)b.reboot=2.25
   else if(b.field)retire(b,b.raceTime)
   else{b.out=max(.001,b.raceTime);b.v=b.vx=b.vy=0}
  }
 }
-function interact(a){
+function ignite(sim,o,shooter){
+ if(sim.spent.includes(o.id))return
+ sim.spent.push(o.id)
+ const y=height(o.x,o.s)
+ for(const b of sim.list){
+  const d=Math.hypot(b.x-o.x,b.s-o.s,(b.y-y)*1.6)
+  if(d<7)damage(shooter,b,d<2.2?23:17*(1-(d-2.2)/4.8)+3,b.x>=o.x?.55:-.55,3)
+ }
+}
+function interact(a,sim){
  while(a.cursor<objects.length&&objects[a.cursor].s<=a.s){
   const o=objects[a.cursor++],code=kinds.indexOf(o.kind)+1
   if(a.reboot||a.out||abs(o.x-a.x)>(code<4?2.03:2.1))continue
   const gap=a.y-height(a.x,a.s)
-  if(code<=3){
-   if(gap<1.12)damage(null,a,[0,11,18,15][code],a.x>=o.x?.55:-.55,code)
+  if(code===3){
+   if(gap<1.12)ignite(sim,o,null)
+  }else if(code<=2){
+   if(gap<1.12){
+    const direct=code===2&&abs(o.x-a.x)<1.12
+    const impact=direct&&a.v>72?140:(code===2?18:11)+max(0,a.v-48)*(direct?.67:.21)
+    damage(null,a,impact,a.x>=o.x?.55:-.55,code)
+   }
   }else if(gap<1.9){
+   if(code>=8){
+    if(a.slot||sim.t-a.useT<.81)continue
+    a.slot=code-7;a.ttl=7;event(a,code+3);continue
+   }
    event(a,code)
    if(code===4){a.charge=100;a.nitro=4}
    if(code===5)a.hp=min(100,a.hp+50)
    if(code===6)a.shield=8
-   if(code===7){a.fury=8;a.shot=0;a.ram=0}
+   if(code===7){a.fury=8;a.shot=0;a.ammo=36;a.ram=0}
   }
  }
 }
-function attack(a,list,keys){
+// Smoke breaks assisted targeting on both sides without taking the wheel
+// away from a blinded player. Only the host decides if the line is clear.
+function screened(sim,a,b){
+ for(const u of sim.list){
+  if(sim.t-u.fogT>4||u.fs<a.s-3||u.fs>b.s+2)continue
+  const f=clamp((u.fs-a.s)/(b.s-a.s),0,1)
+  if(abs(a.x+(b.x-a.x)*f-u.fx)<5.2)return true
+ }
+ return false
+}
+function deploy(sim,a){
+ a.use++;a.used=a.slot;a.slot=a.ttl=0;a.useT=sim.t
+ a.ox=a.x;a.os=a.s;a.oy=a.y+1.74
+ if(a.used===1){
+  let lead=60,target=null
+  for(const b of sim.list){
+   const d=b.s-a.s
+   if(d>2&&d<lead&&!b.out&&!b.reboot&&!b.done&&abs(b.x-a.x-d*Math.tan(a.yaw))<5+d*.22&&!screened(sim,a,b)){
+    target=b;lead=d
+   }
+  }
+  a.ts=target?target.s+.8*target.v*cos(target.yaw):a.s+max(32,20+.8*a.v*cos(a.yaw))
+  a.tx=target?target.x+.8*target.vx:a.x+(a.ts-a.s)*Math.tan(a.yaw)
+  a.ty=height(a.tx,a.ts)+.45
+ }else if(a.used===2){
+  for(const b of sim.list){
+   if(b===a||b.out||b.reboot||b.done||b.shield>0||Math.hypot(b.x-a.x,b.s-a.s)>25)continue
+   b.jam=1.65;b.v*=.8;b.boost=b.nitro=0
+  }
+ }else{
+  a.fogT=sim.t;a.fx=a.x;a.fs=a.s-2
+ }
+}
+function detonate(sim,a){
+ a.det=a.use
+ for(const b of sim.list){
+  const d=Math.hypot(b.x-a.tx,b.s-a.ts,b.y+.45-a.ty)
+  if(d<10)damage(a,b,(a.bot?15:46)*(1-.78*d/10),b.x>=a.tx?.9:-.9,14)
+ }
+ for(const o of objects)if(o.kind==='barrel'&&Math.hypot(o.x-a.tx,o.s-a.ts)<9)ignite(sim,o,a)
+}
+function attack(a,sim,keys){
+ const list=sim.list
  if((keys&48)&&a.ram<=0){
   a.dir=keys&16?-1:1;a.ram=a.fury?.72:1.8
-  for(let b of list)if(b!==a&&abs(b.s-a.s)<5.3&&abs(b.y-a.y)<2&&(b.x-a.x)*a.dir>0&&abs(b.x-a.x)<6.5)damage(a,b,a.fury?37:21,a.dir)
+  for(let b of list)if(b!==a&&abs(b.s-a.s)<5.3&&abs(b.y-a.y)<2&&(b.x-a.x)*a.dir>0&&abs(b.x-a.x)<6.5)damage(a,b,a.bot?(a.fury?25:16):(a.fury?37:21),a.dir)
  }
  if(keys&64&&a.shot<=0){
-  let best=70,target=null
-  for(let b of list){
+  const aim=Math.tan(a.yaw)
+  let best=76,target=null,drum=null
+  for(const b of list){
    const d=b.s-a.s
-   if(d>0&&d<best&&abs(b.x-a.x-d*Math.tan(a.yaw))<3+d*.19&&!b.done&&!b.out&&!b.reboot){best=d;target=b}
+   if(d>2.4&&d<best&&abs(b.x-a.x-d*aim)<1.85+d*.132&&!b.done&&!b.out&&!b.reboot&&!screened(sim,a,b)){best=d;target=b}
   }
-  a.shot=a.fury?.66:2.35;a.beam=best;a.dx=target?target.x-a.x:best*Math.tan(a.yaw);a.dy=target?target.y-a.y-.7:best*sin(a.pitch)
-  if(target)damage(a,target,a.fury?23:12,Math.sign(a.dx)*.42)
+  if(!sim.test)for(let i=a.cursor;i<objects.length;i++){
+   const o=objects[i],d=o.s-a.s
+   if(d>=best)break
+   if(d>2.3&&o.kind==='barrel'&&!sim.spent.includes(i)&&abs(o.x-a.x-d*aim)<1.36+d*.082){
+    drum=o;best=d;target=null;break
+   }
+  }
+  a.round++;a.ammo--
+  a.shot=a.ammo?(a.fury?.075:.108):(a.fury?.75:1.65)
+  const dest=target||drum
+  a.dx=dest?dest.x-a.x:aim*best+sin(a.round*43)*1.23
+  a.dy=target?target.y-a.y-.7:drum?height(drum.x,drum.s)-a.y-1.24:best*sin(a.pitch)-2.9
+  // Stop the tracer on a dune instead of shooting through the crest.
+  for(let t=3;t<best;t+=1.4){
+   const k=t/best
+   if(a.y+1.91+a.dy*k>height(a.x+a.dx*k,a.s+t))continue
+   best=t;a.dx*=k;a.dy*=k;target=drum=null;break
+  }
+  a.beam=best;a.target=target?target.i:drum?-2:-1
+  if(drum)ignite(sim,drum,a)
+  if(target)damage(a,target,a.bot?(a.fury?10:6):(a.fury?12:7),0,-1)
  }
 }
 function botKeys(a,sim){
@@ -243,10 +346,12 @@ function botKeys(a,sim){
  }
  return k
 }
-function racingLine(a,lane){
+function racingLine(a,lane,spent){
  const lead=clamp(a.v*1.6,46,102)
  for(let i=a.cursor;i<objects.length;i++){
   const o=objects[i],d=o.s-a.s
+  if(o.kind==='barrel'&&spent.includes(i))continue
+  if(kinds.indexOf(o.kind)>=7&&(a.slot||abs(lane-o.x+path(o.s))>2.7))continue
   if(o.s===65&&o.x<0)continue
   if(d>lead)break
   const offset=o.x-path(o.s)
@@ -266,7 +371,7 @@ function recover(a,s){
  a.x=path(s);a.v*=.47;a.y=height(a.x,s);a.vy=0;a.yaw=atan(slope(s));a.vx=sin(a.yaw)*a.v;a.steer=0;a.reset=3;a.air=0
  a.pitch=a.roll=a.land=0
 }
-// Input mask: throttle, brake, handbrake, boost, left ram, right ram, pulse, left, right, recovery
+// Input mask: throttle, brake, handbrake, boost, left ram, right ram, fire, left, right, recovery
 export function step(sim,input,dt,analog=[]){
  sim.t+=dt;if(sim.t<0)return
  const list=sim.list
@@ -276,12 +381,19 @@ export function step(sim,input,dt,analog=[]){
   if(!sim.front)for(let a of list)if(!a.out)sim.front=max(sim.front,a.s)
  }
  for(let a of list)a.raceTime=sim.t
+ for(const a of list)if(a.used===1&&a.det!==a.use&&sim.t-a.useT>=.8)detonate(sim,a)
  for(let a of list){
   if(a.done||a.out)continue
-  let k=sim.test?1:a.bot?botKeys(a,sim):input[a.i]||0
+  let k=sim.test?(1|(input[a.i]&64)):a.bot?botKeys(a,sim):input[a.i]||0
   const m=(grids[sim.series]||cars)[a.model],s=a.s,kit=kits[a.suspension]||kits[0]
-  for(let n of ['hit','land','ram','shot','shield','reset','fury','nitro','flash'])a[n]=max(0,a[n]-dt)
-  if(a.reboot>0){k=0;a.reboot=max(0,a.reboot-dt);if(!a.reboot)a.hp=100}
+  for(let n of ['gunLock','ttl','jam','hit','land','ram','shot','shield','reset','fury','nitro','flash'])a[n]=max(0,a[n]-dt)
+  if(!a.ttl)a.slot=0
+  const trigger=!!(k&1024)
+  if(a.slot&&!a.jam&&!a.reboot&&((trigger&&!a.held)||(a.bot&&a.ttl<5.7-a.i*.17)))deploy(sim,a)
+  a.held=trigger
+  if(a.jam)k&=~120
+  if(!a.ammo&&!a.shot)a.ammo=36
+  if(a.reboot>0){k=0;a.reboot=max(0,a.reboot-dt);if(!a.reboot){a.hp=100;a.ammo=36;a.shot=0}}
   // Only the driver's recovery control can put a buggy back on the road.
   if((k&512)&&!a.reset)recover(a,s)
   const q=a.x-path(s),edge=width(s),outside=abs(q)-edge,soft=smooth((outside+.8)/6)
@@ -291,12 +403,13 @@ export function step(sim,input,dt,analog=[]){
   const pad=(!sim.test&&!a.bot&&!a.reboot)?analog[a.i]:null
   const gas=pad?clamp(pad.gas||0,0,1):Number(!!(k&1))
   const brake=pad?clamp(pad.brake||0,0,1):Number(!!(k&2))
-  const drift=k&4,boost=a.nitro>0||(k&8&&a.charge>.35&&gas>0)
+  const drift=k&4,boost=!a.jam&&(a.nitro>0||(k&8&&a.charge>.35&&gas>0))
   a.boost=boost?1:0
   const lag=(sim.royale?sim.front:list[0].s)-s
   const regen=a.bot?5+(sim.royale?12:24)*smooth((lag-18)/58):5
   a.charge=clamp(a.charge+dt*(a.nitro>0?0:boost?-29:k&8?0:regen),0,100)
-  if(k&112)attack(a,list,k)
+  if(k&112)attack(a,sim,k)
+  if(a.out)continue
   const ground=height(a.x,s),contact=a.y-ground<.045&&a.air<.065
   const grip=m.grip*(drift?.46:1)*(contact?1:.075)*(1-(.27-kit.grip)*soft)
   // Keyboard input operates the rack. Letting go unwinds the front wheels
@@ -306,7 +419,7 @@ export function step(sim,input,dt,analog=[]){
   if(a.bot||sim.test){
    const lead=clamp(a.v*.74,12,50)
    const lane=sim.test?0:sim.royale?a.line+sin(s/44+a.phase)*.64:(2.8*(a.i%2?1:-1)+sin(a.s/44+a.i)*.47)*(1-.87*smooth((abs(list[0].s-s)-8)/20))
-   const aim=atan((path(s+lead)+(sim.test?0:racingLine(a,lane))-a.x)/lead)
+   const aim=atan((path(s+lead)+(sim.test?0:racingLine(a,lane,sim.spent))-a.x)/lead)
    steer=clamp((aim-a.yaw)*5,-1,1)
   }
   a.steer+=(steer-a.steer)*dt*(steer?9:13)
@@ -314,7 +427,7 @@ export function step(sim,input,dt,analog=[]){
   a.yaw=clamp(a.yaw+a.steer*dt*response*(contact?1:.38),-.94,.94)
   const sx=sin(a.yaw),cs=cos(a.yaw)
   const grade=clamp((height(a.x+sx,s+cs)-height(a.x-sx,s-cs))*.5,-.88,.88)
-  const force=gas*m.acc+(boost?15+4*(1-clamp(a.v/45,0,1)):0)-brake*29-(drift?8:0)-grade*9.81
+  const force=gas*m.acc*(a.jam?.28:1)+(boost?15+4*(1-clamp(a.v/45,0,1)):0)-brake*29-(drift?8:0)-grade*9.81
   a.v=clamp(a.v+dt*((contact?force:0)-m.acc*(a.v/m.top)**2-(gas?0:1.6)-(contact?sink*a.v*(1-kit.loss):0)-abs(a.steer)*a.v*.05),0,78)
   a.vx+=(a.v*sx-a.vx)*min(1,dt*grip)
   const vz=a.v*cs
@@ -339,14 +452,15 @@ export function step(sim,input,dt,analog=[]){
   const bank=atan((height(a.x+cs,a.s-sx)-height(a.x-cs,a.s+sx))*.5)
   a.pitch+=((a.air>.065?atan(a.vy/max(vz,1))*.85:p)-a.pitch)*dt*10
   a.roll+=(bank+a.steer*.095-a.roll)*dt*8
-  if(!sim.test)interact(a)
+  if(!sim.test)interact(a,sim)
   if(!a.out&&a.s>=LENGTH){a.done=sim.t;a.s=LENGTH;a.v=0}
  }
- for(let a of list)for(let b of list)if(a.i<b.i&&!a.done&&!a.out&&!b.done&&!b.out&&abs(a.s-b.s)<4&&abs(a.x-b.x)<2.42&&abs(a.y-b.y)<1.65){
+ for(let a of list)for(let b of list)if(a.i<b.i&&!a.done&&!a.out&&!b.done&&!b.out&&!a.reboot&&!b.reboot&&abs(a.s-b.s)<4&&abs(a.x-b.x)<2.42&&abs(a.y-b.y)<1.65){
   const dx=b.x-a.x,d=b.s-a.s,side=Math.sign(dx)||1
   const impact=abs(d)<2.92?(a.vx-b.vx)*side:(a.v-b.v)*Math.sign(d)
-  if(impact>12)for(const car of [a,b])damage(null,car,min(10,impact*.35),0,9)
-  if(sim.royale&&(a.out||b.out))continue
+  if(impact>12)for(const car of [a,b])
+   damage(null,car,impact>=65?140:min(72,impact*.35+max(0,impact-24)*1.55),0,9)
+  if(a.out||b.out||a.reboot||b.reboot)continue
   if(abs(d)<2.92){
    let t=(2.42-abs(dx))*.52*side;a.x-=t;b.x+=t
    if((b.vx-a.vx)*side<0){a.vx-=side*2;b.vx+=side*2}
