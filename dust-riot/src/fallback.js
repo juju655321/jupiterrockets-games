@@ -1,3 +1,4 @@
+import {liteHeadlights} from './lite-headlights.js'
 import {dustStorm} from './storm.js'
 import {liteStorm} from './lite-storm.js'
 import {crosswind} from './crosswind.js'
@@ -32,7 +33,7 @@ export function fallback(node,armed=true){
   c.drawImage(rigs,480*(series-1),280*(a.model+(side?5:0)),480,280,-2.4*k,-2.65*k,4.8*k,2.8*k)
  }
  const cv=document.createElement('canvas'),c=cv.getContext('2d',{alpha:false})
- const blowing=liteWind(c,point),stormBank=liteStorm(c)
+ const blowing=liteWind(c,point),stormBank=liteStorm(c),shafts=liteHeadlights(c,point)
  const surf=liteSurf(c),roadArt=new Image()
  roadArt.src='road-art.png'
  let beach=false,clock=0
@@ -847,7 +848,7 @@ export function fallback(node,armed=true){
    rect(detail,offset/scale,0,W/scale,(H-sideFloor)/(scale*.43))
    c.restore()
   }
-  if(storm)stormBank(storm,W,H)
+  if(storm){stormBank(storm,W,H);shafts(a,series,storm,true)}
   oval('#59311d6e',W*.51,sideFloor+gap*sideScale,sideScale*2.4,sideScale*.092)
   profile(a,service)
  }
@@ -1071,7 +1072,7 @@ export function fallback(node,armed=true){
     else if(typeof o.type==='number')roadPiece(o,sim)
     else if(o.kind==='jump')launchSigns(o)
     else if(o.kind)cargo(o)
-    else buggy(o,serviceOf(sim,o))
+    else {if(storm&&o.s>=p.s&&o.s-p.s<36)shafts(o,series,storm,false);buggy(o,serviceOf(sim,o))}
     c.globalAlpha=1
    }
   }

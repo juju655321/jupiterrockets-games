@@ -114,3 +114,40 @@ rear.rotation.y=0;rival.out=true;assert.equal(lights(),0)
 rival.out=false;rival.reboot=1;assert.equal(lights(),0)
 rival.reboot=0;rear.position.z=-80;assert.equal(lights(),0)
 console.log('Rear lamps tested on all 20 vehicles, motion, culling and storm exit passed')
+
+import {headlamp,headlights,beamReach} from './src/headlights.js'
+const shafts=new Scene(),shine=headlights(shafts,null,null),cones=shafts.children[0]
+const lead=fleet[0].shell
+function illuminate(weather=dustStorm({t:26})){
+ lead.updateMatrixWorld()
+ shine(cam,weather,race,fleet,1280,720)
+ return cones.visible?cones.geometry.instanceCount:0
+}
+assert.equal(illuminate(null),0)
+for(let s=0;s<4;s++)for(let j=0;j<5;j++){
+ race.series=s;subject.model=j
+ const [dx,dy,z]=headlamp(s,j)
+ assert(dx>0&&dy>0&&z<0)
+ lead.rotation.set(0,0,0)
+ assert.equal(illuminate(),2)
+ const mount=cones.geometry.attributes.origin,beam=cones.geometry.attributes.beam
+ assert(mount.getX(0)<0&&mount.getX(1)>0)
+ assert(beam.getX(0)<0&&beam.getX(1)>0)
+ const before=beam.getY(0),at=mount.getY(0)
+ lead.rotation.x=.15;illuminate()
+ assert(beam.getY(0)>before&&mount.getY(0)>at)
+ lead.rotation.x=-.14;illuminate()
+ assert(beam.getY(0)<before&&mount.getY(0)<at)
+ lead.rotation.set(0,0,.1);illuminate()
+ assert(mount.getY(1)>mount.getY(0))
+}
+const source={x:1,y:1,z:-10},forward={x:0,y:0,z:-1}
+assert.equal(beamReach(source,forward,()=>0),16)
+assert(beamReach(source,forward,(x,s)=>s>14?2:0)<7)
+subject.out=true;assert.equal(illuminate(),0)
+subject.out=false;subject.reboot=1;assert.equal(illuminate(),0)
+subject.reboot=0;assert.equal(illuminate(dustStorm({t:26,beach:true})),0)
+const grid=Array.from({length:10},(_,i)=>({model:i%5,i}))
+shine(cam,dustStorm({t:26}),{series:1,list:grid},grid.map(()=>fleet[0]),1280,720)
+assert.equal(cones.geometry.instanceCount,20)
+console.log('Headlight pitch, roll, ridge cutoff, four classes, ten drivers and storm exit passed')
