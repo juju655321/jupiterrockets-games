@@ -1,4 +1,5 @@
 import {swash,waterY} from './tide.js'
+import {wetWheels} from './wash.js'
 import {path} from './physics.js'
 
 const {sin,cos,min,max,floor}=Math
@@ -8,15 +9,25 @@ const mix=(a,b,k)=>a+(b-a)*k
 // Draw in the terrain's back-to-front order so vehicles occlude the surf.
 // Each cross-section is evaluated in course metres, never screen space.
 export function liteSurf(c){
- let project,W,H,t,player,previous=null
+ let project,W,H,t,player,previous=null,contacts=[],bow=[]
  function prepare(sim,p,point,width,height){
   project=point;W=width;H=height;t=sim.t;player=p;previous=null
+  contacts=wetWheels(sim,p).filter(w=>w.local||w.s>=p.s-1&&w.s<=p.s+47)
+  // Queue the raised water against each front wheel just before the
+  // sprite's own terrain row, letting the car hide the inboard face.
+  bow=contacts.filter(w=>w.front)
+  for(const w of bow)w.row=sim.list[w.i].s
+  bow.sort((a,b)=>a.row-b.row)
  }
  function edge(s){
   const q=swash(s,t)
   return project(path(s)+q,waterY(s,t),s)
  }
  function band(s,far){
+  waterBand(s,far)
+  while(bow.length&&bow[bow.length-1].row>=s)ridge(bow.pop())
+ }
+ function waterBand(s,far){
   const f=previous?.s===far?previous.point:edge(far)
   const a=edge(s)
   previous={point:a,s}
@@ -92,34 +103,97 @@ export function liteSurf(c){
   }
   c.fillStyle='#f8ffff9f';c.fill()
  }
+ // A crescent curls up the forward side of the tire. Track the root
+ // in world space, taper the outer lip, and let the wall break into foam.
+ function ridge(w){
+  const {x,y,s,side,power,dx,ds,local}=w
+  const at=project(x,y,s)
+  if(!at||at[0]<-4*at[2]||at[0]>W+4*at[2]||at[1]<0)return
+  const steps=local?26:9,crest=[],under=[],foot=[],lip=[]
+  for(let i=0;i<=steps;i++){
+   const u=i/steps,bend=u*u
+   const forward=.51-(1.07+power*.76)*bend
+   const offset=side*(-.18+u*(1.16+1.41*power))
+   const r=project(x+ds*offset+dx*forward,y,s-dx*offset+ds*forward)
+   if(!r)return
+   const [px,py,k]=r
+   const shape=Math.pow(sin(u*Math.PI),.74)
+   const curl=sin(21*u-t*11+w.k)*.029+sin(53*u-16*t)*.018
+   const h=power*k*shape*(.82-.53*bend+curl)
+   const reach=side*h*.35
+   under.push([px+reach,py+h*.2])
+   foot.push([px,py])
+   crest.push([px+reach,py-h])
+   lip.push([px+reach*.55,py-h*(.66+.12*cos(u*37-t*12))])
+  }
+  function fold(a,b,paint){
+   c.beginPath();c.moveTo(...a[0])
+   for(let i=1;i<=steps;i++)c.lineTo(...a[i])
+   for(let i=steps;i>=0;i--)c.lineTo(...b[i])
+   c.fillStyle=paint;c.fill()
+  }
+  fold(under,crest,'#0c596b8c')
+  fold(foot,crest,'#69cccda8')
+  fold(lip,crest,'#edffffba')
+  if(!local)return
+  c.beginPath()
+  for(let j=1;j<steps;j++){
+   const [px,py]=crest[j],k=at[2]
+   for(let i=0;i<3;i++){
+    const r=noise(i*steps+j),size=.5+k*.035*r
+    const u=sin(t*14+r*16)*.6
+    const x=px+side*k*u*.14,y=py+k*power*(i*.12-u*.24)
+    c.moveTo(x+size,y);c.arc(x,y,size,0,2*Math.PI)
+   }
+  }
+  c.fillStyle='#ffffff9f';c.fill()
+ }
  function spray(sim,p,dt){
   if(!project||dt<=0)return
-  const time=sim.t
-  for(const a of sim.list){
-   if(a.out||a.done||a.reboot||a.v<3||a.air>.09||a.s<p.s-2||a.s>p.s+48)continue
-   const speed=min(1,a.v/32)
-   const sx=sin(a.yaw),cz=cos(a.yaw)
-   for(const side of [-1,1]){
-    const s=a.s-1.37*cz-1.18*side*sx,x=a.x-1.37*sx+1.18*side*cz
-    const reach=min(1,(x-path(s)-swash(s,time)+.36)/1.28)
-    if(reach<=0)continue
-    const y=waterY(s,time)+.11,h=speed*reach
-    const count=a===p?42:16
-    for(let layer=0;layer<2;layer++){
+  for(const w of contacts){
+   const {x,y,s,dx,ds,power,side,front,local,speed}=w
+   const h=power*(front?1:.76)
+   const count=local?(front?62:40):13
+   const reach=min(front?3:4.2,.12*speed)
+   const anchor=project(x,y,s)
+   if(!anchor||anchor[0]<-5*anchor[2]||anchor[0]>W+5*anchor[2])continue
+   // Draw a broken widening wake across the surface behind the tires.
+   if(!front&&local){
+    for(let j=0;j<3;j++){
      c.beginPath()
-     for(let i=layer;i<count;i+=2){
-      const phase=time*(2.1+noise(i)*1.25)+i*.618
-      const u=phase-floor(phase),salt=i*23+side*12+floor(phase)
-      const spread=h*(.25+1.67*noise(salt))*u
-      const drop=project(x+side*spread,y+h*(.23+noise(salt+6))*u*(1.94-u*2),s-u*min(4.8,.138*a.v))
-      if(!drop)continue
-      const [px,py,k]=drop
-      if(px<0||px>W||py>H)continue
-      const radius=max(.47,k*(1-u)*h*(layer?.047:.165))
-      c.moveTo(px+radius,py);c.arc(px,py,radius,0,Math.PI*2)
+     for(let i=0;i<24;i++){
+      const phase=s*.41+i*.38197
+      const u=(phase-floor(phase)+j)*.333
+      const salt=i+floor(phase)-j+w.k*46
+      const off=side*(.08+h*(u*(1.33+noise(salt))+.47*noise(salt+2)))
+      const r=project(x+ds*off-dx*u*reach,y+.05,s-dx*off-ds*u*reach)
+      if(!r||r[1]>H+18)continue
+      const radius=h*r[2]*(.023+.055*noise(salt+3))
+      const angle=side*(.61+.28*noise(salt+11))
+      c.moveTo(r[0]+radius*2*cos(angle),r[1]+radius*2*sin(angle))
+      c.ellipse(r[0],r[1],radius*2,radius*.72,angle,0,2*Math.PI)
      }
-     c.fillStyle=layer?'#ffffffec':'#c8f6fa8c';c.fill()
+     c.fillStyle=['#e0fffec9','#cbf8f68f','#e7fffe4d'][j];c.fill()
     }
+   }
+   // Scatter along ballistic fans in the wheel's heading. Fine tips fade
+   // faster than the aerated water underneath them. Two fills per fan.
+   for(let layer=0;layer<2;layer++){
+    c.beginPath()
+    for(let i=layer;i<count;i+=2){
+     const phase=t*(2.6+noise(i)*1.42)+i*.618+w.k*.31
+     const u=phase-floor(phase),salt=i*23+w.k*12+floor(phase)+w.i*41
+     const offset=side*(.12+h*(.34+2.4*noise(salt))*u)
+     const trail=(front?.41:.16)-reach*u*(.51+.49*noise(salt+1))
+     const rise=h*(front?.4:.12)+h*(.37+noise(salt+6))*u*(2.7-2.9*u)
+     const drop=project(x+ds*offset+dx*trail,y+rise,s-dx*offset+ds*trail)
+     if(!drop)continue
+     const [px,py,k]=drop
+     if(px<0||px>W||py>H||py<0)continue
+     const radius=max(.43,k*(1-u)*h*(layer?.031:.098)*(.48+.62*noise(salt+3)))
+     c.moveTo(px+radius,py);c.arc(px,py,radius,0,Math.PI*2)
+    }
+    c.fillStyle=layer?'#ffffffcf':'#e5fafd70';c.fill()
    }
   }
  }

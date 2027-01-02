@@ -1,8 +1,9 @@
 import * as T from 'three'
-import {path,height,clamp} from './physics.js'
-import {swash,waterY} from './tide.js'
+import {path,clamp} from './physics.js'
+import {wetWheels,surface} from './wash.js'
+import {swash} from './tide.js'
 
-const {sin,cos,min,max,abs,floor,random}=Math
+const {min,max,floor}=Math
 
 // A tiny seamless noise atlas for the aerated edges of breaking sheets.
 function bubbles(){
@@ -20,26 +21,19 @@ function bubbles(){
 // splash fans, and glints. Droplets cannot evict longer-lived wake stamps.
 export function spray(scene){
  let render
- return (sim,p,dt,active)=>{
+ return (sim,p,dt,active,tracks)=>{
   if(!render&&active)render=allocate(scene)
-  render?.(sim,p,dt,active)
+  render?.(sim,p,dt,active,tracks)
  }
 }
 
-// Match the nearshore branch of ocean.js so the wake crests with the water.
-const smooth=x=>(x=clamp(x,0,1),x*x*(3-2*x))
-function surface(x,s,t,q,dist){
- const u=.382*q+1.87*t+.064*s+1.05*sin(.094*s-.36*t)
- const v=.64*q+2.46*t-.145*s+.5*sin(.053*s+.4*t)
- const h=.182*x+.053*s+1.32*t
- const swell=.29*(sin(u)+.32*sin(2*u-1.35))+.128*sin(v)+.23*sin(h)
- const base=waterY(s,t)
- return base+(-.38-base)*smooth((dist-.1)/25.9)+.054+
-   smooth((dist-.05)/11.95)*max(swell,-dist*.041)
-}
 
 function allocate(scene){
- const sizes=[192,192,384,1280],base=[0,192,384,768],N=2048,next=[0,0,0,0]
+ // A full pack cannot evict the driver's spray mid-flight. Keep each
+ // kind contiguous, with the last quarter reserved for nearby rivals.
+ const sizes=[192,192,640,2560],base=[0,192,384,1024],N=3584,next=new Uint32Array(8)
+ let seed=729
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>0)/4294967296
  const geo=new T.InstancedBufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3))
  geo.setIndex([0,1,2,0,2,3])
@@ -65,30 +59,45 @@ function allocate(scene){
     vec2 corner=position.xy;
     float radius=style.y;
     float fade=(1.-age)*(1.+.6*age);
-    vec3 color=mix(vec3(.37,.65,.72),vec3(.98,1.,.98),seed);
+    vec3 color=mix(vec3(.37,.61,.62),vec3(.94,.99,1.),seed);
     if(kind<.5){
      // World-space foam stays behind at the wheel's point of contact.
      vec2 axis=vec2(sin(flow.y),-cos(flow.y));
      p.xz+=vec2(flow.x,flow.z)*t*(1.-age*.44);
-     p.xz+=axis*corner.y*(radius+t*.52)+vec2(-axis.y,axis.x)*corner.x*(.42+t*.88);
+     p.xz+=axis*corner.y*(radius+t*.52)+vec2(-axis.y,axis.x)*corner.x*(.31+age*.93);
      corner=vec2(0.);
+     color=mix(vec3(.38,.73,.70),vec3(.92,.99,.97),.42+.57*seed);
     }else if(kind<1.5){
      p+=flow.xyz*(1.-exp(-3.4*t))*.294;
-     p.y+=t*.34;
-     corner*=radius+t*1.52;
-     fade*=.58;
+     p.y+=t*.21;
+     corner*=radius+t*1.14;
+     fade*=smoothstep(0.,.08,t);
     }else{
-     p+=flow.xyz*t;
-     p.y-=4.905*t*t;
-     fade*=smoothstep(-.06,.13,p.y-spawn.y);
+     // Smaller drops decelerate faster in the slipstream. Narrow the
+     // highlight near touchdown so flecks sink into the wake.
+     float drag=mix(.84,2.65,seed);
+     p.xz+=flow.xz*(1.-exp(-drag*t))/drag;
+     p.y+=t*(flow.y-4.905*t);
+     fade*=smoothstep(-.04,.085,p.y-spawn.y);
     }
     vec4 eye=viewMatrix*vec4(p,1.);
     if(kind>1.5){
      vec2 velocity=(mat3(viewMatrix)*(flow.xyz-vec3(0.,9.81*t,0.))).xy;
      vec2 axis=normalize(velocity+vec2(.0001));
-     float span=kind>2.5?radius+min(.1,length(velocity)*.005):radius*(1.8+age);
-     corner=axis*position.y*span+vec2(-axis.y,axis.x)*position.x*radius*(kind>2.5?1.:.85+age);
-     if(kind>2.5)color*=1.2+1.3*seed;
+     // Short shutter for droplets. Their aspect is bounded even at
+     // nitrous speed, so highlights never become long white dashes.
+     float width=radius;
+     float span=radius*(1.35+.47*seed+age*.85);
+     if(kind>2.5){
+      width=max(radius,.0007*(-eye.z));
+      span=width*(1.+min(.29,length(velocity)*.012));
+      float glint=smoothstep(.78,.99,sin(seed*87.2+age*9.8));
+      color=mix(vec3(.25,.48,.56),vec3(.88,.97,1.),seed)+vec3(.58,.54,.44)*glint;
+      fade*=min(1.,radius/width)*(.68+.32*glint);
+     }else{
+      width*=.83+.82*age;
+     }
+     corner=axis*position.y*span+vec2(-axis.y,axis.x)*position.x*width;
     }
     eye.xy+=corner;
     fade*=smoothstep(1.3,4.6,-eye.z)*(1.-smoothstep(40.,84.,-eye.z));
@@ -106,14 +115,23 @@ function allocate(scene){
     if(radius>1.||tint.a<.007)discard;
     float alpha=tint.a;
     if(kind>2.5){
-     alpha*=1.-smoothstep(.12,1.,radius);
+     alpha*=(1.-smoothstep(.32,1.,radius))*(.72+.28*smoothstep(-.6,.8,q.y));
     }else{
-     vec2 uv=q*.091+typeAgeSeed.z+vec2(.01,.06)*typeAgeSeed.y;
-     float f=texture2D(noiseMap,uv).r*.49+texture2D(noiseMap,uv*3.8).r*.32+texture2D(noiseMap,uv*11.4).r*.19;
-     float rough=radius+(.5-f)*1.12;
-     alpha*=1.-smoothstep(.08,1.,rough);
-     if(kind<.5)alpha*=.13+.87*smoothstep(.18,.6,f+radius*.27-.14);
-     if(kind>1.5)alpha*=.38+.62*smoothstep(.24,.61,f);
+     float age=typeAgeSeed.y;
+     vec2 uv=q*vec2(.067,.108)+typeAgeSeed.z+vec2(.028,.054)*age;
+     float n=texture2D(noiseMap,uv).r;
+     float f=.44*n+.32*texture2D(noiseMap,uv*3.2+.11*n).r+.24*texture2D(noiseMap,uv*9.4).r;
+     float rough=radius+(.5-f)*1.37;
+     alpha*=1.-smoothstep(.035,1.,rough);
+     if(kind<.5){
+      // Patchy, spreading foam breaks up as the track gets older.
+      alpha*=smoothstep(.29+age*.34,.69+age*.20,f+.07*radius);
+     }else if(kind<1.5){
+      alpha*=.22+.78*f;
+     }else{
+      // Holes tear out of thicker fragments before they hit the water.
+      alpha*=smoothstep(.26+.22*age,.65+.11*age,f);
+     }
     }
     gl_FragColor=vec4(tint.rgb,alpha);
     #include <colorspace_fragment>
@@ -122,20 +140,21 @@ function allocate(scene){
  material.forceSinglePass=true
  geo.instanceCount=N
  const mesh=new T.Mesh(geo,material)
- mesh.name='Tire spray and foam';mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=6;scene.add(mesh)
+ mesh.name='Tire spray and foam';mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=4;scene.add(mesh)
  let previous=null,until=-Infinity,changed=false
- const wet=new Uint8Array(40)
+ let wet=new Uint8Array(40),current=new Uint8Array(40)
  function clear(){
-  flow.array.fill(0);wet.fill(0);next.fill(0);mesh.visible=false;until=-Infinity
+  seed=729;flow.array.fill(0);wet.fill(0);next.fill(0);mesh.visible=false;until=-Infinity
  }
- function put(k,x,y,s,t,vx,vy,vz,life,r,alpha){
-  const i=base[k]+next[k]++%sizes[k]
+ function put(local,k,x,y,s,t,vx,vy,vz,life,r,alpha){
+  const block=sizes[k]>>2
+  const i=local?base[k]+next[k]++%(block*3):base[k]+block*3+next[k+4]++%block
   spawn.setXYZW(i,x,y,-s,t)
   flow.setXYZW(i,vx,vy,vz,life)
   style.setXYZW(i,k,r,alpha,random())
   changed=true;until=max(until,t+life)
  }
- return (sim,p,dt,active)=>{
+ return (sim,p,dt,active,tracks)=>{
   const t=sim.t
   if(!active||t<0){
    if(previous!==null)clear()
@@ -151,43 +170,53 @@ function allocate(scene){
    const age=t-spawn.array[i+3],drift=age*(1-.44*age/flow.array[i+3])
    const s=-spawn.array[i+2]-flow.array[i+2]*drift,x=spawn.array[i]+flow.array[i]*drift
    const q=x-path(s),depth=q-swash(s,t)
-   spawn.array[i+1]=surface(x,s,t,q,depth)
+   spawn.array[i+1]=surface(x,s,t,q,depth)+.032
    if(depth<-.2)flow.array[i+3]=0
    changed=true
   }
-  if(elapsed>0)for(const a of sim.list){
-   const local=a.i===p.i,slot=a.i*4
-   if(a.out||a.done||a.reboot||a.v<1.4||a.air>0||a.y-height(a.x,a.s)>.18||
-      !local&&(abs(p.s-a.s)>72||abs(p.x-a.x)>56)){
-    wet.fill(0,slot,slot+4);continue
-   }
-   const sy=sin(a.yaw),cy=cos(a.yaw),speed=clamp(a.v/42,.07,1.3)
-   const travel=a.v*elapsed
-   for(let k=0;k<4;k++){
-    const d=k<2?-1:1,front=k%2===0,z=front?1.32:-1.32
-    const x=a.x+.93*d*cy+z*sy,s=a.s-.93*d*sy+z*cy
-    const q=x-path(s),reach=q-swash(s,t),index=slot+k
-    if(reach<=0){wet[index]=0;continue}
-    const hit=!wet[index]
-    wet[index]=1
-    const power=(.35+.65*speed)*(.28+.72*clamp(reach*.27,0,1))*(hit?1.56:1)
-    const y=surface(x,s,t,q,reach)
-    const density=local?1:.29
-    const fan=front?1.13:.87
-    const count=min(44,floor(random()+density*((9+speed*7)*travel*power+(hit?17:0))))
-    for(let i=0;i<count;i++){
-     const f=random(),age=hit?0:f*elapsed
-     const lateral=(2.1+random()*5.7)*power*fan*d
-     const carry=a.v*(front?.32:.17)+random()*2
-     const vx=carry*sy+lateral*cy,vz=-carry*cy+lateral*sy
-     const vy=(1.7+random()*5.8)*power
-     const kind=random()<.23?2:3
-     put(kind,x-a.vx*age+(random()-.5)*.28,y,s-a.v*cy*age,t-age,
-      vx,vy,vz,min(.83,vy*.2),kind===2?.16+random()*.21:.013+random()*.029,kind===2?.68:.91)
+  if(elapsed>0){
+   current.fill(0)
+   for(const wheel of tracks??wetWheels(sim,p)){
+    const {x,y,s,dx,ds,side,front,power,speed,local,i,k}=wheel
+    const index=4*i+k,hit=!wet[index]
+    current[index]=1
+    const travel=speed*elapsed,density=local?1:.18
+    const strength=clamp(power+(hit?.16:0),.05,1.25)
+    const fan=strength*(front?1.15:.78)
+    const count=min(100,floor(random()+density*((front?28:21)*travel*strength+(hit?21:0))))
+    for(let j=0;j<count;j++){
+     const age=hit?0:random()*elapsed
+     const shard=random()<.19
+     const angle=random(),fast=random()
+     const lift=(1.1+4.8*angle)*fan*(shard?.83:1)
+     const sideSpeed=(2.9+fast*6.5)*(1-.21*angle)*side*fan
+     // The crest also sheds drops above the pressure ridge. These
+     // retain more forward momentum than the spray from the tread.
+     const crest=front&&random()<.45
+     const carry=speed*(crest?.56+.35*random():front?.23+.37*random():.14+.24*random())
+     const vx=carry*dx+sideSpeed*ds,vz=-carry*ds+sideSpeed*dx
+     // Emit at the leading outer tread, sampling along the interval.
+     const lip=crest?random():0
+     const outward=side*(.07+.18*random()+lip*strength*.74)
+     const forward=(crest?.63-.65*lip*lip:front?.27:-.12)+random()*.17-speed*age
+     const u=x+ds*outward+dx*forward,v=s-dx*outward+ds*forward
+     const scale=random()
+     const r=shard?.068+scale*.114:.003+scale*scale*.012
+     put(local,shard?2:3,u,y+.045+random()*.068+(crest?strength*(.22+.36*lip):0),v,t-age,
+      vx,lift,vz,min(.39+random()*.34,.07+lift*.197),r,shard?.42+random()*.26:.55+random()*.39)
     }
-    if(random()<travel*.77*density||hit)put(1,x,y+.13,s,t,d*power*3+sy*3,1.5+power*3,-cy*3,.74,.33,.34*power)
-    if(!front&&(random()<travel*density||hit))put(0,x,y,s,t,cy*d*power*1.8,a.yaw,sy*d*power*1.8,1.05,min(2.7,.86+travel*.48),.71)
+    if(random()<travel*1.9*density||hit){
+     const drift=side*fan*(2+3*random()),carry=speed*.16
+     put(local,1,x,y+.08,s,t,drift*ds+dx*carry,1+fan*2.3,drift*dx-ds*carry,
+      .57+random()*.32,.18+random()*.24,.18*strength)
+    }
+    if(!front&&(random()<travel*1.5*density||hit)){
+     const drift=side*strength*(1.2+1.52*random())
+     put(local,0,x,y+.032,s,t,ds*drift,Math.atan2(dx,ds),dx*drift,
+      1.02,.87+random()*.49,.74*strength)
+    }
    }
+   const temp=wet;wet=current;current=temp
   }
   mesh.visible=t<until
   if(changed)spawn.needsUpdate=flow.needsUpdate=style.needsUpdate=true

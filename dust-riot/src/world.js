@@ -1,3 +1,5 @@
+import {wetWheels} from './wash.js'
+import {curl} from './curl.js'
 import {camps} from './camps.js'
 import {ambush} from './ambush.js'
 import {ocean} from './ocean.js'
@@ -129,7 +131,7 @@ function lens(renderer){
 import {trail} from "./roost.js"
 export function world(node,renderer,workshop=null){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.14,1500),skybox=sky(scene),terrain=ground(scene),items=salvage(scene),sand=trail(scene),burn=fires(scene)
- const crowd=camps(scene),lob=ambush(scene),waves=ocean(scene),splash=spray(scene)
+ const crowd=camps(scene),lob=ambush(scene),waves=ocean(scene),splash=spray(scene),sheets=curl(scene)
  scene.fog=new T.FogExp2(0xffd6a5,.00345)
  let sun=new T.DirectionalLight(0xffe8c7,3.2);scene.add(sun,sun.target,new T.HemisphereLight(0xe7f3ff,0xe1a878,1.25))
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
@@ -193,7 +195,7 @@ export function world(node,renderer,workshop=null){
   scene.fog.color.setHex(beach?0xd4e6eb:0xffd6a5)
   terrain(p.s,p.x,beach,sim.t)
   if(!workshop){items(sim,p,dt);crowd(p.s,beach,sim);lob(sim,p,dt)}
-  waves(p.s,sim.t,beach);splash(sim,p,dt,beach);burn(sim,p,dt)
+  burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
   action.step(sim,p,fleet,dt)
@@ -233,6 +235,10 @@ export function world(node,renderer,workshop=null){
    }
    if(abs(a.s-s)<130&&abs(a.x-x)<130&&(!beach||a.x-path(a.s)<swash(a.s,sim.t)))sand.emit(a,dt,abs(a.s-s)<24,v.tires,a===p)
   }
+  const tracks=beach?wetWheels(sim,p,fleet):[]
+  waves(p.s,sim.t,beach,tracks)
+  sheets(tracks,sim.t)
+  splash(sim,p,dt,beach,tracks)
   patches.instanceMatrix.needsUpdate=true
   sand.update(dt,h*res*.89)
   const damp=1-Math.exp(-dt*7)

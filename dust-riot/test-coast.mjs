@@ -6,6 +6,9 @@ import {roads} from './src/roadside.js'
 import {throwPath} from './src/attack-path.js'
 import {ambush} from './src/ambush.js'
 import {spray} from './src/spray.js'
+import {wetWheels} from './src/wash.js'
+import {curl} from './src/curl.js'
+import {ocean} from './src/ocean.js'
 
 const dt=1/120
 function race(beach=true){
@@ -148,3 +151,46 @@ b.v=0
 for(let i=0;i<140;i++)frame()
 assert.ok(!frame())
 console.log('Coast profile, wet grip, steering grace, roadside attacks, dodges, shields, expiry and tire spray passed')
+
+// Replay a diagonal entry with the front axle in the wash and the back
+// axle on the sand. The three layers must agree which tires are loaded.
+{
+ const sim=race(),p=sim.list[0],s=80,x=path(s)+swash(s,0)
+ place(p,s,x,20)
+ const tires=[4,-2,1,-2].map(d=>({contact:{x:x+d,s,gap:0}}))
+ const contacts=()=>wetWheels(sim,p,[{tires}]).filter(w=>w.local)
+ const slow=contacts()
+ assert.deepEqual(slow.map(w=>w.k),[0,2])
+ assert.ok(slow[0].power>slow[1].power)
+ p.v=42
+ const wet=contacts()
+ assert.ok(wet[0].power>slow[0].power)
+ assert.deepEqual(contacts(),wet)
+ const scene=new Scene(),water=ocean(scene),sheets=curl(scene)
+ function check(n){
+  const tracks=contacts()
+  water(s,0,true,tracks);sheets(tracks,0)
+  const sheet=scene.getObjectByName('Breaking tire sheets')
+  const mat=scene.getObjectByName('Tidal shelf').material
+  assert.equal(mat.uniforms.wetCount.value,n)
+  assert.equal(sheet.visible,n>0)
+  if(n)assert.equal(sheet.geometry.instanceCount,n)
+ }
+ check(2)
+ tires[0].contact.gap=.15
+ check(1)
+ p.air=.03
+ check(0)
+ p.air=0;p.v=0
+ check(0)
+ const group=Array.from({length:10},(_,i)=>wet.map(w=>({...w,i,local:i===9,x:w.x+i}))).flat()
+ water(s,0,true,group);sheets(group,0)
+ const uniforms=scene.getObjectByName('Tidal shelf').material.uniforms
+ assert.equal(uniforms.wetCount.value,4)
+ assert.equal(uniforms.wheel.value[0].x,wet[0].x+9)
+ assert.equal(scene.getObjectByName('Breaking tire sheets').geometry.instanceCount,20)
+ checkBuffers(scene)
+ water(s,0,false);sheets([],0)
+ assert.ok(scene.children.every(o=>!o.visible))
+ console.log('Front-tire pressure, suspension separation, bow waves and 10-car sheet limits passed')
+}
