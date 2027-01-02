@@ -1,3 +1,4 @@
+import {frameBudget} from './frame-budget.js'
 import {weapon,tier,ROCKET_TIME} from './weapons.js'
 import {factoryCoils} from './series.js'
 import {damperColors} from './paint.js'
@@ -58,7 +59,8 @@ export function fallback(node,armed=true){
  const smoke=plume(),panorama=new Image()
  panorama.src='sky.webp'
  const grain=new Image()
- let detail
+ const budget=frameBudget()
+ let detail,lightGrain,scale=1
  grain.onload=()=>{
   const tile=document.createElement('canvas')
   tile.width=tile.height=512
@@ -71,6 +73,17 @@ export function fallback(node,armed=true){
   }
   t.putImageData(pix,0,0)
   detail=c.createPattern(tile,'repeat')
+  // Precompute the light and dark grain on a second tile. This keeps sand
+  // texture when an overlay blend per projected band would miss budget.
+  const lite=document.createElement('canvas')
+  lite.width=lite.height=512
+  for(let i=0;i<pix.data.length;i+=4){
+   const v=pix.data[i]-127
+   pix.data[i]=pix.data[i+1]=pix.data[i+2]=v<0?0:255
+   pix.data[i+3]=Math.min(120,Math.abs(v)*1.45)
+  }
+  lite.getContext('2d').putImageData(pix,0,0)
+  lightGrain=c.createPattern(lite,'repeat')
  }
  grain.src='sand.webp'
  function sky(){
@@ -180,11 +193,13 @@ export function fallback(node,armed=true){
    c.save();c.beginPath()
    for(let [x,y] of a)c.lineTo(x,y)
    for(let j=b.length-1;j>=0;j--)c.lineTo(b[j][0],b[j][1])
-   c.clip();c.globalCompositeOperation='overlay';c.globalAlpha=.52*(1-clamp((s-hero.s)/28,0,1))
+   c.clip()
+   if(scale>.72)c.globalCompositeOperation='overlay'
+   c.globalAlpha=.52*(1-clamp((s-hero.s)/28,0,1))
    const x=W*.5-F*turn-(camX%7)*k,y=b[11][1]+(s%7)*dy
    const sx=k*7/512,sy=dy*7/512
    c.translate(x,y);c.scale(sx,sy)
-   rect(detail,-x/sx,-y/sy,W/sx,H/sy)
+   rect(scale>.72?detail:lightGrain,-x/sx,-y/sy,W/sx,H/sy)
    c.restore()
   }
   if(s-hero.s<95){
@@ -848,6 +863,7 @@ export function fallback(node,armed=true){
   for(let s=far-1;s>camS+.29;s--){
    let dist=s-p.s
    let every=dist>130?8:dist>60?4:dist>24?2:1
+   if(scale<.6&&dist>32)every*=2
    if(s%every&&s!==46)continue
    let b=row(s);groundBand(s,a,b);a=b
    while(objs.length&&objs[objs.length-1].s>=s){
@@ -861,7 +877,8 @@ export function fallback(node,armed=true){
  function draw(sim,p,dt,mode){
   series=sim.series||0
   W=innerWidth;H=innerHeight
-  let dpr=min(devicePixelRatio,1.6,2048/W)
+  scale=budget.sample(dt)
+  let dpr=min(devicePixelRatio,1.6,2048/W)*scale
   if(cv.width!==floor(W*dpr)||cv.height!==floor(H*dpr)){cv.width=floor(W*dpr);cv.height=floor(H*dpr)}
   c.setTransform(dpr,0,0,dpr,0,0)
   hero=p;side=mode===2;turn+=(Math.tan(p.yaw*.89)-turn)*(1-Math.exp(-dt*7.2))
@@ -878,6 +895,6 @@ export function fallback(node,armed=true){
   shade.addColorStop(0,'#06101d00');shade.addColorStop(1,'#07101c55')
   rect(shade,0,0,W,H);c.restore()
  }
- function reset(){damageFx.length=0;seen.length=bursts.length=spent=0;turn=0;clouds=[];impacts=[];hero=null}
+ function reset(){budget.reset();damageFx.length=0;seen.length=bursts.length=spent=0;turn=0;clouds=[];impacts=[];hero=null}
  return {draw,project,reset}
 }

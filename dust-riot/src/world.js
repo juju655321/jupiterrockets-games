@@ -1,3 +1,4 @@
+import {frameBudget} from './frame-budget.js'
 import {combat} from './combat.js'
 import {fires} from "./fires.js"
 import {salvage} from './salvage.js'
@@ -134,12 +135,13 @@ export function world(node,renderer,workshop=null){
  patches.renderOrder=-1
  scene.add(patches)
  const expose=lens(renderer),action=combat(scene)
- let fleet=[],kick=0,tilt=0,heading=0,fps=0,scale=1
+ let fleet=[],kick=0,tilt=0,heading=0,scale=1
+ const budget=frameBudget()
  // Slot zero in the pool is always the local driver, including guests.
  const crews=[]
- let ultraMode=false,frames=0,bay
+ let ultraMode=false,bay
  function reset(sim,idx=0,ultra=false){
-  scale=1;fps=0;frames=0
+  scale=1;budget.reset()
   if(ultra!==ultraMode){
    ultraMode=ultra
    sun.shadow.mapSize.setScalar(min(renderer.capabilities.maxTextureSize,ultra?4096:2048))
@@ -258,11 +260,7 @@ export function world(node,renderer,workshop=null){
   action.update(dt,cam)
   if(orbit||scale>.72)expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t)
   else renderer.render(scene,cam)
-  if(!ultraMode&&!orbit&&dt>.001){
-   fps=fps*.95+min(.08,dt)*.05;frames++
-   if(frames>42&&fps>.031&&scale>.53){scale=max(.53,scale*.84);frames=0;fps=.019}
-   if(frames>220&&fps<.018&&scale<1){scale=min(1,scale/.84);frames=0;fps=.021}
-  }
+  if(!ultraMode&&!orbit)scale=budget.sample(dt)
  }
  return {quality:true,reset,replay(){heading=tilt=kick=0;action.reset();sand.clear()},draw,project(a){pt.set(a.x,a.y+3,-a.s).project(cam);return pt.z<1&&pt.z>0?[(pt.x+1)*innerWidth/2,(1-pt.y)*innerHeight/2]:null}}
 }
