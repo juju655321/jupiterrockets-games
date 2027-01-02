@@ -58,19 +58,19 @@ async function logo(){
 }
 logo()
 let model=0,motor=new Motor(),muted=false,world=null,sim=null,idx=0,mask=0,acc=0,paused=false,slow=false,camera=0,online=false,finished=false,last=0,onClose=null,timer
-const pop=$('pop'),music=new Audio(),tracks=['chase-a.mp3','chase-b.mp3'],names=['Chase Riffs  /  A','Chase Riffs  /  B']
+const pop=$('pop'),music=new Audio(),tracks=['chase-a.mp3','chase-b.mp3',null,'sun-bleached-thrash.mp3'],names=['Chase Riffs  /  A','Chase Riffs  /  B',null,'Sun-Bleached Thrash']
 let track=0,volume=.49,clean=false
 const notice=t=>{clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2500)}
 function playMusic(){if(!muted&&track>=0)music.play().catch(e=>{if(e.name!=='AbortError')notice('Audio paused. Open Soundtrack to play.')})}
 function choose(n){
- music.pause();track=n
+ music.pause();track=n;music.loop=n===3||n===2
  if(n>=0){music.src=tracks[n];music.currentTime=0}
  $('music').title=n<0?'Music off':names[n]
 }
 music.volume=volume;music.preload='metadata';choose(0)
 music.onended=()=>{
  if(track<0)return
- choose(track===2?2:1-track)
+ choose(track>=2?track:1-track)
  if(!finished&&(!paused||$('preview')))playMusic()
  refreshMix()
 }
@@ -83,14 +83,19 @@ audioToggle()
 bind('sound',()=>{muted=!muted;audioToggle()})
 const garages=grids.map((grid,group)=>grid.map((_,i)=>setup(carKey(group,i),factoryCoils[group][i])))
 let beach=false
+function nextTrack(){
+ choose(track===0?1:track===1?3:0)
+ playMusic()
+ if(!clean)notice(names[track])
+}
 function selectCourse(isBeach,persist=true){
+ if(beach!==isBeach&&track>=0&&track!==2)choose(isBeach?3:0)
  beach=isBeach
  $('beach').setAttribute('aria-pressed',String(beach))
  $('dunes').setAttribute('aria-pressed',String(!beach))
  if(persist)try{localStorage.setItem('dr-stage',beach?'beach':'sand')}catch{}
 }
-try{beach=localStorage.getItem('dr-stage')==='beach'}catch{}
-selectCourse(beach,false)
+try{selectCourse(localStorage.getItem('dr-stage')==='beach',false)}catch{selectCourse(false,false)}
 bind('beach',()=>selectCourse(true));bind('dunes',()=>selectCourse(false))
 const recordSlot=n=>(beach?'beach-':'')+slot(n)
 let series=1
@@ -309,10 +314,10 @@ function help(back,tab='controls'){
 bind('controls',()=>help())
 function refreshMix(){
  if(!$('preview'))return
- for(const [i,id] of ['a','b','custom'].entries()){
+ for(const [i,id] of ['a','b','custom','surfSong'].entries()){
   const el=$(id)
   el.hidden=!names[i]
-  el.textContent=(track===i?'▶  ':'')+(names[i]||'')+(['     ·   2:36','     ·   2:18',''][i])
+  el.textContent=(track===i?'▶  ':'')+(names[i]||'')+(['     ·   2:36','     ·   2:18','','     ·   2:07'][i])
   el.setAttribute('aria-pressed',track===i)
  }
  $('muteAll').textContent=muted?'Unmute game':'Mute game'
@@ -320,11 +325,11 @@ function refreshMix(){
  $('preview').textContent=music.paused?'Play':'Pause'
 }
 function mixer(back){
- show('<h3><em></em>Soundtrack</h3><p>Pick a take to listen. Both play in rotation during a race. Press B to switch.</p><button class="big" id="a"></button><button class="big" id="b"></button><button class="big" id="custom" hidden></button><input type="file" id="file" accept="audio/*" hidden><div class="line mix"><button id="preview">Play</button><button id="off">Music off</button><button id="load">Load audio</button></div><p>Optional local audio loops on this device for the session.</p><label>Music level<input type="range" min="0" max="1" step=".01" id="level" value="'+volume+'"></label><button class="big" id="muteAll"></button>',()=>{if(!online)music.pause();back?.()})
+ show('<h3><em></em>Soundtrack</h3><p>Breaker Beach loops Sun-Bleached Thrash. The dunes rotate both Chase Riffs. Press B to switch.</p><button class="big" id="a"></button><button class="big" id="b"></button><button class="big" id="surfSong"></button><button class="big" id="custom" hidden></button><input type="file" id="file" accept="audio/*" hidden><div class="line mix"><button id="preview">Play</button><button id="off">Music off</button><button id="load">Load audio</button></div><p>Optional local audio loops on this device for the session.</p><label>Music level<input type="range" min="0" max="1" step=".01" id="level" value="'+volume+'"></label><button class="big" id="muteAll"></button>',()=>{if(!online)music.pause();back?.()})
  function preview(n){muted=false;if(n!==track)choose(n);audioToggle();playMusic();refreshMix()}
- bind('a',()=>preview(0));bind('b',()=>preview(1));bind('custom',()=>preview(2));bind('load',()=>$('file').click())
+ bind('a',()=>preview(0));bind('b',()=>preview(1));bind('custom',()=>preview(2));bind('surfSong',()=>preview(3));bind('load',()=>$('file').click())
  $('file').onchange=()=>{let file=$('file').files[0];if(!file)return;if(tracks[2])URL.revokeObjectURL(tracks[2]);tracks[2]=URL.createObjectURL(file);names[2]=file.name.slice(0,24);choose(2);preview(2)}
- bind('preview',()=>{if(music.paused)preview(track<0?0:track);else music.pause();refreshMix()})
+ bind('preview',()=>{if(music.paused)preview(track<0?(beach?3:0):track);else music.pause();refreshMix()})
  bind('off',()=>{choose(-1);refreshMix()});$('level').oninput=e=>music.volume=volume=Number(e.target.value)
  bind('muteAll',()=>{muted=!muted;audioToggle();refreshMix()});refreshMix()
 }
@@ -571,7 +576,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyC')cycleCamera()
  if(e.code==='KeyT'&&online)watchFriend()
  if(e.code==='KeyM'){muted=!muted;audioToggle();notice(muted?'Muted':'Sound on')}
- if(e.code==='KeyB'){choose(track===0?1:0);playMusic();if(!clean)notice(names[track])}
+ if(e.code==='KeyB'){nextTrack()}
  if(e.code==='KeyH'){clean=!clean;$('hud').hidden=$('pause').hidden=clean}
  if(sim?.test&&e.code==='KeyR')resetTest()
  if(sim?.test&&e.code==='KeyT')slow=!slow
@@ -679,7 +684,7 @@ function padFrame(){
  if(e.slow&&sim.test)slow=!slow
  if(e.hud){clean=!clean;$('hud').hidden=$('pause').hidden=clean}
  if(e.mute){muted=!muted;audioToggle();notice(muted?'Muted':'Sound on')}
- if(e.song){choose(track===0?1:0);playMusic();notice(names[track])}
+ if(e.song)nextTrack()
 }
 
 let standings=0
