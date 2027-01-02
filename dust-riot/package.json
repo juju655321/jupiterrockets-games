@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --outfile=dist/race.js && esbuild src/repair.js --bundle --minify --outfile=dist/repair.js && node scripts/pack.mjs",
-    "test": "node test.mjs && node test-royale.mjs && node test-repair.mjs && node test-weapons.mjs && node test-service.mjs && node test-network.mjs && node test-fleet.mjs && node test-route.mjs && node test-worker.mjs && node test-hosted.mjs"
+    "test": "node test.mjs && node test-royale.mjs && node test-repair.mjs && node test-weapons.mjs && node test-service.mjs && node test-network.mjs && node test-fleet.mjs && node test-route.mjs && node test-worker.mjs && node test-hosted.mjs && node test-phone-input.mjs && node test-touch-race.mjs && node test-crossplay.mjs"
   },
   "dependencies": {
     "three": "0.180.0",

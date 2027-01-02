@@ -1,12 +1,12 @@
 // Follow a rival's real render group. This changes only the lens. Vehicle
 // input, sounds, repair awards and the driver's HUD stay on their own seat.
-export function rivalView($,room){
+export function rivalView($,room,touch=()=>false){
  const toggle=$('rivalCam'),info=$('rivalInfo'),name=$('rivalName'),stats=$('rivalState')
  let seat=-1,until=0,previous=-1
  const clear=()=>{
   seat=-1;until=0
   info.hidden=true
-  toggle.textContent='Rival cam · T'
+  toggle.textContent=touch()?'Rival cam':'Rival cam · T'
   toggle.setAttribute('aria-pressed','false')
  }
  function reset(){
@@ -23,7 +23,7 @@ export function rivalView($,room){
   previous=seat=target.i
   until=sim.t+12
   name.textContent=target.name+'  /  '+room.routeFor(seat)
-  toggle.textContent='Back to car · T'
+  toggle.textContent=touch()?'Back to car':'Back to car · T'
   toggle.setAttribute('aria-pressed','true')
  }
  const panel=['Left intake','Nose','Right intake']

@@ -13,6 +13,17 @@ for(let s=60;s<LENGTH-35;s+=4){
   if(Math.abs(bend)>Math.abs(last.bend))Object.assign(last,{s,bend})
  }else notes.push({s,bend})
 }
+// Read layout only on a size change. Actual button bounds include browser
+// safe areas and account for the portrait and compact steering arrangements.
+let metrics
+function touchBounds(canvas,w,h){
+ if(metrics?.w===w&&metrics.h===h&&metrics.canvas===canvas)return metrics
+ const read=id=>canvas.ownerDocument?.querySelector(id)?.getBoundingClientRect()
+ const helm=read('.phoneHelm'),pause=read('#pause'),repair=read('#call42')
+ if(!helm?.width||!pause?.width||!repair?.width)return {l:10,r:w-10,t:8,b:h-12,top:h-180,gap:0}
+ metrics={canvas,w,h,l:helm.left,r:pause.right,t:pause.top,b:helm.bottom,top:repair.top,space:(repair.left+helm.right)/2,gap:repair.left-helm.right}
+ return metrics
+}
 export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=false){
  const mount=weapon(p.model),level=tier(p),infinite=level===3
  const gun=mount==='rocket'?'ROCKET':mount==='heavy'?'HEAVY':'TWIN'
@@ -37,6 +48,24 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
   const royale=sim.royale,remaining=royale?standings.filter(a=>!a.out).length:sim.list.length
   const last=royale&&remaining>1?standings[remaining-1]:null
   const danger=last===p&&sim.t>0&&!p.out
+  const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F,C,'#ff912c','#d89cff','#d6e5ef',F]
+  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE',mount==='rocket'?'FAST ROCKET RELOAD':infinite?'MG 3  •  UNLIMITED':'MG 2  •  RAPID FIRE','HARD LANDING','COLLISION','CLEAN LANDING  •  NITRO','BOMB READY','EMP READY','SMOKE READY','BLAST DAMAGE']
+  const navColors={bomb:'#ffa53b',emp:'#da9aff',smoke:'#d9efff',nitro:C,repair:'#68ff9c',shield:'#72acff',fury:'#ff8b42'}
+  function roadbook(x,y,lateral){
+   const zoom=Math.min(.55,49/Math.max(1,Math.abs(lateral)))
+   // Rolling roadbook
+   c.save();c.beginPath();c.arc(x,y-52,71,0,Math.PI*2);c.clip();rect(x-72,y-125,144,145,'#081624ab')
+   c.translate(x,y);c.rotate(-p.yaw)
+   c.beginPath()
+   for(let i=-22;i<=80;i++)c.lineTo((path(p.s+i*2.2/zoom)-p.x)*zoom,-i*2.2)
+   c.strokeStyle='#d99758';c.lineWidth=11;c.stroke();c.strokeStyle='#fbe9c6';c.lineWidth=2;c.stroke()
+   for(let i=p.cursor;i<objects.length&&objects[i].s-p.s<238;i++){
+    const o=objects[i];if(sim.spent.includes(i))continue
+    rect((o.x-p.x)*zoom-2,(p.s-o.s)*zoom-2,4,4,navColors[o.kind]||F)
+   }
+   for(let a of sim.list){if(a.out)continue;c.beginPath();c.fillStyle=a===p?C:'#152839';c.arc((a.x-p.x)*zoom,(p.s-a.s)*zoom,a===p?5:3,0,7);c.fill()}
+   c.restore()
+  }
   // In a crowded pack, give nearby targets first choice of screen space.
   const tags=[]
   const targets=sim.t<.7||camera===2?[]:standings.filter(a=>a!==p&&!a.out&&!a.done&&!a.reboot&&a.s>p.s+2&&a.s<p.s+65)
@@ -46,6 +75,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    if(tags.length>=3)break
    let pt=world.project(a);if(!pt)continue
    let x=pt[0]/s,y=pt[1]/s
+   if(touch&&((y*s<122&&Math.abs(x*s-w/2)>w/2-135)||y*s<96||y*s>h-184))continue
    if(y<138||y>H-127||x<54||x>W-54||x<285&&y<201||x>W-232&&y<340)continue
    if(Math.abs(x-W/2)<192&&y<Math.max(205,H*.23+48))continue
    if(x<305&&y>H-244)continue
@@ -55,10 +85,69 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    if(a.i===p.target&&p.shot>.012&&p.ammo){
     rect(x-54,y-24,3,25,A);rect(x+51,y-24,3,25,A)
    }
-   rect(x-48,y-24,96,22,'#09131bcc');label(a.name,x,y-13,13,a.bot?B:C,'center','Body',88)
+   rect(x-48,y-24,96,22,'#09131bcc');label(a.name,x,y-13,touch?Math.max(13,9/s):13,a.bot?B:C,'center','Body',88)
    rect(x-48,y-2,96*a.hp/100,3,a.bot?A:C)
   }
   c.globalAlpha=1
+  if(touch){
+   // Use CSS pixels so phone text stays legible even in portrait. Leave the
+   // corners clear for both thumbs, the repair button and the race menu.
+   c.scale(1/s,1/s)
+   const {l,r,t,b,top,gap,space}=touchBounds(canvas,w,h)
+   const span=r-l,cx=(l+r)/2,gold='#ffda75'
+   const mid=Math.min(228,span-201)
+   const cut=royale?Math.max(0,Math.ceil(sim.nextCut-standings[0].s)):0
+   const progress=royale?1-cut/1000:p.s/LENGTH
+   const ink=danger?F:royale&&cut<=180?gold:A
+   rect(l,t,94,44);rect(l,t,3,44,danger?F:A)
+   label(place+' / '+(p.out?sim.list.length:remaining),l+10,t+15,20,B)
+   label(p.kos+' KO',l+86,t+15,12,A,'right')
+   label(royale?remaining+' LEFT':p.lives+' LIVES',l+10,t+33,12,B)
+   rect(cx-mid/2,t,mid,44)
+   rect(cx-mid/2,t+41,mid*clamp(progress,0,1),3,ink)
+   label(royale?(last?'LAST DROPS IN '+cut+' M':'ROYALE OVER'):zones[zone(p.s)].toUpperCase(),cx,t+13,15,B,'center','Head',mid-10)
+   let detail=royale?(danger?'LAST PLACE  /  PASS NOW':'ONE LIFE'):time(sim.t)+'    '+(p.s/1000).toFixed(2)+' KM'
+   if(royale&&sim.lastCut&&sim.t-sim.lastCut.t<2.6)detail=sim.lastCut.name.toUpperCase()+' OUT'
+   label(detail,cx,t+30,12,danger?gold:B,'center','Head',mid-10)
+   const lateral=p.x-path(p.s),off=Math.abs(lateral)-width(p.s)
+   const crest=ridges.find(([s])=>s>p.s),note=notes.find(n=>n.s>p.s+4)
+   const jump=crest&&crest[0]-p.s<Math.max(150,p.v*3)&&p.air<.1
+   const turn=note&&note.s-p.s<210
+   const guide=off>0?'TRAIL '+(lateral>0?'LEFT':'RIGHT')+' '+Math.ceil(off)+' M':
+    turn?(note.bend>0?'RIGHT':'LEFT')+' '+Math.round((note.s-p.s)/5)*5+' M':jump?'JUMP '+Math.ceil((crest[0]-p.s)/5)*5+' M':''
+   if(guide){rect(l,t+48,94,26);label(guide,l+47,t+61,14,gold,'center','Head',86)}
+   const size=Math.min(84,top-t-58)
+   if(size>=42){
+    c.save();c.translate(r-size/2,t+50+size/2);c.scale(size/142,size/142)
+    roadbook(0,52,lateral);c.restore()
+   }
+   // Narrow phones put the instrument strip above the keys.
+   const above=gap<230
+   const y=above?top-48:b-41
+   const center=above?cx:space
+   const reload=!p.ammo
+   const gunInfo=reload?'LOAD '+p.shot.toFixed(1):gun+(infinite?' MAX':mount==='rocket'?' RDY':' '+p.ammo)
+   rect(center-106,y,212,41)
+   label(Math.round(p.v*2.2369363),center-63,y+20,26,p.boost?C:B,'right')
+   label('MPH',center-59,y+21,12,B)
+   label('NITRO',center-4,y+12,11,C,'center')
+   rect(center-30,y+23,52,5,'#405260');rect(center-30,y+23,52*clamp(p.charge/100,0,1),5,C)
+   label(gunInfo,center+66,y+13,14,reload?gold:B,'center','Head',71)
+   rect(center+33,y+23,66,5,'#405260')
+   rect(center+33,y+23,66*clamp(reload?1-p.shot/reloadTime(p):p.ammo/capacity(p),0,1),5,reload?F:A)
+   const item=p.jam?'EMP OFFLINE':p.slot?['','BOMB','EMP','SMOKE'][p.slot]+' '+p.ttl.toFixed(1)+'s':''
+   const buff=p.shield>.96?'SHIELD '+p.shield.toFixed(1)+'s':p.fury?'FURY '+p.fury.toFixed(1)+'s':p.nitro?'NITRO '+p.nitro.toFixed(1)+'s':''
+   const extra=sim.t<.7?'AUTO GAS   /   HOLD BRAKE TO SLOW DOWN':[item,buff].filter(Boolean).join('   /   ')
+   if(extra){rect(center-106,y-23,212,21);label(extra,center,y-12,13,gold,'center','Head',202)}
+   const banner=p.out&&!p.cut?'WRECKED':p.reboot?'REPAIRING  '+p.reboot.toFixed(1):p.flash>0?powerNames[p.event]:p.hit?'HIT!':p.air>.45?'AIR  +'+p.air.toFixed(1)+' s':''
+   if(banner){rect(cx-mid/2,t+49,mid,25);label(banner,cx,t+62,14,p.flash&&!p.reboot?powerColors[p.event]:B,'center','Head',mid-6)}
+   if(sim.t<.7){
+    c.shadowColor='#0008';c.shadowOffsetY=3
+    label(sim.t>0?'GO!':Math.min(3,Math.ceil(-sim.t)),cx,h*.36,clamp(h*.16,40,80),sim.t>0?A:B,'center')
+   }
+   c.restore()
+   return
+  }
   rect(32,28,201,70);rect(32,28,5,70,danger?F:A);label(place,92,64,46,B,'right');label('/ '+(p.out?sim.list.length:remaining),101,70,24,'#bfc5c2')
   label('PLACE',101,46,12,A,'left','Body');label('KOs',183,46,12,A,'left','Body');label(p.kos,187,71,26)
   if(royale){
@@ -100,9 +189,6 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    label(km+' KM  /  '+(delta===null?'SPLIT':'VS BEST'),W/2-95,121,14,B)
    label(text,W/2+95,121,21,ink,'right')
   }
-  const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F,C,'#ff912c','#d89cff','#d6e5ef',F]
-  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE',mount==='rocket'?'FAST ROCKET RELOAD':infinite?'MG 3  •  UNLIMITED':'MG 2  •  RAPID FIRE','HARD LANDING','COLLISION','CLEAN LANDING  •  NITRO','BOMB READY','EMP READY','SMOKE READY','BLAST DAMAGE']
-  const navColors={bomb:'#ffa53b',emp:'#da9aff',smoke:'#d9efff',nitro:C,repair:'#68ff9c',shield:'#72acff',fury:'#ff8b42'}
   rect(32,101,201,31,D)
   if(royale){
    label('ROYALE',49,117,16,A)
@@ -136,20 +222,8 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    label('OFF TRACK',86,158,19,'#ffd761')
    label('TRAIL   '+Math.ceil(off)+' M',86,181,16,B)
   }
-  const zoom=Math.min(.55,49/Math.max(1,Math.abs(lateral)))
-  // Rolling roadbook
-  let x=W-102,y=228
-  c.save();c.beginPath();c.arc(x,y-52,71,0,Math.PI*2);c.clip();rect(x-72,y-125,144,145,'#081624ab')
-  c.translate(x,y);c.rotate(-p.yaw)
-  c.beginPath()
-  for(let i=-22;i<=80;i++)c.lineTo((path(p.s+i*2.2/zoom)-p.x)*zoom,-i*2.2)
-  c.strokeStyle='#d99758';c.lineWidth=11;c.stroke();c.strokeStyle='#fbe9c6';c.lineWidth=2;c.stroke()
-  for(let i=p.cursor;i<objects.length&&objects[i].s-p.s<238;i++){
-   const o=objects[i];if(sim.spent.includes(i))continue
-   rect((o.x-p.x)*zoom-2,(p.s-o.s)*zoom-2,4,4,navColors[o.kind]||F)
-  }
-  for(let a of sim.list){if(a.out)continue;c.beginPath();c.fillStyle=a===p?C:'#152839';c.arc((a.x-p.x)*zoom,(p.s-a.s)*zoom,a===p?5:3,0,7);c.fill()}
-  c.restore()
+  const x=W-102
+  roadbook(x,228,lateral)
   const note=notes.find(n=>n.s>p.s+4)
   if(off<=0&&note&&note.s-p.s<210){
    const d=note.s-p.s,urgent=d<Math.max(55,p.v*1.1)

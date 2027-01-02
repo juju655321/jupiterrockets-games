@@ -3,27 +3,29 @@ import {repairAudio} from './repairaudio.js'
 
 // The practice track owns H and L1. In combat they still toggle the HUD
 // and ram left. Reuse the garage crew action (G / R3) for the live call.
-export function serviceControls($,pad,motor,notice,garage){
+export function serviceControls($,pad,motor,notice,garage,phone){
  const audio=repairAudio(motor)
  const areas=['Left intake','Nose plate','Right intake']
  const zones=areas.map((_,i)=>$('zone'+i))
  let observed=null
  const tray=$('fieldControls'),button=$('call42'),key=$('serviceKey')
  const touch=$('touchRace'),held=new Map()
- const coarse=()=>!!globalThis.matchMedia?.('(pointer: coarse)').matches&&!pad.g
+ const coarse=phone.active
  const release=id=>{
   const b=held.get(id)
   held.delete(id)
   if(b&&![...held.values()].includes(b))b.classList.remove('held')
  }
- const clear=()=>{for(const id of held.keys())release(id)}
- for(const b of touch.querySelectorAll('button')){
+ let taps=0
+ const clear=()=>{for(const id of held.keys())release(id);taps=0;phone.reset()}
+ for(const b of touch.querySelectorAll('button[data-drive]')){
   b.onpointerdown=e=>{
    if(tray.hidden||touch.hidden)return
    e.preventDefault()
    b.setPointerCapture?.(e.pointerId)
    b.classList.add('held')
    held.set(e.pointerId,b)
+   taps|=Number(b.dataset.drive)&(16|32|64|1024)
   }
   b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>release(e.pointerId)
   b.oncontextmenu=e=>e.preventDefault()
@@ -32,8 +34,8 @@ export function serviceControls($,pad,motor,notice,garage){
   clear();tray.hidden=true;touch.hidden=true
  }
  function mask(){
-  if(tray.hidden||touch.hidden)return 0
-  let command=0
+  if(tray.hidden||touch.hidden||!coarse())return 0
+  let command=taps;taps=0
   for(const b of held.values())command|=Number(b.dataset.drive)
   // Auto-throttle only in the touch layout. Braking cuts the throttle.
   return command&2?command:command|1
@@ -112,5 +114,5 @@ export function serviceControls($,pad,motor,notice,garage){
   const progress=s.active?s.hits/9:s.cooldown?1-s.cooldown/(s.hits?s.recharge:5):1
   $('serviceBar').style.transform='scaleX('+progress+')'
  }
- return {hide,mask,call,observe,draw,coarse}
+ return {hide,clear,mask,call,observe,draw,coarse}
 }

@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09151d"><title>Dust Riot — Survival Rally</title><link rel="stylesheet" href="style.css?v=24"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09151d"><title>Dust Riot — Survival Rally</title><link rel="stylesheet" href="style.css?v=25"></head>
 <body>
 <main id="garage">
 <div class="art"></div>
 <header><div class="brand"><svg viewBox="0 0 68 34" width="60"><path fill="currentColor" d="M0 31 27 3l6 7L14 31zm20 0L44 3l23 28H51L41 18 30 31z"/></svg>DUNE RALLY</div>
-<nav><button id="checkPad" class="tool" title="Controller check" aria-label="Controller check"><i data-i="pad"></i><span>Controller</span></button><button id="test" class="tool"><i data-i="sand"></i>Sand test</button><button id="controls" class="tool"><i data-i="keys"></i>How to play</button><button id="music" class="tool" aria-label="Soundtrack" title="Soundtrack"><i data-i="music"></i><span>Chase Riffs</span></button><button id="graphics" class="square" aria-label="Graphics" title="Graphics · Auto / 4K"><i data-i="screen"></i></button><button id="sound" class="square" aria-label="Toggle sound"></button><button class="square" id="full" aria-label="Toggle fullscreen"><i data-i="full"></i></button></nav></header>
+<nav><button id="steerTool" class="tool" hidden><i data-i="wheel"></i>Steering</button><button id="checkPad" class="tool" title="Controller check" aria-label="Controller check"><i data-i="pad"></i><span>Controller</span></button><button id="test" class="tool"><i data-i="sand"></i>Sand test</button><button id="controls" class="tool"><i data-i="keys"></i>How to play</button><button id="music" class="tool" aria-label="Soundtrack" title="Soundtrack"><i data-i="music"></i><span>Chase Riffs</span></button><button id="graphics" class="square" aria-label="Graphics" title="Graphics · Auto / 4K"><i data-i="screen"></i></button><button id="sound" class="square" aria-label="Toggle sound"></button><button class="square" id="full" aria-label="Toggle fullscreen"><i data-i="full"></i></button></nav></header>
 <div class="intro">
 <h1 aria-label="Dust Riot"><canvas id="title" width="850" height="850"></canvas></h1>
 <div class="mechanic"><button id="ride42" title="Damaged start with your selected car · Y or left stick click"><span>42</span>Race with 42</button><a href="repair?crew=1">Repair track ↗</a></div><div class="route"><i data-i="pin"></i>Empty Quarter <b></b> 12 km <b></b> Survival rally</div>
@@ -16,11 +16,37 @@
 <div id="rivalInfo" hidden><strong id="rivalName"></strong><span id="rivalState"></span><small>Your car is still live</small></div>
 <div id="fieldControls" hidden>
 <button id="call42" type="button"><i aria-hidden="true">42</i><span><strong id="serviceName">Deploy 42</strong><small id="serviceStatus"></small><span id="parts42"><span id="zone0"></span><span id="zone1"></span><span id="zone2"></span></span></span><kbd id="serviceKey">G</kbd><b id="serviceBar"></b></button>
-<div id="touchRace" hidden>
-<div class="helm"><button data-drive="128" aria-label="Left">◀</button><button data-drive="256" aria-label="Right">▶</button><button data-drive="2">Brake</button></div>
-<div class="payload"><button data-drive="1024">Item</button><button data-drive="8">Boost</button><button data-drive="64">Fire</button></div>
-</div></div>
+<div id="touchRace" data-mode="stick" hidden>
+  <button id="phoneSettings" type="button" aria-label="Steering settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>
+  </button>
+  <section class="phoneHelm" aria-label="Steering">
+    <div id="phoneStick" role="group" aria-label="Drag left or right to steer">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 44l-6 6 6 6m68 0 6-6-6-6M50 8v5m0 74v5M28 50h44"/><path d="M22 20a41 41 0 0 1 56 0M22 80a41 41 0 0 0 56 0" opacity=".42"/></svg>
+      <span id="phoneKnob"></span>
+    </div>
+    <div class="phoneArrows">
+      <button type="button" data-drive="128" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <button type="button" data-drive="256" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+    </div>
+    <button type="button" id="centerTilt" aria-label="Recenter tilt">
+      <span aria-hidden="true" id="tiltGauge"><span id="tiltNeedle"></span></span>
+      Recenter
+    </button>
+    <div class="phoneRam">
+      <button type="button" data-drive="16" aria-label="Ram left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7m9-14-7 7 7 7"/></svg>Ram</button>
+      <button type="button" data-drive="32" aria-label="Ram right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7m9-14 7 7-7 7"/></svg>Ram</button>
+    </div>
+  </section>
+  <section class="phonePayload" aria-label="Driving and weapons">
+    <button type="button" data-drive="8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l8-7 8 7M4 11l8-7 8 7"/></svg>Boost</button>
+    <button type="button" data-drive="1024"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>Item</button>
+    <button type="button" data-drive="2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M4 5a11 11 0 0 0 0 14M20 5a11 11 0 0 1 0 14M12 8v4m0 3v.1"/></svg>Brake</button>
+    <button type="button" data-drive="64"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>Fire</button>
+  </section>
+</div>
+</div>
 <div id="photo" hidden><strong id="subject"></strong><span>Drag to orbit · Scroll to zoom</span><button id="shot">Save photo</button><button class="primary" id="exitPhoto">Resume</button></div></div>
 <dialog id="pop"><form method="dialog"><button class="square" aria-label="Close" id="close"><i data-i="x"></i></button></form><div id="content"></div></dialog>
 <div id="toast" hidden></div>
-<script src="race.js?v=24"></script></body></html>
+<script src="race.js?v=25"></script></body></html>

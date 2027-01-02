@@ -72,11 +72,11 @@ export class Lobby {
       <label for="driverName">Driver name</label>
       <input id="driverName" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Call sign">
       <div id="hostChoice"><button class="primary big" id="httpsRoom">Create HTTPS room</button><button class="big" id="createRoom">Peer room</button></div>
-      <p id="hostHint">HTTPS works across networks without a direct connection. Peer rooms favor lower latency.</p>
+      <p id="hostHint">Use HTTPS for a shared phone and desktop race. Peer rooms favor lower latency.</p>
       <form id="joinForm" style="margin-top:22px">
        <label for="roomKey">Have a room code?</label>
        <div style="display:flex;gap:10px;margin:7px 0">
-        <input id="roomKey" style="margin:0;text-transform:uppercase;letter-spacing:.14em;min-width:0;flex:1" maxlength="6" autocomplete="off" spellcheck="false" placeholder="6 letters or digits">
+        <input id="roomKey" autocapitalize="characters" style="margin:0;text-transform:uppercase;letter-spacing:.14em;min-width:0;flex:1" maxlength="6" autocomplete="off" spellcheck="false" placeholder="6 letters or digits">
         <button style="padding:0 16px">Join room</button>
        </div>
        <div class="tabs" id="joinRoute" role="group" aria-label="Guest connection">
@@ -126,11 +126,12 @@ export class Lobby {
       links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
       pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
     }
-    const invite=globalThis.location?.protocol==='https:'?location.origin+location.pathname+(location.search==='?lite=1'?'?lite=1':'')+'#room='+code:''
+    const invite=globalThis.location?.protocol==='https:'?location.origin+location.pathname+(new URLSearchParams(location.search).get('lite')==='1'?'?lite=1':'')+'#room='+code:''
     this.show(`<h3><em></em>${host?'Race room':'Join race'}</h3>
       <div class="line" style="flex-wrap:wrap"><div id="code" style="user-select:all"></div>
-       <div style="display:flex;gap:6px;font-size:13px"><button id="copy">Copy code</button>
-       ${invite?'<button id="copyInvite" style="padding:10px">Copy invite</button>':''}</div>
+       <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:13px"><button id="copy">Copy code</button>
+       ${invite?'<button id="copyInvite" style="padding:10px">Copy invite</button>':''}
+       ${invite&&typeof navigator.share==='function'?'<button id="shareRoom">Share</button>':''}</div>
       </div>
       ${host?'<div class="tabs" role="group" aria-label="Race mode" style="margin-top:14px;gap:8px"><button type="button" id="roomRoyale">Battle royale</button><button type="button" id="roomRace">Standard race</button></div>':'<h4 id="roomMode"></h4>'}
       ${host?'<button id="roomArmor" type="button" aria-pressed="false">Damaged start <span>Off</span></button>':''}
@@ -140,6 +141,10 @@ export class Lobby {
       <p id="netHelp"></p>
       ${host?'<button id="launchRoom" class="big primary">Start race</button>':''}`)
     if($('code'))$('code').textContent=code
+    if(invite&&$('shareRoom'))$('shareRoom').onclick=async()=>{
+      try{await navigator.share({title:'Dust Riot',text:'Join my Dust Riot race · '+code,url:invite})}
+      catch(e){if(e.name!=='AbortError')this.notice('Use Copy invite to share your race.')}
+    }
     if(invite&&$('copyInvite'))$('copyInvite').onclick=async e=>{
       const b=e.currentTarget
       try{await navigator.clipboard.writeText(invite);b.textContent='Copied'}
@@ -151,13 +156,13 @@ export class Lobby {
           url.setAttribute('aria-label','Select and copy room link')
           $('netStatus').before(url)
         }
-        url.value=invite;url.select();b.textContent='Ctrl / ⌘ C'
+        url.value=invite;url.select();b.textContent='Copy selected link'
       }
     }
     $('copy').onclick=async e=>{
       const b=e.currentTarget
       try {await navigator.clipboard.writeText(code);b.textContent='Copied'}
-      catch{const range=document.createRange();range.selectNodeContents($('code'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);b.textContent='Ctrl / ⌘ C'}
+      catch{const range=document.createRange();range.selectNodeContents($('code'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);b.textContent='Copy selection'}
     }
     if(host){
       for(const id of ['roomRace','roomRoyale'])if($(id))$(id).onclick=()=>{

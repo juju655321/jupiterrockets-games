@@ -1,5 +1,6 @@
 import {botGarage,garageMenu,modules42} from './botgarage.js'
 import {initFleet,updateFleet} from './service.js'
+import {phoneControls} from './phone.js'
 import {serviceControls} from './service-controls.js'
 import {weapon} from './weapons.js'
 const weaponName=i=>({twin:'Twin MG',heavy:'Heavy MG',rocket:'Rocket launcher'})[weapon(i)]
@@ -18,6 +19,7 @@ import {rivalView} from './rival.js'
 import {Lobby} from './lobby.js'
 const $=id=>document.getElementById(id),bind=(id,f)=>$(id).onclick=f
 const icons={
+ wheel:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3 11h7m4 0h7m-9 3v7"/>',
  crown:'<path d="M3 6l5 5 4-8 4 8 5-5-2 11H5zM6 21h12"/>',
  pad:'<path d="M8 6h8q4 0 5 5l1 6c0 3-3 4-5 1l-2-3H9l-2 3c-2 3-5 2-5-1l1-6q1-5 5-5Z"/><path d="M6 10h4M8 8v4m7-1h.1m2.9-2h.1"/>',
  screen:'<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3M6 9V8h2m8 6h2v-2"/>',
@@ -171,7 +173,19 @@ function inspect(n){
 bind('inspect',()=>inspect(model))
 const pad=new Controller()
 const shop42=botGarage()
-const field=serviceControls($,pad,motor,notice,shop42)
+const phone=phoneControls($,pad,notice)
+const field=serviceControls($,pad,motor,notice,shop42,phone)
+function steeringSettings(){
+ if((finished&&sim)||orbit)return
+ const racing=!!sim
+ if(racing){
+  field.clear()
+  if(!online){paused=true;motor.stop();music.pause()}
+ }
+ phone.options(show,close,racing?unpause:null,racing,racing&&online)
+}
+bind('steerTool',steeringSettings)
+bind('phoneSettings',steeringSettings)
 function deploy42(){
  if(sim?.service&&!finished&&!paused&&!pop.open&&!orbit)field.call(sim,online?lobby:null)
 }
@@ -180,13 +194,24 @@ let quality=false,testing=false
 try{quality=localStorage.getItem('dr-4k')==='on'}catch{}
 function graphics(){
  show(`<h3><em></em>Graphics</h3><p>Choose a render target for your next run. The display and GPU determine detail and frame rate.</p>
+ ${phone.enabled?'<button class="big" id="switchLite">'+(new URLSearchParams(location.search).get('lite')==='1'?'Load 3D garage':'Load Lite mode')+'</button>':''}
  <button class="big" id="auto" aria-pressed="${!quality}">Auto · Adaptive</button>
  <button class="big" id="ultra" aria-pressed="${quality}">Ultra · 4K</button>
  <p>Auto adjusts resolution as you drive. Both modes use the high-detail player buggy in 3D. Ultra targets up to 3840 × 2160 with sharper shadows. Use full screen on a 4K display for native detail. If driving feels slow, switch back to Auto.</p>`)
+ if($('switchLite'))bind('switchLite',()=>{
+  const url=new URL(location.href)
+  if(url.searchParams.get('lite')==='1')url.searchParams.delete('lite')
+  else url.searchParams.set('lite','1')
+  url.hash=''
+  location.href=url.href
+ })
  for(const mode of ['auto','ultra'])bind(mode,()=>{
   quality=mode==='ultra'
   try{localStorage.setItem('dr-4k',quality?'on':'off')}catch{}
   $('graphics').setAttribute('aria-pressed',quality);close()
+  if(new URLSearchParams(location.search).get('lite')==='1'){
+   const url=new URL(location.href);url.searchParams.delete('lite');url.hash='';location.href=url.href
+  }
  })
 }
 $('graphics').setAttribute('aria-pressed',quality);bind('graphics',graphics)
@@ -214,7 +239,10 @@ function padMeters(){
 }
 function help(back,tab='controls'){
  testing=false
- const controls=`<div class="padRow"><div id="padStatus"></div><button id="tester">Test inputs</button></div>
+ const controls=`<h4>Phone racing</h4>
+ <p>Hold your phone sideways. Use Steering in the garage or during a race to choose Thumbstick, Tilt or Buttons. For tilt, allow motion access, hold the phone level and tap Center. Gas is automatic. Hold Brake to slow down. Tap a ram on the side you want to hit, hold Fire or Boost, and tap Item to use a pickup.</p>
+ <p>Race across devices with Multiplayer. One driver creates an HTTPS room and copies the invite. Everyone else opens it, chooses a driver name and taps Join room. Keep the host’s game open during the race.</p>
+ <div class="padRow"><div id="padStatus"></div><button id="tester">Test inputs</button></div>
  <div id="readings">${[['steer','Steer'],['gas','Gas'],['brake','Brake']].map(([id,name])=>'<div>'+name+' <b id="read-'+id+'"></b><div class="gauge"><i id="meter-'+id+'"></i></div></div>').join('')}</div>
  <p id="mapHint"></p><div class="grid-map">${actions.map(([id,title,key])=>'<div><span>'+title+'</span><kbd>'+key+'</kbd><button id="map-'+id+'"></button></div>').join('')}</div>
  <div class="tune"><label>Dead zone <b id="dz">${pct(pad.dead)}</b><input type="range" id="dead" min="0" max=".35" step=".01" value="${pad.dead}"></label>
@@ -279,7 +307,7 @@ function mixer(back){
 bind('music',()=>mixer())
 bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Use your browser’s full-screen shortcut.')}})
 const lobby=new Lobby({kit42:()=>shop42.config(),show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,series:()=>series,notice})
-const rivalCam=rivalView($,lobby)
+const rivalCam=rivalView($,lobby,phone.active)
 function watchFriend(){
  if(online&&sim&&!finished&&!pop.open&&!clean)rivalCam.switchView(sim,sim.list[idx])
 }
@@ -395,7 +423,7 @@ function pause(){
  if(!sim||finished)return
  if(orbit){exitPhoto();return}
  if(sim.test){const trial=sim.trial;garage();if(trial)suspension();return}
- paused=!online;if(paused){field.hide();motor.stop();music.pause()}
+ field.clear();paused=!online;if(paused){field.hide();motor.stop();music.pause()}
  show('<h3><em></em>'+(online?'Race menu':'Paused')+'</h3>'+(online?'<p>The race continues while this menu is open.</p>':'')+'<button class="big primary" id="resume">Resume</button><button class="big" id="mix">Soundtrack</button><button class="big" id="help">Controls</button>'+(online||!world.quality?'':'<button class="big" id="freeze">Photo mode · P</button>')+(online?'':'<button class="big" id="restart">Restart race</button>')+'<button class="big" id="quit">Leave race</button>',unpause)
  if($('freeze'))bind('freeze',()=>photo())
  bind('resume',unpause);bind('mix',()=>mixer(pause));bind('help',()=>help(pause));bind('quit',garage)
@@ -487,7 +515,13 @@ addEventListener('keydown',e=>{
  if(sim?.test&&e.code==='KeyT')slow=!slow
 })
 addEventListener('keyup',e=>mask&=~(keys[e.code]||0))
-addEventListener('blur',()=>{mask=onlineTap=0})
+function clearDriver(){
+ mask=onlineTap=0
+ field.clear()
+ if(online&&sim&&!finished&&!lobby.session?.host)lobby.tick(sim,0,0,null)
+}
+addEventListener('blur',clearDriver)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearDriver()})
 document.addEventListener('visibilitychange',()=>{if(!orbit&&document.hidden&&sim&&!online&&!sim.test&&!finished&&!pop.open)pause()})
 function cycleCamera(){
  if(!sim)return
@@ -517,11 +551,12 @@ function padFrame(){
  const wasLearning=pad.pending
  pad.poll()
  if(pad.connected||pad.lost){
+  field.clear()
   $('controls').classList.toggle('paired',!!pad.g)
   $('checkPad').classList.toggle('paired',!!pad.g)
   $('checkPad').title=pad.g?'Controller check · '+pad.g.id:'Controller check'
   if(pad.lost&&sim&&!online&&!paused&&!finished&&!sim.test&&!pop.open)pause()
-  if(!pop.open)notice(pad.g?'Controller ready  ·  Start to race':'Controller disconnected  ·  Keyboard active')
+  if(!pop.open)notice(pad.g?'Controller ready  ·  Start to race':phone.enabled?'Controller disconnected · Touch active':'Controller disconnected  ·  Keyboard active')
   if($('dead')){$('dead').value=pad.dead;$('gain').value=pad.gain;$('dz').textContent=pct(pad.dead);$('sg').textContent=pct(pad.gain)}
  }
  if(check.tick())return
@@ -588,6 +623,7 @@ addEventListener('pointerdown',()=>{if(sim&&!paused&&!finished&&!pop.open){motor
 function frame(now){
  requestAnimationFrame(frame)
  padFrame()
+ if(pop.open)phone.meter()
  if(orbit){
   if(!document.hidden){
    const key=[orbit.angle,orbit.elev,orbit.dist,innerWidth,innerHeight,devicePixelRatio].join()
@@ -599,7 +635,7 @@ function frame(now){
  }
  if(!sim||paused||finished&&!online)return
  let dt=clamp((now-last)*.001,0,.1)*(slow?.35:1);last=now
- const [controls,analog]=pop.open||document.hidden?[0,null]:pad.combine(mask|onlineTap|field.mask())
+ const [controls,analog]=pop.open||document.hidden?[0,null]:phone.combine(mask|onlineTap|field.mask(),dt)
  onlineTap=0
  if(online)lobby.tick(sim,controls,dt,analog)
  else{
