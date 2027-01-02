@@ -62,3 +62,25 @@ for(const beach of [false,true])for(let s=0;s<12000;s+=71){
 }
 assert.deepEqual([...seen].sort(),['brush','can','dust','tape'])
 console.log('Pause menu input, held buttons and crosswind checks passed')
+
+import {dustStorm,stormField} from './src/storm.js'
+for(const t of [-3,0,21.9,29.61,67,141.2,240]){
+ assert.equal(dustStorm({t}),null)
+}
+for(const mode of ['test','beach'])assert.equal(dustStorm({t:26,[mode]:true}),null)
+assert.equal(dustStorm({t:26}).direction,1)
+assert.equal(dustStorm({t:80}).direction,-1)
+assert.equal(dustStorm({t:26}).strength,1)
+assert.equal(dustStorm({t:22}).strength,0)
+assert.deepEqual(dustStorm({t:25.4,list:[{s:90}]}),dustStorm({t:25.4,list:[{s:210}]}))
+let peak=0
+for(let t=20;t<31;t+=.01){
+ const b=dustStorm({t})
+ if(!b)continue
+ assert(b.strength>=0&&b.strength<=1&&b.wind>=0&&b.wind<=1)
+ if(b.strength===1)peak++
+}
+assert(peak>=260&&peak<=280)
+assert.equal(stormField().length,65536)
+assert.equal(stormField(),stormField())
+console.log('Storm synchrony, timing, density and stage rules passed')

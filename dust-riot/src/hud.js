@@ -1,3 +1,4 @@
+import {dustStorm} from './storm.js'
 import {weapon,tier,reload as reloadTime,capacity} from './weapons.js'
 import {kits} from './suspension.js'
 import {objects,ridges,zones,zone,path,width,slope,rank,clamp,LENGTH,height} from './physics.js'
@@ -113,7 +114,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    c.restore()
   }
   // In a crowded pack, give nearby targets first choice of screen space.
-  const tags=[]
+  const tags=[],haze=dustStorm(sim)?.strength||0
   const targets=sim.t<.7||camera===2?[]:standings.filter(a=>a!==p&&!a.out&&!a.done&&!a.reboot&&a.s>p.s+2&&a.s<p.s+65)
   const distance=a=>Math.hypot(a.x-p.x,a.s-p.s)
   targets.sort((a,b)=>distance(a)-distance(b))
@@ -127,7 +128,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    if(x<305&&y>H-244)continue
    if(tags.some(t=>Math.abs(t.x-x)<102&&Math.abs(t.y-y)<31))continue
    tags.push({x,y})
-   c.globalAlpha=clamp(1.5-(a.s-p.s)/50,.32,1)
+   c.globalAlpha=clamp(1.5-(a.s-p.s)/50,.32,1)*(1-haze*clamp(distance(a)/9,0,1))
    if(a.i===p.target&&p.shot>.012&&p.ammo){
     rect(x-54,y-24,3,25,A);rect(x+51,y-24,3,25,A)
    }

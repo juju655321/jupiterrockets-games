@@ -1,3 +1,4 @@
+import {dustStorm} from './storm.js'
 import {weapon} from './weapons.js'
 import {objects} from './physics.js'
 // Synthesized mechanical sounds only. The soundtrack has its own transport.
@@ -182,8 +183,10 @@ export class Motor {
     approach(this.road.gain,airborne?0:(.087*speed+slip*.14),t,.028)
     approach(this.road.cutoff,590+speed*1020+slip*1090,t)
     approach(this.road.pan,-p.steer*.45,t)
-    approach(this.wind.gain,.155*speed*speed+(airborne ? .045 : 0),t)
-    approach(this.wind.cutoff,320+speed*480,t)
+    const storm=dustStorm(sim),gust=storm?.wind||0
+    approach(this.wind.gain,.155*speed*speed+(airborne ? .045 : 0)+.32*gust,t)
+    approach(this.wind.pan,storm ? storm.direction*.47*Math.tanh(storm.age-1.7)*gust : 0,t)
+    approach(this.wind.cutoff,320+speed*480+gust*780,t)
     approach(this.jet.gain,p.boost ? .195 : 0,t)
     approach(this.jet.cutoff,p.boost?2160:390,t,.27)
     if (old) {

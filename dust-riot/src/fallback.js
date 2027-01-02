@@ -1,3 +1,5 @@
+import {dustStorm} from './storm.js'
+import {liteStorm} from './lite-storm.js'
 import {crosswind} from './crosswind.js'
 import {liteWind} from './lite-wind.js'
 import {liteSurf} from './lite-surf.js'
@@ -30,7 +32,7 @@ export function fallback(node,armed=true){
   c.drawImage(rigs,480*(series-1),280*(a.model+(side?5:0)),480,280,-2.4*k,-2.65*k,4.8*k,2.8*k)
  }
  const cv=document.createElement('canvas'),c=cv.getContext('2d',{alpha:false})
- const blowing=liteWind(c,point)
+ const blowing=liteWind(c,point),stormBank=liteStorm(c)
  const surf=liteSurf(c),roadArt=new Image()
  roadArt.src='road-art.png'
  let beach=false,clock=0
@@ -821,7 +823,7 @@ export function fallback(node,armed=true){
   }
   clouds=live;c.globalAlpha=1
  }
- function trackside(a,service){
+ function trackside(a,service,storm){
   let gap=max(0,a.y-height(a.x,a.s))
   sideScale=min(W/10.6,H/(7.25+.8*gap));sideFloor=H*(.68-.36*clamp(gap/8,0,1))
   horizon=H*.49-gap*sideScale*.29
@@ -845,6 +847,7 @@ export function fallback(node,armed=true){
    rect(detail,offset/scale,0,W/scale,(H-sideFloor)/(scale*.43))
    c.restore()
   }
+  if(storm)stormBank(storm,W,H)
   oval('#59311d6e',W*.51,sideFloor+gap*sideScale,sideScale*2.4,sideScale*.092)
   profile(a,service)
  }
@@ -983,7 +986,7 @@ export function fallback(node,armed=true){
   }
   c.restore()
  }
- function chase(sim,p,mode){
+ function chase(sim,p,mode,storm){
   let dist=mode===3?18:mode===1?13.8:mode===4?7.8:10.25,up=mode===3?2.68:mode===1?6.18:mode===4?3.13:4.15
   F=mode===3?min(W*1.66,H*2.18):min(W*.89,H*.93)*(1-p.v*.00155-p.boost*.041)
   camX=p.x-dist*turn;camS=p.s-dist
@@ -1007,6 +1010,7 @@ export function fallback(node,armed=true){
     if(s>p.s-5&&s<p.s+212)objs.push({kind:'jump',s})
    }
   }
+  if(storm)objs.push({bank:.70,s:p.s+8},{bank:.58,s:p.s+4},{bank:.43,s:p.s+1.5})
   objs.sort((a,b)=>a.s-b.s)
   detourView=abs(p.x-path(p.s))>12
   let far=floor(p.s+280),a=row(far)
@@ -1020,7 +1024,8 @@ export function fallback(node,armed=true){
     const o=objs.pop()
     const range=o.kind?210:275
     c.globalAlpha=clamp((range-o.s+p.s)/72,0,1)
-    if(o.wind)blowing(o)
+    if(o.bank){c.globalAlpha=o.bank;stormBank(storm,W,H)}
+    else if(o.wind)blowing(o)
     else if(typeof o.type==='number')roadPiece(o,sim)
     else if(o.kind==='jump')launchSigns(o)
     else if(o.kind)cargo(o)
@@ -1041,13 +1046,20 @@ export function fallback(node,armed=true){
   c.save()
   if(armed)rounds(sim)
   if(sim.services||sim.service)trackDamage(sim)
-  if(side)trackside(p,serviceOf(sim,p))
-  else chase(sim,p,mode)
+  const storm=dustStorm(sim)
+  if(side)trackside(p,serviceOf(sim,p),storm)
+  else chase(sim,p,mode,storm)
   for(let a of sim.list)if(!a.out&&!a.reboot&&(!side||a===p)&&abs(a.s-p.s)<125)emit(a,dt)
   particles(dt)
   if(beach&&!side)surf.spray(sim,p,dt)
   if(sim.throws)for(const event of sim.throws)firebomb(sim,event)
   if(armed)effects(sim,dt)
+  if(storm){
+   c.save()
+   c.globalAlpha=.18
+   stormBank(storm,W,H)
+   c.restore()
+  }
   let shade=c.createRadialGradient(W*.5,H*.48,H*.25,W*.5,H*.48,Math.hypot(W,H)*.55)
   shade.addColorStop(0,'#06101d00');shade.addColorStop(1,'#07101c55')
   rect(shade,0,0,W,H);c.restore()

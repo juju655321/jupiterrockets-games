@@ -1,3 +1,5 @@
+import {dustStorm} from './storm.js'
+import {stormLens,stormMap} from './storm-lens.js'
 import {wind} from './wind.js'
 import {wetWheels} from './wash.js'
 import {curl} from './curl.js'
@@ -67,12 +69,14 @@ function lens(renderer){
  const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
  const buffer=new T.WebGLRenderTarget(1,1,{depthTexture:depth,samples:0,colorSpace:T.SRGBColorSpace})
  const pass=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
- const uniforms={frame:{value:buffer.texture},depthMap:{value:depth},px:{value:new T.Vector2()},focal:{value:0},motion:{value:0},seed:{value:0}}
+ const uniforms={bank:{value:new T.Vector4()},sandField:{value:stormMap()},fastLens:{value:false},frame:{value:buffer.texture},depthMap:{value:depth},px:{value:new T.Vector2()},focal:{value:0},motion:{value:0},seed:{value:0}}
  let mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,
  vertexShader:`varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`varying vec2 coord;uniform float motion,seed;uniform sampler2D frame,depthMap;
  uniform vec2 px;
  uniform float focal;
+ uniform bool fastLens;
+ ${stormLens}
  // Eye distance in metres, matching the chase camera's near and far planes.
  float eye(vec2 p){return 210./(1500.-1499.86*texture2D(depthMap,p).r);}
  float coverage(float h,float rad){
@@ -90,6 +94,7 @@ function lens(renderer){
   vec2 v=d*(motion*smoothstep(.065,.32,r)*smoothstep(.12,.58,1.-coord.y));
   vec3 c=texture2D(frame,coord).rgb;
   float z=eye(coord);
+  if(!fastLens){
   if(z<44.){
    float rad=clamp(z*.034,.12,.8);
    vec2 q=px*clamp(focal*rad/z,2.,64.);
@@ -112,15 +117,21 @@ function lens(renderer){
   c=mix(c,vec3(lum),.034);
   c*=mix(vec3(.90,.967,1.035),vec3(1.04,1.023,.994),smoothstep(.01,.48,lum));
   c=c*(1.033-r*.34)+vec3(.001,.003,.005)*(1.-smoothstep(.0,.16,lum));
+  }
+  if(bank.w>0.)c=sandstorm(c,z);
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
   float noise=fract(52.982*fract(dot(gl_FragCoord.xy+seed,vec2(.06711,.005837))));
   gl_FragColor.rgb+=(noise-.5)*.008;
  }`})
  pass.add(new T.Mesh(new T.PlaneGeometry(2,2),mat))
- return (scene,cam,motion,t)=>{
+ return (scene,cam,motion,t,storm,subject,fast)=>{
+  uniforms.fastLens.value=fast
+  const bank=uniforms.bank.value
+  if(storm)bank.set(storm.age,storm.direction*cam.aspect,subject,storm.strength)
+  else bank.w=0
   const {width,height}=renderer.domElement
-  const samples=width*height>3600000?0:min(2,renderer.capabilities?.maxSamples||0)
+  const samples=fast||width*height>3600000?0:min(2,renderer.capabilities?.maxSamples||0)
   if(buffer.samples!==samples){buffer.dispose();buffer.samples=samples}
   buffer.setSize(width,height)
   uniforms.px.value.set(1/width,1/height);uniforms.focal.value=.5*height*cam.projectionMatrix.elements[5]
@@ -286,7 +297,12 @@ export function world(node,renderer,workshop=null){
   action.update(dt,cam)
   // On phones keep the full car geometry but skip the depth/lens pass
   // during normal races. Photos and explicit Ultra still use the full lens.
-  if(orbit||ultraMode||!handheld&&scale>.72)expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t)
+  const storm=!workshop&&dustStorm(sim)
+  const lightPass=!orbit&&!ultraMode&&(handheld||scale<=.72)
+  if(storm||!lightPass){
+   const distance=Math.hypot(cam.position.x-x,cam.position.y-y-.96,cam.position.z+s)
+   expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t,storm,distance,lightPass)
+  }
   else renderer.render(scene,cam)
   if(!ultraMode&&!orbit)scale=budget.sample(dt)
  }
