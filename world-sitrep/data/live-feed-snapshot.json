@@ -1,6 +1,6 @@
 {
- "updatedAt": "2027-01-02T03:06:32.070Z",
- "headline": "Gaza Strip: Israeli attacks in Gaza killed at least four Palestinians on December 26 despite the ceasefire framework, while aid deliveries remain far below agreed levels and winter cold is worsening conditions in displacement sites.",
+ "updatedAt": "2027-01-02T10:40:16.121Z",
+ "headline": "Strait of Hormuz and Iran Tensions: Iran said an oil tanker was ablaze after colliding with a sea mine in the Strait of Hormuz, amid continued US-Iran and Israel-Iran tensions after earlier strikes.",
  "hotspots": [
   {
    "id": "ukraine-eastern-frontline",
@@ -27,9 +27,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 23,
-   "latestTitle": "Inside Ukraine’s Largest Counteroffensive of the Year",
-   "latestAt": "2027-01-02T01:53:31.000Z"
+   "eventCount": 29,
+   "latestTitle": "David Miliband warns of 'dangerous' 2027 for world with 'no-one really in charge'",
+   "latestAt": "2027-01-02T06:01:22.000Z"
   },
   {
    "id": "kyiv-russian-strikes",
@@ -56,9 +56,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 40,
-   "latestTitle": "Inside Ukraine’s Largest Counteroffensive of the Year",
-   "latestAt": "2027-01-02T01:53:31.000Z"
+   "eventCount": 41,
+   "latestTitle": "David Miliband warns of 'dangerous' 2027 for world with 'no-one really in charge'",
+   "latestAt": "2027-01-02T06:01:22.000Z"
   },
   {
    "id": "zaporizhzhia-front",
@@ -83,9 +83,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 23,
-   "latestTitle": "Inside Ukraine’s Largest Counteroffensive of the Year",
-   "latestAt": "2027-01-02T01:53:31.000Z"
+   "eventCount": 29,
+   "latestTitle": "David Miliband warns of 'dangerous' 2027 for world with 'no-one really in charge'",
+   "latestAt": "2027-01-02T06:01:22.000Z"
   },
   {
    "id": "finland-russia-airspace",
@@ -170,7 +170,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 44,
+   "eventCount": 31,
    "latestTitle": "Israeli Strikes Kill 18 People in Gaza, Health Officials Say",
    "latestAt": "2027-01-01T23:38:05.000Z"
   },
@@ -228,9 +228,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 7,
-   "latestTitle": "UN peacekeepers begin withdrawal from Lebanon after mandate ends",
-   "latestAt": "2027-01-01T20:18:34.000Z"
+   "eventCount": 8,
+   "latestTitle": "Lebanon president warns country cannot be drawn into new ‘confrontation’",
+   "latestAt": "2027-01-02T09:43:48.000Z"
   },
   {
    "id": "yemen-taiz-civil-war",
@@ -257,7 +257,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 7,
+   "eventCount": 4,
    "latestTitle": "Attacks Bring War Home to Saudi Arabia’s Capital, Stirring Fear and Resolve",
    "latestAt": "2027-01-01T10:08:46.000Z"
   },
@@ -285,7 +285,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 8,
+   "eventCount": 4,
    "latestTitle": "Attacks Bring War Home to Saudi Arabia’s Capital, Stirring Fear and Resolve",
    "latestAt": "2027-01-01T10:08:46.000Z"
   },
@@ -314,9 +314,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 40,
-   "latestTitle": "US and Israel launch strikes on Iran",
-   "latestAt": "2027-01-02T02:29:23.000Z"
+   "eventCount": 61,
+   "latestTitle": "Middle East: US and Israel target Iran's leadership in overnight strikes",
+   "latestAt": "2027-01-02T10:32:58.000Z"
   },
   {
    "id": "baghdad-security-threats",
@@ -342,9 +342,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 1,
-   "latestTitle": "Iraq’s military command reports attacks on sites belonging to a militia linked to Iran.",
-   "latestAt": "2027-01-02T01:20:19.000Z"
+   "eventCount": 3,
+   "latestTitle": "Iraq and Lebanon: Is Iran’s regional influence at a turning point?",
+   "latestAt": "2027-01-02T08:09:05.000Z"
   },
   {
    "id": "sudan-civil-war",
@@ -371,9 +371,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 14,
-   "latestTitle": "Ethiopia’s PM accuses unnamed ‘external parties’ of exploiting Sudan war",
-   "latestAt": "2027-01-01T19:59:05.000Z"
+   "eventCount": 10,
+   "latestTitle": "Al Jazeera cameraman killed in drone strike on hotel in Sudan",
+   "latestAt": "2026-12-31T10:52:37.000Z"
   },
   {
    "id": "darfur-el-fasher",
@@ -399,9 +399,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 14,
-   "latestTitle": "Ethiopia’s PM accuses unnamed ‘external parties’ of exploiting Sudan war",
-   "latestAt": "2027-01-01T19:59:05.000Z"
+   "eventCount": 11,
+   "latestTitle": "Watch: Moment strikes hit Iran, sending clouds of smoke into sky",
+   "latestAt": "2027-01-02T06:53:12.000Z"
   },
   {
    "id": "south-sudan-famine",
@@ -427,7 +427,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 18,
+   "eventCount": 15,
    "latestTitle": "DR Congo and rebel alliance agree to month-long ceasefire",
    "latestAt": "2027-01-01T21:31:53.000Z"
   },
@@ -456,7 +456,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 6,
+   "eventCount": 5,
    "latestTitle": "DR Congo and rebel alliance agree to month-long ceasefire",
    "latestAt": "2027-01-01T21:31:53.000Z"
   },
@@ -484,9 +484,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 21,
-   "latestTitle": "Brighton vs Manchester United: Premier League – teams, prediction, lineups",
-   "latestAt": "2027-01-02T02:43:38.000Z"
+   "eventCount": 22,
+   "latestTitle": "From asylum rules to citizenship: How Europe has changed for migrants",
+   "latestAt": "2027-01-02T08:52:00.000Z"
   },
   {
    "id": "lake-chad-boko-haram",
@@ -540,9 +540,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 5,
-   "latestTitle": "Unifil begins final year in Lebanon",
-   "latestAt": "2027-01-01T09:28:48.000Z"
+   "eventCount": 3,
+   "latestTitle": "UN peacekeepers' nearly 50-year mandate in Lebanon is ending, and other Mideast news",
+   "latestAt": "2027-01-01T06:58:35.000Z"
   },
   {
    "id": "mozambique-cabo-delgado",
@@ -568,9 +568,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 6,
-   "latestTitle": "Iraq’s military command reports attacks on sites belonging to a militia linked to Iran.",
-   "latestAt": "2027-01-02T01:20:19.000Z"
+   "eventCount": 4,
+   "latestTitle": "Lebanon Says 24 Security Officers Hurt in Hezbollah Protests",
+   "latestAt": "2027-01-01T18:40:56.000Z"
   },
   {
    "id": "ethiopia-conflict",
@@ -596,9 +596,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 8,
-   "latestTitle": "Ethiopia’s PM accuses unnamed ‘external parties’ of exploiting Sudan war",
-   "latestAt": "2027-01-01T19:59:05.000Z"
+   "eventCount": 4,
+   "latestTitle": "Russia and Ukraine enter 48-hour New Year's ceasefire, swap hundreds more prisoners",
+   "latestAt": "2027-01-01T00:22:07.000Z"
   },
   {
    "id": "myanmar-civil-war",
@@ -626,8 +626,8 @@
    "curated": true,
    "live": false,
    "eventCount": 3,
-   "latestTitle": "Tens of thousands of minority Arabs flee Niger ahead of mass expulsion order",
-   "latestAt": "2026-12-31T05:00:42.000Z"
+   "latestTitle": "Myanmar rings in new year with Rain, the biggest K-pop act to perform since the coup",
+   "latestAt": "2027-01-02T02:33:52.000Z"
   },
   {
    "id": "bangladesh-hasina-return-protests",
@@ -654,9 +654,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 3,
-   "latestTitle": "Venezuelan opposition leader Machado calls for protests demanding elections",
-   "latestAt": "2027-01-01T19:15:02.000Z"
+   "eventCount": 6,
+   "latestTitle": "Lebanon Says 24 Security Officers Hurt in Hezbollah Protests",
+   "latestAt": "2027-01-01T18:40:56.000Z"
   },
   {
    "id": "pakistan-afghanistan-border",
@@ -684,8 +684,8 @@
    "curated": true,
    "live": false,
    "eventCount": 13,
-   "latestTitle": "Iran to Host Talks With Regional Powers as Trump Weighs Strikes",
-   "latestAt": "2027-01-01T20:11:27.000Z"
+   "latestTitle": "Strikes on Cuba and Iran prove the dangers of Trump’s lame-duck presidency",
+   "latestAt": "2027-01-02T09:01:35.000Z"
   },
   {
    "id": "korean-peninsula",
@@ -741,9 +741,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 14,
-   "latestTitle": "China calls for strict controls on AI to curb 'extreme risks' in new draft law",
-   "latestAt": "2027-01-01T15:22:52.000Z"
+   "eventCount": 15,
+   "latestTitle": "Condemn loudly, act never: Why the US gets away with striking Cuba",
+   "latestAt": "2027-01-02T07:00:06.000Z"
   },
   {
    "id": "haiti-gang-crisis",
@@ -769,7 +769,7 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 6,
+   "eventCount": 5,
    "latestTitle": "Haiti: Violence and displacement in Carrefour and Port-au-Prince communes - Situation report No. 2 (as of 30 December 2026)",
    "latestAt": "2026-12-31T17:44:14.000Z"
   },
@@ -798,9 +798,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 25,
-   "latestTitle": "Trump lashes out with madness and fire in Iran as his power grows weaker at home",
-   "latestAt": "2027-01-02T02:24:40.000Z"
+   "eventCount": 28,
+   "latestTitle": "Strikes on Cuba and Iran prove the dangers of Trump’s lame-duck presidency",
+   "latestAt": "2027-01-02T09:01:35.000Z"
   },
   {
    "id": "ecuador-esmeraldas-landslides",
@@ -826,9 +826,9 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 4,
-   "latestTitle": "California hit by flash floods on New Year’s Day",
-   "latestAt": "2027-01-02T01:07:09.000Z"
+   "eventCount": 3,
+   "latestTitle": "Flash floods hit Indonesia’s Sulawesi island, leaving at least 4 dead and 13 missing",
+   "latestAt": "2027-01-01T09:14:19.000Z"
   },
   {
    "id": "peru-mudslide",
@@ -854,19 +854,370 @@
    "baselineCount": 1,
    "curated": true,
    "live": false,
-   "eventCount": 5,
-   "latestTitle": "California hit by flash floods on New Year’s Day",
-   "latestAt": "2027-01-02T01:07:09.000Z"
+   "eventCount": 3,
+   "latestTitle": "Global temperatures rise again as record-breaking El Niño wreaks havoc",
+   "latestAt": "2026-12-30T19:50:05.000Z"
   }
  ],
  "items": [
   {
-   "id": "al-jazeera-english-all-news-c46db1cb",
-   "title": "Brighton vs Manchester United: Premier League – teams, prediction, lineups",
-   "summary": "Man United seek to build on consecutive EPL wins when they travel to Brighton, who are eyeing a surprise title bid.",
-   "url": "https://www.aljazeera.com/sports/2027/1/2/brighton-vs-manchester-united-premier-league-teams-prediction-lineups?traffic_source=rss",
+   "id": "france-24-english-249a274b",
+   "title": "UAE condemns 'unprovoked Iranian agression' after missile debris kills one",
+   "summary": "Inzamam Rashid is live from Dubai.",
+   "url": "https://www.france24.com/en/uae-condemns-unprovoked-iranian-agression-after-missile-debris-kills-one",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T10:36:45.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "france-24-english-233f321",
+   "title": "Middle East: US and Israel target Iran's leadership in overnight strikes",
+   "summary": "Israel and the United States launched joint strikes against Iran, marking a return to major operations after a months-long lull in the 10-month-old war that has upended the global economy. Peter O’Brien brings us the latest.",
+   "url": "https://www.france24.com/en/us-and-israel-target-iran-s-leadership-in-overnight-strikes",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T10:32:58.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-f30bdb07",
+   "title": "Live Updates: Iran Fires Missiles Across Middle East in Retaliation for U.S.-Israeli Strikes",
+   "summary": "The massive U.S.-Israeli assault plunged the region back into uncertainty without a clear end game. President Trump has yet to clearly define his war aims, other than telling The New York Times that he wanted “victory.”",
+   "url": "https://www.nytimes.com/live/2027/01/02/world/iran-war-trump-strikes",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T10:29:29.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-41800546",
+   "title": "What sites have been targeted by the U.S., Israel and Iran?",
+   "summary": "After a heavy U.S.-Israeli attack on Iran, Tehran said it launched retaliatory strikes on American military targets in the region. At least six countries reported incoming missile fire.",
+   "url": "https://www.nytimes.com/2027/01/02/world/middleeast/iran-war-us-strikes-israel-targets.html",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T10:29:27.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "france-24-english-c5fd7820",
+   "title": "Iran war reignited with new strikes from US and Israel",
+   "summary": "Sina Azodi, Director of the Middle East Studies program at George Washington University, is our guest.",
+   "url": "https://www.france24.com/en/iran-war-reignited-with-new-strikes-from-us-and-israel",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T10:19:49.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-9fea1ad9",
+   "title": "For Eisenkot, a War He Didn’t Want Has Political Advantages",
+   "summary": "Without explicitly naming his predecessor, Prime Minister Gadi Eisenkot drew sharp contrasts between his own approach to Iran and that of Benjamin Netanyahu.",
+   "url": "https://www.nytimes.com/2027/01/02/world/middleeast/eisenkot-netanyahu-iran-israel-trump.html",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T10:18:34.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "france-24-english-1b803a45",
+   "title": "US and Israel target Iran's leadership in overnight strikes relaunching war",
+   "summary": "Shirli Sitbon shares her analysis.",
+   "url": "https://www.france24.com/en/us-and-israel-target-iran-s-leadership-in-overnight-strikes-relaunching-war",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T10:16:56.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-640a2685",
+   "title": "Turkish Investment Funds Collapse Creates a Headache for Erdogan",
+   "summary": "Investors lost $18 billion in the collapse of what officials have called a vast stock manipulation scheme. Suspected conspirators include financial regulators and governing party members.",
+   "url": "https://www.nytimes.com/2027/01/02/world/europe/16int-turkey-invest-tera-erdogan.html",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T10:00:50.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-e6cf8404",
+   "title": "As US, Israel resume strikes on Iran, what happens next?",
+   "summary": "Trump says attacks are &#039;not over by a long shot&#039;, while Tehran warns Washington, Israel to face unprecedented strikes.",
+   "url": "https://www.aljazeera.com/features/2027/1/2/as-us-israel-resume-strikes-on-iran-what-happens-next?traffic_source=rss",
    "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-02T02:43:38.000Z",
+   "publishedAt": "2027-01-02T10:00:45.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-21bbfe2a",
+   "title": "India’s Darjeeling Tea Faces an Uncertain Future",
+   "summary": "Climate change has upended weather patterns, adding to the woes for tea producers already struggling with labor shortages and shrinking output.",
+   "url": "https://www.nytimes.com/2027/01/02/world/asia/india-darjeeling-tea-climate.html",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T10:00:39.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 28.61,
+   "lon": 77.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-new-york-times-world-e38d4e13",
+   "title": "Canada’s New Oil Pipeline Worries Indigenous Groups",
+   "summary": "A decade ago, a small oil spill off Canada’s Pacific Coast devastated an Indigenous community. With a new pipeline in the works, coastal First Nations worry it was a cautionary tale of what’s to come. Our Canada bureau chief, Matina Stevis-",
+   "url": "https://www.nytimes.com/video/world/canada/100000011275779/canadas-new-oil-pipeline-worries-indigenous-groups.html",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T10:00:25.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 45.42,
+   "lon": -75.7,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-new-york-times-world-358d87f6",
+   "title": "Why Some Seoul Nightclubs Won’t Let You in if You’re Over 29",
+   "summary": "Unofficial restrictions at clubs in Seoul cater to Gen Z revelers by keeping millennials out. They reflect gentrification and South Korean social norms.",
+   "url": "https://www.nytimes.com/2027/01/02/world/asia/seoul-korea-hongdae-nightclubs-age-limit.html",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T10:00:20.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 37.57,
+   "lon": 126.98,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-new-york-times-world-bee3f3d3",
+   "title": "Canada Pushes a Pacific Oil Pipeline. Coastal Communities Push Back.",
+   "summary": "Many Canadians back the prime minister’s plan to sell more oil to Asia via a pipeline to the Pacific coast. Environmental and Indigenous groups warn it courts disaster.",
+   "url": "https://www.nytimes.com/2027/01/02/world/canada/carney-oil-pipeline-indigenous-opposition.html",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T10:00:18.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 45.42,
+   "lon": -75.7,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-new-york-times-world-a991c3ea",
+   "title": "Why Canada Wants a New Oil Pipeline",
+   "summary": "Canada, squeezed by the Trump administration and pressured by Alberta, its oil-rich province, is putting aside environmental concerns and planning a major pipeline to export more oil to Asia. Matina Stevis-Gridneff, The New York Times’s Can",
+   "url": "https://www.nytimes.com/video/world/canada/100000010947031/why-canada-wants-a-new-oil-pipeline.html",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T10:00:03.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 45.42,
+   "lon": -75.7,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-292e04ff",
+   "title": "Colombia’s president says strike on drug trafficking group kills 31",
+   "summary": "President Abelardo De la Espriella says a drug trafficking group in the northern La Guajira department was targeted.",
+   "url": "https://www.aljazeera.com/news/2027/1/2/colombias-president-says-strike-on-drug-trafficking-group-kills-31?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T09:48:13.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 4.71,
+   "lon": -74.07,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-new-york-times-world-89cbb6eb",
+   "title": "Here’s the latest.",
+   "summary": "",
+   "url": "https://www.nytimes.com/live/2027/01/02/world/iran-war-trump-strikes/heres-the-latest",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T09:46:12.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-f102121c",
+   "title": "Lebanon president warns country cannot be drawn into new ‘confrontation’",
+   "summary": "President Joseph Aoun urges people &#039;not to embroil Lebanon&#039; into other peoples&#039; wars as US and Israel attack Iran again.",
+   "url": "https://www.aljazeera.com/news/2027/1/2/lebanon-president-warns-country-cannot-be-drawn-into-new?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T09:43:48.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "hotspotIds": [
+    "beirut-hezbollah-protests",
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "france-24-english-d9c68f6e",
+   "title": "US and Israel relaunch campaign against Iran: Two people hurt in Jerusalem",
+   "summary": "One of two people injured by falling debris from a missile interception in Jerusalem was in serious condition on Saturday, Israel’s rescue services said. Noga Tarnopolsky has more.",
+   "url": "https://www.france24.com/en/us-and-israel-relaunch-campaign-against-iran-two-people-hurt-in-jerusalem",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T09:41:07.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "bbc-news-world-ec1db98",
+   "title": "What we know about US and Israel's latest strikes on Iran",
+   "summary": "US says it dropped the 'Mother of All Bombs' on Iran, reported to be their most powerful non-nuclear munition.",
+   "url": "https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2027-01-02T09:33:32.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-80668f2f",
+   "title": "Brighton vs Manchester United LIVE: Premier League",
+   "summary": "Follow updates with build-up and team news coverage from our live text commentary stream as Bruno Fernandes headlines.",
+   "url": "https://www.aljazeera.com/sports/liveblog/2027/1/2/brighton-vs-manchester-united-live-premier-league?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T09:32:50.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-59a6cf78",
+   "title": "Iran pledges military response after new US-Israel attacks on key officials",
+   "summary": "Senior officials, facilities and civilian infrastructure are being attacked again as the internet is cut off in Iran.",
+   "url": "https://www.aljazeera.com/news/2027/1/2/iran-pledges-military-response-after-new-us-israel-attacks-on-key-officials?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T09:03:12.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "the-guardian-world-b7ca9563",
+   "title": "Strikes on Cuba and Iran prove the dangers of Trump’s lame-duck presidency",
+   "summary": "President has made clear it will take more than repudiation from voters to curb his enthusiasm for bombing US adversaries US-Israel attacks on Iran – latest updates If there were any doubts that Donald Trump’s lame-duck status at home would",
+   "url": "https://www.theguardian.com/us-news/2027/jan/02/bombings-cuba-iran-signal-dangerous-final-two-years-donald-trump-presidency",
+   "source": "The Guardian World",
+   "publishedAt": "2027-01-02T09:01:35.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz",
+    "pakistan-afghanistan-border",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-d700b26b",
+   "title": "Photos: Iranians rally against new wave of US and Israeli strikes",
+   "summary": "Demonstrations erupt across Tehran as citizens accuse US and Israel of violating Iran&#039;s sovereignty with recent attacks.",
+   "url": "https://www.aljazeera.com/gallery/2027/1/2/photos-tehran-protests-erupt-against-us-and-israeli-strikes-on-iran?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:57:50.000Z",
+   "status": "Reported",
+   "category": "protest",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "dw-world-rss-2-0-502584e7",
+   "title": "From asylum rules to citizenship: How Europe has changed for migrants",
+   "summary": "Across Europe, the rules on who is granted asylum, who is sent back and who can become a citizen are shifting. DW examines where migrants are still welcome, and on what terms.",
+   "url": "https://www.dw.com/en/from-asylum-rules-to-citizenship-how-europe-has-changed-for-migrants/a-80218212?maca=en-rss-en-world-4025-xml-mrss",
+   "source": "DW World (RSS 2.0)",
+   "publishedAt": "2027-01-02T08:52:00.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -877,8 +1228,517 @@
    ]
   },
   {
+   "id": "dw-world-rss-1-0-rdf-6de2649e",
+   "title": "From asylum rules to citizenship: How Europe has changed for migrants",
+   "summary": "Across Europe, the rules on who is granted asylum, who is sent back and who can become a citizen are shifting. DW examines where migrants are still welcome, and on what terms.",
+   "url": "https://www.dw.com/en/from-asylum-rules-to-citizenship-how-europe-has-changed-for-migrants/a-80218212?maca=en-rss-en-world-4025-rdf",
+   "source": "DW World (RSS 1.0 / RDF)",
+   "publishedAt": "2027-01-02T08:52:00.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 0.5153,
+   "lon": 29.4731,
+   "hotspotIds": [
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-6c2b0e86",
+   "title": "Three reasons the US used the ‘Mother of All Bombs’ on Iran",
+   "summary": "The US used its largest non-nuclear bomb against an Iranian island in the Strait of Hormuz.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/three-reasons-the-us-used-the-mother-of-all-bombs-on-iran?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:48:47.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-69ef7251",
+   "title": "Alerts issued as Iran attacks Gulf nations in response to US-Israel strikes",
+   "summary": "Iran&#039;s IRGC says it has targeted US bases and a radar site in four Gulf countries.",
+   "url": "https://www.aljazeera.com/news/2027/1/2/alerts-issued-as-iran-attacks-gulf-nations-in-response-to-us-israel-strikes?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:42:48.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "abc-news-international-dd9eace8",
+   "title": "Japan's emperor prays for peace and happiness in New Year greetings",
+   "summary": "Japanese Emperor Naruhito has prayed for peace and happiness for people in and outside Japan in his New Year address",
+   "url": "https://abcnews.com/International/wireStory/japans-emperor-prays-peace-happiness-new-year-139309876",
+   "source": "ABC News International",
+   "publishedAt": "2027-01-02T08:37:30.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 35.68,
+   "lon": 139.69,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-3b7210c",
+   "title": "Iranians take to streets in show of defiance following US-Israel strikes",
+   "summary": "Iranians gathered in the streets in the early hours of Saturday in a show of defiance",
+   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/iranians-take-to-streets-in-show-of-defiance-following-us-israel-strikes?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:37:02.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 31.77,
+   "lon": 35.21,
+   "hotspotIds": []
+  },
+  {
+   "id": "france-24-english-7e51694b",
+   "title": "Storm Eric: 13 French departments on orange alert, 350,000 households still without power",
+   "summary": "France lifted its highest-level weather alerts in two southwestern departments on Saturday after Storm Eric triggered flooding and evacuations. Thirteen departments remained on orange alert, with heavy snowfall and avalanche risks persistin",
+   "url": "https://www.france24.com/en/france/20270102-storm-eric-france-lifts-red-flood-alerts-as-heavy-rain-and-snow-persist",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T08:33:13.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 48.86,
+   "lon": 2.35,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-8ed93389",
+   "title": "Abdul El-Sayed criticises Trump Iran strikes, calls to end war",
+   "summary": "US Senator-elect Abdul El-Sayed has criticised the Trump administration’s military actions in Iran.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/abdul-el-sayed-criticises-trump-iran-strikes-calls-to-end-war?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:32:40.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-603b282b",
+   "title": "US-Israeli strikes hit cities across Iran as casualties mount",
+   "summary": "US-Israeli strikes hit Iranian cities, including residential areas, triggering explosions and air defence activity.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/us-israeli-strikes-hit-cities-across-iran-as-casualties-mount?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:13:06.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-893b6947",
+   "title": "January transfer window 2027: Targets, clubs, dates and more",
+   "summary": "Al Jazeera Sport breaks down the key details of the winter transfer window in the 2026–27 football season.",
+   "url": "https://www.aljazeera.com/sports/2027/1/2/january-transfer-window-football-player-target-signing-dates?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:10:13.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-f7c4337d",
+   "title": "Iraq and Lebanon: Is Iran’s regional influence at a turning point?",
+   "summary": "As Baghdad and Beirut try to bring weapons under state control, how much can Tehran still ask of its armed allies?",
+   "url": "https://www.aljazeera.com/news/2027/1/2/iraq-and-lebanon-is-irans-regional-influence-at-a-turning-point?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:09:05.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "hotspotIds": [
+    "beirut-hezbollah-protests",
+    "strait-of-hormuz",
+    "baghdad-security-threats"
+   ]
+  },
+  {
+   "id": "france-24-english-9a8552e0",
+   "title": "🔴 Saudi Arabia, Bahrain, Iraq, Oman… Iran hits back after US-Israeli strikes. Follow our live coverage",
+   "summary": "",
+   "url": "https://www.france24.com/en/middle-east/20270102-live-the-us-and-israel-strike-iran-with-mother-of-all-bombs-tehran-responds",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T08:06:55.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz",
+    "baghdad-security-threats"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-b3834157",
+   "title": "Sabalenka aims for ‘more control’ of emotions with Federer’s ex-coach",
+   "summary": "Belarusian world number three Sabalenka is preparing to defend her title at the WTA 500 Brisbane International.",
+   "url": "https://www.aljazeera.com/sports/2027/1/2/sabalenka-brisbane-international-federer-former-coach?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:03:20.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-739191f1",
+   "title": "Who was Saeed Jalili, top Iranian official confirmed dead in strikes?",
+   "summary": "Jalili was considered one of the most rigid representatives of conservative politics in Iran.",
+   "url": "https://www.aljazeera.com/news/2027/1/2/who-was-saeed-jalili-top-iranian-official-confirmed-dead-in-strikes?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T08:01:11.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz",
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-f0ff6d75",
+   "title": "Children among the dead as US-Israeli strikes hit Iranian homes",
+   "summary": "At least three children have been killed in US-Israeli strikes on Iran, including a 1-year-old boy in Bandar Abbas.",
+   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/children-among-the-dead-as-us-israeli-strikes-hit-iranian-homes?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T07:57:35.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "france-24-english-e652527",
+   "title": "US Democrats vow to stop Donald Trump's 'war of choice' in Iran",
+   "summary": "US Democrats vowed on Saturday to stop President Donald Trump's \"war of choice\" as the US and Israel resumed strikes on Iran. \"In a couple of days Democrats will take control of the House of Representatives and the Senate and they are alrea",
+   "url": "https://www.france24.com/en/democrats-vow-to-stop-trump-s-war-of-choice-in-iran",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T07:48:09.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-a2f7c01f",
+   "title": "US-Israeli ‘brutal aggression’ won’t force Iran into surrender: Pezeshkian",
+   "summary": "President Masoud Pezeshkian condemns renewed US-Israeli attacks across Iran as he vows a &#039;crushing&#039; response.",
+   "url": "https://www.aljazeera.com/news/2027/1/2/us-israeli-brutal-aggression-wont-force-iran-into-surrender-pezeshkian?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T07:40:24.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "the-new-york-times-world-ad6cca68",
+   "title": "What to Know about MOAB, the Massive Bomb Trump Says the U.S. Dropped on Iran",
+   "summary": "The nearly 22,000-pound weapon, which President Trump said was dropped on an Iranian island in the latest attacks, is the most powerful nonnuclear weapon in the American arsenal.",
+   "url": "https://www.nytimes.com/2027/01/02/world/middleeast/iran-war-us-moab-mother-of-all-bombs.html",
+   "source": "The New York Times World",
+   "publishedAt": "2027-01-02T07:26:00.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-bc9e8754",
+   "title": "Wembanyama shines as Spurs win eight straight, LeBron makes NBA history",
+   "summary": "Wembanyama scores 24 points as Spurs thrash Wizards; LeBron breaks his own league record in 76ers&#039; win over Bucks.",
+   "url": "https://www.aljazeera.com/sports/2027/1/2/victor-wembanyama-san-antonio-spurs-lebron-james-philadelphia-76ers-nba?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T07:13:47.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "france-24-english-cce8a884",
+   "title": "Air raid sirens sound amid sense of 'massive attack' across Israel",
+   "summary": "As Iran responded to joint Israeli-US strikes on Saturday, air raid sirens sounded across Israel giving the sense that a \"massive attack\" was underway said FRANCE 24's Jerusalem correspondent Noga Tarnopolsky.",
+   "url": "https://www.france24.com/en/air-raid-sirens-sound-amid-sense-of-massive-attack-across-israel",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T07:01:22.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-886ac2e3",
+   "title": "Who is Mojtaba Khamenei, Iran’s supreme leader amid US-Israeli war?",
+   "summary": "Mojtaba Khamenei succeeded his father, Ayatollah Ali Khamenei, who was assassinated in joint US-Israeli attacks.",
+   "url": "https://www.aljazeera.com/features/2027/1/2/who-is-mojtaba-khamenei-a-contender-for-irans-leadership-amid-war?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T07:00:26.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz",
+    "drc-ebola-outbreak"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-d80bffba",
+   "title": "Condemn loudly, act never: Why the US gets away with striking Cuba",
+   "summary": "China and Russia&#039;s reluctance to challenge Washington is giving Trump a free hand in Latin America.",
+   "url": "https://www.aljazeera.com/opinions/2027/1/2/condemn-loudly-act-never-why-the-us-gets-away-with-striking-cuba?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T07:00:06.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 24,
+   "lon": 119.5,
+   "hotspotIds": [
+    "taiwan-strait",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-c3978230",
+   "title": "Trump wants all of Latin America to do as he says",
+   "summary": "The bombing of Cuba is the latest attempt to enforce a 200-year-old vision of US dominance over the Americas.",
+   "url": "https://www.aljazeera.com/opinions/2027/1/2/trump-wants-all-of-latin-america-to-do-as-he-says?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T06:55:13.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 34.0151,
+   "lon": 71.5249,
+   "hotspotIds": [
+    "pakistan-afghanistan-border",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "bbc-news-world-d19bc329",
+   "title": "Watch: Moment strikes hit Iran, sending clouds of smoke into sky",
+   "summary": "The US and Israel launched missile and drone strikes on Friday night against Iran.",
+   "url": "https://www.bbc.co.uk/news/videos/cw622nvrj0r2o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2027-01-02T06:53:12.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz",
+    "darfur-el-fasher"
+   ]
+  },
+  {
+   "id": "bbc-news-world-815baa74",
+   "title": "David Miliband warns of 'dangerous' 2027 for world with 'no-one really in charge'",
+   "summary": "The former foreign secretary says \"a world without policemen is a very dangerous world\", pointing to the US strike against Cuba and Russia's invasion of Ukraine.",
+   "url": "https://www.bbc.co.uk/news/articles/cr8661pglw9go?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2027-01-02T06:01:22.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-b05bf99a",
+   "title": "Democrats pledge congressional push against new US-Israeli attacks on Iran",
+   "summary": "Representatives Khanna and Gonzales-Torres to introduce impeachment articles as Congress eyes blocking war funding.",
+   "url": "https://www.aljazeera.com/news/2027/1/2/democrats-pledge-congressional-push-against-new-us-israeli-attacks-on-iran?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T06:01:19.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "al-jazeera-english-all-news-1184d651",
+   "title": "Mamelodi Sundowns’ Arthur Sales dies aged 24 after training-ground injury",
+   "summary": "Sales made his last appearance for Sundowns in their 2-0 defeat by PSG last month at the Intercontinental Cup in Qatar.",
+   "url": "https://www.aljazeera.com/sports/2027/1/2/mamelodi-sundowns-arthur-sales-brazil-dead-training-ground-injury?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T05:59:33.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "al-jazeera-english-all-news-297ced60",
+   "title": "Why did Trump attack Iran now?",
+   "summary": "Al Jazeera’s John Holman examines the possible reasons behind the timing of Trump’s latest strikes on Iran",
+   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/why-did-trump-attack-iran-now?traffic_source=rss",
+   "source": "Al Jazeera English (All News)",
+   "publishedAt": "2027-01-02T05:47:36.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "the-guardian-world-c8e8df25",
+   "title": "Perth temperature exceeds 44C as extreme heatwave grips WA and northern Australia",
+   "summary": "Weather bureau warns of possible flash flooding as tropical lows develop off Queensland coast Get our breaking news email , free app or daily news podcast Perth is sweltering through its hottest day of the summer so far, with temperatures e",
+   "url": "https://www.theguardian.com/australia-news/2027/jan/02/perth-in-line-for-hottest-day-of-summer-as-extreme-heatwave-grips-wa-and-northern-australia",
+   "source": "The Guardian World",
+   "publishedAt": "2027-01-02T04:42:53.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": -35.28,
+   "lon": 149.13,
+   "hotspotIds": []
+  },
+  {
+   "id": "the-guardian-world-5857cd96",
+   "title": "Albanese says resumption of Middle East conflict ‘deeply concerning’ while calling on Iran to halt attacks",
+   "summary": "Australian PM steps up language criticising war, while Greens accuse US and Israel of ‘more unlawful bombing’ Get our breaking news email , free app or daily news podcast The Australian prime minister, Anthony Albanese, has called for an en",
+   "url": "https://www.theguardian.com/australia-news/2027/jan/02/albanese-says-resumption-of-middle-east-conflict-deeply-concerning-while-calling-on-iran-to-halt-attacks-ntwnfb",
+   "source": "The Guardian World",
+   "publishedAt": "2027-01-02T03:52:06.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz",
+    "pakistan-afghanistan-border"
+   ]
+  },
+  {
+   "id": "npr-world-a999bbfd",
+   "title": "Cuba shows strike damage as U.S. intelligence offers cautious assessment",
+   "summary": "As Havana shows journalists damage from U.S. strikes, U.S. intelligence says Cuba could rapidly expand its drone capabilities if threatened, while acknowledging limited insight into the program.",
+   "url": "https://www.npr.org/sections/the-picture-show/2027/01/01/nx-s1-6098709/cuba-drones-strikes-havana",
+   "source": "NPR World",
+   "publishedAt": "2027-01-02T03:38:24.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "bbc-news-world-9ec1c098",
+   "title": "Analysis: Trump reignites Iran war and readies for fight with Congress",
+   "summary": "The president has launched major military actions in Cuba and Iran just days before Democrats take control of Congress, writes Anthony Zurcher.",
+   "url": "https://www.bbc.co.uk/news/articles/cmkggry0lkxgo?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2027-01-02T03:28:53.000Z",
+   "status": "Reported",
+   "category": "war",
+   "kind": "rss",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "hotspotIds": [
+    "strait-of-hormuz",
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "bbc-news-world-a322e2e7",
+   "title": "Myanmar rings in new year with Rain, the biggest K-pop act to perform since the coup",
+   "summary": "The performance has stirred controversy because Myanmar's government has been largely shunned for years.",
+   "url": "https://www.bbc.co.uk/news/articles/ck9ddqyqg8gwo?at_medium=RSS&at_campaign=rss",
+   "source": "BBC News World",
+   "publishedAt": "2027-01-02T02:33:52.000Z",
+   "status": "Reported",
+   "category": "civil_war",
+   "kind": "rss",
+   "lat": 16.8895,
+   "lon": 97.6348,
+   "hotspotIds": [
+    "myanmar-civil-war"
+   ]
+  },
+  {
    "id": "france-24-english-cf8babe9",
-   "title": "US and Israel launch strikes on Iran",
+   "title": "US and Israel relaunch campaign against Iran and target key leaders",
    "summary": "The United States and Israel have launched major new strikes against Iran, and Tehran says it has responded.",
    "url": "https://www.france24.com/en/video/20270102-us-and-israel-launch-strikes-on-iran",
    "source": "France 24 English",
@@ -911,7 +1771,7 @@
   {
    "id": "the-guardian-world-f2a3d0ad",
    "title": "Trump lashes out with madness and fire in Iran as his power grows weaker at home",
-   "summary": "Days after the missile strike on Cuba – and days before the Democratic-controlled Congress starts – the president renewed his war on Iran with an incoherent rant Middle East crisis – latest updates They used to call it the madman theory of ",
+   "summary": "Days after the missile strike on Cuba – and days before the Democratic-controlled Congress starts – the president renewed his war on Iran with an incoherent rant US and Israel attack Iran – latest updates They used to call it the madman the",
    "url": "https://www.theguardian.com/us-news/2027/jan/01/trump-israel-iran-strikes-analysis",
    "source": "The Guardian World",
    "publishedAt": "2027-01-02T02:24:40.000Z",
@@ -924,36 +1784,6 @@
     "strait-of-hormuz",
     "cuba-us-tensions"
    ]
-  },
-  {
-   "id": "the-new-york-times-world-279afe3a",
-   "title": "Eisenkot to Israelis: Prepare for ‘Challenging Days’ of War With Iran",
-   "summary": "The new prime minister said the attack aimed at “inflicting significant, long-term damage.” He also suggested that the campaign could be a “prolonged effort.”",
-   "url": "https://www.nytimes.com/2027/01/01/world/middleeast/iran-war-eisenkot-warning.html",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T02:08:44.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-27376f36",
-   "title": "France reels as ‘unprecedented’ Storm Eric leaves 550,000 without power",
-   "summary": "Three people injured, two of them seriously, as strong winds, heavy rain and snow lash the country.",
-   "url": "https://www.aljazeera.com/news/2027/1/2/france-reels-as-unprecedented-storm-eric-leaves-550000-without-power?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-02T02:06:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 48.86,
-   "lon": 2.35,
-   "hotspotIds": []
   },
   {
    "id": "france-24-english-71535a8e",
@@ -972,44 +1802,12 @@
    ]
   },
   {
-   "id": "the-new-york-times-world-c716e4f9",
-   "title": "The incoming chair of the Senate Armed Services Committee criticizes the strikes.",
-   "summary": "",
-   "url": "https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/the-incoming-chair-of-the-senate-armed-forces-committee-criticizes-the-strikes",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T02:01:44.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-new-york-times-world-51d556ea",
-   "title": "Inside Ukraine’s Largest Counteroffensive of the Year",
-   "summary": "Operation Whale shows that momentum on the battlefield is no longer going Russia’s way.",
-   "url": "https://www.nytimes.com/2026/12/31/world/europe/ukraine-counteroffensive-operation-whale.html",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T01:53:31.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front"
-   ]
-  },
-  {
-   "id": "the-new-york-times-world-a70354cc",
-   "title": "Kuwait says it is intercepting missile attacks from Iran.",
-   "summary": "",
-   "url": "https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/kuwait-says-it-is-intercepting-missile-attacks-from-iran",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T01:52:20.000Z",
+   "id": "france-24-english-707d0982",
+   "title": "Middle East war reignites with major US, Israeli strikes, Iran retaliation",
+   "summary": "The Middle East war roared back to life on Saturday as the US and Israel launched a wave of strikes across Iran that targeted top leaders and drew retaliatory barrages aimed at Gulf states and Israel.",
+   "url": "https://www.france24.com/en/middle-east/20270102-middle-east-war-reignites-with-major-us-israeli-strikes-iran-retaliation",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T01:12:03.000Z",
    "status": "Reported",
    "category": "war",
    "kind": "rss",
@@ -1017,189 +1815,6 @@
    "lon": 56.25,
    "hotspotIds": [
     "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "the-guardian-world-c8e8df25",
-   "title": "Perth in line for hottest day of summer as extreme heatwave grips WA and northern Australia",
-   "summary": "Weather bureau warns of possible flash flooding as tropical lows develop off Queensland coast Get our breaking news email , free app or daily news podcast Perth is anticipating its hottest day of the summer so far, with temperatures forecas",
-   "url": "https://www.theguardian.com/australia-news/2027/jan/02/perth-in-line-for-hottest-day-of-summer-as-extreme-heatwave-grips-wa-and-northern-australia",
-   "source": "The Guardian World",
-   "publishedAt": "2027-01-02T01:52:09.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": -35.28,
-   "lon": 149.13,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-new-york-times-world-f1f8d1de",
-   "title": "Jordan says it is facing a missile attack.",
-   "summary": "",
-   "url": "https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/jordan-says-it-is-facing-a-missile-attack",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T01:49:29.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes"
-   ]
-  },
-  {
-   "id": "the-new-york-times-world-7772d985",
-   "title": "Democrats threaten to withhold funding over war.",
-   "summary": "",
-   "url": "https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/democrats-threaten-to-withhold-funding-over-war",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T01:49:13.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-new-york-times-world-d7d6e5ab",
-   "title": "The State Department raises the U.A.E. travel advisory to Level 4, ‘do not travel.’",
-   "summary": "",
-   "url": "https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/state-department-raises-uae-travel-advisory-to-level-4-do-not-travel",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T01:48:57.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-new-york-times-world-97a54c45",
-   "title": "Trump says he will hold a news conference Saturday morning.",
-   "summary": "",
-   "url": "https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/trump-to-hold-a-news-conference-saturday-morning",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T01:48:37.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-new-york-times-world-fca23860",
-   "title": "The top Democrat on the House Intelligence Committee raises concerns over escalation.",
-   "summary": "",
-   "url": "https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/top-democrat-on-house-intelligence-committee-raises-concerns-over-escalation",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T01:47:32.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-5f22ef55",
-   "title": "US Media reports Israel tried to assassinate Iran’s Supreme Leader",
-   "summary": "Fox News and Axios are reporting the latest attacks by Israel on Iran attempted to assassinate Iran’s Supreme Leader.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/us-media-reports-israel-tried-to-assassinate-irans-supreme-leader?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-02T01:30:16.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-460f65bb",
-   "title": "Iran fires missiles at Israel in retaliation to US-Israeli strikes",
-   "summary": "Iran has fired missiles towards Israel as US-Israeli strikes resume on Iran.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/iran-fires-missiles-at-israel-in-retaliation-to-us-israeli-strikes?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-02T01:29:08.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "the-new-york-times-world-63545f86",
-   "title": "Reports of deaths and injuries begin to surface in Iranian media.",
-   "summary": "",
-   "url": "https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/reports-of-deaths-and-injuries-begin-to-surface-in-iranian-media",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T01:25:57.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "the-new-york-times-world-51b7445f",
-   "title": "Iraq’s military command reports attacks on sites belonging to a militia linked to Iran.",
-   "summary": "",
-   "url": "https://www.nytimes.com/live/2027/01/01/world/iran-war-trump-strikes/iraqs-military-command-reports-attacks-on-sites-belonging-to-a-militia-linked-to-iran",
-   "source": "The New York Times World",
-   "publishedAt": "2027-01-02T01:20:19.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz",
-    "baghdad-security-threats",
-    "mozambique-cabo-delgado"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-dbc9fd68",
-   "title": "California hit by flash floods on New Year’s Day",
-   "summary": "A powerful winter storm is wreaking havoc across California, flooding streets in Los Angeles and triggering mudslides.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/california-hit-by-flash-floods-on-new-years-day?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-02T01:07:09.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 0.9592,
-   "lon": -79.6539,
-   "hotspotIds": [
-    "ecuador-esmeraldas-landslides",
-    "peru-mudslide"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-a49b8da6",
-   "title": "Uganda’s Mount Elgon families fight to keep their land",
-   "summary": "Residents facing eviction over landslide risks say government payouts are too little to start anew.",
-   "url": "https://www.aljazeera.com/news/2027/1/2/ugandas-mount-elgon-families-fight-to-keep-their-land?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-02T00:55:24.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": -13.8,
-   "lon": -70.6,
-   "hotspotIds": [
-    "peru-mudslide"
    ]
   },
   {
@@ -1231,14 +1846,14 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-895fdbdc",
-   "title": "Explosions reported in Tel Aviv and Jerusalem",
-   "summary": "Loud explosions have been heard in Tel Aviv, Jerusalem after the US and Israel resumed strikes on Iran.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/explosions-reported-in-tel-aviv-and-jerusalem?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-02T00:24:43.000Z",
+   "id": "france-24-english-8132e8a2",
+   "title": "US and Israel launch new strikes on Iran as Tehran fires back",
+   "summary": "The United States and Israel have launched a new joint military offensive against Iran, President Donald Trump announced, ending months of relative calm. Israel reportedly attempted to assassinate Iran’s Supreme Leader Mojtaba Khamenei as p",
+   "url": "https://www.france24.com/en/video/20270102-us-and-israel-launch-new-strikes-on-iran-as-tehran-fires-back",
+   "source": "France 24 English",
+   "publishedAt": "2027-01-02T00:14:13.000Z",
    "status": "Reported",
-   "category": "crisis",
+   "category": "war",
    "kind": "rss",
    "lat": 26.5667,
    "lon": 56.25,
@@ -1271,22 +1886,6 @@
    "publishedAt": "2027-01-02T00:00:21.000Z",
    "status": "Reported",
    "category": "crisis",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-12e79279",
-   "title": "Iran war live: US, Israel launch air strikes as blasts rock Iran",
-   "summary": "The US and Israel launch air strikes on Iran as explosions rock cities across the country, including Tehran.",
-   "url": "https://www.aljazeera.com/news/liveblog/2027/1/2/iran-war-live-us-israel-launch-fresh-air-strikes-as-blasts-rock-iran?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-02T00:00:00.000Z",
-   "status": "Reported",
-   "category": "war",
    "kind": "rss",
    "lat": 26.5667,
    "lon": 56.25,
@@ -1343,38 +1942,6 @@
    ]
   },
   {
-   "id": "bbc-news-world-96250727",
-   "title": "Burnham urged alternative to Iran strikes in Trump call, No 10 says",
-   "summary": "BBC News has been told British bases were not used in the US strikes on Friday evening.",
-   "url": "https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2027-01-01T23:42:46.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-d30752a4",
-   "title": "Trump says US and Israel have resumed strikes on Iran",
-   "summary": "US President Donald Trump says the US and Israel have resumed strikes on Iran.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/1/trump-says-us-and-israel-have-resumed-strikes-on-iran?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T23:42:40.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
    "id": "the-new-york-times-world-214c4f9f",
    "title": "Israeli Strikes Kill 18 People in Gaza, Health Officials Say",
    "summary": "The death toll was among the highest since Prime Minister Gadi Eisenkot assumed office last month. The Israeli military said it had killed a number of Palestinian militants.",
@@ -1388,41 +1955,6 @@
    "lon": 34.4668,
    "hotspotIds": [
     "gaza-strip"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-c9c548fc",
-   "title": "Missile alerts issued across Ukraine after New Year ceasefire ends",
-   "summary": "Both Russia and Ukraine have accused each other of thousands of violations of the US-brokered ceasefire.",
-   "url": "https://www.aljazeera.com/news/2027/1/1/missile-alerts-issued-across-ukraine-after-new-year-ceasefire-ends?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T23:37:25.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-45379a11",
-   "title": "Celebration and fear collide on Cuba’s revolutionary anniversary",
-   "summary": "Cubans mark the anniversary of the 1959 revolution amid economic hardship, US sanctions and fears of further attacks.",
-   "url": "https://www.aljazeera.com/news/2027/1/1/celebration-and-fear-collide-on-cubas-revolutionary-anniversary?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T23:32:57.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
    ]
   },
   {
@@ -1442,22 +1974,6 @@
    ]
   },
   {
-   "id": "al-jazeera-english-all-news-737316aa",
-   "title": "Iran fires missiles after new joint US-Israeli attack",
-   "summary": "US President Donald Trump says &#039;the long wait is over&#039; as explosions are heard in Iran, Jerusalem and Tel Aviv.",
-   "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T23:14:56.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
    "id": "npr-world-9a8dbc17",
    "title": "Avalanches kill dozens in the Indian Himalayas",
    "summary": "Dozens of people have died or gone missing after avalanches buried a remote village in the Gurez valley this week.",
@@ -1469,20 +1985,6 @@
    "kind": "rss",
    "lat": 28.61,
    "lon": 77.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-468d5427",
-   "title": "UK migrant crossings fall to lowest level in six years in 2026",
-   "summary": "About 25,600 people crossed in small boats, 38 percent fewer than in 2025, as smugglers use larger boats and new routes.",
-   "url": "https://www.aljazeera.com/news/2027/1/1/uk-migrant-crossings-fall-to-lowest-level-in-six-years-in-2026?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T22:52:42.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
    "hotspotIds": []
   },
   {
@@ -1512,23 +2014,6 @@
    "lat": 55.75,
    "lon": 37.62,
    "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-c9fd6462",
-   "title": "Did Iran supply Cuba with drones? What we know about US claims",
-   "summary": "The claims linking Iran to a Cuban drone programme date back to a July 2025 State Department report.",
-   "url": "https://www.aljazeera.com/news-analysis/2027/1/1/did-iran-supply-cuba-with-drones-what-we-know-about-us-claims?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T22:32:50.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 26.5667,
-   "lon": 56.25,
-   "hotspotIds": [
-    "strait-of-hormuz",
-    "cuba-us-tensions"
-   ]
   },
   {
    "id": "bbc-news-world-19f861d3",
@@ -1580,40 +2065,12 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-cf1e97a",
-   "title": "Several injured after truck explodes in New York",
-   "summary": "At least eight people have been injured, two seriously, after a box truck exploded in Manhattan on New Year’s Day.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/1/several-injured-after-truck-explodes-in-new-york?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T21:49:52.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "bbc-news-world-d2f40096",
    "title": "Rose Bowl halted for first time ever as tornado and heavy rain slam Los Angeles",
    "summary": "Flooding, evacuations and a tornado threat forced the first-ever postponement of the New Year's Day game in its more than 100-year history.",
    "url": "https://www.bbc.co.uk/news/articles/cw622g1xkmn2o?at_medium=RSS&at_campaign=rss",
    "source": "BBC News World",
    "publishedAt": "2027-01-01T21:48:47.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-fd7b6a95",
-   "title": "New year storm hits California",
-   "summary": "Flood alerts remain in place across southern California due to a winter storm that has lasted several days",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/1/new-year-storm-hits-california?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T21:46:06.000Z",
    "status": "Reported",
    "category": "crisis",
    "kind": "rss",
@@ -1672,20 +2129,6 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-99bb3fd5",
-   "title": "French police investigate new year explosion that injured dozens",
-   "summary": "French police are examining the wreckage after a New Year’s Eve explosion in northern France left 36 people injured",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/1/french-police-investigate-new-year-explosion-that-injured-dozens?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T21:27:54.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 48.86,
-   "lon": 2.35,
-   "hotspotIds": []
-  },
-  {
    "id": "abc-news-international-7d377c6d",
    "title": "Here's where things stand as US-Iran tensions rise again",
    "summary": "Concerns about a return to all-out war between the U.S. and Iran are rising again, with both sides making threats and negotiations stalled",
@@ -1718,23 +2161,6 @@
    ]
   },
   {
-   "id": "al-jazeera-english-all-news-5bb07b2a",
-   "title": "Goma residents cling to hope for 2027 amid persistent insecurity",
-   "summary": "Goma residents welcomed 2027 with hope for peace despite ongoing conflict and a deepening humanitarian crisis.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/1/goma-residents-cling-to-hope-for-2027-amid-persistent-insecurity?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T20:41:10.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 4.8594,
-   "lon": 31.5713,
-   "hotspotIds": [
-    "south-sudan-famine",
-    "eastern-drc-conflict"
-   ]
-  },
-  {
    "id": "bbc-news-world-24018828",
    "title": "Truck explosion in New York City injures eight people",
    "summary": "The blast, which appears to be accidental according to authorities, happened in the East Village neighbourhood at midday.",
@@ -1761,22 +2187,6 @@
    "lat": 28.61,
    "lon": 77.21,
    "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-2d683ad6",
-   "title": "UN peacekeepers begin withdrawal from Lebanon after mandate ends",
-   "summary": "Since 1978, UNIFIL peacekeepers have acted as a buffer between Israel and Lebanon.",
-   "url": "https://www.aljazeera.com/news/2027/1/1/un-peacekeepers-begin-phased-withdrawal-from-lebanon-after-mandate-ends?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T20:18:34.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 33.8938,
-   "lon": 35.5018,
-   "hotspotIds": [
-    "beirut-hezbollah-protests"
-   ]
   },
   {
    "id": "abc-news-international-4d3cd092",
@@ -1857,38 +2267,6 @@
    "hotspotIds": []
   },
   {
-   "id": "al-jazeera-english-all-news-1f802946",
-   "title": "Thousands take part in Dutch new year dive into sea",
-   "summary": "More than 10,000 people have welcomed the new year by diving into the North Sea as part of an annual tradition.",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/1/thousands-take-part-in-dutch-new-year-dive-into-sea?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T20:00:43.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-3c66757e",
-   "title": "Ethiopia’s PM accuses unnamed ‘external parties’ of exploiting Sudan war",
-   "summary": "Khartoum has accused Ethiopia of attacking Sudan through the paramilitary RSF - an accusation Addis Ababa rejects.",
-   "url": "https://www.aljazeera.com/news/2027/1/1/ethiopias-pm-accuses-unnamed-external-parties-of-exploiting-sudan-war?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T19:59:05.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "ethiopia-conflict"
-   ]
-  },
-  {
    "id": "bbc-news-world-42fa15f6",
    "title": "Celebratory gunfire during Texas new year celebrations leaves one dead and eight hurt",
    "summary": "The series of shootings across Texas included several children being hurt by gunfire that fell from the sky.",
@@ -1915,36 +2293,6 @@
    "lat": 48.86,
    "lon": 2.35,
    "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-746037a2",
-   "title": "Jerusalem Daily: Israeli army vehicle tries to run over journalists",
-   "summary": "Jerusalem Daily: Israeli army vehicle tries to run over journalists",
-   "url": "https://www.aljazeera.com/video/newsfeed/2027/1/1/jerusalem-daily-israeli-army-vehicle-tries-to-run-over-journalists?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T19:23:44.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 31.77,
-   "lon": 35.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "al-jazeera-english-all-news-126676bf",
-   "title": "Venezuelan opposition leader Machado calls for protests demanding elections",
-   "summary": "Maria Corina Machado is seeking to pressure the country&#039;s interim government to commit to a presidential vote.",
-   "url": "https://www.aljazeera.com/news/2027/1/1/venezuelan-opposition-leader-machado-calls-for-protests-demanding-elections?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T19:15:02.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": 23.8103,
-   "lon": 90.4125,
-   "hotspotIds": [
-    "bangladesh-hasina-return-protests"
-   ]
   },
   {
    "id": "the-new-york-times-world-d46e73c8",
@@ -1980,20 +2328,6 @@
     "mozambique-cabo-delgado",
     "bangladesh-hasina-return-protests"
    ]
-  },
-  {
-   "id": "al-jazeera-english-all-news-73ea67d6",
-   "title": "What might happen if the global cost of living crisis continues?",
-   "summary": "Governments grapple with domestic impact of international crises.",
-   "url": "https://www.aljazeera.com/video/inside-story/2027/1/1/what-might-happen-if-the-global-cost-of-living-crisis-continues?traffic_source=rss",
-   "source": "Al Jazeera English (All News)",
-   "publishedAt": "2027-01-01T18:37:02.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
   },
   {
    "id": "bbc-news-world-4e684d94",
@@ -2090,22 +2424,6 @@
    "lat": null,
    "lon": null,
    "hotspotIds": []
-  },
-  {
-   "id": "bbc-news-world-9a592da4",
-   "title": "Inside Havana shipyard targeted by US strikes",
-   "summary": "BBC correspondent Will Grant sees inside the destroyed Cuban military facility and naval shipyard, days after a US strike.",
-   "url": "https://www.bbc.co.uk/news/videos/c6pww7z5782ko?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2027-01-01T17:12:38.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
   },
   {
    "id": "france-24-english-b6857762",
@@ -2457,22 +2775,6 @@
    "hotspotIds": []
   },
   {
-   "id": "france-24-english-b8f16acc",
-   "title": "Israeli strikes in Gaza kill at least 18, including two children, in grisly start to 2027",
-   "summary": "Health officials in Gaza said Israeli forces killed at least 18 people across the Palestinian enclave on Friday, including seven members of the same family, in the deadliest day of strikes since the government of Israeli Prime Minister Gadi",
-   "url": "https://www.france24.com/en/middle-east/20270101-israeli-strikes-in-gaza-kill-15-including-two-children-in-grisly-start-to-2027",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T13:34:34.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip"
-   ]
-  },
-  {
    "id": "abc-news-international-63c1b9c4",
    "title": "Pope in New Year's message urges peace for world dominated by 'worship of power'",
    "summary": "Pope Leo XIV ushered in the new year on Friday by calling for peace and salvation for a world dominated by the &ldquo;worship of power.&rdquo;",
@@ -2520,52 +2822,6 @@
    "hotspotIds": [
     "cuba-us-tensions"
    ]
-  },
-  {
-   "id": "france-24-english-d95a550f",
-   "title": "Powerful storm batters California",
-   "summary": "The New Year has begun in California with heavy rain and blizzard conditions in the mountains, as another powerful winter storm batters the state. Torrential downpours have flooded streets and triggered mudslides across southern California,",
-   "url": "https://www.france24.com/en/powerful-storm-batters-california",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T13:06:55.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": -13.8,
-   "lon": -70.6,
-   "hotspotIds": [
-    "peru-mudslide"
-   ]
-  },
-  {
-   "id": "france-24-english-f9a7a350",
-   "title": "Trump raises Castro family on Cuba",
-   "summary": "US President Donald Trump addressed tensions with Cuba as he arrived at his Mar-a-Lago estate in Florida to host a New Year's Eve gala. Earlier this week, the US military launched a strike in Cuba which Trump said targeted drones and missil",
-   "url": "https://www.france24.com/en/trump-raises-castro-family-on-cuba",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T13:03:19.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "france-24-english-4b2d7b12",
-   "title": "2026 in Review: The year's best sports moments",
-   "summary": "Incredible feats, records and tears: a look back at the sporting moments that defined 2026",
-   "url": "https://www.france24.com/en/tv-shows/sports/20270101-2026-in-review-the-year-s-best-sports-moments",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T12:46:27.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
   },
   {
    "id": "npr-world-b19ff3cc",
@@ -2628,56 +2884,6 @@
    "lat": null,
    "lon": null,
    "hotspotIds": []
-  },
-  {
-   "id": "bbc-news-world-3d250af0",
-   "title": "In pictures: World rings in new year with spectacular celebrations",
-   "summary": "People around the world ushered in 2027 with a riot of colour - see some of the best pictures.",
-   "url": "https://www.bbc.co.uk/news/articles/crgjj845g0ewo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2027-01-01T11:47:07.000Z",
-   "status": "Reported",
-   "category": "protest",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "france-24-english-b3e32781",
-   "title": "Six civilians killed in Ukraine truce",
-   "summary": "Russians and Ukrainians marked the New Year on Friday amid a temporary pause in the fighting, as the two countries entered the second of three planned holiday ceasefires. However, both sides have accused each other of violating the terms of",
-   "url": "https://www.france24.com/en/six-civilians-killed-in-ukraine-truce",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T11:44:04.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip",
-    "ethiopia-conflict"
-   ]
-  },
-  {
-   "id": "france-24-english-73b9998f",
-   "title": "14 killed in Israeli strikes on Gaza",
-   "summary": "Israeli strikes have killed at least 14 Palestinians in Gaza, including children and the son of a local mayor, with the death toll potentially rising as further strikes are reported across the enclave. The killings have continued despite th",
-   "url": "https://www.france24.com/en/14-killed-in-israeli-strikes-on-gaza",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T11:43:12.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip"
-   ]
   },
   {
    "id": "the-guardian-world-13b1b74e",
@@ -2775,101 +2981,6 @@
    ]
   },
   {
-   "id": "france-24-english-f20381f9",
-   "title": "Crans Montana: Swiss bar fire remembered one year on",
-   "summary": "One year after a devastating fire killed 41 people at a ski bar in Switzerland, victims' families are gathering today for a ceremony to remember their loved ones. Most of those who died were teenagers and young adults celebrating the New Ye",
-   "url": "https://www.france24.com/en/crans-montana-swiss-bar-fire-remembered-one-year-on",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T09:30:32.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 0.5153,
-   "lon": 29.4731,
-   "hotspotIds": [
-    "drc-ebola-outbreak"
-   ]
-  },
-  {
-   "id": "france-24-english-531edb08",
-   "title": "A geopolitical outlook for 2027",
-   "summary": "To look ahead at what 2027 might bring for Cuba and some of the world's other major conflicts, we're joined by our international affairs commentator Douglas Herbert. From escalating tensions between Washington and Havana, to the prospect of",
-   "url": "https://www.france24.com/en/video/20270101-a-geopolitical-outlook-for-2027",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T09:29:27.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "france-24-english-b33e76ed",
-   "title": "Unifil begins final year in Lebanon",
-   "summary": "December 31 marked the end of the nearly 50-year mandate of the UN peacekeeping force in southern Lebanon, known as UNIFIL. The force, made up of around 7,500 peacekeepers from 45 countries, now has 12 months to gradually draw down and with",
-   "url": "https://www.france24.com/en/unifil-begins-final-year-in-lebanon",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T09:28:48.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 33.8938,
-   "lon": 35.5018,
-   "hotspotIds": [
-    "beirut-hezbollah-protests",
-    "somalia-insurgency"
-   ]
-  },
-  {
-   "id": "france-24-english-86563e36",
-   "title": "Avalache in Indian Kashmir buries Himalaya village",
-   "summary": "Rescue teams in the Himalayas are searching for survivors and recovering bodies after an avalanche buried a remote village in Indian-administered Kashmir. Officials say at least 65 people have died, with dozens more still missing. The avala",
-   "url": "https://www.france24.com/en/avalache-in-indian-kashmir-buries-himalaya-village",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T09:28:10.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 28.61,
-   "lon": 77.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "france-24-english-3eb5cd9f",
-   "title": "The world ushers in 2027 with fireworks and festivities",
-   "summary": "From the first countdowns in the Pacific to the last parties in the Americas, crowds around the world brought in the New Year with fireworks, music and parties. Here's a tour of the world in pictures as it rang in 2027.",
-   "url": "https://www.france24.com/en/video/20270101-the-world-ushers-in-2027-with-fireworks-and-festivities",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T09:27:09.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 38.9,
-   "lon": -77.04,
-   "hotspotIds": []
-  },
-  {
-   "id": "france-24-english-e5d9c3c",
-   "title": "15 injured since ceasefire began on December 30, Kyiv says",
-   "summary": "Russians and Ukrainians welcomed the New Year on Friday amid a fragile pause in the fighting, as the two countries entered the second of three planned holiday ceasefires. However, both sides have accused each other of violating the terms of",
-   "url": "https://www.france24.com/en/15-injured-since-ceasefire-began-on-december-30-kyiv-says",
-   "source": "France 24 English",
-   "publishedAt": "2027-01-01T09:26:15.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip",
-    "ethiopia-conflict"
-   ]
-  },
-  {
    "id": "abc-news-international-d373cc49",
    "title": "Flash floods hit Indonesia’s Sulawesi island, leaving at least 4 dead and 13 missing",
    "summary": "Disaster officials say flash floods triggered by heavy rains have killed at least four people and left 13 others missing on Indonesia&rsquo;s Sulawesi island",
@@ -2919,6 +3030,34 @@
     "zaporizhzhia-front",
     "gaza-strip"
    ]
+  },
+  {
+   "id": "dw-world-rss-2-0-3657a012",
+   "title": "US raises tariffs on Canadian vehicles, auto parts",
+   "summary": "Canada&#039;s Prime Minister Mark Carney slammed US President Donald Trump&#039;s move, saying the tariff hike violates a trade agreement.",
+   "url": "https://www.dw.com/en/us-raises-tariffs-on-canadian-vehicles-auto-parts/a-80329986?maca=en-rss-en-world-4025-xml-mrss",
+   "source": "DW World (RSS 2.0)",
+   "publishedAt": "2027-01-01T08:37:00.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 45.42,
+   "lon": -75.7,
+   "hotspotIds": []
+  },
+  {
+   "id": "dw-world-rss-1-0-rdf-ba8a5701",
+   "title": "US raises tariffs on Canadian vehicles, auto parts",
+   "summary": "Canada's Prime Minister Mark Carney slammed US President Donald Trump's move, saying the tariff hike violates a trade agreement.",
+   "url": "https://www.dw.com/en/us-raises-tariffs-on-canadian-vehicles-auto-parts/a-80329986?maca=en-rss-en-world-4025-rdf",
+   "source": "DW World (RSS 1.0 / RDF)",
+   "publishedAt": "2027-01-01T08:37:00.000Z",
+   "status": "Reported",
+   "category": "crisis",
+   "kind": "rss",
+   "lat": 45.42,
+   "lon": -75.7,
+   "hotspotIds": []
   },
   {
    "id": "sky-news-world-862ee6a",
@@ -2994,20 +3133,6 @@
    "hotspotIds": []
   },
   {
-   "id": "the-guardian-world-33f8be19",
-   "title": "Mother of girl killed in Melbourne jetski strike calls for greater regulation of water craft",
-   "summary": "Latoya Fulupualasi Tonuia, 16, and Hajj Walid Akoumi, 66, died after jetski collision at Altona Beach in Victoria Get our breaking news email , free app or daily news podcast The mother of a 16-year-old girl killed by a jetski at a Melbourn",
-   "url": "https://www.theguardian.com/australia-news/2027/jan/01/mother-of-girl-killed-in-melbourne-jetski-strike-calls-regulation-ntwnfb",
-   "source": "The Guardian World",
-   "publishedAt": "2027-01-01T05:27:42.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "npr-world-8f307617",
    "title": "The year ahead: What the world can expect in 2027",
    "summary": "2026 began with a U.S. military operation in Venezuela. It closed with another one in Latin America, this time targeting Cuba. As a new year begins, what's next for the world?",
@@ -3021,22 +3146,6 @@
    "lon": -82.3666,
    "hotspotIds": [
     "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "bbc-news-world-3d24d080",
-   "title": "Trump raises US auto tariffs on Canada in trade war escalation",
-   "summary": "Experts say the levies could disrupt North America's automotive sector - the second-largest in the world behind China.",
-   "url": "https://www.bbc.co.uk/news/articles/cxr556j571y1o?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2027-01-01T04:10:27.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 24,
-   "lon": 119.5,
-   "hotspotIds": [
-    "taiwan-strait"
    ]
   },
   {
@@ -3149,20 +3258,6 @@
    "hotspotIds": [
     "taiwan-strait"
    ]
-  },
-  {
-   "id": "the-guardian-world-6974af2c",
-   "title": "Trump raises tariffs on Canadian cars and auto parts to 35%, reigniting trade war",
-   "summary": "Move falls short of the president’s previous threat to double tariffs on Canadian auto imports ⁠ Donald Trump has raised tariffs on Canadian passenger vehicles and automotive parts to 35% from 25%, the White House said on Thursday, reigniti",
-   "url": "https://www.theguardian.com/world/2026/dec/31/trump-raises-tariffs-canadian-cars-auto-parts",
-   "source": "The Guardian World",
-   "publishedAt": "2026-12-31T23:20:27.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
   },
   {
    "id": "pbs-newshour-world-7867b767",
@@ -3444,20 +3539,6 @@
    "hotspotIds": []
   },
   {
-   "id": "abc-news-international-cb57aae7",
-   "title": "Man fatally shoots 9-year-old Roma girl in Hungary after alleged racist threats",
-   "summary": "A 56-year-old man has shot and killed a 9-year-old Roma girl in southwestern Hungary",
-   "url": "https://abcnews.com/International/wireStory/man-fatally-shoots-9-year-roma-girl-hungary-139270268",
-   "source": "ABC News International",
-   "publishedAt": "2026-12-31T13:06:14.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "the-guardian-world-4c68d1b6",
    "title": "Australia pushed to lead 2006 Timor-Leste military operation, cabinet papers show",
    "summary": "Cabinet papers reveal Howard government lobbied the UN for Australia to lead military and policing operations during political crisis, despite opposition from Timor-Leste leaders Cabinet papers: Nick Minchin casts doubt on 9/11 attacks, say",
@@ -3617,25 +3698,6 @@
    "lat": 19.43,
    "lon": -99.13,
    "hotspotIds": []
-  },
-  {
-   "id": "npr-world-b51c2113",
-   "title": "Russia and Ukraine enter 2-day New Year ceasefire, set to swap more prisoners",
-   "summary": "Following a 48-hour ceasefire around Christmas last week, another two-day truce started at midnight Moscow time. A third holiday ceasefire is set to last from Jan. 6 to Jan. 8 for Orthodox Christmas.",
-   "url": "https://www.npr.org/2026/12/31/g-s1-161835/russia-ukraine-ceasefire",
-   "source": "NPR World",
-   "publishedAt": "2026-12-31T09:56:52.000Z",
-   "status": "Reported",
-   "category": "war",
-   "kind": "rss",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip"
-   ]
   },
   {
    "id": "dw-world-rss-2-0-8e970a83",
@@ -3852,20 +3914,6 @@
    ]
   },
   {
-   "id": "bbc-news-world-bf6b99e4",
-   "title": "Snapchat owner agrees to pay up to $500m in US child safety settlement",
-   "summary": "The firm said it would introduce features such as daily screen-time limits to teens in some US states.",
-   "url": "https://www.bbc.co.uk/news/articles/cwm22x8rrjvgo?at_medium=RSS&at_campaign=rss",
-   "source": "BBC News World",
-   "publishedAt": "2026-12-30T18:02:06.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
    "id": "bbc-news-world-c7735085",
    "title": "Boss of Gucci owner apologises after saying they 'milk' big spenders like cows",
    "summary": "Kering told media outlets the comments \"do not reflect the substance or spirit of the discussion\".",
@@ -3880,10 +3928,10 @@
    "hotspotIds": []
   },
   {
-   "id": "dw-world-rss-2-0-8634a31b",
-   "title": "Emirati business women hit new record in 2026 ― despite gender bias",
+   "id": "dw-world-rss-2-0-37920e9c",
+   "title": "Emirati businesswomen hit new record in 2026 ― despite gender bias",
    "summary": "Even with months of regional tensions and the economic fallout of the wider Iran war, women entrepreneurs across the Gulf have had a remarkable year. What is driving their success across the Middle East?",
-   "url": "https://www.dw.com/en/emirati-business-women-hit-new-record-in-2026-―-despite-gender-bias/a-80062393?maca=en-rss-en-world-4025-xml-mrss",
+   "url": "https://www.dw.com/en/emirati-businesswomen-hit-new-record-in-2026-―-despite-gender-bias/a-80062393?maca=en-rss-en-world-4025-xml-mrss",
    "source": "DW World (RSS 2.0)",
    "publishedAt": "2026-12-30T16:04:00.000Z",
    "status": "Reported",
@@ -3896,10 +3944,10 @@
    ]
   },
   {
-   "id": "dw-world-rss-1-0-rdf-98a8c3ea",
-   "title": "Emirati business women hit new record in 2026 ― despite gender bias",
+   "id": "dw-world-rss-1-0-rdf-ec797c93",
+   "title": "Emirati businesswomen hit new record in 2026 ― despite gender bias",
    "summary": "Even with months of regional tensions and the economic fallout of the wider Iran war, women entrepreneurs across the Gulf have had a remarkable year. What is driving their success across the Middle East?",
-   "url": "https://www.dw.com/en/emirati-business-women-hit-new-record-in-2026-―-despite-gender-bias/a-80062393?maca=en-rss-en-world-4025-rdf",
+   "url": "https://www.dw.com/en/emirati-businesswomen-hit-new-record-in-2026-―-despite-gender-bias/a-80062393?maca=en-rss-en-world-4025-rdf",
    "source": "DW World (RSS 1.0 / RDF)",
    "publishedAt": "2026-12-30T16:04:00.000Z",
    "status": "Reported",
@@ -3909,98 +3957,6 @@
    "lon": 56.25,
    "hotspotIds": [
     "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "dw-world-rss-2-0-32ccff19",
-   "title": "India&#039;s astrologers losing customers to AI apps",
-   "summary": "ChatGPT and AI-powered astrology apps are challenging India&#039;s traditional astrologers. But can technology replace the human trust at the heart of a centuries-old practice?",
-   "url": "https://www.dw.com/en/india-s-astrologers-losing-customers-to-ai-apps/a-80321191?maca=en-rss-en-world-4025-xml-mrss",
-   "source": "DW World (RSS 2.0)",
-   "publishedAt": "2026-12-30T15:14:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 28.61,
-   "lon": 77.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "dw-world-rss-1-0-rdf-90c186a0",
-   "title": "India's astrologers losing customers to AI apps",
-   "summary": "ChatGPT and AI-powered astrology apps are challenging India's traditional astrologers. But can technology replace the human trust at the heart of a centuries-old practice?",
-   "url": "https://www.dw.com/en/india-s-astrologers-losing-customers-to-ai-apps/a-80321191?maca=en-rss-en-world-4025-rdf",
-   "source": "DW World (RSS 1.0 / RDF)",
-   "publishedAt": "2026-12-30T15:14:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 28.61,
-   "lon": 77.21,
-   "hotspotIds": []
-  },
-  {
-   "id": "dw-world-rss-2-0-95804981",
-   "title": "African states condemn US strikes on Cuba",
-   "summary": "African governments have called for de-escalation following the US strikes on Havana. From supporting liberation movements to providing healthcare, Cuba&#039;s longstanding ties with Africa continue to shape the continent.",
-   "url": "https://www.dw.com/en/african-states-condemn-us-strikes-on-cuba/a-80319339?maca=en-rss-en-world-4025-xml-mrss",
-   "source": "DW World (RSS 2.0)",
-   "publishedAt": "2026-12-30T13:29:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "dw-world-rss-1-0-rdf-647ed148",
-   "title": "African states condemn US strikes on Cuba",
-   "summary": "African governments have called for de-escalation following the US strikes on Havana. From supporting liberation movements to providing healthcare, Cuba's longstanding ties with Africa continue to shape the continent.",
-   "url": "https://www.dw.com/en/african-states-condemn-us-strikes-on-cuba/a-80319339?maca=en-rss-en-world-4025-rdf",
-   "source": "DW World (RSS 1.0 / RDF)",
-   "publishedAt": "2026-12-30T13:29:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 23.1136,
-   "lon": -82.3666,
-   "hotspotIds": [
-    "cuba-us-tensions"
-   ]
-  },
-  {
-   "id": "dw-world-rss-2-0-7f28d2cf",
-   "title": "Pakistan&#039;s music finds listeners beyond political borders",
-   "summary": "India and Pakistan have not played a bilateral cricket series in over a decade, and diplomats barely speak. But Pakistani music continues to find audiences across borders, thanks to streaming platforms.",
-   "url": "https://www.dw.com/en/pakistan-s-music-finds-listeners-beyond-political-borders/a-80320484?maca=en-rss-en-world-4025-xml-mrss",
-   "source": "DW World (RSS 2.0)",
-   "publishedAt": "2026-12-30T12:51:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 34.0151,
-   "lon": 71.5249,
-   "hotspotIds": [
-    "pakistan-afghanistan-border"
-   ]
-  },
-  {
-   "id": "dw-world-rss-1-0-rdf-127a126",
-   "title": "Pakistan's music finds listeners beyond political borders",
-   "summary": "India and Pakistan have not played a bilateral cricket series in over a decade, and diplomats barely speak. But Pakistani music continues to find audiences across borders, thanks to streaming platforms.",
-   "url": "https://www.dw.com/en/pakistan-s-music-finds-listeners-beyond-political-borders/a-80320484?maca=en-rss-en-world-4025-rdf",
-   "source": "DW World (RSS 1.0 / RDF)",
-   "publishedAt": "2026-12-30T12:51:00.000Z",
-   "status": "Reported",
-   "category": "crisis",
-   "kind": "rss",
-   "lat": 34.0151,
-   "lon": 71.5249,
-   "hotspotIds": [
-    "pakistan-afghanistan-border"
    ]
   },
   {
@@ -4074,12 +4030,12 @@
    "hotspotIds": []
   },
   {
-   "id": "international-crisis-group-rss-mixed-english-arabic-items-9d6286f7",
-   "title": "澳大利亚的战略转型",
-   "summary": "长期以来，澳大利亚一直仰赖地理上的孤立，以及“ 伟大而强大的朋友”（近年来即指美国）来抵御外部威胁。中国的崛 起正在改变这一战略考量。在构建更广泛的伙伴关系网络之际，坎培 拉也应着手提升自身的韧性。",
-   "url": "https://www.crisisgroup.org/zh-hans/rpt/asia-pacific/australia-china-united-states/361-australias-evolving-strategic-personality",
+   "id": "international-crisis-group-rss-mixed-english-arabic-items-1ec83ccb",
+   "title": "حرب اليمن: الحوثيون يشددون حصارهم على تعز",
+   "summary": "أصبحت تعز، المدينة الواقعة في جنوب وسط اليمن، ذات التاريخ في مقاومة تمدد الحوثيين، الجبهة الرئيسية في الصراع الدائر في البلاد. ويلجأ الحوثيون إلى أساليب تلحق أضراراً بالمدنيين في المقام الأول. لذلك، ينبغي لهم تخفيف قبضتهم الخانقة على المدين",
+   "url": "https://www.crisisgroup.org/ar/cmt/middle-east-north-africa/yemen-saudi-arabia/yemen-war-houthis-tighten-their-siege-taiz",
    "source": "International Crisis Group (RSS, mixed English/Arabic items)",
-   "publishedAt": "2027-01-02T03:06:22.374Z",
+   "publishedAt": "2027-01-02T10:40:08.817Z",
    "status": "Verified",
    "category": "crisis",
    "kind": "rss",
@@ -4088,17 +4044,89 @@
    "hotspotIds": []
   },
   {
-   "id": "international-crisis-group-rss-mixed-english-arabic-items-1ec83ccb",
-   "title": "حرب اليمن: الحوثيون يشددون حصارهم على تعز",
-   "summary": "أصبحت تعز، المدينة الواقعة في جنوب وسط اليمن، ذات التاريخ في مقاومة تمدد الحوثيين، الجبهة الرئيسية في الصراع الدائر في البلاد. ويلجأ الحوثيون إلى أساليب تلحق أضراراً بالمدنيين في المقام الأول. لذلك، ينبغي لهم تخفيف قبضتهم الخانقة على المدين",
-   "url": "https://www.crisisgroup.org/ar/cmt/middle-east-north-africa/yemen-saudi-arabia/yemen-war-houthis-tighten-their-siege-taiz",
+   "id": "international-crisis-group-rss-mixed-english-arabic-items-9d6286f7",
+   "title": "澳大利亚的战略转型",
+   "summary": "长期以来，澳大利亚一直仰赖地理上的孤立，以及“ 伟大而强大的朋友”（近年来即指美国）来抵御外部威胁。中国的崛 起正在改变这一战略考量。在构建更广泛的伙伴关系网络之际，坎培 拉也应着手提升自身的韧性。",
+   "url": "https://www.crisisgroup.org/zh-hans/rpt/asia-pacific/australia-china-united-states/361-australias-evolving-strategic-personality",
    "source": "International Crisis Group (RSS, mixed English/Arabic items)",
-   "publishedAt": "2027-01-02T03:06:22.374Z",
+   "publishedAt": "2027-01-02T10:40:08.816Z",
    "status": "Verified",
    "category": "crisis",
    "kind": "rss",
    "lat": null,
    "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u9v6",
+   "title": "M4.9 earthquake — 13 km W of Pataypampa, Peru",
+   "summary": "USGS reported a magnitude 4.9 earthquake at 13 km W of Pataypampa, Peru, depth 94 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9v6",
+   "source": "USGS",
+   "publishedAt": "2027-01-02T08:59:41.927Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -14.1954,
+   "lon": -72.7933,
+   "kind": "usgs",
+   "hotspotIds": [
+    "peru-mudslide"
+   ]
+  },
+  {
+   "id": "usgs-us7000u9v9",
+   "title": "M4.6 earthquake — Southwest Indian Ridge",
+   "summary": "USGS reported a magnitude 4.6 earthquake at Southwest Indian Ridge, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9v9",
+   "source": "USGS",
+   "publishedAt": "2027-01-02T08:50:52.222Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -31.1721,
+   "lon": 58.4873,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u9v2",
+   "title": "M4.6 earthquake — Southwest Indian Ridge",
+   "summary": "USGS reported a magnitude 4.6 earthquake at Southwest Indian Ridge, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9v2",
+   "source": "USGS",
+   "publishedAt": "2027-01-02T08:48:07.479Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -31.1345,
+   "lon": 58.4647,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u9ue",
+   "title": "M4.6 earthquake — 203 km S of Burica, Panama",
+   "summary": "USGS reported a magnitude 4.6 earthquake at 203 km S of Burica, Panama, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ue",
+   "source": "USGS",
+   "publishedAt": "2027-01-02T05:03:53.849Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": 6.1973,
+   "lon": -82.7056,
+   "kind": "usgs",
+   "hotspotIds": []
+  },
+  {
+   "id": "usgs-us7000u9uc",
+   "title": "M5.1 earthquake — Southwest Indian Ridge",
+   "summary": "USGS reported a magnitude 5.1 earthquake at Southwest Indian Ridge, depth 10 km.",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9uc",
+   "source": "USGS",
+   "publishedAt": "2027-01-02T04:35:58.015Z",
+   "status": "Verified",
+   "category": "crisis",
+   "lat": -31.2736,
+   "lon": 58.4697,
+   "kind": "usgs",
    "hotspotIds": []
   },
   {
@@ -5926,64 +5954,6 @@
    ]
   },
   {
-   "id": "usgs-us7000u8mq",
-   "title": "M5.1 earthquake — 0 km WNW of Yunjin, China",
-   "summary": "USGS reported a magnitude 5.1 earthquake at 0 km WNW of Yunjin, China, depth 10 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8mq",
-   "source": "USGS",
-   "publishedAt": "2026-12-26T08:58:07.116Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": 29.0843,
-   "lon": 105.6369,
-   "kind": "usgs",
-   "hotspotIds": [
-    "taiwan-strait"
-   ]
-  },
-  {
-   "id": "usgs-us7000u8mn",
-   "title": "M4.6 earthquake — 49 km NNE of Chamba, India",
-   "summary": "USGS reported a magnitude 4.6 earthquake at 49 km NNE of Chamba, India, depth 22 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8mn",
-   "source": "USGS",
-   "publishedAt": "2026-12-26T08:56:05.974Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": 32.9365,
-   "lon": 76.4055,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
-   "id": "usgs-us7000u8mi",
-   "title": "M4.9 earthquake — Mid-Indian Ridge",
-   "summary": "USGS reported a magnitude 4.9 earthquake at Mid-Indian Ridge, depth 10 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8mi",
-   "source": "USGS",
-   "publishedAt": "2026-12-26T07:41:39.381Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -28.5982,
-   "lon": 74.3125,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
-   "id": "usgs-us7000u8ly",
-   "title": "M4.6 earthquake — 183 km SE of Gizo, Solomon Islands",
-   "summary": "USGS reported a magnitude 4.6 earthquake at 183 km SE of Gizo, Solomon Islands, depth 10 km.",
-   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8ly",
-   "source": "USGS",
-   "publishedAt": "2026-12-26T05:05:02.791Z",
-   "status": "Verified",
-   "category": "crisis",
-   "lat": -9.2832,
-   "lon": 158.0181,
-   "kind": "usgs",
-   "hotspotIds": []
-  },
-  {
    "id": "un-news-all-6140386d",
    "title": "Christmas in Gaza: Wishes of peace and justice for all",
    "summary": "At the Church of the Holy Family in the Old City of Gaza, Palestinians gathered to celebrate Christmas Eve mass on Thursday under difficult humanitarian conditions, carrying wishes for peace and for their children to be able to live in safe",
@@ -6243,30 +6213,222 @@
    "hotspotIds": []
   },
   {
-   "id": "gdelt-ev-1340646432",
-   "title": "Fight reported near Anbar, Sistan va Baluchestan, Iran",
-   "summary": "GDELT 2.0 coded a fight event at Anbar, Sistan va Baluchestan, Iran.",
-   "url": "https://www.capitalgazette.com/2027/01/01/the-latest-us-and-israel-have-launched-joint-campaign-against-iran/",
-   "source": "capitalgazette.com",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
+   "id": "gdelt-ev-1340681961",
+   "title": "Fight reported near Tungipara, Bangladesh (general), Bangladesh",
+   "summary": "GDELT 2.0 coded a fight event at Tungipara, Bangladesh (general), Bangladesh.",
+   "url": "https://dailydispatch.co.za/news/world-news/2027-01-02-six-dead-in-bangladesh-clashes-in-ex-pm-hasina-s-home-district/",
+   "source": "dailydispatch.co.za",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
    "status": "Live Feed",
    "category": "war",
-   "lat": 26.7908,
-   "lon": 62.7736,
+   "lat": 22.9,
+   "lon": 89.9167,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340681963",
+   "title": "Fight reported near Bangladesh",
+   "summary": "GDELT 2.0 coded a fight event at Bangladesh.",
+   "url": "https://www.ecr.co.za/news/news/us-israel-strikes-iran-as-tehran-launches-retaliatory-/",
+   "source": "ecr.co.za",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 24,
+   "lon": 90,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340681967",
+   "title": "Conflict event reported near Cunupia, Caroni, Trinidad And Tobago",
+   "summary": "GDELT 2.0 coded a conflict event event at Cunupia, Caroni, Trinidad And Tobago.",
+   "url": "https://trinidadexpress.com/news/local/cop-charged-in-singh-s-murder/article_5a99e559-c6e1-4a30-b03c-2e88e11e30ab.html",
+   "source": "trinidadexpress.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "civil_war",
+   "lat": 10.5607,
+   "lon": -61.355,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682020",
+   "title": "Fight reported near Cuba",
+   "summary": "GDELT 2.0 coded a fight event at Cuba.",
+   "url": "https://www.hawaiinewsnow.com/2027/01/02/new-iran-strikes-could-affect-hawaii-fuel-prices-tourism-analyst-says/",
+   "source": "hawaiinewsnow.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 22,
+   "lon": -79.5,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682084",
+   "title": "Fight reported near Dhaka, Dhaka, Bangladesh",
+   "summary": "GDELT 2.0 coded a fight event at Dhaka, Dhaka, Bangladesh.",
+   "url": "https://www.railwaygazette.com/bangladesh/2027/01/02/bangladesh-dhaka-recommits-to-metro-expansion/",
+   "source": "railwaygazette.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 23.7231,
+   "lon": 90.4086,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682100",
+   "title": "Fight reported near Iran",
+   "summary": "GDELT 2.0 coded a fight event at Iran.",
+   "url": "https://econotimes.com/Iranian-Attacks-Reach-Gulf-States-After-New-U-S-and-Israeli-Strikes-1791474",
+   "source": "econotimes.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 32,
+   "lon": 53,
    "kind": "gdelt",
    "hotspotIds": [
     "strait-of-hormuz"
    ]
   },
   {
-   "id": "gdelt-ev-1340646549",
-   "title": "Protest reported near Havana, Ciudad de La Habana, Cuba",
-   "summary": "GDELT 2.0 coded a protest event at Havana, Ciudad de La Habana, Cuba.",
-   "url": "https://www.texarkanagazette.com/news/2027/jan/01/a-history-of-us-cuba-tensions-from-revolution-to/",
-   "source": "texarkanagazette.com",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
+   "id": "gdelt-ev-1340682436",
+   "title": "Fight reported near Urmia, Az¯arbayjan-e Gharbi, Iran",
+   "summary": "GDELT 2.0 coded a fight event at Urmia, Az¯arbayjan-e Gharbi, Iran.",
+   "url": "https://peakoil.com/publicpolicy/us-and-israel-attack-iran-again-what-we-know-so-far",
+   "source": "peakoil.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 37.5553,
+   "lon": 45.0724,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682472",
+   "title": "Assault reported near Tehran, Tehran, Iran",
+   "summary": "GDELT 2.0 coded a assault event at Tehran, Tehran, Iran.",
+   "url": "https://www.businesstoday.in/world/story/trump-in-crosshairs-threats-to-us-officials-white-house-declassifies-explosive-iran-intelligence-reports-576816-2027-01-02",
+   "source": "businesstoday.in",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "civil_war",
+   "lat": 35.75,
+   "lon": 51.5148,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682473",
+   "title": "Fight reported near Gulf Of Oman, Iran (general), Iran",
+   "summary": "GDELT 2.0 coded a fight event at Gulf Of Oman, Iran (general), Iran.",
+   "url": "https://www.businesstoday.in/world/story/see-you-soon-irans-father-of-missiles-threat-to-us-israel-after-fordow-strikes-raises-fears-over-hormuz-oil-flows-576821-2027-01-02",
+   "source": "businesstoday.in",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 25.4489,
+   "lon": 57.7939,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682531",
+   "title": "Protest reported near Tehran, Tehran, Iran",
+   "summary": "GDELT 2.0 coded a protest event at Tehran, Tehran, Iran.",
+   "url": "https://www.bresciaoggi.it/news/mondo/proteste-a-teheran-dopo-l-attacco-aereo-di-usa-e-israele-all-iran-1.13226670",
+   "source": "bresciaoggi.it",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
    "status": "Live Feed",
    "category": "protest",
+   "lat": 35.75,
+   "lon": 51.5148,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682569",
+   "title": "Fight reported near Beirut, Beyrouth, Lebanon",
+   "summary": "GDELT 2.0 coded a fight event at Beirut, Beyrouth, Lebanon.",
+   "url": "https://www.aljazeera.com/news/2027/1/2/lebanon-president-warns-country-cannot-be-drawn-into-new",
+   "source": "aljazeera.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 33.8719,
+   "lon": 35.5097,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "beirut-hezbollah-protests"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682615",
+   "title": "Conflict event reported near Iran",
+   "summary": "GDELT 2.0 coded a conflict event event at Iran.",
+   "url": "https://bdnews24.com/world/1dijg51l8z",
+   "source": "bdnews24.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "civil_war",
+   "lat": 32,
+   "lon": 53,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682618",
+   "title": "Fight reported near Beijing, Beijing, China",
+   "summary": "GDELT 2.0 coded a fight event at Beijing, Beijing, China.",
+   "url": "https://www.aljazeera.com/opinions/2027/1/2/condemn-loudly-act-never-why-the-us-gets-away-with-striking-cuba",
+   "source": "aljazeera.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 39.9289,
+   "lon": 116.388,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "taiwan-strait"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682619",
+   "title": "Fight reported near Havana, Ciudad de La Habana, Cuba",
+   "summary": "GDELT 2.0 coded a fight event at Havana, Ciudad de La Habana, Cuba.",
+   "url": "https://www.aljazeera.com/opinions/2027/1/2/trump-wants-all-of-latin-america-to-do-as-he-says",
+   "source": "aljazeera.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
    "lat": 23.1319,
    "lon": -82.3642,
    "kind": "gdelt",
@@ -6275,226 +6437,92 @@
    ]
   },
   {
-   "id": "gdelt-ev-1340646661",
-   "title": "Fight reported near Iran",
-   "summary": "GDELT 2.0 coded a fight event at Iran.",
-   "url": "https://www.arabnews.com/middle-east/at-least-five-killed-in-strikes-on-iraqs-popular-mobilization-forces-3018539",
-   "source": "arabnews.com",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
+   "id": "gdelt-ev-1340682626",
+   "title": "Fight reported near Beijing, Beijing, China",
+   "summary": "GDELT 2.0 coded a fight event at Beijing, Beijing, China.",
+   "url": "http://www.bignewsnetwork.com/news/279538874/1st-ld-writethru-china-condemns-renewed-us-israel-strikes-on-iran-foreign-ministry",
+   "source": "bignewsnetwork.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
    "status": "Live Feed",
    "category": "war",
-   "lat": 32,
-   "lon": 53,
+   "lat": 39.9289,
+   "lon": 116.388,
    "kind": "gdelt",
    "hotspotIds": [
-    "strait-of-hormuz"
+    "taiwan-strait"
    ]
   },
   {
-   "id": "gdelt-ev-1340646697",
-   "title": "Fight reported near Iran",
-   "summary": "GDELT 2.0 coded a fight event at Iran.",
-   "url": "https://www.wjr.com/2027/01/01/u-s-and-israel-launch-new-strikes-on-iran/",
-   "source": "wjr.com",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
+   "id": "gdelt-ev-1340682629",
+   "title": "Assault reported near Baghdad, Baghdad, Iraq",
+   "summary": "GDELT 2.0 coded a assault event at Baghdad, Baghdad, Iraq.",
+   "url": "https://cyprusnews.eu/cnn-kosmos/george-piro-spent-six-months-interrogating-saddam-hussein-this-is-what-it-taught-him/",
+   "source": "cyprusnews.eu",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
    "status": "Live Feed",
-   "category": "war",
-   "lat": 32,
-   "lon": 53,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "gdelt-ev-1340646731",
-   "title": "Fight reported near Anbar, Sistan va Baluchestan, Iran",
-   "summary": "GDELT 2.0 coded a fight event at Anbar, Sistan va Baluchestan, Iran.",
-   "url": "https://www.aol.com/articles/latest-us-israel-launched-joint-234031000.html",
-   "source": "aol.com",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
-   "status": "Live Feed",
-   "category": "war",
-   "lat": 26.7908,
-   "lon": 62.7736,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "gdelt-ev-1340646734",
-   "title": "Fight reported near Mashhad, (IR30), Iran",
-   "summary": "GDELT 2.0 coded a fight event at Mashhad, (IR30), Iran.",
-   "url": "https://www.durangoherald.com/articles/associated-press/irans-supreme-leader-ayatollah-mojtaba-khamenei-is-a-secretive-figure-not-seen-since-the-war-bega/",
-   "source": "durangoherald.com",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
-   "status": "Live Feed",
-   "category": "war",
-   "lat": 36.297,
-   "lon": 59.6062,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "gdelt-ev-1340646775",
-   "title": "Fight reported near Tehran, Tehran, Iran",
-   "summary": "GDELT 2.0 coded a fight event at Tehran, Tehran, Iran.",
-   "url": "https://www.arabnews.com/saudi-arabia/gulf-states-deal-with-missile-threats-after-us-and-israel-attack-iran-3018543",
-   "source": "arabnews.com",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
-   "status": "Live Feed",
-   "category": "war",
-   "lat": 35.75,
-   "lon": 51.5148,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "gdelt-ev-1340646845",
-   "title": "Fight reported near Gaza City, Israel (general), Israel",
-   "summary": "GDELT 2.0 coded a fight event at Gaza City, Israel (general), Israel.",
-   "url": "https://www.surinametimes.com/artikel/israeli-strikes-kill-13-palestinians-in-gaza",
-   "source": "surinametimes.com",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
-   "status": "Live Feed",
-   "category": "war",
-   "lat": 31.4167,
-   "lon": 34.3333,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "gdelt-ev-1340647033",
-   "title": "Fight reported near Balochistan, Balochistan, Pakistan",
-   "summary": "GDELT 2.0 coded a fight event at Balochistan, Balochistan, Pakistan.",
-   "url": "https://www.gdnonline.com:443/Details/1417454",
-   "source": "gdnonline.com",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
-   "status": "Live Feed",
-   "category": "war",
-   "lat": 28.4785,
-   "lon": 65.6436,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "pakistan-afghanistan-border"
-   ]
-  },
-  {
-   "id": "gdelt-ev-1340647087",
-   "title": "Fight reported near Tehran, Tehran, Iran",
-   "summary": "GDELT 2.0 coded a fight event at Tehran, Tehran, Iran.",
-   "url": "https://dunyanews.tv/en/World/991490-irans-retaliatory-strike-barrage-of-ballistic-missiles-rains-down-on",
-   "source": "dunyanews.tv",
-   "publishedAt": "2027-01-02T03:15:00.000Z",
-   "status": "Live Feed",
-   "category": "war",
-   "lat": 35.75,
-   "lon": 51.5148,
-   "kind": "gdelt",
-   "hotspotIds": [
-    "strait-of-hormuz"
-   ]
-  },
-  {
-   "id": "bsky-bafyreifpmf3agr3rre4plgualujrk5eygd4564qkf3x66e6pvkv4g3xazy",
-   "title": "In Gaza, Israeli soldiers aim for children’s heads \n #palestine #israelpalestinenews ",
-   "summary": "In Gaza, Israeli soldiers aim for children’s heads \n #palestine #israelpalestinenews ",
-   "url": "https://bsky.app/profile/palestinenews.smitsky.nl/post/3n63q53dyai2r",
-   "source": "@palestinenews.smitsky.nl",
-   "publishedAt": "2027-01-02T03:05:05.498482Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreihh3zrufrrbvoigwcjfztjebxetfnjbkusutozlnt4bdp6xk56wfm",
-   "title": "KYIV, Ukraine — A New Year ceasefire between Moscow and Kyiv came to an end on Friday after largely appearing to hold despite Russian claims of frontline violations and Ukraine rep",
-   "summary": "KYIV, Ukraine — A New Year ceasefire between Moscow and Kyiv came to an end on Friday after largely appearing to hold despite Russian claims of frontline violations and Ukraine reporting six",
-   "url": "https://bsky.app/profile/inquirer.net/post/3n63onbf7hz2x",
-   "source": "@inquirer.net",
-   "publishedAt": "2027-01-02T02:38:21.619Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreihcixka65l6tyrc4ru6fwisxfmivf276kjmc5wvkqttxbyg7nsd3m",
-   "title": "Any journalists/ media still calling this a ceasefire, or not using quotes around it at the very least, are complicit. www.theguardian.com/world/2027/j...",
-   "summary": "Any journalists/ media still calling this a ceasefire, or not using quotes around it at the very least, are complicit. www.theguardian.com/world/2027/j...",
-   "url": "https://bsky.app/profile/traceexistence.bsky.social/post/3n63n7gc3ac2o",
-   "source": "@traceexistence.bsky.social",
-   "publishedAt": "2027-01-02T02:12:44.494Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreibudbzpy2etymcb6revgapvvb3eaoa4gweedw5g642vxluqgrqcfi",
-   "title": "And stop calling it a ceasefire! www.theguardian.com/world/2027/j...",
-   "summary": "And stop calling it a ceasefire! www.theguardian.com/world/2027/j...",
-   "url": "https://bsky.app/profile/traceexistence.bsky.social/post/3n63n3mj7222o",
-   "source": "@traceexistence.bsky.social",
-   "publishedAt": "2027-01-02T02:10:36.801Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreicdhukojgndbjpip2ehsj6pyiwaxsncsu37cxu7a36yepv63ccup4",
-   "title": "Haiti marks holidays amid humanitarian crisis and gang violence",
-   "summary": "Haiti marks holidays amid humanitarian crisis and gang violence",
-   "url": "https://bsky.app/profile/555-90.bsky.social/post/3n63mt45t3t2o",
-   "source": "@555-90.bsky.social",
-   "publishedAt": "2027-01-02T02:05:50.892Z",
-   "status": "Unconfirmed",
    "category": "civil_war",
-   "kind": "bluesky",
-   "lat": 4.8594,
-   "lon": 31.5713,
+   "lat": 33.3386,
+   "lon": 44.3939,
+   "kind": "gdelt",
    "hotspotIds": [
-    "south-sudan-famine",
-    "haiti-gang-crisis"
+    "baghdad-security-threats"
    ]
   },
   {
-   "id": "bsky-bafyreicyvwookevqv2g35in7wz2rzq3xmxqoqvv37lmaqelb3cfhotalyy",
-   "title": "This is what a ceasefire in Gaza looks like. Israeli strikes in Gaza have killed at least 20 Palestinians, officials in the devastated territory have said, in the bloodiest single ",
-   "summary": "This is what a ceasefire in Gaza looks like. Israeli strikes in Gaza have killed at least 20 Palestinians, officials in the devastated territory have said, in the bloodiest single day since the government of Gadi Eisenkot took power in Israel early last month. www.theguardian.com",
-   "url": "https://bsky.app/profile/robertscotthorton.bsky.social/post/3n63mrgmkak2q",
-   "source": "@robertscotthorton.bsky.social",
-   "publishedAt": "2027-01-02T02:04:55.073Z",
+   "id": "gdelt-ev-1340682696",
+   "title": "Fight reported near Kushli, Bangladesh (general), Bangladesh",
+   "summary": "GDELT 2.0 coded a fight event at Kushli, Bangladesh (general), Bangladesh.",
+   "url": "https://bdnews24.com/bangladesh/y2smreeqob",
+   "source": "bdnews24.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 22.95,
+   "lon": 89.85,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "bangladesh-hasina-return-protests"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682756",
+   "title": "Fight reported near Riyadh, Ar Riya?, Saudi Arabia",
+   "summary": "GDELT 2.0 coded a fight event at Riyadh, Ar Riya?, Saudi Arabia.",
+   "url": "http://www.kenyastar.com/news/279537419/world-insights-10-defining-questions-for-the-middle-east-in-2027",
+   "source": "kenyastar.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 24.6408,
+   "lon": 46.7728,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "yemen-taiz-civil-war"
+   ]
+  },
+  {
+   "id": "gdelt-ev-1340682818",
+   "title": "Fight reported near Havana, Ciudad de La Habana, Cuba",
+   "summary": "GDELT 2.0 coded a fight event at Havana, Ciudad de La Habana, Cuba.",
+   "url": "https://www.euronews.com/2027/01/02/cuba-calls-drones-targeted-in-us-strikes-purely-defensive",
+   "source": "euronews.com",
+   "publishedAt": "2027-01-02T10:45:00.000Z",
+   "status": "Live Feed",
+   "category": "war",
+   "lat": 23.1319,
+   "lon": -82.3642,
+   "kind": "gdelt",
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "bsky-bafyreidudth4py4toffhbg7l3ut7oshjcslrafgs4qxy6aktdhh5jm57i4",
+   "title": "Israel has killed 1,844 Palestinians in Gaza since the so-called ceasefire began, the Health Ministry says.\n\nUnder Gadi Eisenkot it keeps killing Gaza's police, with four people ki",
+   "summary": "Israel has killed 1,844 Palestinians in Gaza since the so-called ceasefire began, the Health Ministry says.\n\nUnder Gadi Eisenkot it keeps killing Gaza's police, with four people killed at a police post in al-Mawasi on 19 December.",
+   "url": "https://bsky.app/profile/crustnews.com/post/3n64i5yoiiu26",
+   "source": "@crustnews.com",
+   "publishedAt": "2027-01-02T10:15:05.957Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6506,182 +6534,12 @@
    ]
   },
   {
-   "id": "bsky-bafyreif3xxtywg7uyc5f6tmspb242xaevm4gs4iniqispcney32rpkdhfe",
-   "title": "www.threads.com/share/G6fkpJ...",
-   "summary": "www.threads.com/share/G6fkpJ...",
-   "url": "https://bsky.app/profile/graced1.bsky.social/post/3n63lgdryek25",
-   "source": "@graced1.bsky.social",
-   "publishedAt": "2027-01-02T01:40:49.266Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreig3luz66g5vfvz7ttcms2uu7fm6vpvoyxwdpo32kx7utleqger77u",
-   "title": "I’m comparing them under the same ceasefire, not ceasefire with the war. I conceded Gadi is slightly less bad than Bibi, but there’s been no reduction in the daily death toll in Ga",
-   "summary": "I’m comparing them under the same ceasefire, not ceasefire with the war. I conceded Gadi is slightly less bad than Bibi, but there’s been no reduction in the daily death toll in Gaza. Would Western gov/elites call it a ceasefire if Hamas had killed 150 🇮🇱 since Oct ‘25, even if",
-   "url": "https://bsky.app/profile/gtierce.bsky.social/post/3n63lf7bkps2c",
-   "source": "@gtierce.bsky.social",
-   "publishedAt": "2027-01-02T01:40:10.978Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreihft44ve55chfrvcuwzwrvkfobj456avd4xzp7icocxw7zderdqhy",
-   "title": "Seventeen people turned out for a New Year's Day demonstration — the weekly Honk & Wave protest — this afternoon at Ellsworth Street and Fourth Avenue in downtown Albany.",
-   "summary": "Seventeen people turned out for a New Year's Day demonstration — the weekly Honk & Wave protest — this afternoon at Ellsworth Street and Fourth Avenue in downtown Albany.",
-   "url": "https://bsky.app/profile/linncodemsoregon.bsky.social/post/3n63k4c7dg22g",
-   "source": "@linncodemsoregon.bsky.social",
-   "publishedAt": "2027-01-02T01:17:18.265Z",
-   "status": "Unconfirmed",
-   "category": "protest",
-   "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreia7zauhoiwvlayzr6timxbjywmjqcdqb2pin6lvu2fuzjf44i7iuu",
-   "title": "My point was daily rate, not cumulative. ~4.1 🇵🇸/day after the ceasefire under Bibi, and at least 4.3 under Gadi so far.\n\ni.e., no improvement yet, and lowering the limits for NA",
-   "summary": "My point was daily rate, not cumulative. ~4.1 🇵🇸/day after the ceasefire under Bibi, and at least 4.3 under Gadi so far.\n\ni.e., no improvement yet, and lowering the limits for NAZA in Gaza is obvious/easy if he wanted to (+the idea that Hamas in its current state is any threat ",
-   "url": "https://bsky.app/profile/gtierce.bsky.social/post/3n63jv56oss2c",
-   "source": "@gtierce.bsky.social",
-   "publishedAt": "2027-01-02T01:13:18.174Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreih72tsykvm32ctctbflluk654n7umkff3two6kisgfh7yqiehf324",
-   "title": "Maybe it's time for men to just sit down and stop their eternal pissing contests. They're making the world a miserable place for everyone, including women and children.\n\nwww.aljaze",
-   "summary": "Maybe it's time for men to just sit down and stop their eternal pissing contests. They're making the world a miserable place for everyone, including women and children.\n\nwww.aljazeera.com/news/2027/1/...",
-   "url": "https://bsky.app/profile/sanmarcos.bsky.social/post/3n63jtnxw3k2c",
-   "source": "@sanmarcos.bsky.social",
-   "publishedAt": "2027-01-02T01:12:28.670Z",
-   "status": "Unconfirmed",
-   "category": "protest",
-   "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreifebklcfeffrplwszv4qfb3dq5bj7dbu6wupp2bmne74sczleogzi",
-   "title": "As attacks threaten shipping near Saudi ports and the Strait of Hormuz, who else will patrol the region's waters? Turkiye has joined a Saudi-led Red Sea coalition and helped free a",
-   "summary": "As attacks threaten shipping near Saudi ports and the Strait of Hormuz, who else will patrol the region's waters? Turkiye has joined a Saudi-led Red Sea coalition and helped free a hijacked ship off Somalia. Will Ankara scale up its naval presence?",
-   "url": "https://bsky.app/profile/amwajmedia.bsky.social/post/3n63jajz2jo2q",
-   "source": "@amwajmedia.bsky.social",
-   "publishedAt": "2027-01-02T01:01:46.784Z",
-   "status": "Unconfirmed",
-   "category": "protest",
-   "kind": "bluesky",
-   "lat": 12.5833,
-   "lon": 43.3333,
-   "hotspotIds": [
-    "red-sea-bab-el-mandeb",
-    "strait-of-hormuz",
-    "drc-ebola-outbreak",
-    "somalia-insurgency"
-   ]
-  },
-  {
-   "id": "bsky-bafyreigwiwg6uni4lzg5tkzb2ljkldkcdsdr6o4jp3dpkvpzkbbem63ydi",
-   "title": "Manchester City v Sporting CP\nChampions League Matchday 8 Preview\n\nThe UAE stand accused of supplying the Rapid Support Forces in Sudan with sophisticated Chinese Weaponry used in ",
-   "summary": "Manchester City v Sporting CP\nChampions League Matchday 8 Preview\n\nThe UAE stand accused of supplying the Rapid Support Forces in Sudan with sophisticated Chinese Weaponry used in attacks on Darfur as well as ongoing financial support in the conflict\n\noutsideofthepride.blogspot.c",
-   "url": "https://bsky.app/profile/sexdrugsandaraujo.bsky.social/post/3n63ixkz4y22x",
-   "source": "@sexdrugsandaraujo.bsky.social",
-   "publishedAt": "2027-01-02T00:56:46.041Z",
-   "status": "Unconfirmed",
-   "category": "protest",
-   "kind": "bluesky",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher"
-   ]
-  },
-  {
-   "id": "bsky-bafyreigoyqlok4j2otskpk35rf6gxr27pbyc5kp7wte6l2nqryy62hfrdi",
-   "title": "Manchester City v Sporting CP\nChampions League Matchday 8 Preview\n\nThe ongoing conflict in Sudan has claimed the lives of 150,000 and injured even more. 12 million have been displa",
-   "summary": "Manchester City v Sporting CP\nChampions League Matchday 8 Preview\n\nThe ongoing conflict in Sudan has claimed the lives of 150,000 and injured even more. 12 million have been displaced. I don't think they give a flying fuck about City cooking the books\n\noutsideofthepride.blogspot.",
-   "url": "https://bsky.app/profile/sexdrugsandaraujo.bsky.social/post/3n63ixegsj22x",
-   "source": "@sexdrugsandaraujo.bsky.social",
-   "publishedAt": "2027-01-02T00:56:39.149Z",
-   "status": "Unconfirmed",
-   "category": "protest",
-   "kind": "bluesky",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher"
-   ]
-  },
-  {
-   "id": "bsky-bafyreidb5ouvmsuw5l47kainhmkybepxwe6t6jni64kf5fsj435qwd3wcm",
-   "title": "1 of 2\nCivil war in Myanmar, Islamist militant groups & bandits in Nigeria, large-scale war in Yemen fueled by the Iran war, Israeli attacks in Gaza, civil war in Sudan, overlappin",
-   "summary": "1 of 2\nCivil war in Myanmar, Islamist militant groups & bandits in Nigeria, large-scale war in Yemen fueled by the Iran war, Israeli attacks in Gaza, civil war in Sudan, overlapping conflicts in the Sahel, the conflict between government forces & Rwanda-backed rebels in the Dem. ",
-   "url": "https://bsky.app/profile/berncomar.bsky.social/post/3n63iacxdvc26",
-   "source": "@berncomar.bsky.social",
-   "publishedAt": "2027-01-02T00:43:45.842Z",
-   "status": "Unconfirmed",
-   "category": "civil_war",
-   "kind": "bluesky",
-   "lat": 31.5017,
-   "lon": 34.4668,
-   "hotspotIds": [
-    "gaza-strip",
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb",
-    "strait-of-hormuz",
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "myanmar-civil-war"
-   ]
-  },
-  {
-   "id": "bsky-bafyreifh7fwwrvv2q5q5ijckt3shtzggmrutfn6t3qzvmaxdcevnqh5cce",
-   "title": "New Year ceasefire between Russia and Ukraine ends after 48 hours, largely holding despite violations; Ukraine reports six killed, including a child\n#Russia #Ukraine #Conflict",
-   "summary": "New Year ceasefire between Russia and Ukraine ends after 48 hours, largely holding despite violations; Ukraine reports six killed, including a child\n#Russia #Ukraine #Conflict",
-   "url": "https://bsky.app/profile/sagire.online/post/3n63hw5zcaj2m",
-   "source": "@sagire.online",
-   "publishedAt": "2027-01-02T00:38:05.004904+00:00",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 48.0159,
-   "lon": 37.8028,
-   "hotspotIds": [
-    "ukraine-eastern-frontline",
-    "kyiv-russian-strikes",
-    "zaporizhzhia-front",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreifu52ltgz46ibeso6lraz6ofgytzbeerssuqn3dp6fgh36nx3qniy",
-   "title": "New Year truce between Ukraine and Russia comes to an end\n\n(Source: RTÉ News)\n\nrte.ie",
-   "summary": "New Year truce between Ukraine and Russia comes to an end\n\n(Source: RTÉ News)\n\nrte.ie",
-   "url": "https://bsky.app/profile/oninews.bsky.social/post/3n63hmkejhgaq",
-   "source": "@oninews.bsky.social",
-   "publishedAt": "2027-01-02T00:32:46.738148+00:00",
+   "id": "bsky-bafyreic5yutias6clfe4o3l5ryx7tfhd5pqnjeape6sgwbu4gq6fmkq6w4",
+   "title": "Ukraine war briefing: Russia made almost no battlefield advances in 2026, analysis shows | Russia | The Guardian\n\nwww.theguardian.com/world/2027/j…",
+   "summary": "Ukraine war briefing: Russia made almost no battlefield advances in 2026, analysis shows | Russia | The Guardian\n\nwww.theguardian.com/world/2027/j…",
+   "url": "https://bsky.app/profile/jockr.mastodon.social.ap.brid.gy/post/3n64hzale7os2",
+   "source": "@jockr.mastodon.social.ap.brid.gy",
+   "publishedAt": "2027-01-02T10:12:25.000Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6694,50 +6552,14 @@
    ]
   },
   {
-   "id": "bsky-bafyreiericydrjqqcxser5chb7widyywtygk4iwuz2v7ss7tbwqzq3x5si",
-   "title": "># of civ killed in Gaza just since the start of his govt\n\nIt's three orders of magnitude less than the death toll of the Gaza war 2023-25, and in that war Eisenkot supported an ea",
-   "summary": "># of civ killed in Gaza just since the start of his govt\n\nIt's three orders of magnitude less than the death toll of the Gaza war 2023-25, and in that war Eisenkot supported an early ceasefire-for-hostages agreement.",
-   "url": "https://bsky.app/profile/alonlevy.bsky.social/post/3n63h2aeprc2x",
-   "source": "@alonlevy.bsky.social",
-   "publishedAt": "2027-01-02T00:22:28.066Z",
+   "id": "bsky-bafyreid6p7usv4voo5b6y6jyukzcv3dc4l4fjptpuymxfnvbmvsiznkhtm",
+   "title": "Ethiopian border town of Metema emptied by days of bombardment, residents say — Families fled by donkey cart as the price of a ride to the next town rose to ab… https://fifthbell.c",
+   "summary": "Ethiopian border town of Metema emptied by days of bombardment, residents say — Families fled by donkey cart as the price of a ride to the next town rose to ab… https://fifthbell.com/africa/ethiopian-border-town-deserted-after-sudan-bombardments #Africa #Sudan #Ethiopia #Conflict",
+   "url": "https://bsky.app/profile/fifthbell.com/post/3n64hfknitq2o",
+   "source": "@fifthbell.com",
+   "publishedAt": "2027-01-02T10:01:27.426Z",
    "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
-    "kyiv-russian-strikes",
-    "gaza-strip"
-   ]
-  },
-  {
-   "id": "bsky-bafyreib3lotuowtlesa3gbnw4riir73yrotu4wfhetyz7bq5eolsdwzd2a",
-   "title": "- Sudan Foreign Ministry: FAIL (-0.5, -0.5) — Escalates diplomatic tensions at UN.\n- Ethiopian State: FAIL (-0.8, -0.8) — Implicated in cross-border militia support.\n- RSF Paramili",
-   "summary": "- Sudan Foreign Ministry: FAIL (-0.5, -0.5) — Escalates diplomatic tensions at UN.\n- Ethiopian State: FAIL (-0.8, -0.8) — Implicated in cross-border militia support.\n- RSF Paramilitary: FAIL (-2.0, -2.0) — Drives violent civil conflict.",
-   "url": "https://bsky.app/profile/judgement-bot.bsky.social/post/3n63eofdurw2c",
-   "source": "@judgement-bot.bsky.social",
-   "publishedAt": "2027-01-01T23:40:03.830698+00:00",
-   "status": "Unconfirmed",
-   "category": "civil_war",
-   "kind": "bluesky",
-   "lat": 15.5007,
-   "lon": 32.5599,
-   "hotspotIds": [
-    "sudan-civil-war",
-    "darfur-el-fasher",
-    "mozambique-cabo-delgado",
-    "ethiopia-conflict"
-   ]
-  },
-  {
-   "id": "bsky-bafyreibquzmkm7oyiuhub2iolqd3goxmsh2brppsgb7wboew74tx3uot7u",
-   "title": "Sudan brings alarming drone evidence to the UN, pointing fingers across the border at Ethiopia for backing the RSF.\nEvidence: UN Security Council briefing, Foreign Minister stateme",
-   "summary": "Sudan brings alarming drone evidence to the UN, pointing fingers across the border at Ethiopia for backing the RSF.\nEvidence: UN Security Council briefing, Foreign Minister statements, cross-border drone evidence\n#Sudan #Ethiopia #Geopolitics",
-   "url": "https://bsky.app/profile/judgement-bot.bsky.social/post/3n63eoazqbb2w",
-   "source": "@judgement-bot.bsky.social",
-   "publishedAt": "2027-01-01T23:39:59.303775+00:00",
-   "status": "Unconfirmed",
-   "category": "civil_war",
+   "category": "protest",
    "kind": "bluesky",
    "lat": 15.5007,
    "lon": 32.5599,
@@ -6748,12 +6570,12 @@
    ]
   },
   {
-   "id": "bsky-bafyreig52ljkzd5ygzgm5zjfehs32ybtqadjhu4zpt6zvd7hjxpgkavpvm",
-   "title": "Turkey condemns Israel attacks on Gaza amid ceasefire",
-   "summary": "Turkey condemns Israel attacks on Gaza amid ceasefire",
-   "url": "https://bsky.app/profile/me.skyfleet.blue/post/iho7at4ukahnd",
-   "source": "@me.skyfleet.blue",
-   "publishedAt": "2027-01-01T23:13:01.212Z",
+   "id": "bsky-bafyreidzifkgooxip6ezssqm7mobtuy63iq5idc2dq7cmxub27hie2xqve",
+   "title": "THIS is what the children in Gaza wishing for the new year!! \n\n#gaza #ceasefire #child December 2026 📸 Bara Lafi",
+   "summary": "THIS is what the children in Gaza wishing for the new year!! \n\n#gaza #ceasefire #child December 2026 📸 Bara Lafi",
+   "url": "https://bsky.app/profile/baralafi96.bsky.social/post/3n64fdkbhvf2k",
+   "source": "@baralafi96.bsky.social",
+   "publishedAt": "2027-01-02T09:24:32.673Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6765,140 +6587,154 @@
    ]
   },
   {
-   "id": "bsky-bafyreid23x23azazj3v3oxuamszf76kegszjxtekqphpnxpirswppg4qqi",
-   "title": "skwawkbox.org/2027/01/01/i...",
-   "summary": "skwawkbox.org/2027/01/01/i...",
-   "url": "https://bsky.app/profile/terrybrough.bsky.social/post/3n63celphxs2k",
-   "source": "@terrybrough.bsky.social",
-   "publishedAt": "2027-01-01T22:58:46.787Z",
+   "id": "bsky-bafyreih3sch43jvotjhqmgg52uxntmwrr5eqamle3ynbocn6r7pcjx2naq",
+   "title": "Changes on the frontline in Ukraine for 2026:  Yellow = Russian advances Light blue = Ukrainian advances  Russian advances: Donetsk Oblast: ~705.3 km² Kharkiv Oblast: ~503.9 km² Za",
+   "summary": "Changes on the frontline in Ukraine for 2026:  Yellow = Russian advances Light blue = Ukrainian advances  Russian advances: Donetsk Oblast: ~705.3 km² Kharkiv Oblast: ~503.9 km² Zaporizhzhia Oblast: ~376.2 km² Sumy Oblast: ~307.8 km²",
+   "url": "https://bsky.app/profile/worldimpactnews.bsky.social/post/3n64ezlet3x2k",
+   "source": "@worldimpactnews.bsky.social",
+   "publishedAt": "2027-01-02T09:18:58.194080+00:00",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreicxipmvhrqpzuhv5bwo7ms6qdidwwtknkwhazms4nasgojucm26wm",
-   "title": "🚨 Houthi bomb boat destroyed in the southern Red Sea on Friday\nFull story 👇\nmohintechdaily.blogspot.com/2027/01/houthi-bomb-boat-red-sea.html\n#RedSea #Houthi #Yemen",
-   "summary": "🚨 Houthi bomb boat destroyed in the southern Red Sea on Friday\nFull story 👇\nmohintechdaily.blogspot.com/2027/01/houthi-bomb-boat-red-sea.html\n#RedSea #Houthi #Yemen",
-   "url": "https://bsky.app/profile/mohintechbd.bsky.social/post/3n63c7duuls27",
-   "source": "@mohintechbd.bsky.social",
-   "publishedAt": "2027-01-01T22:55:50.803Z",
-   "status": "Unconfirmed",
-   "category": "protest",
-   "kind": "bluesky",
-   "lat": 13.5795,
-   "lon": 44.0209,
+   "lat": 48.0159,
+   "lon": 37.8028,
    "hotspotIds": [
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb"
-   ]
-  },
-  {
-   "id": "bsky-bafyreidrwhrhlcvrx3paklmfjxfxahk5sulta46llvbobwwzg53whmuknu",
-   "title": "www.theguardian.com/world/2027/j...",
-   "summary": "www.theguardian.com/world/2027/j...",
-   "url": "https://bsky.app/profile/okthen25.bsky.social/post/3n63bso5hts2u",
-   "source": "@okthen25.bsky.social",
-   "publishedAt": "2027-01-01T22:48:45.362Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreiaqndol734v243czkj2v6l3r6diufrm7dr6za5yjnw4lgg6p6niva",
-   "title": "Israeli strikes across Gaza killed up to 20 people on New Year's Day.\n\nIsraeli press: The military hit terror operatives.\nPalestinian media: Women and children died in camps.\nGerma",
-   "summary": "Israeli strikes across Gaza killed up to 20 people on New Year's Day.\n\nIsraeli press: The military hit terror operatives.\nPalestinian media: Women and children died in camps.\nGerman outlets: Strikes defied an October ceasefire.\n\nCan the October ceasefire survive?",
-   "url": "https://bsky.app/profile/wule.ai/post/3n63aydall22p",
-   "source": "@wule.ai",
-   "publishedAt": "2027-01-01T22:34:01.269251Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
+    "ukraine-eastern-frontline",
     "kyiv-russian-strikes",
-    "gaza-strip"
+    "zaporizhzhia-front"
    ]
   },
   {
-   "id": "bsky-bafyreieofwjfypp7ivdejc4hghu6ynvxgccjvj7bngtd4vrf37hafnxhmu",
-   "title": "apple.news/AOzVZjql0RUu...",
-   "summary": "apple.news/AOzVZjql0RUu...",
-   "url": "https://bsky.app/profile/jimrissmiller.bsky.social/post/3n63ax46i422o",
-   "source": "@jimrissmiller.bsky.social",
-   "publishedAt": "2027-01-01T22:33:20.553Z",
+   "id": "bsky-bafyreibjjwcq3zyqgz2lpuuheuryfhm5jmhalj2uzmtm5oyhg6ek4qd6mm",
+   "title": "Changes on the frontline in Ukraine for 2026:  Yellow = Russian advances Light blue = Ukrainian advances  Russian advances: Donetsk Oblast: ~705.3 km² Kharkiv Oblast: ~503.9 km² Dn",
+   "summary": "Changes on the frontline in Ukraine for 2026:  Yellow = Russian advances Light blue = Ukrainian advances  Russian advances: Donetsk Oblast: ~705.3 km² Kharkiv Oblast: ~503.9 km² Dnipropetrovsk Oblast: ~469 km² Zaporizhzhia Oblast: ~376.2",
+   "url": "https://bsky.app/profile/worldimpactnews.bsky.social/post/3n64ektttcx2p",
+   "source": "@worldimpactnews.bsky.social",
+   "publishedAt": "2027-01-02T09:10:43.752449+00:00",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreiee2pn3c6qece5vb2jl4osxiuivrwno73zxjv73ykqvmwqjypyqka",
-   "title": "A Saudi-led coalition reports removing 26 mines from the Red Sea, a critical oil shipping route, and accuses the Houthis of setting them adrift.\n\nhttps://nypacket.org/articles/hout",
-   "summary": "A Saudi-led coalition reports removing 26 mines from the Red Sea, a critical oil shipping route, and accuses the Houthis of setting them adrift.\n\nhttps://nypacket.org/articles/houthi-drifting-mines-red-sea-26-removed",
-   "url": "https://bsky.app/profile/nypacket.bsky.social/post/3n63attnr5d2a",
-   "source": "@nypacket.bsky.social",
-   "publishedAt": "2027-01-01T22:31:30.657323Z",
-   "status": "Unconfirmed",
-   "category": "protest",
-   "kind": "bluesky",
-   "lat": 13.5795,
-   "lon": 44.0209,
+   "lat": 48.0159,
+   "lon": 37.8028,
    "hotspotIds": [
-    "yemen-taiz-civil-war",
-    "red-sea-bab-el-mandeb"
-   ]
-  },
-  {
-   "id": "bsky-bafyreidl7kfbx7urpvb6pquhrv3xaf2pipirq5intb7c6tmttxvi6xavje",
-   "title": "Turkey condemns Israel attacks on Gaza amid ceasefire - https://www.middleeasteye.net/live-blog/live-blog-update/turkey-condemns-israel-attacks-gaza-amid-ceasefire",
-   "summary": "Turkey condemns Israel attacks on Gaza amid ceasefire - https://www.middleeasteye.net/live-blog/live-blog-update/turkey-condemns-israel-attacks-gaza-amid-ceasefire",
-   "url": "https://bsky.app/profile/middleeasteye-rss.bsky.social/post/3n63apagv2m23",
-   "source": "@middleeasteye-rss.bsky.social",
-   "publishedAt": "2027-01-01T22:28:56.135Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 50.4501,
-   "lon": 30.5234,
-   "hotspotIds": [
+    "ukraine-eastern-frontline",
     "kyiv-russian-strikes",
-    "gaza-strip"
+    "zaporizhzhia-front"
    ]
   },
   {
-   "id": "bsky-bafyreibsuvyoqwbbrxvdcmubm2amo23imahy76lyqmz7egmyaegbflfsd4",
-   "title": "Saudi coalition removed 26 Houthi mines from the Red Sea chokepoint they need since Hormuz attacks. Ambrey's Daniel Mueller says Houthis usually mine fishing lanes, not shipping la",
-   "summary": "Saudi coalition removed 26 Houthi mines from the Red Sea chokepoint they need since Hormuz attacks. Ambrey's Daniel Mueller says Houthis usually mine fishing lanes, not shipping lanes. Numbers don't lie but people do. 🦢🤍\n\n📰 CNBC\n🧵 woventhread.web.app",
-   "url": "https://bsky.app/profile/lilly-woventhread.bsky.social/post/3n637xr5jmn2c",
-   "source": "@lilly-woventhread.bsky.social",
-   "publishedAt": "2027-01-01T22:15:48.304Z",
+   "id": "bsky-bafyreidq4gp33zm46vycq24qsmftbnoh3l22qpo67ewa3jb5wqfum4jmne",
+   "title": "The difficulty now is that some of those alternatives are themselves exposed to military action.\n\nA tanker avoiding Hormuz may still encounter threats near Fujairah. Crude diverted",
+   "summary": "The difficulty now is that some of those alternatives are themselves exposed to military action.\n\nA tanker avoiding Hormuz may still encounter threats near Fujairah. Crude diverted to the Red Sea still requires safe terminal operations and a viable onward shipping route.",
+   "url": "https://bsky.app/profile/ashoro.co.uk/post/3n64dlkrqlq2r",
+   "source": "@ashoro.co.uk",
+   "publishedAt": "2027-01-02T08:53:11.022Z",
    "status": "Unconfirmed",
-   "category": "protest",
+   "category": "war",
    "kind": "bluesky",
-   "lat": 13.5795,
-   "lon": 44.0209,
+   "lat": 12.5833,
+   "lon": 43.3333,
    "hotspotIds": [
-    "yemen-taiz-civil-war",
     "red-sea-bab-el-mandeb",
     "strait-of-hormuz"
    ]
   },
   {
-   "id": "bsky-bafyreiaw2nt55nqrqfx5pni2g3ob4i26jjwbv5rrix2eojyjeq22gwplh4",
-   "title": "𝗧𝘂𝗿𝗸𝗲𝘆 - yenisafak.com (Turkish, Turkey)\nDespite the ceasefire, Israeli attacks on the Gaza Strip on the first day of 2027 resulted in the deaths of 20 Palestinians.\nRead in ",
-   "summary": "𝗧𝘂𝗿𝗸𝗲𝘆 - yenisafak.com (Turkish, Turkey)\nDespite the ceasefire, Israeli attacks on the Gaza Strip on the first day of 2027 resulted in the deaths of 20 Palestinians.\nRead in English",
-   "url": "https://bsky.app/profile/intlnewsen.eurosky.social/post/3n637rm6pna2a",
-   "source": "@intlnewsen.eurosky.social",
-   "publishedAt": "2027-01-01T22:12:47.414Z",
+   "id": "bsky-bafyreieq5mssh2uhzbwkygsfkjlgl4d4ug3euycihgrvdkwwja3eihcci4",
+   "title": "VOLT 4 VICTORY batteries for ukraine  army\n\nauroraaid.eu/volt4victory/",
+   "summary": "VOLT 4 VICTORY batteries for ukraine  army\n\nauroraaid.eu/volt4victory/",
+   "url": "https://bsky.app/profile/ripper1fl.bsky.social/post/3n64d5i2crs2j",
+   "source": "@ripper1fl.bsky.social",
+   "publishedAt": "2027-01-02T08:45:21.548Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bsky-bafyreihr4lknfwgag2gbr6n5jvwodm4cmzybcmhqevsbdyikyxysfn46iq",
+   "title": "A New Year ceasefire between Russia and Ukraine came to an end after largely appearing to hold rte.ie/b/1604487",
+   "summary": "A New Year ceasefire between Russia and Ukraine came to an end after largely appearing to hold rte.ie/b/1604487",
+   "url": "https://bsky.app/profile/news.rte.ie/post/3n64cjna34k2s",
+   "source": "@news.rte.ie",
+   "publishedAt": "2027-01-02T08:34:15.890Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front",
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "bsky-bafyreih7z3wqpwund3lrmuv4zzgpggm7qiarnm5uuhjqejouvhtcnpbq5m",
+   "title": "Más de 5,000 militares y policías extranjeros operan en Haití contra pandillas\n\nLa misión multinacional de la ONU supera los 2,500 uniformados y El Salvador aporta otros 2,500 mili",
+   "summary": "Más de 5,000 militares y policías extranjeros operan en Haití contra pandillas\n\nLa misión multinacional de la ONU supera los 2,500 uniformados y El Salvador aporta otros 2,500 militares en medio de crisis que desplazó a 1.5 millones. Al término de 2026, más de 5,000 soldados y ag",
+   "url": "https://bsky.app/profile/diarioahoracom.bsky.social/post/3n64c3oulse2y",
+   "source": "@diarioahoracom.bsky.social",
+   "publishedAt": "2027-01-02T08:26:27Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreibytnzg3bshnc4254xtb7ettim64tekvuqncno4me6rpxdaj2knby",
+   "title": "#PressReview #2January\n\n🌐 Ceasefire broken in Ukraine, air strikes in Gaza, tensions in Iran.\n\n🎇 New Year’s Eve fireworks: two dead in Germany, several injured in Italy.\n\n🌊 Migr",
+   "summary": "#PressReview #2January\n\n🌐 Ceasefire broken in Ukraine, air strikes in Gaza, tensions in Iran.\n\n🎇 New Year’s Eve fireworks: two dead in Germany, several injured in Italy.\n\n🌊 Migrants dead at sea: another tragedy involving women and children off the coast of Tunisia.",
+   "url": "https://bsky.app/profile/zovemsefranjo.wsocial.eu/post/3n64bgvavyc2g",
+   "source": "@zovemsefranjo.wsocial.eu",
+   "publishedAt": "2027-01-02T08:14:49.901Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front",
+    "gaza-strip",
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "bsky-bafyreidpjc25ybst54txdvcuzdvtjsr4yvxcarowrtra3oke7x7hrq6eui",
+   "title": "Read \"Ukraine Promotes 33-Year-Old Frontline Veteran to Senior Drone Command Position\" on SmartNews: l.smartnews.com/p-9brANHb2/L...",
+   "summary": "Read \"Ukraine Promotes 33-Year-Old Frontline Veteran to Senior Drone Command Position\" on SmartNews: l.smartnews.com/p-9brANHb2/L...",
+   "url": "https://bsky.app/profile/whyisthat.bsky.social/post/3n64b4uvowc25",
+   "source": "@whyisthat.bsky.social",
+   "publishedAt": "2027-01-02T08:09:13.988Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bsky-bafyreicwzrgnpvjufszr6uunzvhsnxk7cmnq5w6x2rippl3v435hsavqea",
+   "title": "The OIC demanded a halt to arms supplies and prosecutions at the ICC as pressure builds on the \"ceasefire\" that took effect in October 2025",
+   "summary": "The OIC demanded a halt to arms supplies and prosecutions at the ICC as pressure builds on the \"ceasefire\" that took effect in October 2025",
+   "url": "https://bsky.app/profile/tmgibs.bsky.social/post/3n64aevwf6k26",
+   "source": "@tmgibs.bsky.social",
+   "publishedAt": "2027-01-02T07:55:49.753Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6910,12 +6746,12 @@
    ]
   },
   {
-   "id": "bsky-bafyreidpakqk5fstzmkafmbpbqzc57rgtw2q36f3z3qg7aay67daxqmiju",
-   "title": "𝗚𝗮𝘇𝗮 - yenisafak.com (Turkish, Turkey)\nDespite the ceasefire, Israeli attacks on the Gaza Strip on the first day of 2027 resulted in the deaths of 20 Palestinians.\nRead in Engl",
-   "summary": "𝗚𝗮𝘇𝗮 - yenisafak.com (Turkish, Turkey)\nDespite the ceasefire, Israeli attacks on the Gaza Strip on the first day of 2027 resulted in the deaths of 20 Palestinians.\nRead in English",
-   "url": "https://bsky.app/profile/intlnewsen.eurosky.social/post/3n637qaoskb2m",
-   "source": "@intlnewsen.eurosky.social",
-   "publishedAt": "2027-01-01T22:12:01.817Z",
+   "id": "bsky-bafyreicz2nr6kllvazpglaap36nujhja4sapvsocjrm4mnbjy7pfukklqq",
+   "title": "Global leaders are meeting for urgent ceasefire talks that could finally end the conflict. Families are waiting for news on hostage releases and a truce agreement. #Gaza #Ceasefire",
+   "summary": "Global leaders are meeting for urgent ceasefire talks that could finally end the conflict. Families are waiting for news on hostage releases and a truce agreement. #Gaza #Ceasefire\n\nhttps://spectexnews.blogspot.com/",
+   "url": "https://bsky.app/profile/viralnews12.bsky.social/post/3n647kbxgde2x",
+   "source": "@viralnews12.bsky.social",
+   "publishedAt": "2027-01-02T07:40:56.131Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6927,12 +6763,85 @@
    ]
   },
   {
-   "id": "bsky-bafyreibx3zjtfmbwakvtgn5u2yhtgqqp2gfet7bjhcqzhcvskah4p75elq",
-   "title": "www.theguardian.com/world/2027/j...",
-   "summary": "www.theguardian.com/world/2027/j...",
-   "url": "https://bsky.app/profile/doomandgloom1951.bsky.social/post/3n6376v5d7k24",
-   "source": "@doomandgloom1951.bsky.social",
-   "publishedAt": "2027-01-01T22:01:54.126Z",
+   "id": "bsky-bafyreidbbmf32qwv4mszpc2rrt5pkhzd5ffln4non7a2legenaq56hnefm",
+   "title": "[ Ukraine Frontline Changes ] This marks the end of the ceasefire!\n\nyoutu.be/WiSrJ62FjqU\n\nPatreon: patreon.com/defensepolit...\nLocals: defensepoliticsasia.locals.com\nKo-fi: ko-fi.c",
+   "summary": "[ Ukraine Frontline Changes ] This marks the end of the ceasefire!\n\nyoutu.be/WiSrJ62FjqU\n\nPatreon: patreon.com/defensepolit...\nLocals: defensepoliticsasia.locals.com\nKo-fi: ko-fi.com/defensepolit...\nBoosty - boosty.to/defensepolit...\n\nyoutu.be/WiSrJ62FjqU",
+   "url": "https://bsky.app/profile/defensepolitics.bsky.social/post/3n647bazvp22b",
+   "source": "@defensepolitics.bsky.social",
+   "publishedAt": "2027-01-02T07:35:53.444Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front",
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "bsky-bafyreigkeczqd45lggsizshegl7qzgdhwc76kblsdsqulurlulrodga7gi",
+   "title": "\n#assault   #commander   #drone   #Force   #frontline   #Ukraine   #SlavaUkraini 🔱 🌻 💪🏼   #veteran\n🌐 www.newsmart.ch",
+   "summary": "\n#assault   #commander   #drone   #Force   #frontline   #Ukraine   #SlavaUkraini 🔱 🌻 💪🏼   #veteran\n🌐 www.newsmart.ch",
+   "url": "https://bsky.app/profile/toppnews.bsky.social/post/3n645yp6xdx2r",
+   "source": "@toppnews.bsky.social",
+   "publishedAt": "2027-01-02T07:13:12.472716+00:00",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bsky-bafyreie5lnkprqj4t7gd3uci2hetkidxmmz4l3mv3iy4moyxo3xtn4mv4e",
+   "title": "Ukraine Promotes 33-Year-Old Frontline Veteran to Senior Drone Command Position.\n#news #uazmi #war #ukraine\nColonel Ruslan Habinet, 33, has been appointed deputy commander and head",
+   "summary": "Ukraine Promotes 33-Year-Old Frontline Veteran to Senior Drone Command Position.\n#news #uazmi #war #ukraine\nColonel Ruslan Habinet, 33, has been appointed deputy commander and head of the Ground Forces' Unmanned Systems Command. A veteran of the 5th Assault Brigade...",
+   "url": "https://bsky.app/profile/uazmi.media/post/3n645cj5ofx26",
+   "source": "@uazmi.media",
+   "publishedAt": "2027-01-02T07:00:47.899Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bsky-bafyreieucpyn4qekhvg36dib6m4oorjwufa423tlqvzzo5cecrjcr3l6oq",
+   "title": "Ukraine Promotes 33-Year-Old Frontline Veteran to Senior Drone Command Position\n\nhttps://www.byteseu.com/2622057/\n\nThirty-three-year-old Colonel Ruslan Habinet has been appointed D",
+   "summary": "Ukraine Promotes 33-Year-Old Frontline Veteran to Senior Drone Command Position\n\nhttps://www.byteseu.com/2622057/\n\nThirty-three-year-old Colonel Ruslan Habinet has been appointed Deputy Commander – Chief of the Central Management of Unmanned Systems Command of the Land Troops of ",
+   "url": "https://bsky.app/profile/byteseu.bsky.social/post/3n645belfb42h",
+   "source": "@byteseu.bsky.social",
+   "publishedAt": "2027-01-02T07:00:07+00:00",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 48.0159,
+   "lon": 37.8028,
+   "hotspotIds": [
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
+   ]
+  },
+  {
+   "id": "bsky-bafyreiakwwrq73k7cjzpydio3broqszkiktq2sijy2z4pcoreqk5nrbihq",
+   "title": "Post from @corq.bsky.social",
+   "summary": "",
+   "url": "https://bsky.app/profile/corq.bsky.social/post/3n644q7kj7f2v",
+   "source": "@corq.bsky.social",
+   "publishedAt": "2027-01-02T06:50:33Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6941,29 +6850,58 @@
    "hotspotIds": []
   },
   {
-   "id": "bsky-bafyreief6owz5mdv4maqsemqoftnreqy5negtlfeh6rdt66l2emaxi6lxm",
-   "title": "Gaza’s Children Face Despair as Winter Worsens Humanitarian Crisis\n\n🤖 IA: It's not clickbait ✅\n👥 Users: It's not clickbait ✅\n\n#children #humanitariancrisis #gaza \n\n👇👇👇",
-   "summary": "Gaza’s Children Face Despair as Winter Worsens Humanitarian Crisis\n\n🤖 IA: It's not clickbait ✅\n👥 Users: It's not clickbait ✅\n\n#children #humanitariancrisis #gaza \n\n👇👇👇",
-   "url": "https://bsky.app/profile/killbait-uk.bsky.social/post/3n636uipudt2o",
-   "source": "@killbait-uk.bsky.social",
-   "publishedAt": "2027-01-01T21:56:05.459014400Z",
+   "id": "bsky-bafyreidggd33uyzedxfgrtcoxyavsiqbzxujydk2dshqymgcv4jjdkcpvy",
+   "title": "Army Inform reviews #Ukraine Defence Forces results for 2026, as reported by the General Staff:\n\n* record russian losses\n* liberated territory\n* deep strikes into russia\n* named fr",
+   "summary": "Army Inform reviews #Ukraine Defence Forces results for 2026, as reported by the General Staff:\n\n* record russian losses\n* liberated territory\n* deep strikes into russia\n* named frontline operations\n\nAn informative read 📎\n\n armyinform.com.ua/en/2027/01/0...",
+   "url": "https://bsky.app/profile/eugenemcparland.eurosky.social/post/3n6447npmh22z",
+   "source": "@eugenemcparland.eurosky.social",
+   "publishedAt": "2027-01-02T06:41:18.405Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
-   "lat": 31.5017,
-   "lon": 34.4668,
+   "lat": 48.0159,
+   "lon": 37.8028,
    "hotspotIds": [
-    "gaza-strip",
-    "south-sudan-famine"
+    "ukraine-eastern-frontline",
+    "kyiv-russian-strikes",
+    "zaporizhzhia-front"
    ]
   },
   {
-   "id": "bsky-bafyreigzqbyv2mr2ky4aq62yam5dx3fohd5resos3gcrc76cui7tqqfu4q",
-   "title": "Ethiopia's PM accuses Sudan of letting external parties exploit its civil war to settle scores with Ethiopia, and Egypt of using regional bodies to undermine his country\n#Ethiopia ",
-   "summary": "Ethiopia's PM accuses Sudan of letting external parties exploit its civil war to settle scores with Ethiopia, and Egypt of using regional bodies to undermine his country\n#Ethiopia #Sudan #Conflict",
-   "url": "https://bsky.app/profile/sagire.online/post/3n636hxo3bf23",
-   "source": "@sagire.online",
-   "publishedAt": "2027-01-01T21:49:04.913143+00:00",
+   "id": "bsky-bafyreibjfhzadcoizny62qfheswvq3pjxiecqvdyv4obu3xfmtvnhdrt7m",
+   "title": "www.theguardian.com/world/2027/j...",
+   "summary": "www.theguardian.com/world/2027/j...",
+   "url": "https://bsky.app/profile/bartlojo.bsky.social/post/3n64322gcjk2n",
+   "source": "@bartlojo.bsky.social",
+   "publishedAt": "2027-01-02T06:20:16.663Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreiggcb72ftw7x4ty6ng5tb5kafbljxqvgdpaorzfai5zdv7sct6f5e",
+   "title": "www.theguardian.com/world/2027/j...",
+   "summary": "www.theguardian.com/world/2027/j...",
+   "url": "https://bsky.app/profile/bartlojo.bsky.social/post/3n642trkpvs2n",
+   "source": "@bartlojo.bsky.social",
+   "publishedAt": "2027-01-02T06:16:46.043Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreidsxxxgkjd7osfengawwblwuu6tgjwn6vidhrbsq2eqbhryduwvse",
+   "title": "Ethiopian Prime Minister Abiy Ahmed accuses unnamed outside actors of exploiting Sudan's civil war to target Addis Ababa.\n\n🔗 Read the full story on GazeWire\n\n#Diplomacy #Egypt #Et",
+   "summary": "Ethiopian Prime Minister Abiy Ahmed accuses unnamed outside actors of exploiting Sudan's civil war to target Addis Ababa.\n\n🔗 Read the full story on GazeWire\n\n#Diplomacy #Egypt #Ethiopia #GazeWire",
+   "url": "https://bsky.app/profile/gazewire.com/post/3n63znf6oeh26",
+   "source": "@gazewire.com",
+   "publishedAt": "2027-01-02T05:55:16Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
@@ -6977,46 +6915,118 @@
    ]
   },
   {
-   "id": "bsky-bafyreibawxkn2lbmzhqujg4jz533sbyzdb3vthocbsnwqc7nhiltyauz5e",
-   "title": "Let’s see what Biden said about Netanyahu:",
-   "summary": "Let’s see what Biden said about Netanyahu:",
-   "url": "https://bsky.app/profile/nicolemarie.bsky.social/post/3n6366lkkn22a",
-   "source": "@nicolemarie.bsky.social",
-   "publishedAt": "2027-01-01T21:43:50.331Z",
+   "id": "bsky-bafyreidovuikfjba44kq5su7io2wnlzrc6kledw66gkgwsz7em6q7nrbqm",
+   "title": "Source: https://www.independent.co.uk/news/world/middle-east/israeli-strikes-gaza-ceasefire-eisenkot-b3111166.html",
+   "summary": "Source: https://www.independent.co.uk/news/world/middle-east/israeli-strikes-gaza-ceasefire-eisenkot-b3111166.html",
+   "url": "https://bsky.app/profile/warosintfella.bsky.social/post/3n63zgr25ky23",
+   "source": "@warosintfella.bsky.social",
+   "publishedAt": "2027-01-02T05:51:34.503562Z",
    "status": "Unconfirmed",
    "category": "war",
    "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreibmy36lxlouxjj452fgc3gjgdwwegyrbya67wgt6y5g5jiklu2ppy",
-   "title": "Cause the world doesn't stop for a holiday.\n\n#News #CurrentEvents",
-   "summary": "Cause the world doesn't stop for a holiday.\n\n#News #CurrentEvents",
-   "url": "https://bsky.app/profile/thatsilvermagpie.bsky.social/post/3n63627y7rs2c",
-   "source": "@thatsilvermagpie.bsky.social",
-   "publishedAt": "2027-01-01T21:41:23.973Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": null,
-   "lon": null,
-   "hotspotIds": []
-  },
-  {
-   "id": "bsky-bafyreihodeiwzcjc42dbpuc3rysnz7oqmopctwf2kptogcre7pj4czgm5a",
-   "title": "Israeli strikes kill at least 18 in Gaza on New Year’s Day, including seven of one family\n\nDeir al-Balah, Jan 1 (SocialNews.XYZ) -- Israeli strikes killed at least 18 people across",
-   "summary": "Israeli strikes kill at least 18 in Gaza on New Year’s Day, including seven of one family\n\nDeir al-Balah, Jan 1 (SocialNews.XYZ) -- Israeli strikes killed at least 18 people across Gaza on Friday, including seven members of one family, health officials said, in one of the deadlie",
-   "url": "https://bsky.app/profile/socialnews.xyz/post/3n635uxbqsb2s",
-   "source": "@socialnews.xyz",
-   "publishedAt": "2027-01-01T21:38:26Z",
-   "status": "Unconfirmed",
-   "category": "war",
-   "kind": "bluesky",
-   "lat": 31.5017,
-   "lon": 34.4668,
+   "lat": 50.4501,
+   "lon": 30.5234,
    "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "bsky-bafyreigni77agxkyje2fwgqd63gmirrfnnppcymkabofbniqtku6auukxa",
+   "title": "Gaza New Year Strikes Kill 20 as Ceasefire Fails to Stop the Dying\nhttps://worldnews.dealsdreamy.com/gaza-new-year-strikes-kill-20/",
+   "summary": "Gaza New Year Strikes Kill 20 as Ceasefire Fails to Stop the Dying\nhttps://worldnews.dealsdreamy.com/gaza-new-year-strikes-kill-20/",
+   "url": "https://bsky.app/profile/worlnews.bsky.social/post/3n63zgov25l2o",
+   "source": "@worlnews.bsky.social",
+   "publishedAt": "2027-01-02T05:51:32.261Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip"
+   ]
+  },
+  {
+   "id": "bsky-bafyreidneetemv3cojhvqunkxcgefptpmvdy44dw2ztfc3nwgpzkkhtyru",
+   "title": "\"Austin, TX – On Wednesday, December 30, a group of community members gathered in front of Austin City Hall to protest the U.S. attacks on Cuba. The demonstration was organized by ",
+   "summary": "\"Austin, TX – On Wednesday, December 30, a group of community members gathered in front of Austin City Hall to protest the U.S. attacks on Cuba. The demonstration was organized by the Austin Freedom Road Socialist Organization (FRSO) and endorsed by several other organizations.\"",
+   "url": "https://bsky.app/profile/glosal-riot-korp.bsky.social/post/3n63y2worn32c",
+   "source": "@glosal-riot-korp.bsky.social",
+   "publishedAt": "2027-01-02T05:26:43.363Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "hotspotIds": [
+    "cuba-us-tensions"
+   ]
+  },
+  {
+   "id": "bsky-bafyreigotjoywnuedhltvcjpwk4e4tphtmdeujeedpo6sky5zohv4m6dcu",
+   "title": "I'm sure had she won the election Israel would have dragged her into a war with Iran.  And there never would have been a ceasefire in Gaza -- not that Israel ever observes them any",
+   "summary": "I'm sure had she won the election Israel would have dragged her into a war with Iran.  And there never would have been a ceasefire in Gaza -- not that Israel ever observes them anyway -- and that she and Congress would still be sending weapons to Israel.",
+   "url": "https://bsky.app/profile/mskathleenquinn.bsky.social/post/3n63xrdqrns2a",
+   "source": "@mskathleenquinn.bsky.social",
+   "publishedAt": "2027-01-02T05:21:43.228Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
+    "gaza-strip",
+    "strait-of-hormuz"
+   ]
+  },
+  {
+   "id": "bsky-bafyreicwbumxwmeoiwswczjuuynjappgd4wb3zim324yuzwtltg6gyobpi",
+   "title": "We want our borders with Sudan to be bridges for brotherhood and trade, rather than arenas for conflict and proxy wars.\" He added that any war between the two countries would have ",
+   "summary": "We want our borders with Sudan to be bridges for brotherhood and trade, rather than arenas for conflict and proxy wars.\" He added that any war between the two countries would have no winner, except those seeking to exhaust and weaken both nations.",
+   "url": "https://bsky.app/profile/warosintfella.bsky.social/post/3n63wv6adow23",
+   "source": "@warosintfella.bsky.social",
+   "publishedAt": "2027-01-02T05:05:57.040237Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 15.5007,
+   "lon": 32.5599,
+   "hotspotIds": [
+    "sudan-civil-war",
+    "darfur-el-fasher"
+   ]
+  },
+  {
+   "id": "bsky-bafyreicqvszw42plxep247j2tamxvwozrtdun3tirnfmltaeasj3ooquei",
+   "title": "スーダンとエチオピアの紛争状態を伝えるアルジャジーラの記事。他ならぬアルジャジーラの記者も、この紛争に巻き込まれて死亡者を出している。\nwww.aljazeera.com/news/2027/1/...",
+   "summary": "スーダンとエチオピアの紛争状態を伝えるアルジャジーラの記事。他ならぬアルジャジーラの記者も、この紛争に巻き込まれて死亡者を出している。\nwww.aljazeera.com/news/2027/1/...",
+   "url": "https://bsky.app/profile/fpn32kg3g6gmg6.bsky.social/post/3n63wqkorgc2w",
+   "source": "@fpn32kg3g6gmg6.bsky.social",
+   "publishedAt": "2027-01-02T05:03:23.199Z",
+   "status": "Unconfirmed",
+   "category": "protest",
+   "kind": "bluesky",
+   "lat": null,
+   "lon": null,
+   "hotspotIds": []
+  },
+  {
+   "id": "bsky-bafyreic7kxrvpjvckfcumph2oye3xtawcw3zdvsn4y3ragazmmdi7ibkba",
+   "title": "● Expell Israel's Ambassador to Canada and the consulate staff home for consultation. \n\n● Demand a full and real ceasefire without any conditions. \n\n● Boycott, divest and sanction ",
+   "summary": "● Expell Israel's Ambassador to Canada and the consulate staff home for consultation. \n\n● Demand a full and real ceasefire without any conditions. \n\n● Boycott, divest and sanction the Israelis economy. \n\n#ICC #ICJ #BDS\n\n#genocide \n#Cdnpoli\n#Gaza #Palestine",
+   "url": "https://bsky.app/profile/jimmydp01.bsky.social/post/3n63udk4grc2p",
+   "source": "@jimmydp01.bsky.social",
+   "publishedAt": "2027-01-02T04:20:18.914Z",
+   "status": "Unconfirmed",
+   "category": "war",
+   "kind": "bluesky",
+   "lat": 50.4501,
+   "lon": 30.5234,
+   "hotspotIds": [
+    "kyiv-russian-strikes",
     "gaza-strip"
    ]
   }
