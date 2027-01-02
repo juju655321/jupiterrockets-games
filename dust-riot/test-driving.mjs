@@ -51,3 +51,12 @@ for(const [innerWidth,innerHeight] of [[320,568],[844,390],[1920,1080]]){
  }
 }
 console.log('Guest turn preview, bounded motion, authoritative state, reset and both HUD layouts passed')
+
+import {slowRenderer} from './src/frame-budget.js'
+const detect=slowRenderer()
+for(let i=0;i<90;i++)assert.equal(detect(500,false),false)
+for(let i=0;i<50;i++)assert.equal(detect(i%4===0?700:30,true),false)
+for(let i=0;i<4;i++)assert.equal(detect(420,true),i===3)
+detect(8,true)
+for(let i=0;i<22;i++)assert.equal(detect(138,true),i===21)
+console.log('Auto Lite fallback checks passed for persistent stalls, isolated spikes and hidden tabs')

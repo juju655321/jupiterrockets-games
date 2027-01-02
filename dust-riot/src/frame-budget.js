@@ -23,3 +23,14 @@ export function frameBudget(){
  }
  return {reset,sample}
 }
+
+// Auto can run on software WebGL. Watch real frame gaps, not the capped
+// physics delta. Ignore isolated shader stalls and backgrounded tabs.
+export function slowRenderer(){
+ let severe=0,slow=0
+ return (ms,active)=>{
+  severe=active&&ms>250?severe+1:0
+  slow=active&&ms>105?slow+1:0
+  return severe>=4||slow>=22
+ }
+}

@@ -1,3 +1,4 @@
+import {slowRenderer} from './frame-budget.js'
 import {botGarage,garageMenu,modules42} from './botgarage.js'
 import {initFleet,updateFleet} from './service.js'
 import {phoneControls} from './phone.js'
@@ -210,14 +211,14 @@ function deploy42(){
  if(sim?.service&&!finished&&!paused&&!pop.open&&!orbit)field.call(sim,online?lobby:null)
 }
 bind('call42',deploy42)
-let quality=false,testing=false
+let quality=false,testing=false,slowCheck=slowRenderer(),parked=null
 try{quality=localStorage.getItem('dr-4k')==='on'}catch{}
 function graphics(){
  show(`<h3><em></em>Graphics</h3><p>Choose a render target for your next run. The display and GPU determine detail and frame rate.</p>
  <button class="big" id="switchLite">${new URLSearchParams(location.search).get('lite')==='1'?'Load 3D garage':'Load Lite mode'}</button>
  <button class="big" id="auto" aria-pressed="${!quality}">Auto · Adaptive</button>
  <button class="big" id="ultra" aria-pressed="${quality}">Ultra · 4K</button>
- <p>Auto adjusts resolution as you drive. Both modes use the high-detail player buggy in 3D. Ultra targets up to 3840 × 2160 with sharper shadows. Use full screen on a 4K display for native detail. If driving feels slow, switch back to Auto.</p>`)
+ <p>Auto adjusts resolution as you drive and switches to Lite if 3D stays below 10 FPS. Select Auto again to retry 3D. Ultra targets up to 3840 × 2160 with sharper shadows. Use full screen on a 4K display for native detail. If driving feels slow, switch back to Auto.</p>`)
  if($('switchLite'))bind('switchLite',()=>{
   const url=new URL(location.href)
   if(url.searchParams.get('lite')==='1')url.searchParams.delete('lite')
@@ -227,6 +228,7 @@ function graphics(){
  })
  for(const mode of ['auto','ultra'])bind(mode,()=>{
   quality=mode==='ultra'
+  if(parked){world=parked;parked=null;$('viewport').replaceChildren(world.canvas)}
   try{localStorage.setItem('dr-4k',quality?'on':'off')}catch{}
   $('graphics').setAttribute('aria-pressed',quality);close()
   if(new URLSearchParams(location.search).get('lite')==='1'){
@@ -427,6 +429,7 @@ function launch(state,i=0,network=false,kit=null){
  $('garage').hidden=true;$('play').hidden=false
  if(!world){if(new URLSearchParams(location.search).get('lite')!=='1')try{world=createWorld($('viewport'))}catch{}if(!world)world=fallback($('viewport'))}
  if(!network&&!sim.test&&!sim.royale)sim.splits=splits(recordSlot(sim.list[idx].model))
+ slowCheck=slowRenderer()
  world.reset(sim,idx,quality);if(quality&&!world.quality)notice('4K unavailable · Basic graphics active');motor.resume();music.currentTime=0;playMusic();last=performance.now()
 }
 function solo(test=false,kit=null){launch(start([{name:'You',model}],test),0,false,kit)}
@@ -695,6 +698,13 @@ function frame(now){
   return
  }
  if(!sim||paused||finished&&!online)return
+ if(slowCheck(now-last,world.quality&&!quality&&!document.hidden&&!pop.open&&!sim.test)){
+  parked=world
+  world=fallback($('viewport'))
+  world.reset()
+  notice('Auto switched to Lite · Graphics to retry 3D')
+  slowCheck=slowRenderer()
+ }
  let dt=clamp((now-last)*.001,0,.1)*(slow?.35:1);last=now
  const [controls,analog]=pop.open||document.hidden?[0,null]:phone.combine(mask|onlineTap|field.mask(),dt)
  if(checking&&online&&lobby.session?.probe){

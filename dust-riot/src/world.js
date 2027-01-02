@@ -20,7 +20,9 @@ function texture(n,draw){
 }
 import {ground} from './terrain.js'
 function sky(scene){
+ const loaded={value:0}
  const photo=new T.TextureLoader().load('sky.webp',tex=>{
+  loaded.value=1
   const c=document.createElement('canvas');c.width=1024;c.height=512
   const ctx=c.getContext('2d')
   ctx.drawImage(tex.image,0,0,1024,301)
@@ -35,14 +37,15 @@ function sky(scene){
   env.colorSpace=T.SRGBColorSpace;scene.environmentIntensity=.24;scene.environment=env
  })
  photo.colorSpace=T.SRGBColorSpace;photo.wrapS=T.MirroredRepeatWrapping
- const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{photo:{value:photo},beach:{value:0}},
+ const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{loaded,photo:{value:photo},beach:{value:0}},
  vertexShader:`varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec3 direction;uniform sampler2D photo;uniform float beach;
+ fragmentShader:`varying vec3 direction;uniform sampler2D photo;uniform float beach,loaded;
  void main(){
   vec3 d=normalize(direction);
   float az=atan(d.x,-d.z);
   vec2 uv=vec2(.5+az/3.141593,.151+asin(clamp(d.y,-1.,1.))*.94);
-  vec3 sky=texture2D(photo,uv).rgb;
+  vec3 clearSky=mix(vec3(.78,.69,.58),vec3(.17,.34,.56),smoothstep(.0,.52,d.y));
+  vec3 sky=mix(clearSky,texture2D(photo,uv).rgb,loaded);
   sky=mix(sky,vec3(.052,.135,.215),smoothstep(.79,1.4,uv.y));
   sky=mix(vec3(.98,.61,.34),sky,smoothstep(-.085,.016,d.y));
   sky=mix(sky,mix(vec3(.68,.79,.82),vec3(.32,.56,.79),smoothstep(.0,.21,d.y)),
@@ -280,7 +283,7 @@ export function world(node,renderer,workshop=null){
   else renderer.render(scene,cam)
   if(!ultraMode&&!orbit)scale=budget.sample(dt)
  }
- return {quality:true,reset,replay(){heading=tilt=kick=0;action.reset();sand.clear()},draw,project(a){pt.set(a.x,a.y+3,-a.s).project(cam);return pt.z<1&&pt.z>0?[(pt.x+1)*innerWidth/2,(1-pt.y)*innerHeight/2]:null}}
+ return {quality:true,canvas:renderer.domElement,reset,replay(){heading=tilt=kick=0;action.reset();sand.clear()},draw,project(a){pt.set(a.x,a.y+3,-a.s).project(cam);return pt.z<1&&pt.z>0?[(pt.x+1)*innerWidth/2,(1-pt.y)*innerHeight/2]:null}}
 }
 export function createWorld(node){
  let canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:false,alpha:false})
