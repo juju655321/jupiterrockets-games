@@ -16,28 +16,73 @@ for(let s=60;s<LENGTH-35;s+=4){
 // Read layout only on a size change. Actual button bounds include browser
 // safe areas and account for the portrait and compact steering arrangements.
 let metrics
-function touchBounds(canvas,w,h){
- if(metrics?.w===w&&metrics.h===h&&metrics.canvas===canvas)return metrics
+function touchBounds(canvas,w,h,small=false){
+ if(metrics?.w===w&&metrics.h===h&&metrics.canvas===canvas&&metrics.small===small)return metrics
  const read=id=>canvas.ownerDocument?.querySelector(id)?.getBoundingClientRect()
- const helm=read('.phoneHelm'),pause=read('#pause'),repair=read('#call42')
- if(!helm?.width||!pause?.width||!repair?.width)return {l:10,r:w-10,t:8,b:h-12,top:h-180,gap:0}
- metrics={canvas,w,h,l:helm.left,r:pause.right,t:pause.top,b:helm.bottom,top:repair.top,space:(repair.left+helm.right)/2,gap:repair.left-helm.right}
+ const helm=read('.phoneHelm'),pause=read('#pause'),repair=small?null:read('#call42')
+ if(!helm?.width||!pause?.width||(!small&&!repair?.width))return {l:10,r:w-10,t:8,b:h-12,top:h-180,gap:0}
+ if(small)return metrics={canvas,w,h,small,l:helm.left,t:pause.top}
+ metrics={canvas,w,h,small,l:helm.left,r:pause.right,t:pause.top,b:helm.bottom,top:repair.top,space:(repair.left+helm.right)/2,gap:repair.left-helm.right}
  return metrics
 }
-export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=false){
+export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=false,compact=true){
  const mount=weapon(p.model),level=tier(p),infinite=level===3
  const gun=mount==='rocket'?'ROCKET':mount==='heavy'?'HEAVY':'TWIN'
- const ratio=Math.min(2,devicePixelRatio),w=innerWidth,h=innerHeight
+ const ratio=Math.min(compact&&!sim.test?1.5:2,devicePixelRatio),w=innerWidth,h=innerHeight
  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
  let c=canvas.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h)
  const s=Math.min(w/1200,h/680,1.65),W=w/s,H=h/s,A='#ff721d',B='#fff4dc',D='#06131ce5',C='#43e2ee',F='#ff4331'
- c.scale(s,s)
  const rect=(x,y,w,h,col=D)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
  const label=(text,x,y,n=18,col=B,align='left',font='Head',maxWidth=Infinity)=>{
   c.fillStyle=col;c.font=n+'px '+font;c.textAlign=align;c.textBaseline='middle'
   if(Number.isFinite(maxWidth))c.fillText(text,x,y,maxWidth)
   else c.fillText(text,x,y)
  }
+ // Keep the center of the windshield clear. This path skips the full-screen
+ // gradient, route map, target projection, labels and secondary instrument panels.
+ if(compact&&!sim.test){
+  const order=rank(sim.list),place=order.indexOf(p)+1
+  const count=sim.royale?order.filter(a=>!a.out).length:order.length
+  const cut=sim.royale&&count>1?Math.ceil(sim.nextCut-order[0].s):null
+  const danger=cut!==null&&place>=count&&sim.t>0
+  const edge=touch?touchBounds(canvas,w,h,true):{l:24,t:24}
+  const scale=Math.min(touch?1:1.25,(w-edge.l-(touch?112:80))/210)
+  c.save()
+  c.setTransform(ratio,0,0,ratio,0,0)
+  c.translate(edge.l,edge.t);c.scale(scale,scale)
+  c.beginPath();c.moveTo(0,0);c.lineTo(210,0);c.lineTo(202,44);c.lineTo(0,44);c.fillStyle='#071520dc';c.fill()
+  rect(0,0,3,44,danger?F:A)
+  label(place+' / '+count,33,21,20,danger?F:B,'center','Head',46)
+  rect(62,9,1,25,'#e5f4ff48')
+  label(Math.round(p.v*2.2369363),104,21,24,p.boost?C:B,'right')
+  label('MPH',109,23,11,B)
+  for(const [i,title,n,ink] of [[0,'ARMOR',p.hp,p.hp<35?F:A],[1,'NITRO',p.charge,C]]){
+   label(title,140,9+17*i,10,ink)
+   rect(140,15+17*i,54,3,'#385164')
+   rect(140,15+17*i,54*clamp(n/100,0,1),3,ink)
+  }
+  const progress=sim.royale?1-(cut||0)/1000:p.s/LENGTH
+  rect(0,44,202,2,'#06121b66');rect(0,44,202*clamp(progress,0,1),2,danger?F:A)
+  c.restore()
+  c.save();c.setTransform(ratio,0,0,ratio,0,0)
+  const lateral=p.x-path(p.s),off=Math.abs(lateral)-width(p.s)
+  const warn=p.out?'OUT':p.reboot?'REPAIRING  '+p.reboot.toFixed(1):
+    danger?'PASS NOW  ·  '+Math.max(0,cut)+' M':off>0?'TRAIL '+(lateral>0?'LEFT':'RIGHT')+'  '+Math.ceil(off)+' M':
+    cut!==null&&cut<=180?'CUT  ·  '+Math.max(0,cut)+' M':''
+  const item=p.jam?'EMP OFFLINE':p.slot?['','BOMB','EMP','SMOKE'][p.slot]+'  '+Math.ceil(p.ttl)+'s':
+    !p.ammo?'RELOAD  '+p.shot.toFixed(1)+'s':infinite?'MG MAX':''
+  if(sim.t<.7){
+   c.shadowColor='#0009';c.shadowOffsetY=3
+   label(sim.t>0?'GO!':Math.min(3,Math.ceil(-sim.t)),w/2,h*.33,clamp(h*.15,42,96),sim.t>0?A:B,'center')
+  }else if(warn||item){
+   const msg=warn||item,y=edge.t+scale*46+17
+   rect(edge.l,y-12,134,24,'#061421cb')
+   label(msg,edge.l+67,y,14,danger||p.jam?'#ff966e':'#ffdf86','center','Head',124)
+  }
+  c.restore()
+  return
+ }
+ c.scale(s,s)
  c.save()
  const gradient=c.createLinearGradient(0,0,0,H)
  gradient.addColorStop(0,'#00102391');gradient.addColorStop(.22,'#00000000');gradient.addColorStop(.72,'#00000000');gradient.addColorStop(1,'#080e18bd')

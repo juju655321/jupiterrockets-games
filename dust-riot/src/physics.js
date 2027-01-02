@@ -1,3 +1,4 @@
+import {axis,turn} from './steering.js'
 import {weapon,capacity,discharge,collectFury,gunDamage,tier,ROCKET_TIME} from './weapons.js'
 import {syncArmor,serviceAt} from './service.js'
 import {deck} from './deck.js'
@@ -426,6 +427,7 @@ function recover(a,s){
  a.pitch=a.roll=a.land=0
 }
 // Input mask: throttle, brake, handbrake, boost, left ram, right ram, fire, left, right, recovery
+export const softness=a=>smooth((abs(a.x-path(a.s))-width(a.s)+.8)/6)
 export function step(sim,input,dt,analog=[]){
  sim.t+=dt;if(sim.t<0)return
  const list=sim.list
@@ -470,17 +472,14 @@ export function step(sim,input,dt,analog=[]){
   const grip=m.grip*(drift?.46:1)*(contact?1:.075)*(1-(.27-kit.grip)*soft)
   // Keyboard input operates the rack. Letting go unwinds the front wheels
   // but preserves the driver's chosen heading, including on a bend.
-  let steer=pad?clamp(pad.steer||0,-1,1):Number(!!(k&256))-Number(!!(k&128))
-  const response=clamp(a.v/10,0,1)*(1.22-.0065*a.v)*(drift?1.42:1)*(1-.22*soft)
+  let steer=axis(k,pad)
   if(a.bot||sim.test){
    const lead=clamp(a.v*.74,12,50)
    const lane=sim.test?0:sim.royale?a.line+sin(s/44+a.phase)*.64:(2.8*(a.i%2?1:-1)+sin(a.s/44+a.i)*.47)*(1-.87*smooth((abs(list[0].s-s)-8)/20))
    const aim=atan((path(s+lead)+(sim.test?0:racingLine(a,lane,sim.spent))-a.x)/lead)
    steer=clamp((aim-a.yaw)*5,-1,1)
   }
-  a.steer+=(steer-a.steer)*dt*(steer?9:13)
-  // Modest airborne attitude control keeps analog and keyboard steering responsive.
-  a.yaw=clamp(a.yaw+a.steer*dt*response*(contact?1:.38),-.94,.94)
+  turn(a,steer,dt,drift,soft,contact,a.bot||sim.test)
   const sx=sin(a.yaw),cs=cos(a.yaw)
   const grade=clamp((height(a.x+sx,s+cs)-height(a.x-sx,s-cs))*.5,-.88,.88)
   const force=gas*m.acc*(a.jam?.28:1)+(boost?15+4*(1-clamp(a.v/45,0,1)):0)-brake*29-(drift?8:0)-grade*9.81

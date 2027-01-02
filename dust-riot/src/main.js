@@ -175,7 +175,13 @@ bind('inspect',()=>inspect(model))
 const pad=new Controller()
 const shop42=botGarage()
 const checking=new URLSearchParams(location.search).get('check')==='1'
-let inputAt=null,nextReadout=0
+let inputAt=null,compact=true
+try{compact=localStorage.getItem('dr-hud')!=='full'}catch{}
+function setHUD(){
+ $('play').classList.toggle('compact',compact)
+ if($('hudMode'))$('hudMode').textContent=compact?'HUD · Minimal':'HUD · Full'
+}
+setHUD()
 const phone=phoneControls($,pad,notice,checking?()=>{inputAt??=performance.now()}:undefined)
 const field=serviceControls($,pad,motor,notice,shop42,phone)
 function steeringSettings(){
@@ -197,7 +203,7 @@ let quality=false,testing=false
 try{quality=localStorage.getItem('dr-4k')==='on'}catch{}
 function graphics(){
  show(`<h3><em></em>Graphics</h3><p>Choose a render target for your next run. The display and GPU determine detail and frame rate.</p>
- ${phone.enabled?'<button class="big" id="switchLite">'+(new URLSearchParams(location.search).get('lite')==='1'?'Load 3D garage':'Load Lite mode')+'</button>':''}
+ <button class="big" id="switchLite">${new URLSearchParams(location.search).get('lite')==='1'?'Load 3D garage':'Load Lite mode'}</button>
  <button class="big" id="auto" aria-pressed="${!quality}">Auto · Adaptive</button>
  <button class="big" id="ultra" aria-pressed="${quality}">Ultra · 4K</button>
  <p>Auto adjusts resolution as you drive. Both modes use the high-detail player buggy in 3D. Ultra targets up to 3840 × 2160 with sharper shadows. Use full screen on a 4K display for native detail. If driving feels slow, switch back to Auto.</p>`)
@@ -242,7 +248,7 @@ function padMeters(){
 }
 function help(back,tab='controls'){
  testing=false
- const controls=`<h4>Phone racing</h4>
+ const controls=`<p>Choose Minimal or Full HUD in Pause. Minimal keeps speed, position, armor and nitro together. The thin line shows race progress. Tap 42 when damaged. Use Rival cam in Pause to watch a friend.</p><h4>Phone racing</h4>
  <p>Hold your phone sideways. Use Steering in the garage or during a race to choose Thumbstick, Tilt or Buttons. For tilt, allow motion access, hold the phone level and tap Center. Gas is automatic. Hold Brake to slow down. Tap a ram on the side you want to hit, hold Fire or Boost, and tap Item to use a pickup.</p>
  <p>Race across devices with Multiplayer. One driver creates an HTTPS room and copies the invite. Everyone else opens it, chooses a driver name and taps Join room. Keep the host’s game open during the race.</p>
  <div class="padRow"><div id="padStatus"></div><button id="tester">Test inputs</button></div>
@@ -393,8 +399,7 @@ function garage(){
  field.hide();hide();sim=null;motor.stop();music.pause();mask=0;online=false;lobby.close();$('play').hidden=true;$('garage').hidden=false
 }
 function launch(state,i=0,network=false,kit=null){
- $('testStrip').hidden=true
- inputAt=null;nextReadout=0
+ inputAt=null
  rivalCam.reset()
  field.hide();hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=onlineTap=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
  if(network)chooseSeries(state.series??0,false)
@@ -452,6 +457,17 @@ function pause(){
  field.clear();paused=!online;if(paused){field.hide();motor.stop();music.pause()}
  show('<h3><em></em>'+(online?'Race menu':'Paused')+'</h3>'+(online?'<p>The race continues while this menu is open.</p>':'')+'<button class="big primary" id="resume">Resume</button><button class="big" id="mix">Soundtrack</button><button class="big" id="help">Controls</button>'+(online||!world.quality?'':'<button class="big" id="freeze">Photo mode · P</button>')+(online?'':'<button class="big" id="restart">Restart race</button>')+'<button class="big" id="quit">Leave race</button>',unpause)
  timingPanel()
+ const buttons=document.createElement('div')
+ buttons.className='raceOptions'
+ buttons.innerHTML='<button class="big" id="hudMode"></button>'+(online&&!$('rivalCam').hidden?'<button class="big" id="viewRival">Rival cam</button>':'')
+ $('resume').after(buttons)
+ setHUD()
+ bind('hudMode',()=>{
+  compact=!compact
+  try{localStorage.setItem('dr-hud',compact?'minimal':'full')}catch{}
+  setHUD()
+ })
+ if($('viewRival'))bind('viewRival',()=>{unpause();watchFriend()})
  if($('freeze'))bind('freeze',()=>photo())
  bind('resume',unpause);bind('mix',()=>mixer(pause));bind('help',()=>help(pause));bind('quit',garage)
  if(!online)bind('restart',rematch)
@@ -666,20 +682,9 @@ function frame(now){
  let dt=clamp((now-last)*.001,0,.1)*(slow?.35:1);last=now
  const [controls,analog]=pop.open||document.hidden?[0,null]:phone.combine(mask|onlineTap|field.mask(),dt)
  if(checking&&online&&lobby.session?.probe){
-  const s=lobby.session,probe=s.probe,strip=$('testStrip')
-  strip.hidden=pop.open||document.hidden||finished||clean
+  const probe=lobby.session.probe
   if(pop.open||document.hidden||finished)probe.suspend()
-  else{
-   const mode=phone.active()?phone.mode:pad.g?'pad':'keys'
-   probe.record(mode,analog?.steer||0,inputAt)
-   if(now>=nextReadout){
-    nextReadout=now+400
-    const row=probe.report().find(r=>r[0]===mode)
-    const badge=row?.[1]?row[2]+' ms echo':'Waiting for echo'
-    const hint=['tilt','stick'].includes(mode)?' · '+mode+((row?.[6]||0)===7?' ✓':''):''
-    strip.textContent=(row?.[4]||'–')+' FPS · '+(s.host?'Host · Pause for results':badge+hint)
-   }
-  }
+  else probe.record(phone.active()?phone.mode:pad.g?'pad':'keys',analog?.steer||0,inputAt)
   inputAt=null
  }
  onlineTap=0
@@ -702,10 +707,14 @@ function frame(now){
  let p=sim.list[idx]
  if(sim.service)field.observe(sim)
  const watching=online&&rivalCam.draw(sim,p,world,dt,clean)
- if(!watching)world.draw(sim,p,dt,camera)
+ if(!watching){
+  const preview=online&&lobby.session?.preview
+  if(preview&&!pop.open&&!document.hidden)preview.render(p,()=>world.draw(sim,p,dt,camera))
+  else world.draw(sim,p,dt,camera)
+ }
  $('hud').hidden=clean||watching
  motor.update(p,sim,dt)
- if(!clean&&!watching)drawHud($('hud'),world,sim,p,slow,camera,online,motor.ctx?motor.gear:undefined,pad.g?pad:null,!!sim.service&&field.coarse())
+ if(!clean&&!watching)drawHud($('hud'),world,sim,p,slow,camera,online,motor.ctx?motor.gear:undefined,pad.g?pad:null,!!sim.service&&field.coarse(),compact)
  if(sim.service)field.draw(sim,clean)
  // Let the last wreck play out before covering the track with results.
  if(p.done||p.out){

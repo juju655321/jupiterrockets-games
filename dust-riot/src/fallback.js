@@ -881,7 +881,7 @@ export function fallback(node,armed=true){
   let dpr=min(devicePixelRatio,1.6,2048/W)*scale
   if(cv.width!==floor(W*dpr)||cv.height!==floor(H*dpr)){cv.width=floor(W*dpr);cv.height=floor(H*dpr)}
   c.setTransform(dpr,0,0,dpr,0,0)
-  hero=p;side=mode===2;turn+=(Math.tan(p.yaw*.89)-turn)*(1-Math.exp(-dt*7.2))
+  hero=p;side=mode===2;turn+=(Math.tan(p.yaw*.89)-turn)*(1-Math.exp(-dt*11))
   F=H*.91
   c.save()
   if(armed)rounds(sim)

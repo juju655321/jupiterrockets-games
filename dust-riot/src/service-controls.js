@@ -94,6 +94,7 @@ export function serviceControls($,pad,motor,notice,garage,phone){
   key.hidden=phone
   write(key,pad.g?pad.name('crew'):'G')
   const wait=p.reboot>0||sim.t<0||s.cooldown>0||p.hp===100
+  button.classList.toggle('intact',p.hp===100&&!s.active)
   const display=s.active?'working':wait?'waiting':'ready'
   if(button.dataset.state!==display)button.dataset.state=display
   const title=p.reboot?'Rebuilding…':s.active?'Recall 42':sim.t<0?'42 on standby':s.cooldown?'42 · '+Math.ceil(s.cooldown)+'s':p.hp===100?'Armor full':'Deploy 42'

@@ -130,7 +130,7 @@ export function phoneInput({stick,knob,onChange=()=>{},onInput,win=globalThis}){
   if(mode!=='tilt'||win.document?.hidden)return 0
   if(lastRotation!==null&&rotation(win)!==lastRotation)reset()
   const seconds=Number.isFinite(dt)?Math.max(0,Math.min(dt,.15)):0
-  smoothed+=(tilt-smoothed)*(1-Math.exp(-seconds*18))
+  smoothed+=(tilt-smoothed)*(1-Math.exp(-seconds*32))
   if(Math.abs(smoothed)<.001&&!tilt)smoothed=0
   return smoothed
  }

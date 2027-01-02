@@ -5,7 +5,8 @@ import {classId,seriesNames} from './series.js'
 import * as peerjs from 'peerjs'
 const {Peer,util}=peerjs.Peer?peerjs:peerjs.default
 import {checkRoute} from './link-status.js'
-import {objects, cars, grids, start, royale, step, clamp} from './physics.js'
+import {steeringPreview} from './steering.js'
+import {softness, objects, cars, grids, start, royale, step, clamp} from './physics.js'
 
 const $ = id => document.getElementById(id)
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -323,6 +324,7 @@ export class Lobby {
           if(Number.isSafeInteger(msg.sample)&&msg.sample>0)link.sample=msg.sample
           if(validReport(msg.report))link.report=msg.report
         }
+        if(msg.epoch===s.sim.epoch&&Number.isSafeInteger(msg.input)&&msg.input>0)link.seqInput=msg.input
         link.inputAt=link.last
       }
     }else if(msg.type==='room'&&(!s.sim||msg.go&&msg.rematch)&&Array.isArray(msg.drivers)&&msg.drivers.length<=10&&
@@ -411,6 +413,8 @@ export class Lobby {
   begin(s){
     // Retain room links across rounds but never interpolate the previous finish
     // into the new grid or apply a departed driver's held controls.
+    if(!s.host)s.preview=steeringPreview()
+    for(const l of s.links.values()){delete l.seqApplied;delete l.seqInput}
     if(this.check){
       s.probe=probe();s.departed=[]
       for(const l of s.links.values()){delete l.sample;delete l.applied;delete l.report}
@@ -480,9 +484,13 @@ export class Lobby {
     s.lastTick=performance.now()
     if(s.host){this.advance(s,mask,dt,analog);return}
     const fitted=equipment(this.kit42())
-    if(mask!==s.lastMask||fitted!==s.me.kit||s.lastTick-s.sent>(analog||s.hadAnalog?32:160)){
+    const input=s.preview?.input(mask,analog,dt)
+    const steer=analog?.steer||0
+    const change=Math.abs(steer-(s.lastSteer||0))>.12||!!steer!==!!s.lastSteer
+    if(change||mask!==s.lastMask||fitted!==s.me.kit||s.lastTick-s.sent>(analog||s.hadAnalog?32:160)){
       s.hadAnalog=!!analog
-      const msg={type:'keys',mask,analog,kit:fitted}
+      s.lastSteer=steer
+      const msg={type:'keys',mask,analog,kit:fitted,input,epoch:s.sim.epoch}
       if(s.probe)Object.assign(msg,{sample:s.probe.stamp(),epoch:s.sim.epoch,report:s.probe.report()})
       s.links.get('host')?.send(msg)
       s.me.kit=fitted
@@ -517,6 +525,8 @@ export class Lobby {
         r[f]=f==='bot'||f==='cut'?!!v:v*.001
       })
     })
+    const driver=sim.list[s.index]
+    s.preview?.update(driver,sim.t,state.applied?.[s.index],dt,softness(driver))
     if(sim.royale&&sim.list[0].field)sim.list[0].field.alive=sim.list.reduce((n,r)=>n+Number(!r.out),0)
   }
 
@@ -524,12 +534,17 @@ export class Lobby {
     s.pedals[0]=analog
     s.keys[0]=mask
     s.acc+=Math.min(dt,1)
-    if(s.probe&&s.acc>=1/120)for(const l of s.links.values())if(l.driver)l.applied=l.sample
+    if(s.acc>=1/120)for(const l of s.links.values())if(l.driver){
+      l.seqApplied=l.seqInput
+      if(s.probe)l.applied=l.sample
+    }
     while(s.acc>=1/120){step(s.sim,s.keys,1/120,s.pedals);updateFleet(s.sim,1/120);s.acc-=1/120}
     s.sendIn-=dt
     if(s.sendIn<=0){
       s.sendIn=Math.max(0,s.sendIn+.04)
       const data=frame(s.sim)
+      data.applied={}
+      for(const l of s.links.values())if(l.driver&&l.seqApplied)data.applied[l.index]=l.seqApplied
       if(s.probe){
         data.acks={}
         for(const l of s.links.values())if(l.driver&&l.applied)data.acks[l.index]=l.applied

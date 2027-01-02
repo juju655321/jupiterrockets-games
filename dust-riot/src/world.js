@@ -137,6 +137,9 @@ export function world(node,renderer,workshop=null){
  const expose=lens(renderer),action=combat(scene)
  let fleet=[],kick=0,tilt=0,heading=0,scale=1
  const budget=frameBudget()
+ const handheld=!!globalThis.matchMedia?.('(pointer: coarse)').matches
+ const normalShadow=handheld?1024:2048
+ sun.shadow.mapSize.setScalar(normalShadow)
  // Slot zero in the pool is always the local driver, including guests.
  const crews=[]
  let ultraMode=false,bay
@@ -144,7 +147,7 @@ export function world(node,renderer,workshop=null){
   scale=1;budget.reset()
   if(ultra!==ultraMode){
    ultraMode=ultra
-   sun.shadow.mapSize.setScalar(min(renderer.capabilities.maxTextureSize,ultra?4096:2048))
+   sun.shadow.mapSize.setScalar(min(renderer.capabilities.maxTextureSize,ultra?4096:normalShadow))
    sun.shadow.map?.dispose();sun.shadow.map=null
   }
   for(const crew of crews){crew.bay.detach();crew.steam.detach()}
@@ -172,7 +175,7 @@ export function world(node,renderer,workshop=null){
  function draw(sim,p,dt,mode,orbit=null){
   const w=innerWidth,h=innerHeight
   const bound=min(3840/w,2160/h,(renderer.capabilities.maxTextureSize||4096)/max(w,h))
-  let res=ultraMode||orbit?.capture?bound:min(max(1,devicePixelRatio),bound)*scale
+  let res=ultraMode||orbit?.capture?bound:min(max(1,devicePixelRatio),bound,handheld?Math.sqrt(1300000/(w*h)):Infinity)*scale
   if(renderer.domElement.width!==Math.floor(w*res)||renderer.domElement.height!==Math.floor(h*res)){renderer.setDrawingBufferSize(w,h,res)}
   terrain(p.s,p.x);if(!workshop)items(sim,p,dt);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
@@ -217,7 +220,7 @@ export function world(node,renderer,workshop=null){
   patches.instanceMatrix.needsUpdate=true
   sand.update(dt,h*res*.89)
   const damp=1-Math.exp(-dt*7)
-  heading+=(p.yaw*.78+Math.atan2(p.vx,Math.max(p.v,4))*.13-heading)*damp
+  heading+=(p.yaw*.78+Math.atan2(p.vx,Math.max(p.v,4))*.13-heading)*(1-Math.exp(-dt*11))
   const fast=clamp((p.v-10)/55,0,1)
   kick+=(p.boost-kick)*damp
   const d=mode===1?13.1:mode===4?7.35+.49*fast+.4*kick:10.36+.48*fast+.29*kick,up=mode===1?6.07:mode===4?2.83+.25*fast:3.98+.32*fast
@@ -258,7 +261,9 @@ export function world(node,renderer,workshop=null){
   if(workshop){cam.aspect=w/h;workshop.view(cam,aim,fleet[0].group,dt)}
   cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit&&!workshop)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
   action.update(dt,cam)
-  if(orbit||scale>.72)expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t)
+  // On phones keep the full car geometry but skip the depth/lens pass
+  // during normal races. Photos and explicit Ultra still use the full lens.
+  if(orbit||ultraMode||!handheld&&scale>.72)expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t)
   else renderer.render(scene,cam)
   if(!ultraMode&&!orbit)scale=budget.sample(dt)
  }
