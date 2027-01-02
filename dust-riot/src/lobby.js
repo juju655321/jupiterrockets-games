@@ -62,8 +62,8 @@ const hint='Keep this tab open until everyone finishes.'
 const refused = {full:'All 10 seats are taken.', racing:'This race has already started.', left:'The host closed the room.'}
 
 export class Lobby {
-  constructor({show,launch,quit,model,series=()=>0,beach=()=>false,kit42=()=>null,notice,check=false}){
-    Object.assign(this,{show,launch,quit,model,series,beach,kit42,notice,check})
+  constructor({show,launch,quit,model,series=()=>0,beach=()=>false,night=()=>false,kit42=()=>null,notice,check=false}){
+    Object.assign(this,{show,launch,quit,model,series,beach,night,kit42,notice,check})
     globalThis.addEventListener?.('pagehide',()=>this.close())
   }
 
@@ -124,8 +124,9 @@ export class Lobby {
     this.name=nameOf($('driverName').value)||'Driver '+randomCode(3)
     const me=driver({name:this.name,model:this.model(),kit:equipment(this.kit42())})
     this.close()
+    const beach=!!this.beach()
     const s=this.session={
-      host,code,me,route:host?'auto':this.route||'auto',series:classId(this.series()),beach:!!this.beach(),royale:host&&!this.check,damaged:false,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v6-'+code,
+      host,code,me,route:host?'auto':this.route||'auto',series:classId(this.series()),beach,night:!beach&&!!this.night(),royale:host&&!this.check,damaged:false,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v6-'+code,
       links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
       pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
     }
@@ -332,7 +333,7 @@ export class Lobby {
       if(msg.royale===true&&(!Number.isInteger(msg.seed)||msg.seed<0||msg.seed>4294967295))return
       s.royale=msg.royale===true
       s.damaged=msg.damaged===true
-      s.series=classId(msg.series);s.beach=msg.beach===true
+      s.series=classId(msg.series);s.beach=msg.beach===true;s.night=!s.beach&&msg.night===true
       s.seed=msg.seed>>>0
       s.connected=true
       s.drivers=msg.drivers.map(driver)
@@ -357,7 +358,7 @@ export class Lobby {
     s.drivers=[s.me,...guests.map(l=>l.driver)]
     guests.forEach((l,i)=>{
       l.index=i+1
-      l.send({type:'room',beach:s.beach,series:s.series,damaged:s.damaged,drivers:s.drivers,index:l.index,go,rematch:go&&!!s.sim,royale:s.royale,seed:s.seed})
+      l.send({type:'room',beach:s.beach,night:s.night,series:s.series,damaged:s.damaged,drivers:s.drivers,index:l.index,go,rematch:go&&!!s.sim,royale:s.royale,seed:s.seed})
     })
     if(!go)this.display(s)
   }
@@ -386,7 +387,7 @@ export class Lobby {
       'Three lives. Race your friends to the 12 km finish.'
     if(s.host||s.connected)$('modeHelp').textContent+=s.damaged?
       ' Everyone starts with 64 armor. Deploy 42 after GO.':' Everyone starts fully armored with 42 on standby.'
-    $('drivers').innerHTML=`<h4>${s.beach?'Breaker Beach':'Empty Quarter'} · ${seriesNames[s.series]} • ${s.drivers.length} / 10</h4>`+
+    $('drivers').innerHTML=`<h4>${s.beach?'Breaker Beach':s.night?'Night Dunes':'Empty Quarter'} · ${seriesNames[s.series]} • ${s.drivers.length} / 10</h4>`+
       s.drivers.map((d,i)=>`<div class="line"><span>${d.name} <small>${i===s.index?'YOU':s.host?this.routeFor(i):i===0?'HOST':''}</small></span><span style="color:color-mix(in srgb,#${grids[s.series][d.model].color.toString(16).padStart(6,'0')} 57%,white)">${grids[s.series][d.model].name}</span></div>`).join('')
     $('netHelp').textContent=(s.host?hint:'Waiting for the host to start the race.')
     if(s.host){
@@ -427,6 +428,7 @@ export class Lobby {
     }else s.sim=start(s.drivers)
     s.sim.series=s.series
     setStage(s.sim,s.beach)
+    s.sim.night=s.night
     s.sim.epoch=s.seed
     initFleet(s.sim,s.drivers.map(d=>kit(d.kit)),s.index,s.damaged?'grid':false)
     s.lastTick=performance.now()

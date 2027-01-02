@@ -92,7 +92,7 @@ async function play(royale){
  const check=names[0]==='Desktop'
  const sessions=[]
  const connect=i=>{
-  const room=new Lobby({check,model:()=>[0,1,3][i],series:()=>i===0?series:0,show(){},launch(){},notice(){}})
+  const room=new Lobby({check,night:()=>i===0?royale:!royale,model:()=>[0,1,3][i],series:()=>i===0?series:0,show(){},launch(){},notice(){}})
   sessions.push(room)
   room.display=()=>{}
   room.network=()=>assert.fail('unexpected peer connection')
@@ -120,6 +120,8 @@ async function play(royale){
    const {sim,index}=room.session
    assert.equal(index,i)
    assert.equal(sim.series,series)
+   assert.equal(sim.night,royale,'host should override both guest course preferences')
+   assert.equal(sim.beach,false)
    assert.equal(sim.list.length,royale?10:3)
    assert.deepEqual(sim.list.slice(0,3).map(p=>p.name),names)
    assert.equal(sim.service,sim.services[i])

@@ -1,3 +1,4 @@
+import {nightMarkers} from './night.js'
 import * as T from 'three'
 import {path,width,height,LENGTH} from './physics.js'
 
@@ -203,8 +204,8 @@ export function fires(scene){
  const uniforms={clock:{value:0},noiseMap:{value:noiseTexture()}}
  const drums=steel(uniforms),fire=plume(uniforms),light=spill(uniforms)
  for(const m of [drums,fire,light]){m.frustumCulled=false;scene.add(m)}
- const camps=[]
- let lastBeach,previous=-Infinity
+ const camps=[],lights=[]
+ let lastBeach,lastNight,previous=-Infinity
  function group(s,d,count){
   if(lastBeach&&d>0)return
   for(let i=0;i<count;i++){
@@ -214,29 +215,34 @@ export function fires(scene){
    const drum=new T.Matrix4().makeRotationY(seed).setPosition(x,y,-z)
    const dx=height(x+.5,z)-height(x-.5,z),dz=height(x,z-.5)-height(x,z+.5)
    const spill=new T.Matrix4().set(1,0,0,x,dx,1,dz,y+.055,0,0,1,-z,0,0,0,1)
-   camps.push({x,y,s:z,seed,drum,spill})
+   camps.push({x,y,s:z,seed,drum,spill,power:lastNight&&i===0?(count>1?1.34:1):0})
   }
  }
  return (sim,p,dt)=>{
- if(lastBeach!==!!sim.beach){
- lastBeach=!!sim.beach;previous=-Infinity;camps.length=0
- for(const s of [6,28,43,57.5,102,125,173])group(s,-1,s===6||s===102?3:2)
- for(const s of [14.25,32,42,80,124,185])group(s,1,s===14.25?3:2)
- for(let s=298;s<LENGTH;s+=Math.round(145+55*Math.sin(s*8))){
-  if(Math.abs(s-Math.round(s/1000)*1000)>25)group(s,s%2?1:-1,s%3===1?3:2)
- }
- for(let s=1000;s<=LENGTH;s+=1000)for(let d of [-1,1])group(s-4,d,2)
- camps.sort((a,b)=>a.s-b.s)
- }
+  if(lastBeach!==!!sim.beach||lastNight!==!!sim.night){
+   lastNight=!!sim.night;lastBeach=!!sim.beach;previous=-Infinity;camps.length=0
+   if(lastNight){
+    for(const args of nightMarkers(LENGTH))group(...args)
+   }else{
+    for(const s of [6,28,43,57.5,102,125,173])group(s,-1,s===6||s===102?3:2)
+    for(const s of [14.25,32,42,80,124,185])group(s,1,s===14.25?3:2)
+    for(let s=298;s<LENGTH;s+=Math.round(145+55*Math.sin(s*8))){
+     if(Math.abs(s-Math.round(s/1000)*1000)>25)group(s,s%2?1:-1,s%3===1?3:2)
+    }
+    for(let s=1000;s<=LENGTH;s+=1000)for(let d of [-1,1])group(s-4,d,2)
+   }
+   camps.sort((a,b)=>a.s-b.s)
+  }
   if(dt>0)uniforms.clock.value+=dt
-  if(Math.abs(p.s-previous)<8)return
-  previous=p.s
+  if(Math.abs(p.s-previous)<8)return lights
+  previous=p.s;lights.length=0
   let n=0,j=0
   const {source,kind}=fire.geometry.attributes
   for(const item of camps){
    const {x,y,s,seed,drum,spill}=item
    if(s<p.s-46)continue
    if(s>p.s+168)break
+   if(item.power)lights.push(item)
    drums.setMatrixAt(n,drum);light.setMatrixAt(n,spill);n++
    for(let k=-12;k<=16;k++){
     source.setXYZW(j,x,y+.99,-s,seed)
@@ -247,6 +253,7 @@ export function fires(scene){
   drums.instanceMatrix.needsUpdate=light.instanceMatrix.needsUpdate=true
   fire.geometry.instanceCount=j
   source.needsUpdate=kind.needsUpdate=true
+  return lights
  }
 }
 

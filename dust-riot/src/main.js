@@ -1,3 +1,4 @@
+import {driveView} from './drive-view.js'
 import {menuPad} from './menu-pad.js'
 import {slowRenderer} from './frame-budget.js'
 import {botGarage,garageMenu,modules42} from './botgarage.js'
@@ -83,22 +84,26 @@ function audioToggle(){
 audioToggle()
 bind('sound',()=>{muted=!muted;audioToggle()})
 const garages=grids.map((grid,group)=>grid.map((_,i)=>setup(carKey(group,i),factoryCoils[group][i])))
-let beach=false
+let beach=false,night=false
 function nextTrack(){
  choose(track===0?1:track===1?3:0)
  playMusic()
  if(!clean)notice(names[track])
 }
-function selectCourse(isBeach,persist=true){
+function selectCourse(course,persist=true){
+ const isBeach=course==='beach'
  if(beach!==isBeach&&track>=0&&track!==2)choose(isBeach?3:0)
  beach=isBeach
+ night=course==='night'
  $('beach').setAttribute('aria-pressed',String(beach))
- $('dunes').setAttribute('aria-pressed',String(!beach))
- if(persist)try{localStorage.setItem('dr-stage',beach?'beach':'sand')}catch{}
+ $('night').setAttribute('aria-pressed',String(night))
+ $('dunes').setAttribute('aria-pressed',String(!beach&&!night))
+ if(persist)try{localStorage.setItem('dr-stage',course)}catch{}
 }
-try{selectCourse(localStorage.getItem('dr-stage')==='beach',false)}catch{selectCourse(false,false)}
-bind('beach',()=>selectCourse(true));bind('dunes',()=>selectCourse(false))
-const recordSlot=n=>(beach?'beach-':'')+slot(n)
+function nextCourse(){selectCourse(beach?'night':night?'sand':'beach')}
+try{selectCourse(localStorage.getItem('dr-stage'),false)}catch{selectCourse('sand',false)}
+bind('beach',()=>selectCourse('beach'));bind('dunes',()=>selectCourse('sand'));bind('night',()=>selectCourse('night'))
+const recordSlot=n=>(beach?'beach-':night?'night-':'')+slot(n)
 let series=1
 try{
  const last=localStorage.getItem('dr-class')
@@ -290,14 +295,14 @@ function help(back,tab='controls'){
  <div class="line">Take the wheel <span>B · Right face</span></div>
  <h4>Race weapons</h4>
  <p>Hold Fire for the mounted gun or launcher shown on the selected car. Orange Fury pickups upgrade the machine guns automatically. The second pickup gives eight seconds of unlimited fire. L1 remains left ram during a race.</p>
- <p>8BitDo Pro 2 · With Bluetooth connected, click in the game and press a button. If undetected, use X mode on Windows or D mode on macOS 13.2+ and pair again. In the garage press Select for the controller check. Use the D-pad to pick a buggy. Tap the left and right bumpers or Q and E in the garage to switch classes. Start or D-pad down enters Battle Royale. The bottom button starts a duel. D-pad up opens suspension upgrades. The top button inspects and the left button opens Sand Test. In menus, the bottom button selects and the right button goes back. A click or keypress may be needed for browser audio.</p><p>Cycle chase, wide and close cameras with C or the top face button in a race. Press P in a solo race or Sand Test to freeze the action in 3D. Drag to rotate, scroll to zoom and save a photo up to 4K. Press P again to resume.</p>`
+ <p>8BitDo Pro 2 · With Bluetooth connected, click in the game and press a button. If undetected, use X mode on Windows or D mode on macOS 13.2+ and pair again. In the garage press Select for the controller check. Use the D-pad to pick a buggy. Tap the left and right bumpers or Q and E in the garage to switch classes. Start or D-pad down enters Battle Royale. The bottom button starts a duel. D-pad up opens suspension upgrades. The top button inspects and the left button opens Sand Test. In menus, the bottom button selects and the right button goes back. A click or keypress may be needed for browser audio.</p><p>Cycle chase, wide and close cameras with C or the top face button in a race. In 3D races, move the right stick sideways, drag across the scene or hold J or L to look around while driving. Release to return. Tap V for a full 360° pass, tap again to cancel. Press P in a solo race or Sand Test to freeze the action in 3D. Drag to rotate, scroll to zoom and save a photo up to 4K. Press P again to resume.</p>`
  const rules=`<h4>Vehicle classes</h4><p>In the garage, switch classes with Q and E or the controller bumpers. Dune Beetles have extra grip. Apex trades grip for speed. Raid mixes expedition coupes and electric prototypes. Each vehicle has its own suspension, paint and records. Room hosts set the class for everyone.</p>
  <h4>Duel · Three lives · 12 km</h4><p>Cross first or be the last driver running. A wreck costs one life. With lives left, your crew repairs you in 2.25 seconds. At zero you’re out.</p>
  <h4>Battle Royale · V in the garage</h4><p>One life. Ten drivers. Last place drops out each time the leader crosses another kilometre. Wrecks count too. Stay alive and keep someone behind you. Win solo with all five buggies to collect their crowns.</p>
  <h4>Nitrous</h4><p>Hold Shift or the bottom face button while accelerating. A clean jump on the racing line restores up to 12% of your tank. Blue crates refill it and trigger four seconds of boost.</p>
  <h4>Suspension · U in the garage</h4><p>Pick a shock color for each buggy. Start on stock shocks. Unlock Sport after 3 km and Long travel after 12 km. Your distance counts when you finish or get eliminated.</p>
  <h4>Beat your best</h4><p>Each buggy has its own solo records on this device. At each kilometre, see how far ahead of or behind your best time you are. Only a full 12 km finish counts for your stage record.</p>
- <h4>Course select</h4><p>Tap either course in the garage or switch with L or L2. The room host picks the course. On Breaker Beach, aim for dark wet sand. Dry sand costs speed and waves drag you sideways as grip drops. The sand test stays on Empty Quarter.</p>
+ <h4>Course select</h4><p>Tap a course in the garage or cycle with L or L2. The room host picks the course. On Breaker Beach, aim for dark wet sand. Dry sand costs speed and waves drag you sideways as grip drops. On Night Dunes, follow the burning barrels through the dust. The sand test stays on Empty Quarter.</p>
  <h4>Roadside ambush</h4><p>Watch the red flags. A rider may lob a firebomb at a lane. Dodge the glowing circle and avoid the flames for three seconds. Shields block the hit.</p>
  <h4>Pick a line</h4><p>Follow the yellow chevrons to launch off crests. Approach straight and fast to clear debris. Dodge tires, engines and drums when you can’t clear them. Cut through the dunes to dodge a wreck or shorten a bend. Deep sand costs speed. Follow the off-track arrow to rejoin anywhere. Press R or your Recover button only if you want a tow back onto the trail.</p>
  <h4>Supply crates</h4><p>Drive through a crate to use it immediately. Each driver gets a separate chance to collect each supply.</p>
@@ -339,18 +344,20 @@ function mixer(back){
 }
 bind('music',()=>mixer())
 bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Use your browser’s full-screen shortcut.')}})
-const lobby=new Lobby({beach:()=>beach,check:checking,kit42:()=>shop42.config(),show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,series:()=>series,notice})
+const lobby=new Lobby({beach:()=>beach,night:()=>night,check:checking,kit42:()=>shop42.config(),show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,series:()=>series,notice})
 const rivalCam=rivalView($,lobby,phone.active)
 function watchFriend(){
  if(online&&sim&&!finished&&!pop.open&&!clean)rivalCam.switchView(sim,sim.list[idx])
 }
 bind('rivalCam',watchFriend)
 bind('friends',()=>{motor.resume();motor.stop();lobby.open()})
+const pan=driveView()
+const canPan=()=>sim&&!orbit&&!sim.test&&!finished&&!paused&&!pop.open&&!document.hidden&&world?.quality
 let orbit=null,drag=null
 function photo(studio=false){
  if(online||!sim||finished||orbit)return
  if(!world.quality){notice('Photo mode requires WebGL 2');return}
- field.hide();hide();paused=true;motor.stop();music.pause();mask=0
+ pan.reset();field.hide();hide();paused=true;motor.stop();music.pause();mask=0
  if(studio)Object.assign(sim.list[0],{s:83,y:height(0,83),v:0})
  orbit={angle:studio?2.26:1.02,elev:studio?.086:.18,dist:7.55*clamp(1.45*innerHeight/innerWidth,1,2.1),studio}
  $('viewport').classList.add('orbit')
@@ -368,6 +375,12 @@ function exitPhoto(){
 }
 bind('exitPhoto',exitPhoto)
 const view=$('viewport')
+view.addEventListener('pointerdown',e=>{
+ if(!canPan()||e.button!==0)return
+ pan.begin(e);view.setPointerCapture(e.pointerId)
+})
+view.addEventListener('pointermove',e=>pan.move(e,innerWidth,innerHeight))
+for(const type of ['lostpointercapture','pointerup','pointercancel'])view.addEventListener(type,pan.end)
 view.addEventListener('pointerdown',e=>{
  if(!orbit)return
  drag=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)
@@ -419,15 +432,15 @@ function timingPanel(){
  update()
 }
 function garage(){
- rivalCam.reset()
+ pan.reset();rivalCam.reset()
  field.hide();hide();sim=null;motor.stop();music.pause();mask=0;online=false;lobby.close();$('play').hidden=true;$('garage').hidden=false
 }
 function launch(state,i=0,network=false,kit=null){
  inputAt=null
- rivalCam.reset()
+ pan.reset();rivalCam.reset()
  field.hide();hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=onlineTap=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
- if(network){chooseSeries(state.series??0,false);selectCourse(!!sim.beach,false)}
- else setStage(sim,beach&&!sim.test)
+ if(network){chooseSeries(state.series??0,false);selectCourse(sim.beach?'beach':sim.night?'night':'sand',false)}
+ else {setStage(sim,beach&&!sim.test);sim.night=night&&!sim.test}
  sim.series=series
  if(!network&&!sim.test)initFleet(sim,[shop42.config()],0,sim.damagedStart)
  const player=sim.list[idx]
@@ -480,7 +493,7 @@ function pause(returnId){
  if(!sim||finished)return
  if(orbit){exitPhoto();return}
  if(sim.test){const trial=sim.trial;garage();if(trial)suspension();return}
- field.clear();paused=!online;if(paused){field.hide();motor.stop();music.pause()}
+ pan.reset();field.clear();paused=!online;if(paused){field.hide();motor.stop();music.pause()}
  show('<h3><em></em>'+(online?'Race menu':'Paused')+'</h3>'+(online?'<p>The race continues while this menu is open.</p>':'')+'<button class="big primary" id="resume">Resume</button><button class="big" id="mix">Soundtrack</button><button class="big" id="help">Controls</button>'+(online||!world.quality?'':'<button class="big" id="freeze">Photo mode · P</button>')+(online?'':'<button class="big" id="restart">Restart race</button>')+'<button class="big" id="quit">Leave race</button>',unpause)
  timingPanel()
  const buttons=document.createElement('div')
@@ -507,7 +520,7 @@ function pause(returnId){
 bind('pause',pause)
 function results(p){
  field.hide();finished=true;motor.stop();music.pause()
- const key='dust-riot-survival-time'+(sim.beach?'-beach':'')+(series?'-'+series:''),complete=!sim.royale&&p.done&&p.s>=12000
+ const key='dust-riot-survival-time'+(sim.beach?'-beach':sim.night?'-night':'')+(series?'-'+series:''),complete=!sim.royale&&p.done&&p.s>=12000
  const run=sim.splits,mark=run?.latest
  let report=''
  if(run&&mark){
@@ -562,7 +575,7 @@ addEventListener('keydown',e=>{
  if(!sim){
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){select(model+(e.code==='ArrowLeft'?-1:1));document.activeElement?.blur()}
   else if((e.code==='KeyQ'||e.code==='KeyE')&&!e.repeat)chooseSeries((series+(e.code==='KeyQ'?3:1))%4)
-  else if(e.code==='KeyL'&&!e.repeat)selectCourse(!beach)
+  else if(e.code==='KeyL'&&!e.repeat)nextCourse()
   else if(e.code==='KeyV' &&!e.repeat)battle()
   else if(e.code==='KeyY'&&!e.repeat)brief42()
   else if(e.code==='KeyG'&&!e.repeat)location.href='repair?crew=1'
@@ -583,6 +596,11 @@ addEventListener('keydown',e=>{
  if(e.repeat)return
  if(e.code==='Escape')pause()
  if(e.code==='KeyG')deploy42()
+ if(canPan())pan.key(e.code,true)
+ if(e.code==='KeyV'&&!sim.test){
+  if(canPan())pan.sweep()
+  else if(!world.quality)notice('360° camera requires 3D graphics')
+ }
  if(e.code==='KeyC')cycleCamera()
  if(e.code==='KeyT'&&online)watchFriend()
  if(e.code==='KeyM'){muted=!muted;audioToggle();notice(muted?'Muted':'Sound on')}
@@ -591,8 +609,9 @@ addEventListener('keydown',e=>{
  if(sim?.test&&e.code==='KeyR')resetTest()
  if(sim?.test&&e.code==='KeyT')slow=!slow
 })
-addEventListener('keyup',e=>mask&=~(keys[e.code]||0))
+addEventListener('keyup',e=>{pan.key(e.code,false);mask&=~(keys[e.code]||0)})
 function clearDriver(){
+ pan.reset()
  mask=onlineTap=0
  field.clear()
  if(online&&sim&&!finished&&!lobby.session?.host)lobby.tick(sim,0,0,null)
@@ -601,6 +620,7 @@ addEventListener('blur',clearDriver)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearDriver()})
 document.addEventListener('visibilitychange',()=>{if(!orbit&&document.hidden&&sim&&!online&&!sim.test&&!finished&&!pop.open)pause()})
 function cycleCamera(){
+ pan.reset()
  if(!sim)return
  if(sim.test){camera=(camera+1)%4;return}
  camera=camera===0?1:camera===1?4:0
@@ -669,7 +689,7 @@ function padFrame(){
   return
  }
  if(!sim){
-  if(e.brake){selectCourse(!beach);return}
+  if(e.brake){nextCourse();return}
   if(e.item){brief42();return}
   if(e.crew){location.href='repair?crew=1';return}
   if(e.reset){check.open();return}
@@ -745,10 +765,12 @@ function frame(now){
  let p=sim.list[idx]
  if(sim.service)field.observe(sim)
  const watching=online&&rivalCam.draw(sim,p,world,dt,clean)
+ if(watching||!canPan()||p.reboot||p.out||p.done)pan.reset()
  if(!watching){
+  const motion=canPan()&&!p.reboot&&!p.out&&!p.done?pan.sample(dt,pad,innerWidth/innerHeight):null
   const preview=online&&lobby.session?.preview
-  if(preview&&!pop.open&&!document.hidden)preview.render(p,()=>world.draw(sim,p,dt,camera))
-  else world.draw(sim,p,dt,camera)
+  if(preview&&!pop.open&&!document.hidden)preview.render(p,()=>world.draw(sim,p,dt,camera,motion))
+  else world.draw(sim,p,dt,camera,motion)
  }
  $('hud').hidden=clean||watching
  motor.update(p,sim,dt)

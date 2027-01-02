@@ -37,8 +37,12 @@ vec3 sandstorm(vec3 color,float z){
  float glow=smoothstep(-.35,.55,p.y)*.39+.12*coord.x;
  float light=clamp(glow+.79*dust+.36*(roll-cloud(whorl+vec2(-.031,.041)))-.06,0.,1.);
  vec3 suspended=mix(vec3(.185,.062,.019),vec3(.94,.605,.315),light);
+ if(moonlit){
+  suspended=mix(vec3(.009,.018,.046),vec3(.093,.158,.25),light);
+  extinction*=1.-.62*smoothstep(.1,.74,color.r-color.b);
+ }
  vec3 result=mix(color,suspended,extinction*a);
  float streak=cloud(vec2(p.x*2.7-age*4.1,p.y*83.+.43*sin(p.x*2.)+.55*age));
- return mix(result,vec3(1.,.74,.39),a*(.022*fine+.24*smoothstep(.74,.99,streak)));
+ return mix(result,vec3(1.,.74,.39),a*(moonlit?.24:1.)*(.022*fine+.24*smoothstep(.74,.99,streak)));
 }
 `

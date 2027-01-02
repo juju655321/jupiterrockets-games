@@ -151,3 +151,58 @@ const grid=Array.from({length:10},(_,i)=>({model:i%5,i}))
 shine(cam,dustStorm({t:26}),{series:1,list:grid},grid.map(()=>fleet[0]),1280,720)
 assert.equal(cones.geometry.instanceCount,20)
 console.log('Headlight pitch, roll, ridge cutoff, four classes, ten drivers and storm exit passed')
+
+import {nightMarkers} from './src/night.js'
+import {nightUniforms,prepareNight} from './src/night-light.js'
+import {driveView} from './src/drive-view.js'
+const roadside=nightMarkers(12000)
+assert.equal(new Set(roadside.map(([s,d])=>s+':'+d)).size,roadside.length)
+for(let i=0;i<roadside.length;i++){
+ let count=0
+ for(let j=i;j<roadside.length&&roadside[j][0]-roadside[i][0]<=216;j++)count+=roadside[j][2]
+ assert(count<=48)
+ if(i)assert(roadside[i][0]>=roadside[i-1][0])
+}
+const lightState=nightUniforms()
+prepareNight(lightState,cam,{night:true,t:12},[{x:0,y:0,s:1,power:1,seed:0},{x:0,y:0,s:60,power:1,seed:1}])
+assert.equal(lightState.countFires.value,1)
+assert(lightState.moonlit.value)
+prepareNight(lightState,cam,{night:false},[])
+assert(!lightState.moonlit.value)
+lead.rotation.set(0,Math.PI,0);lead.updateMatrixWorld()
+race.night=true
+for(let s=0;s<4;s++)for(let j=0;j<5;j++){
+ race.series=s;subject.model=j
+ assert.equal(lights(),4)
+}
+lamps(cam,{strength:.68},{series:1,list:grid,night:true},subject,grid.map(()=>fleet[0]),1280,720)
+assert.equal(pair.geometry.instanceCount,40)
+console.log('Night barrel coverage, fire range and all four projectors across 20 models passed')
+
+const live=driveView()
+for(const fps of [24,60,120]){
+ live.sweep()
+ let angle
+ for(let i=0;i<6.5*fps;i++)angle=live.sample(1/fps,null,16/9).angle
+ assert(Math.abs(angle-2*Math.PI)<1e-6)
+ for(let i=0;i<fps;i++)live.sample(1/fps,null,16/9)
+ assert.equal(live.sample(.016,null,1),null)
+}
+const look={g:{axes:[0,0,.12,0]},custom:{}}
+assert.equal(live.sample(.016,look,1),null)
+look.g.axes[2]=1
+assert(live.sample(.1,look,1).angle>0)
+live.reset();look.custom.gas={axis:2}
+assert.equal(live.sample(.016,look,1),null)
+live.key('KeyJ',true)
+assert(live.sample(.1,null,1).angle<0)
+live.reset()
+live.begin({pointerId:1,clientX:0,clientY:0})
+live.move({pointerId:2,clientX:200,clientY:5},400,200)
+assert.equal(live.sample(.1,null,1).angle,0)
+live.move({pointerId:1,clientX:200,clientY:5},400,200)
+assert.equal(live.sample(.1,null,1).angle,-Math.PI)
+live.end({pointerId:1})
+for(let i=0;i<5;i++)live.sample(.1,null,1)
+assert.equal(live.sample(.1,null,1),null)
+console.log('360° driving camera timing, stick dead zone, remapping, drag and return passed')

@@ -1,3 +1,4 @@
+import {rallyMount} from './rail.js'
 import * as T from 'three'
 
 // Centres of the two rear lenses in each sprung shell's local coordinates.
@@ -16,8 +17,8 @@ export function lampAnchor(series,model){
 export function stormLamps(pass,depth){
  const g=new T.InstancedBufferGeometry(),plane=new T.PlaneGeometry(2,2)
  g.setIndex(plane.index);g.setAttribute('position',plane.attributes.position)
- const centers=new T.InstancedBufferAttribute(new Float32Array(20*4),4).setUsage(T.DynamicDrawUsage)
- const shapes=new T.InstancedBufferAttribute(new Float32Array(20*4),4).setUsage(T.DynamicDrawUsage)
+ const centers=new T.InstancedBufferAttribute(new Float32Array(40*4),4).setUsage(T.DynamicDrawUsage)
+ const shapes=new T.InstancedBufferAttribute(new Float32Array(40*4),4).setUsage(T.DynamicDrawUsage)
  g.setAttribute('lamp',centers);g.setAttribute('styleData',shapes)
  const material=new T.ShaderMaterial({
   transparent:true,depthWrite:false,depthTest:false,
@@ -49,7 +50,9 @@ export function stormLamps(pass,depth){
     float glint=.22*exp(-abs(local.y)*37.-abs(local.x)*3.);
     float alpha=clamp((bloom+glint)*style.w+core,0.,1.)*source.w*visibility;
     vec3 red=mix(vec3(.94,.0007,.0003),vec3(1.,.008,.002),core);
-    gl_FragColor=vec4(red+heat*vec3(0.,.23,.091),alpha);
+    vec3 bulb=red+heat*vec3(0.,.23,.091);
+    if(style.z<0.)bulb=mix(vec3(1.,.26,.018),vec3(1.,.92,.64),core);
+    gl_FragColor=vec4(bulb,alpha);
     #include <colorspace_fragment>
    }`
  })
@@ -64,9 +67,25 @@ export function stormLamps(pass,depth){
   const focal=.5*h*cam.projectionMatrix.elements[5]
   for(const a of sim.list){
    const car=fleet[a.i]
-   if(a===subject||!car?.group.visible||a.out||a.reboot||a.done)continue
+   if((a===subject&&!sim.night)||!car?.group.visible||a.out||a.reboot||a.done)continue
    const shell=car.shell
    eye.copy(cam.position).applyMatrix4(inverse.copy(shell.matrixWorld).invert())
+   if(sim.night&&eye.z< -2.35){
+    const face=T.MathUtils.smoothstep(-eye.z/eye.length(),.33,.84)
+    if(!face)continue
+    const [h0,z0]=rallyMount(sim.series,a.model)
+    for(const x of [-.366,-.122,.122,.366]){
+     pos.set(x,h0+(Math.abs(x)<.2?.033:0),z0-.034).applyMatrix4(shell.matrixWorld).applyMatrix4(cam.matrixWorldInverse)
+     const d=-pos.z
+     if(d<.5||d>42)continue
+     pos.applyMatrix4(cam.projectionMatrix)
+     if(Math.abs(pos.x)>1||Math.abs(pos.y)>1)continue
+     const radius=.58*focal/d
+     centers.setXYZW(n,pos.x,pos.y,d,face*(1-T.MathUtils.smoothstep(d,18,42)))
+     shapes.setXYZW(n++,2*radius/w,2*radius/h,-1,.38)
+    }
+    continue
+   }
    const facing=T.MathUtils.smoothstep(eye.z/Math.max(.01,eye.length()),.21,.76)
    if(facing<=0||eye.z<2.1)continue
    const [x,y,z]=lampAnchor(sim.series,a.model)
@@ -76,8 +95,8 @@ export function stormLamps(pass,depth){
     if(distance<1||distance>66)continue
     pos.applyMatrix4(cam.projectionMatrix)
     if(Math.abs(pos.x)>1||Math.abs(pos.y)>1)continue
-    const gain=facing*(1-T.MathUtils.smoothstep(distance,26,66))*Math.min(1,storm.strength*1.35)
-    const radius=Math.max(10,.98*focal/distance)
+    const gain=(a===subject?.80:1)*facing*(1-T.MathUtils.smoothstep(distance,26,66))*Math.min(1,storm.strength*1.35)
+    const radius=Math.max(10,(a===subject?.63:.98)*focal/distance)
     centers.setXYZW(n,pos.x,pos.y,distance,gain)
     shapes.setXYZW(n++,2*radius/w,2*radius/h,sim.series===1?.78:1.06,.53+.47*storm.strength)
    }

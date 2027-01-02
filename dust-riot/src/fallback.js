@@ -1,3 +1,4 @@
+import {liteNight} from './lite-night.js'
 import {liteHeadlights} from './lite-headlights.js'
 import {dustStorm} from './storm.js'
 import {liteStorm} from './lite-storm.js'
@@ -33,10 +34,11 @@ export function fallback(node,armed=true){
   c.drawImage(rigs,480*(series-1),280*(a.model+(side?5:0)),480,280,-2.4*k,-2.65*k,4.8*k,2.8*k)
  }
  const cv=document.createElement('canvas'),c=cv.getContext('2d',{alpha:false})
- const blowing=liteWind(c,point),stormBank=liteStorm(c),shafts=liteHeadlights(c,point)
+ let moon
+ const blowing=liteWind(c,point),sunBank=liteStorm(c),shafts=liteHeadlights(c,point)
  const surf=liteSurf(c),roadArt=new Image()
  roadArt.src='road-art.png'
- let beach=false,clock=0
+ let beach=false,night=false,clock=0,stormBank=sunBank,lighting=null
  node.replaceChildren(cv)
  let W,H,F,camX,camS,camY,horizon,turn=0,side=false,hero,sideScale,sideFloor
  const rect=(fill,x,y,w,h)=>{c.fillStyle=fill;c.fillRect(x,y,w,h)}
@@ -121,6 +123,7 @@ export function fallback(node,armed=true){
   rect(grad(horizon-.1*H,horizon+.025*H,'#ffdfb500','#ffe5ba56'),0,horizon-.1*H,W,.125*H)
  }
  function sky(){
+  if(night)return moon.sky(W,H,F,horizon,turn)
   if(beach&&!side)return coast()
   rect(grad(-H*.07,horizon+H*.02,'#194d74','#4989b1','#d6baa1','#ecc48c'),0,0,W,H)
   if(panorama.naturalWidth){
@@ -222,7 +225,10 @@ export function fallback(node,armed=true){
     const lateral=r===x?0:(t-y)/(r-x)
     let light=clamp(grade*-.54+lateral*.31+(road?-.135:.003)+.032*sin(j*.83+s*.034)+.03*hash(s),-.3,.17)
     let col='rgb('+floor(236+light*121+salt*3)+','+floor(166+light*144+salt*51+fog*24)+','+floor(93+light*106+salt*84+fog*40)+')'
-    if(beach){
+    if(night){
+     const l=light*87+salt*15+fog*30
+     col='rgb('+floor(56+l)+','+floor(74+l)+','+floor(99+l)+')'
+    }else if(beach){
     const wet=clamp((j-6)/5,0,1)
     const l=light*70+fog*15
     col='rgb('+floor(242-57*wet+l)+','+floor(203-35*wet+l)+','+floor(148+3*wet+l)+')'
@@ -245,6 +251,7 @@ export function fallback(node,armed=true){
    c.restore()
   }
   if(s-hero.s<95){
+   if(night)c.globalAlpha=.44
    for(let j of [8,11,14])for(let d of [-1,1]){
     let offset=1.02*d+sin(s*.023+j*.61)*.54
     ribbon(a,b,j,offset,.42,'#64371f37')
@@ -257,7 +264,7 @@ export function fallback(node,armed=true){
   }
   if(beach)surf.band(s,far)
   const fade=clamp((280-s+hero.s)/92,0,1)
-  c.globalAlpha=fade
+  c.globalAlpha=fade*(night?.57:1)
   if(s%5===0){
    let d=!beach&&hash(s+3)>.5?1:-1,x=mid+d*(width(s)+1+hash(s+2)*18)
    let [u,v,k]=point(x,height(x,s),s),r=k*(.22+hash(s)*1.25)
@@ -781,6 +788,7 @@ export function fallback(node,armed=true){
   line(black,.026,-1.41,-1.14,-1.55,-2.93);shape(red,-1.55,-2.93,-2.39,-2.73,-1.53,-2.6)
   label(nums[a.model],-.21,-.94,.41,ivory)
   }
+  if(night)moon.profileGlow()
   mount(a,k,0,0)
   if(service&&!a.out&&!a.reboot)repairDeck(service,a,k)
   c.restore()
@@ -830,12 +838,16 @@ export function fallback(node,armed=true){
   horizon=H*.49-gap*sideScale*.29
   sky()
   let d=W/sideScale
+  if(night){
+   const drums=[];moon.add(drums,a.s-d,a.s+d)
+   for(const drum of drums)moon.drum(drum,clock,0,W,H)
+  }
   for(let n=floor(a.s-d);n<=a.s+d;n++){
    let u=point(a.x,height(a.x,n),n),v=point(a.x,height(a.x,n+1),n+1)
    let grade=(u[1]-v[1])/sideScale
    let shade=clamp(grade*1.9,-.75,.75)
-   shape('rgb('+floor(232+22*shade)+','+floor(156+38*shade)+','+floor(75+31*shade)+')',u[0]-.6,u[1],v[0]+.6,v[1],v[0]+.6,H,u[0]-.6,H)
-   line('#ffdb8d',2,u[0],u[1],v[0],v[1])
+   shape(night?'#344965':'rgb('+floor(232+22*shade)+','+floor(156+38*shade)+','+floor(75+31*shade)+')',u[0]-.6,u[1],v[0]+.6,v[1],v[0]+.6,H,u[0]-.6,H)
+   line(night?'#64819f':'#ffdb8d',2,u[0],u[1],v[0],v[1])
    for(let i=1;i<16;i++){
     const t=hash(n+i*2.16)
     rect(i%2?'#893d272c':'#ffcd7888',u[0]+t*sideScale,u[1]+(v[1]-u[1])*t+hash(n*i*.06)*H*.44,sideScale*.062,1.6)
@@ -848,7 +860,8 @@ export function fallback(node,armed=true){
    rect(detail,offset/scale,0,W/scale,(H-sideFloor)/(scale*.43))
    c.restore()
   }
-  if(storm){stormBank(storm,W,H);shafts(a,series,storm,true)}
+  if(storm)stormBank(storm,W,H)
+  if(lighting)shafts(a,series,lighting,true)
   oval('#59311d6e',W*.51,sideFloor+gap*sideScale,sideScale*2.4,sideScale*.092)
   profile(a,service)
  }
@@ -1033,11 +1046,12 @@ export function fallback(node,armed=true){
   sky()
   if(beach)surf.prepare(sim,p,point,W,H)
   const objs=sim.list.filter(a=>!a.out&&!a.reboot&&a.s>camS+2.4&&a.s<hero.s+278&&(!a.done||a===p)).sort((a,b)=>a.s-b.s)
-  if(storm){
+  if(lighting){
    const drivers=objs.slice()
    for(const rival of drivers)if(rival.s>p.s+1.7&&rival.s-camS<65)
     objs.push({rival,drivers,s:p.s+1.2})
   }
+  if(night)moon.add(objs,camS+2,p.s+156)
   crosswind(p.s,sim.t,beach,(kind,x,y,s,alpha,spin,w,h,base)=>{
    if(s>camS+2)objs.push({wind:true,kind,x,y,s,alpha,spin,w,h,base})
   })
@@ -1067,12 +1081,17 @@ export function fallback(node,armed=true){
     const range=o.kind?210:275
     c.globalAlpha=clamp((range-o.s+p.s)/72,0,1)
     if(o.bank){c.globalAlpha=o.bank;stormBank(storm,W,H)}
-    else if(o.rival)tailGlow(o.rival,storm,o.drivers)
-    else if(o.wind)blowing(o)
+    else if(o.drum)moon.drum(o,clock,o.s-p.s,W,H)
+    else if(o.rival)tailGlow(o.rival,lighting,o.drivers)
+    else if(o.wind){if(night)c.globalAlpha*=.38;blowing(o)}
     else if(typeof o.type==='number')roadPiece(o,sim)
     else if(o.kind==='jump')launchSigns(o)
     else if(o.kind)cargo(o)
-    else {if(storm&&o.s>=p.s&&o.s-p.s<36)shafts(o,series,storm,false);buggy(o,serviceOf(sim,o))}
+    else {
+     if(lighting&&o.s>=p.s&&o.s-p.s<36)shafts(o,series,lighting,false)
+     buggy(o,serviceOf(sim,o))
+     if(night&&o===p)tailGlow(p,lighting,[])
+    }
     c.globalAlpha=1
    }
   }
@@ -1090,6 +1109,10 @@ export function fallback(node,armed=true){
   if(armed)rounds(sim)
   if(sim.services||sim.service)trackDamage(sim)
   const storm=dustStorm(sim)
+  night=!!sim.night&&!beach
+  if(night&&!moon)moon=liteNight(c,point)
+  stormBank=night?moon.bank:sunBank
+  lighting=night?{strength:.68+.32*(storm?.strength||0)}:storm
   if(side)trackside(p,serviceOf(sim,p),storm)
   else chase(sim,p,mode,storm)
   for(let a of sim.list)if(!a.out&&!a.reboot&&(!side||a===p)&&abs(a.s-p.s)<125)emit(a,dt)

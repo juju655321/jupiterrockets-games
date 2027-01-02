@@ -1,3 +1,4 @@
+import {nightUniforms,nightLens,prepareNight} from './night-light.js'
 import {headlights} from './headlights.js'
 import {stormLamps} from './storm-lamps.js'
 import {dustStorm} from './storm.js'
@@ -71,13 +72,14 @@ function lens(renderer){
  const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
  const buffer=new T.WebGLRenderTarget(1,1,{depthTexture:depth,samples:0,colorSpace:T.SRGBColorSpace})
  const pass=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
- const uniforms={bank:{value:new T.Vector4()},sandField:{value:stormMap()},fastLens:{value:false},frame:{value:buffer.texture},depthMap:{value:depth},px:{value:new T.Vector2()},focal:{value:0},motion:{value:0},seed:{value:0}}
+ const uniforms={...nightUniforms(),bank:{value:new T.Vector4()},sandField:{value:stormMap()},fastLens:{value:false},frame:{value:buffer.texture},depthMap:{value:depth},px:{value:new T.Vector2()},focal:{value:0},motion:{value:0},seed:{value:0}}
  let mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,
  vertexShader:`varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`varying vec2 coord;uniform float motion,seed;uniform sampler2D frame,depthMap;
  uniform vec2 px;
  uniform float focal;
  uniform bool fastLens;
+ ${nightLens}
  ${stormLens}
  // Eye distance in metres, matching the chase camera's near and far planes.
  float eye(vec2 p){return 210./(1500.-1499.86*texture2D(depthMap,p).r);}
@@ -120,6 +122,7 @@ function lens(renderer){
   c*=mix(vec3(.90,.967,1.035),vec3(1.04,1.023,.994),smoothstep(.01,.48,lum));
   c=c*(1.033-r*.34)+vec3(.001,.003,.005)*(1.-smoothstep(.0,.16,lum));
   }
+  if(moonlit)c=nightLight(c,z);
   if(bank.w>0.)c=sandstorm(c,z);
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
@@ -128,7 +131,7 @@ function lens(renderer){
  }`})
  pass.add(new T.Mesh(new T.PlaneGeometry(2,2),mat))
  const lamps=stormLamps(pass,depth),beams=headlights(pass,depth,uniforms.sandField.value)
- return (scene,cam,motion,t,storm,subject,fast,sim,driver,fleet)=>{
+ return (scene,cam,motion,t,storm,subject,fast,sim,driver,fleet,markers)=>{
   uniforms.fastLens.value=fast
   const bank=uniforms.bank.value
   if(storm)bank.set(storm.age,storm.direction*cam.aspect,subject,storm.strength)
@@ -140,8 +143,10 @@ function lens(renderer){
   uniforms.px.value.set(1/width,1/height);uniforms.focal.value=.5*height*cam.projectionMatrix.elements[5]
   uniforms.motion.value=motion;uniforms.seed.value=t%13
   renderer.setRenderTarget(buffer);renderer.render(scene,cam)
-  beams(cam,storm,sim,fleet,width,height)
-  lamps(cam,storm,sim,driver,fleet,width,height)
+  prepareNight(uniforms,cam,sim,markers)
+  const lighting=sim.night?{direction:storm?.direction||1,age:sim.t,strength:.68+.32*(storm?.strength||0)}:storm
+  beams(cam,lighting,sim,fleet,width,height)
+  lamps(cam,lighting,sim,driver,fleet,width,height)
   renderer.setRenderTarget(null);renderer.render(pass,camera)
  }
 }
@@ -212,7 +217,7 @@ export function world(node,renderer,workshop=null){
   scene.fog.color.setHex(beach?0xd4e6eb:0xffd6a5)
   terrain(p.s,p.x,beach,sim.t)
   if(!workshop){gusts(p.s,sim.t,beach);items(sim,p,dt);crowd(p.s,beach,sim);lob(sim,p,dt)}
-  burn(sim,p,dt)
+  const markers=burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
   action.step(sim,p,fleet,dt)
@@ -264,7 +269,7 @@ export function world(node,renderer,workshop=null){
   kick+=(p.boost-kick)*damp
   const d=mode===1?13.1:mode===4?7.35+.49*fast+.4*kick:10.36+.48*fast+.29*kick,up=mode===1?6.07:mode===4?2.83+.25*fast:3.98+.32*fast
   const rumble=.091*action.shake+.049*p.hit+.034*p.land
-  if(orbit){
+  if(orbit&&!orbit.live){
    const angle=orbit.angle-p.yaw,dist=orbit.dist*Math.cos(orbit.elev)
    const cx=x+dist*sin(angle),cs=s-dist*cos(angle)
    cam.position.set(cx,max(y+1.05+orbit.dist*sin(orbit.elev),height(cx,cs)+.22),-cs)
@@ -293,9 +298,24 @@ export function world(node,renderer,workshop=null){
    tilt+=(clamp(rise*.52,-1.12,1.07)-tilt)*damp
    aim.set(x+sin(heading)*11,y+1.28+tilt-max(0,camY-y-up-.16*kick)*11/d,-s-11*cos(heading))
   }
+  // Rotate around the sprung body while driving. Match chase position
+  // and aim on entry and exit, including the selected follow distance.
+  if(orbit?.live){
+   const k=orbit.mix,angle=orbit.angle-heading-(p.yaw-heading)*k
+   const radius=d+(orbit.dist*cos(orbit.elev)-d)*k
+   const cx=x+radius*sin(angle),cs=s-radius*cos(angle)
+   let cy=cam.position.y+(y+1.05+orbit.dist*sin(orbit.elev)-cam.position.y)*k
+   for(let j=2;j<=6;j++){
+    const f=j/6
+    cy=max(cy,y+1+(height(x+f*(cx-x),s+f*(cs-s))+.4-y-1)/f)
+   }
+   cam.position.set(cx,cy,-cs)
+   aim.lerp(pt.set(x,y+1.02,-s),k)
+  }
   if(!orbit)action.follow(p,cam,aim)
   if(!orbit)cam.position.y+=rumble*(random()-.5)*4
-  cam.fov=orbit?34:mode===3?23:mode===2?40:(mode===1?64:mode===4?54:58)+fast*8.5+kick*5.5
+  cam.fov=orbit&&!orbit.live?34:mode===3?23:mode===2?40:(mode===1?64:mode===4?54:58)+fast*8.5+kick*5.5
+  if(orbit?.live)cam.fov+=(36-cam.fov)*orbit.mix
   if(!orbit&&mode===0&&sim.service?.active&&!p.out&&!p.done&&!p.reboot)bay.view(cam,aim,w/h,sim.service.elapsed)
   if(workshop){cam.aspect=w/h;workshop.view(cam,aim,fleet[0].group,dt)}
   cam.aspect=w/h;cam.updateProjectionMatrix();cam.lookAt(aim);if(!orbit&&!workshop)cam.rotateZ(-p.steer*.022);skybox.position.copy(cam.position)
@@ -303,13 +323,13 @@ export function world(node,renderer,workshop=null){
   // On phones keep the full car geometry but skip the depth/lens pass
   // during normal races. Photos and explicit Ultra still use the full lens.
   const storm=!workshop&&dustStorm(sim)
-  const lightPass=!orbit&&!ultraMode&&(handheld||scale<=.72)
-  if(storm||!lightPass){
+  const lightPass=(!orbit||orbit.live)&&!ultraMode&&(handheld||scale<=.72)
+  if(storm||sim.night||!lightPass){
    const distance=Math.hypot(cam.position.x-x,cam.position.y-y-.96,cam.position.z+s)
-   expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t,storm,distance,lightPass,sim,p,fleet)
+   expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t,storm,distance,lightPass,sim,p,fleet,markers)
   }
   else renderer.render(scene,cam)
-  if(!ultraMode&&!orbit)scale=budget.sample(dt)
+  if(!ultraMode&&(!orbit||orbit.live))scale=budget.sample(dt)
  }
  return {quality:true,canvas:renderer.domElement,reset,replay(){heading=tilt=kick=0;action.reset();sand.clear()},draw,project(a){pt.set(a.x,a.y+3,-a.s).project(cam);return pt.z<1&&pt.z>0?[(pt.x+1)*innerWidth/2,(1-pt.y)*innerHeight/2]:null}}
 }

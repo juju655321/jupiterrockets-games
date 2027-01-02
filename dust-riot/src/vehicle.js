@@ -1,3 +1,4 @@
+import {rallyMount} from './rail.js'
 import {scars} from './scars.js'
 import {armament} from './armament.js'
 import {beetle} from './beetle.js'
@@ -1059,6 +1060,36 @@ function exhaustDamage(){
 }
 const glass=new T.MeshStandardMaterial({vertexColors:true,metalness:.4,roughness:.136,side:T.DoubleSide})
 glass.onBeforeCompile=shader=>reflectDesert(shader,'.65')
+// Four amber-edged auxiliary projectors on a common impact rail.
+// The castings and lenses share two cached draws across each vehicle family.
+const lampsByNose=new Map()
+function rallyLamps(series,j){
+ const low=!series&&(j===1||j===3)
+ const key=low?-1:series
+ if(!lampsByNose.has(key)){
+  const base=kit(),lit=kit(),rail=new T.Group()
+  rail.name='Four-pod rally rail'
+  const [y,z]=rallyMount(series,j)
+  base.box(ink,0,y-.118,z+.051,.979,.054,.073)
+  for(const side of [-1,1]){
+   base.bar(iron,.029,[side*.399,y-.118,z+.051],[side*.33,y-.21,z+.44],10)
+   for(const index of [0,1]){
+    const x=side*(.122+.244*index),h=y+.033*(1-index)
+    base.box(black,x,h-.098,z+.043,.075,.097,.069)
+    base.bar(black,.078,[x,h,z+.142],[x,h,z],24,.117)
+    base.bar(chrome,.115,[x,h,z],[x,h,z-.018],24)
+    base.bar(ink,.105,[x,h,z-.018],[x,h,z-.027],24)
+    lit.put(new T.TorusGeometry(.09,.012,5,28),0xff8c18,x,h,z-.029)
+    lit.bar(0xfff8d3,.067,[x,h,z-.026],[x,h,z-.034],20)
+    for(const d of [-1,1])base.box(iron,x+d*.071,h,z-.042,.008,.112,.011)
+   }
+  }
+  attach(rail,base,metal)
+  attach(rail,lit,bulb)
+  lampsByNose.set(key,rail)
+ }
+ return lampsByNose.get(key).clone()
+}
 const coachwork=[body,beetle,apex,raid]
 const models=new Map()
 function shellFor(series,j){
@@ -1078,6 +1109,7 @@ export function vehicle(j,ultra=false,shockColor=null,series=0,unarmed=false){
  const c=j===2?0xf1f5fb:cars[j].color,half=series===3?raidAxle(j):j===1||j===3?1.37:1.327
  group.add(shell)
  const wear=scars(shell,series,j,kit,glass,bulb)
+ shell.add(rallyLamps(series,j))
  for(const d of [-1,1]){
   for(const z of [-half,half]){
    const w=tire(c,ultra,series,j),parts=linkage(enamel,ultra)

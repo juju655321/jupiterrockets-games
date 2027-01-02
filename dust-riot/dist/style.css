@@ -503,13 +503,13 @@ body:has(#fieldControls.touch:not([hidden])) #toast{bottom:auto;top:39%;padding:
 #play.compact #phoneStick{background-color:#06111a69}
 #play:not([hidden])~dialog::backdrop{backdrop-filter:none}
 
-.route,.phoneUI .route{gap:.4em}
+.route,.phoneUI .route{gap:.3em}
 .route button{font:inherit;font-size:clamp(15px,1.28vw,25px);padding:.27em .55em .17em;border:1px solid #fff6;color:#fff;background:#09151ddd;white-space:nowrap;border-radius:2px;min-height:30px}
-.route #dunes{--stage:#ff7929}.route #beach{--stage:#60e8ed}
+.route #dunes{--stage:#ff7929}.route #beach{--stage:#60e8ed}.route #night{--stage:#b9bcff}
 .route button[aria-pressed=true]{background:var(--stage);border-color:var(--stage);color:#09151d}
 .route button:hover,.route button:focus-visible{border-color:white}
 .route small{color:white;text-shadow:0 1px 5px black}
-@media(max-width:650px),(max-height:490px){.route small{display:none}.route button{font-size:clamp(12px,4vw,15px);padding:.13em .45em;min-height:26px}}
+@media(max-width:650px),(max-height:490px){.route small{display:none}.route button{font-size:clamp(11px,3.55vw,15px);letter-spacing:.01em;padding:.13em .32em;min-height:28px}}
 
 /* Always show controller selection, including after a pointer opened the menu. */
 #content .padFocus{outline:3px solid #69ecff;outline-offset:3px;scroll-margin-block:12px}

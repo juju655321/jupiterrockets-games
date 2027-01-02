@@ -736,19 +736,19 @@ export function ground(scene){
   const center=Math.floor(s/span),switching=lastBeach!==beach
   lastBeach=beach
   coast.value.set(beach?1:0,time)
-  for(const [i,pieces] of active)if(switching||i<center-1||i>center+6){
+  for(const [i,pieces] of active)if(switching||i<center-3||i>center+6){
    for(const mesh of pieces)remove(mesh)
    active.delete(i)
   }
-  for(const i of pending.keys())if(switching||i<center-1||i>center+6)pending.delete(i)
-  for(const [i,mesh] of distant)if(switching||i<center-2||i>center+9){
+  for(const i of pending.keys())if(switching||i<center-3||i>center+6)pending.delete(i)
+  for(const [i,mesh] of distant)if(switching||i<center-4||i>center+9){
    remove(mesh)
    distant.delete(i)
   }
   // Keep the camouflaged outer band resident before its nearest points
   // can become visible. Wide detours move the skyline beyond the racer.
   const q=x-path(s),offset=Math.sign(q)*max(0,abs(q)-20)*smooth((abs(q)-20)/20)
-  for(let i=center-2;i<=center+9;i++){
+  for(let i=center-4;i<=center+9;i++){
    if(!distant.has(i)){
     const mesh=skyline(i*span,span,rock,beach)
     distant.set(i,mesh)
@@ -760,7 +760,7 @@ export function ground(scene){
   // Guarantee the near field, then spend a small work budget building
   // +4 through +6 in priority order. Never present a partial mesh.
   let yields=0,deadline
-  for(let i=center-1;i<=center+6;i++)if(!active.has(i)){
+  for(let i=center-3;i<=center+6;i++)if(!active.has(i)){
    if(!pending.has(i))pending.set(i,create(i,beach))
    const work=pending.get(i)
    let part
