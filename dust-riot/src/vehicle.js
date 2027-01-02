@@ -1126,7 +1126,7 @@ export function vehicle(j,ultra=false,shockColor=null,series=0,unarmed=false){
  halo.visible=false;shell.add(halo)
  const suspension=makeSuspension(shell,tires,r)
  let clock=0,shielded=false,ramTime=1.8,oldRam=0
- return {group,tires,dispose(){
+ return {group,shell,tires,dispose(){
   // Chassis, tires and shock templates are shared between race starts.
   // Only the moving rams and temporary effects are owned per vehicle.
   for(const {head,shaft} of rams){head.geometry.dispose();shaft.geometry.dispose()}

@@ -986,6 +986,42 @@ export function fallback(node,armed=true){
   }
   c.restore()
  }
+ // Repaint the two lenses in front of the dust layers, just before
+ // the local buggy. Don't reveal a rival below a crest or behind a car.
+ function tailGlow(a,storm,drivers){
+  const range=a.s-camS
+  const gain=clamp((65-range)/32,0,1)*min(1,storm.strength*1.35)
+  if(!gain)return
+  const [x,y,k]=point(a.x,a.y,a.s)
+  const roll=clamp(a.roll,-.28,.28),sink=.27*a.land*sin(a.land*14)+.025*sin(a.s*1.9)-min(.13,a.air*.7)
+  const dx=series&&ready?[0,.90,1.05,.77][series]:.84
+  const low=series&&ready?-.84:-1.02
+  c.save()
+  c.globalAlpha=gain
+  for(let side of [-1,1]){
+   const u=x+(dx*side*cos(roll)+low*sin(roll))*k
+   const v=y+(sink+low*cos(roll)-dx*side*sin(roll))*k
+   let blocked=false
+   for(let s=hero.s;s<a.s-1;s+=1.5){
+    const x0=camX+((u-W*.5)/F+turn)*(s-camS)
+    if(height(x0,s)>camY+(horizon-v)*(s-camS)/F){blocked=true;break}
+   }
+   if(blocked)continue
+   for(const b of drivers){
+    if(b===a||b.s>=a.s||b.s<=hero.s)continue
+    const [bx,by,bk]=point(b.x,b.y,b.s)
+    if(abs(bx-u)<1.15*bk&&v>by-2.05*bk&&v<by){blocked=true;break}
+   }
+   if(blocked)continue
+   const r=max(9,k*.98)
+   const glow=c.createRadialGradient(u,v,0,u,v,r)
+   glow.addColorStop(0,'#ffad82');glow.addColorStop(.085,'#ff1506')
+   glow.addColorStop(.23,'#ff0300cd');glow.addColorStop(.57,'#ff160543')
+   glow.addColorStop(1,'#ff130000')
+   rect(glow,u-r,v-r,r*2,r*2)
+  }
+  c.restore()
+ }
  function chase(sim,p,mode,storm){
   let dist=mode===3?18:mode===1?13.8:mode===4?7.8:10.25,up=mode===3?2.68:mode===1?6.18:mode===4?3.13:4.15
   F=mode===3?min(W*1.66,H*2.18):min(W*.89,H*.93)*(1-p.v*.00155-p.boost*.041)
@@ -996,6 +1032,11 @@ export function fallback(node,armed=true){
   sky()
   if(beach)surf.prepare(sim,p,point,W,H)
   const objs=sim.list.filter(a=>!a.out&&!a.reboot&&a.s>camS+2.4&&a.s<hero.s+278&&(!a.done||a===p)).sort((a,b)=>a.s-b.s)
+  if(storm){
+   const drivers=objs.slice()
+   for(const rival of drivers)if(rival.s>p.s+1.7&&rival.s-camS<65)
+    objs.push({rival,drivers,s:p.s+1.2})
+  }
   crosswind(p.s,sim.t,beach,(kind,x,y,s,alpha,spin,w,h,base)=>{
    if(s>camS+2)objs.push({wind:true,kind,x,y,s,alpha,spin,w,h,base})
   })
@@ -1025,6 +1066,7 @@ export function fallback(node,armed=true){
     const range=o.kind?210:275
     c.globalAlpha=clamp((range-o.s+p.s)/72,0,1)
     if(o.bank){c.globalAlpha=o.bank;stormBank(storm,W,H)}
+    else if(o.rival)tailGlow(o.rival,storm,o.drivers)
     else if(o.wind)blowing(o)
     else if(typeof o.type==='number')roadPiece(o,sim)
     else if(o.kind==='jump')launchSigns(o)

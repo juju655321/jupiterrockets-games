@@ -1,3 +1,4 @@
+import {stormLamps} from './storm-lamps.js'
 import {dustStorm} from './storm.js'
 import {stormLens,stormMap} from './storm-lens.js'
 import {wind} from './wind.js'
@@ -125,7 +126,8 @@ function lens(renderer){
   gl_FragColor.rgb+=(noise-.5)*.008;
  }`})
  pass.add(new T.Mesh(new T.PlaneGeometry(2,2),mat))
- return (scene,cam,motion,t,storm,subject,fast)=>{
+ const lamps=stormLamps(pass,depth)
+ return (scene,cam,motion,t,storm,subject,fast,sim,driver,fleet)=>{
   uniforms.fastLens.value=fast
   const bank=uniforms.bank.value
   if(storm)bank.set(storm.age,storm.direction*cam.aspect,subject,storm.strength)
@@ -137,6 +139,7 @@ function lens(renderer){
   uniforms.px.value.set(1/width,1/height);uniforms.focal.value=.5*height*cam.projectionMatrix.elements[5]
   uniforms.motion.value=motion;uniforms.seed.value=t%13
   renderer.setRenderTarget(buffer);renderer.render(scene,cam)
+  lamps(cam,storm,sim,driver,fleet,width,height)
   renderer.setRenderTarget(null);renderer.render(pass,camera)
  }
 }
@@ -301,7 +304,7 @@ export function world(node,renderer,workshop=null){
   const lightPass=!orbit&&!ultraMode&&(handheld||scale<=.72)
   if(storm||!lightPass){
    const distance=Math.hypot(cam.position.x-x,cam.position.y-y-.96,cam.position.z+s)
-   expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t,storm,distance,lightPass)
+   expose(scene,cam,orbit||mode===2||mode===3?0:fast*fast*.009+kick*.024,sim.t,storm,distance,lightPass,sim,p,fleet)
   }
   else renderer.render(scene,cam)
   if(!ultraMode&&!orbit)scale=budget.sample(dt)

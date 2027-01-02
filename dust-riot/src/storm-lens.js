@@ -32,7 +32,7 @@ vec3 sandstorm(vec3 color,float z){
  float edge=age-1.53-p.x*.99+farDust*.7-abs(p.y-.04)*.68+(dust-.5)*1.35;
  float front=smoothstep(-.69,.61,edge)*(1.-smoothstep(5.24,6.83,edge-.76*farDust));
  float a=front*min(1.,bank.w*3.3);
- float depth=.09+.095*wisps+.038*farDust+min(d*.198,4.65);
+ float depth=.09+.095*wisps+.038*farDust+min(d*(.198+.59*smoothstep(.70,1.,bank.w)*smoothstep(1.,4.,d)),6.2);
  float extinction=1.-exp(-depth*mix(.61,1.56,dust));
  float glow=smoothstep(-.35,.55,p.y)*.39+.12*coord.x;
  float light=clamp(glow+.79*dust+.36*(roll-cloud(whorl+vec2(-.031,.041)))-.06,0.,1.);

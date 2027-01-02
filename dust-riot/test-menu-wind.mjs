@@ -84,3 +84,33 @@ assert(peak>=260&&peak<=280)
 assert.equal(stormField().length,65536)
 assert.equal(stormField(),stormField())
 console.log('Storm synchrony, timing, density and stage rules passed')
+
+import {Group,PerspectiveCamera} from 'three'
+import {lampAnchor,stormLamps} from './src/storm-lamps.js'
+const lens=new Scene(),cam=new PerspectiveCamera(55,16/9,.14,1500)
+const lamps=stormLamps(lens,null),pair=lens.children[0]
+const subject={i:0},rival={i:1,model:0},race={list:[subject,rival],series:0}
+const fleet=[0,1].map(()=>({group:new Group(),shell:new Group()}))
+const rear=fleet[1].shell
+cam.position.set(0,2,15);cam.updateMatrixWorld()
+function lights(weather=dustStorm({t:26})){
+ rear.updateMatrixWorld()
+ lamps(cam,weather,race,subject,fleet,1280,720)
+ return pair.visible?pair.geometry.instanceCount:0
+}
+assert.equal(lights(null),0)
+for(let s=0;s<4;s++)for(let j=0;j<5;j++){
+ race.series=s;rival.model=j
+ assert(lampAnchor(s,j).every(Number.isFinite))
+ assert.equal(lights(),2)
+ const sources=pair.geometry.attributes.lamp
+ assert(sources.getX(0)<0&&sources.getX(1)>0)
+ const y=sources.getY(0)
+ rear.position.y=.2;lights();assert(sources.getY(0)>y)
+ rear.position.y=0
+}
+rear.rotation.y=Math.PI;assert.equal(lights(),0)
+rear.rotation.y=0;rival.out=true;assert.equal(lights(),0)
+rival.out=false;rival.reboot=1;assert.equal(lights(),0)
+rival.reboot=0;rear.position.z=-80;assert.equal(lights(),0)
+console.log('Rear lamps tested on all 20 vehicles, motion, culling and storm exit passed')
