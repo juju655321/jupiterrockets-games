@@ -1,3 +1,5 @@
+import {crosswind} from './crosswind.js'
+import {liteWind} from './lite-wind.js'
 import {liteSurf} from './lite-surf.js'
 import {swash,waterY} from './tide.js'
 import {roads} from './roadside.js'
@@ -28,6 +30,7 @@ export function fallback(node,armed=true){
   c.drawImage(rigs,480*(series-1),280*(a.model+(side?5:0)),480,280,-2.4*k,-2.65*k,4.8*k,2.8*k)
  }
  const cv=document.createElement('canvas'),c=cv.getContext('2d',{alpha:false})
+ const blowing=liteWind(c,point)
  const surf=liteSurf(c),roadArt=new Image()
  roadArt.src='road-art.png'
  let beach=false,clock=0
@@ -990,6 +993,9 @@ export function fallback(node,armed=true){
   sky()
   if(beach)surf.prepare(sim,p,point,W,H)
   const objs=sim.list.filter(a=>!a.out&&!a.reboot&&a.s>camS+2.4&&a.s<hero.s+278&&(!a.done||a===p)).sort((a,b)=>a.s-b.s)
+  crosswind(p.s,sim.t,beach,(kind,x,y,s,alpha,spin,w,h,base)=>{
+   if(s>camS+2)objs.push({wind:true,kind,x,y,s,alpha,spin,w,h,base})
+  })
   if(!sim.test){
    for(const o of roads[+beach].pieces){
     if(o.s>p.s+275)break
@@ -1000,8 +1006,8 @@ export function fallback(node,armed=true){
     let s=r-half*.57
     if(s>p.s-5&&s<p.s+212)objs.push({kind:'jump',s})
    }
-   objs.sort((a,b)=>a.s-b.s)
   }
+  objs.sort((a,b)=>a.s-b.s)
   detourView=abs(p.x-path(p.s))>12
   let far=floor(p.s+280),a=row(far)
   for(let s=far-1;s>camS+.29;s--){
@@ -1014,7 +1020,8 @@ export function fallback(node,armed=true){
     const o=objs.pop()
     const range=o.kind?210:275
     c.globalAlpha=clamp((range-o.s+p.s)/72,0,1)
-    if(typeof o.type==='number')roadPiece(o,sim)
+    if(o.wind)blowing(o)
+    else if(typeof o.type==='number')roadPiece(o,sim)
     else if(o.kind==='jump')launchSigns(o)
     else if(o.kind)cargo(o)
     else buggy(o,serviceOf(sim,o))

@@ -21,7 +21,13 @@ export class Controller{
  constructor(){
   this.g=null;this.custom={};this.dead=.12;this.gain=1;this.clear()
  }
- clear(){this.mask=0;this.analog=null;this.edges={};this.state={};this.lastButtons={};this.pending=null}
+ // Do not carry a held menu button into driving (nitro or handbrake).
+ consumeFace(index){
+  this.consumed|=1<<index
+  this.mask=0
+  this.analog={gas:0,brake:0,steer:0}
+ }
+ clear(){this.consumed=0;this.mask=0;this.analog=null;this.edges={};this.state={};this.lastButtons={};this.pending=null}
  save(){try{localStorage.setItem(storageKey(this.g.id),JSON.stringify({custom:this.custom,dead:this.dead,gain:this.gain}))}catch{}}
  defaults(){this.custom={};this.dead=.12;this.gain=1;this.save();this.clear()}
  load(){
@@ -74,7 +80,11 @@ export class Controller{
   if(!prev||g.index!==prev.index||g.id!==prev.id){this.clear();this.load();this.connected=true;this.suppress=true}
   if(this.pending)this.learn()
   const v={},old=this.lastButtons
-  for(const [id,,,b] of actions)v[id]=value(g,this.custom[id]??b)
+  if(this.consumed)for(let i=0;i<2;i++)if(button(g,i)<.5)this.consumed&=~(1<<i)
+  for(const [id,,,b] of actions){
+   const binding=this.custom[id]??b
+   v[id]=(binding===0||binding===1)&&(this.consumed&(1<<binding))?0:value(g,binding)
+  }
   const steer=v.right-v.left,mag=unit((Math.abs(steer)-this.dead)/(1-this.dead))
   v.steer=Math.sign(steer)*unit((mag*.63+mag*mag*.37)*this.gain)
   for(const pedal of ['gas','brake'])v[pedal]=unit((v[pedal]-.04)/.96)

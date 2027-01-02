@@ -1,3 +1,4 @@
+import {menuPad} from './menu-pad.js'
 import {slowRenderer} from './frame-budget.js'
 import {botGarage,garageMenu,modules42} from './botgarage.js'
 import {initFleet,updateFleet} from './service.js'
@@ -171,9 +172,11 @@ function chooseSeries(n,persist=true){
 }
 seriesNames.forEach((_,i)=>bind('class'+i,()=>chooseSeries(i)))
 chooseSeries(series,false)
+const menu=menuPad($('content'))
 const close=()=>{let cb=onClose;hide();cb?.()}
-function hide(){onClose=null;if(pop.open)pop.close();$('content').replaceChildren()}
+function hide(){menu.clear();onClose=null;if(pop.open)pop.close();$('content').replaceChildren()}
 function show(html,cb){
+ menu.clear()
  $('content').innerHTML=html;onClose=cb;mask=0
  if(!pop.open)pop.showModal()
  pop.scrollTop=0
@@ -266,7 +269,7 @@ function padMeters(){
 }
 function help(back,tab='controls'){
  testing=false
- const controls=`<p>Choose Minimal or Full HUD in Pause. Minimal keeps speed, position, armor and nitro together. The thin line shows race progress. Tap 42 when damaged. Use Rival cam in Pause to watch a friend.</p><h4>Phone racing</h4>
+ const controls=`<h4>Pause menu</h4><p>Press Start to pause or resume. Use the left stick or D-pad to move. Press the bottom face button to select or the right face button to go back. Use left and right to adjust volume. Online races keep running.</p><p>Choose Minimal or Full HUD in Pause. Minimal keeps speed, position, armor and nitro together. The thin line shows race progress. Tap 42 when damaged. Use Rival cam in Pause to watch a friend.</p><h4>Phone racing</h4>
  <p>Hold your phone sideways. Use Steering in the garage or during a race to choose Thumbstick, Tilt or Buttons. For tilt, allow motion access, hold the phone level and tap Center. Gas is automatic. Hold Brake to slow down. Tap a ram on the side you want to hit, hold Fire or Boost, and tap Item to use a pickup.</p>
  <p>Race across devices with Multiplayer. One driver creates an HTTPS room and copies the invite. Everyone else opens it, chooses a driver name and taps Join room. Keep the host’s game open during the race.</p>
  <div class="padRow"><div id="padStatus"></div><button id="tester">Test inputs</button></div>
@@ -332,6 +335,7 @@ function mixer(back){
  bind('preview',()=>{if(music.paused)preview(track<0?(beach?3:0):track);else music.pause();refreshMix()})
  bind('off',()=>{choose(-1);refreshMix()});$('level').oninput=e=>music.volume=volume=Number(e.target.value)
  bind('muteAll',()=>{muted=!muted;audioToggle();refreshMix()});refreshMix()
+ if(pad.g)menu.focus($(['a','b','custom','surfSong'][track]||'off'))
 }
 bind('music',()=>mixer())
 bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Use your browser’s full-screen shortcut.')}})
@@ -472,7 +476,7 @@ function rematch(){
 bind('royale',battle)
 bind('go',()=>solo());bind('test',()=>solo(true))
 function unpause(){hide();paused=false;mask=0;last=performance.now();motor.resume();playMusic()}
-function pause(){
+function pause(returnId){
  if(!sim||finished)return
  if(orbit){exitPhoto();return}
  if(sim.test){const trial=sim.trial;garage();if(trial)suspension();return}
@@ -491,8 +495,14 @@ function pause(){
  })
  if($('viewRival'))bind('viewRival',()=>{unpause();watchFriend()})
  if($('freeze'))bind('freeze',()=>photo())
- bind('resume',unpause);bind('mix',()=>mixer(pause));bind('help',()=>help(pause));bind('quit',garage)
+ bind('resume',unpause);bind('mix',()=>mixer(()=>pause('mix')));bind('help',()=>help(()=>pause('help')));bind('quit',garage)
  if(!online)bind('restart',rematch)
+ if(pad.g){
+  const hint=document.createElement('p')
+  hint.className='padHint';hint.textContent='Stick or D-pad · Move     Bottom · Select     Right · Back'
+  $('resume').before(hint)
+  menu.focus($(typeof returnId==='string'?returnId:'resume'))
+ }
 }
 bind('pause',pause)
 function results(p){
@@ -619,6 +629,8 @@ function padFrame(){
  const wasLearning=pad.pending
  pad.poll()
  if(pad.connected||pad.lost){
+  menu.clear()
+  if(pad.g&&pop.open&&$('resume'))menu.focus($('resume'))
   field.clear()
   $('controls').classList.toggle('paired',!!pad.g)
   $('checkPad').classList.toggle('paired',!!pad.g)
@@ -637,7 +649,8 @@ function padFrame(){
  }
  if(pop.open){
   if($('guide')&&testing)return
-  if(e.back){close();return}
+  if(e.back){pad.consumeFace(1);close();return}
+  if(e.ok)pad.consumeFace(0)
   if($('detail')){
    if(e.prev||e.next)$(e.prev?'prev':'next').click()
    if(e.ok||e.menu)$('take').click()
@@ -646,19 +659,13 @@ function padFrame(){
   if(e.menu&&$('start42')){$('start42').click();return}
   if(e.menu&&finished&&online&&lobby.canReplay()){lobby.replay();return}
   if(e.menu&&finished&&$('restart')){rematch();return}
-  if(e.menu&&$('resume')){unpause();return}
+  if((e.menu||e.pause)&&($('resume')||sim&&!finished&&($('guide')||$('preview')))){unpause();return}
   if($('guide')){
    if(e.tabLeft||e.tabRight)$(e.tabLeft?'driveTab':'surviveTab').click()
    if(e.up||e.down)pop.scrollTop+=e.up?-128:128
    return
   }
-  const items=Array.from($('content').querySelectorAll('button')).filter(b=>!b.hidden&&!b.disabled)
-  let ix=items.indexOf(document.activeElement)
-  if(!items.length)return
-  if(e.up||e.down||e.next||e.prev){
-   ix=ix<0?0:(ix+(e.up||e.prev?-1:1)+items.length)%items.length
-   items[ix].focus()
-  }else if(e.ok)items[Math.max(0,ix)].click()
+  menu.navigate(pad,performance.now())
   return
  }
  if(!sim){

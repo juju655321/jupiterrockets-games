@@ -510,3 +510,9 @@ body:has(#fieldControls.touch:not([hidden])) #toast{bottom:auto;top:39%;padding:
 .route button:hover,.route button:focus-visible{border-color:white}
 .route small{color:white;text-shadow:0 1px 5px black}
 @media(max-width:650px),(max-height:490px){.route small{display:none}.route button{font-size:clamp(12px,4vw,15px);padding:.13em .45em;min-height:26px}}
+
+/* Always show controller selection, including after a pointer opened the menu. */
+#content .padFocus{outline:3px solid #69ecff;outline-offset:3px;scroll-margin-block:12px}
+#content button.padFocus{background:#173d50;color:#fff;border-color:#65e9ff;box-shadow:inset 5px 0 #65e9ff}
+#content button.primary.padFocus{color:#12171d;background:#ff962f}
+#content .padHint{color:#b8dce7;font-size:14px;text-align:center;white-space:pre-wrap;margin:0 0 5px}

@@ -281,7 +281,7 @@ export function trail(scene){
    }
   }
  }
- return {emit,clear,update(dt,h){
+ return {cloud:uniforms.cloud.value,emit,clear,update(dt,h){
   if(!light)light=scene.children.find(x=>x.isDirectionalLight)
   if(light)uniforms.sun.value.subVectors(light.position,light.target.position).normalize()
   uniforms.clock.value+=dt;uniforms.px.value=h
