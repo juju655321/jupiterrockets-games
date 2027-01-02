@@ -89,9 +89,10 @@ async function phone(tilt){
 async function play(royale){
  const series=royale?2:1
  const names=royale?['Tilt','Stick','Desktop']:['Desktop','Stick','Tilt']
+ const check=names[0]==='Desktop'
  const sessions=[]
  const connect=i=>{
-  const room=new Lobby({model:()=>[0,1,3][i],series:()=>i===0?series:0,show(){},launch(){},notice(){}})
+  const room=new Lobby({check,model:()=>[0,1,3][i],series:()=>i===0?series:0,show(){},launch(){},notice(){}})
   sessions.push(room)
   room.display=()=>{}
   room.network=()=>assert.fail('unexpected peer connection')
@@ -123,7 +124,11 @@ async function play(royale){
    assert.deepEqual(sim.list.slice(0,3).map(p=>p.name),names)
    assert.equal(sim.service,sim.services[i])
   }
-  const tick=(room,[mask,analog],dt)=>room.tick(room.session.sim,mask,dt,analog)
+  const tick=(room,[mask,analog],dt)=>{
+   const s=room.session
+   if(check&&!s.host)s.probe.record(names[s.index].toLowerCase(),analog?.steer??0)
+   room.tick(s.sim,mask,dt,analog)
+  }
   async function sample(inputs){
    await until(()=>guests.every(r=>r.session.frames.at(-1).t>=world.t-.001),'host broadcast')
    guests.forEach((r,j)=>tick(r,inputs[j+1],1))
@@ -179,6 +184,19 @@ async function play(royale){
     assert.equal(sim.list[i].hp,world.list[i].hp)
     assert.deepEqual(sim.services[i].damage,world.services[i].damage)
    }
+  }
+  if(check){
+   // Continue ticking both guests while their steering samples travel to
+   // the host, are echoed back, and return as per-device measurements.
+   await until(()=>{
+    sessions.forEach((r,i)=>tick(r,stop[i],.016))
+    return guests.every(r=>{
+     const link=host.session.links.get(r.session.id)
+     const mode=names[r.session.index].toLowerCase()
+     return link?.report?.some(row=>row[0]===mode&&Number.isInteger(row[1])&&row[1]>0)
+    })
+   },'desktop host did not receive both stick and tilt acknowledgments')
+   console.log('Desktop received distinct thumbstick and tilt echo reports')
   }
   console.log(names[0]+' hosted '+(royale?'Apex royale':'Dune Beetles race')+' with two simulated phones and Pro 2 controls')
  }finally{sessions.reverse().forEach(room=>room.close())}

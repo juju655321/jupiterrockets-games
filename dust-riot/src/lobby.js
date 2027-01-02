@@ -1,3 +1,4 @@
+import {probe,validReport} from './race-check.js'
 import {hosted} from './hosted.js'
 import {initFleet,updateFleet,toggleService} from './service.js'
 import {classId,seriesNames} from './series.js'
@@ -60,14 +61,15 @@ const hint='Keep this tab open until everyone finishes.'
 const refused = {full:'All 10 seats are taken.', racing:'This race has already started.', left:'The host closed the room.'}
 
 export class Lobby {
-  constructor({show,launch,quit,model,series=()=>0,kit42=()=>null,notice}){
-    Object.assign(this,{show,launch,quit,model,series,kit42,notice})
+  constructor({show,launch,quit,model,series=()=>0,kit42=()=>null,notice,check=false}){
+    Object.assign(this,{show,launch,quit,model,series,kit42,notice,check})
     globalThis.addEventListener?.('pagehide',()=>this.close())
   }
 
   open(message='',code=''){
     this.close()
     this.show(`<h3><em></em>Multiplayer</h3>
+      ${this.check?'<p class="checkGuide"><b>Steering test</b> · Host on desktop. Give each phone a driver name, enter the code and tap Join room. Steer left, right and back to center. Switch between thumbstick and tilt using the wheel button. Open Pause for results. Timing summaries go to the host. Raw motion stays on the phone.</p>':''}
       <p id="netInfo" role="status"></p>
       <label for="driverName">Driver name</label>
       <input id="driverName" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Call sign">
@@ -122,11 +124,14 @@ export class Lobby {
     const me=driver({name:this.name,model:this.model(),kit:equipment(this.kit42())})
     this.close()
     const s=this.session={
-      host,code,me,route:host?'auto':this.route||'auto',series:classId(this.series()),royale:host,damaged:false,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v6-'+code,
+      host,code,me,route:host?'auto':this.route||'auto',series:classId(this.series()),royale:host&&!this.check,damaged:false,seed:host?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:host?'host':randomCode(16),key:'dustriot-v6-'+code,
       links:new Map(),drivers:[me],index:0,created:performance.now(),frames:[],
       pedals:[],keys:new Array(10).fill(0),acc:0,sendIn:0,status:'Connecting online…'
     }
-    const invite=globalThis.location?.protocol==='https:'?location.origin+location.pathname+(new URLSearchParams(location.search).get('lite')==='1'?'?lite=1':'')+'#room='+code:''
+    const opts=new URLSearchParams()
+    if(new URLSearchParams(globalThis.location?.search).get('lite')==='1')opts.set('lite','1')
+    if(this.check)opts.set('check','1')
+    const invite=globalThis.location?.protocol==='https:'?location.origin+location.pathname+(opts.toString()?'?'+opts:'')+'#room='+code:''
     this.show(`<h3><em></em>${host?'Race room':'Join race'}</h3>
       <div class="line" style="flex-wrap:wrap"><div id="code" style="user-select:all"></div>
        <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:13px"><button id="copy">Copy code</button>
@@ -314,6 +319,10 @@ export class Lobby {
         const a=msg.analog
         s.pedals[link.index]=a&&[a.steer,a.gas,a.brake].every(Number.isFinite)?
           {steer:clamp(a.steer,-1,1),gas:clamp(a.gas,0,1),brake:clamp(a.brake,0,1)}:null
+        if(s.probe&&msg.epoch===s.sim.epoch){
+          if(Number.isSafeInteger(msg.sample)&&msg.sample>0)link.sample=msg.sample
+          if(validReport(msg.report))link.report=msg.report
+        }
         link.inputAt=link.last
       }
     }else if(msg.type==='room'&&(!s.sim||msg.go&&msg.rematch)&&Array.isArray(msg.drivers)&&msg.drivers.length<=10&&
@@ -402,6 +411,10 @@ export class Lobby {
   begin(s){
     // Retain room links across rounds but never interpolate the previous finish
     // into the new grid or apply a departed driver's held controls.
+    if(this.check){
+      s.probe=probe();s.departed=[]
+      for(const l of s.links.values()){delete l.sample;delete l.applied;delete l.report}
+    }
     s.acc=s.sendIn=0;s.lastMask=-1;s.frames=[];s.keys.fill(0);s.pedals=[]
     if(s.royale){
       // Both peers generate the same ten-slot grid. Keep its slot order,
@@ -469,7 +482,9 @@ export class Lobby {
     const fitted=equipment(this.kit42())
     if(mask!==s.lastMask||fitted!==s.me.kit||s.lastTick-s.sent>(analog||s.hadAnalog?32:160)){
       s.hadAnalog=!!analog
-      s.links.get('host')?.send({type:'keys',mask,analog,kit:fitted})
+      const msg={type:'keys',mask,analog,kit:fitted}
+      if(s.probe)Object.assign(msg,{sample:s.probe.stamp(),epoch:s.sim.epoch,report:s.probe.report()})
+      s.links.get('host')?.send(msg)
       s.me.kit=fitted
       s.lastMask=mask;s.sent=s.lastTick
     }
@@ -477,7 +492,7 @@ export class Lobby {
     // Interpolate positions a little behind the host, catching up after a network stall.
     // Never replay seconds of stale combat when a tab or renderer stalls.
     // Stay behind the latest sample just enough to interpolate the next one.
-    const buffer=s.hosted?.18:.067
+    const buffer=s.hosted?.115:.067
     if(newest.t-sim.t>buffer+.28)sim.t=newest.t-buffer
     const lag=newest.t-sim.t
     sim.t=clamp(sim.t+dt*clamp(1+(lag-buffer)*3,.84,1.2),queue[0].t,newest.t)
@@ -485,6 +500,7 @@ export class Lobby {
     const a=queue[0],b=queue[1]||a
     const k=b===a?1:clamp((sim.t-a.t)/(b.t-a.t),0,1)
     const state=k<.5?a:b
+    s.probe?.confirm(state.acks?.[s.index])
     sim.spent=state.spent
     if(sim.royale){
       sim.nextCut=state.nextCut
@@ -508,11 +524,16 @@ export class Lobby {
     s.pedals[0]=analog
     s.keys[0]=mask
     s.acc+=Math.min(dt,1)
+    if(s.probe&&s.acc>=1/120)for(const l of s.links.values())if(l.driver)l.applied=l.sample
     while(s.acc>=1/120){step(s.sim,s.keys,1/120,s.pedals);updateFleet(s.sim,1/120);s.acc-=1/120}
     s.sendIn-=dt
     if(s.sendIn<=0){
       s.sendIn=Math.max(0,s.sendIn+.04)
       const data=frame(s.sim)
+      if(s.probe){
+        data.acks={}
+        for(const l of s.links.values())if(l.driver&&l.applied)data.acks[l.index]=l.applied
+      }
       for(let l of s.links.values())if(l.driver)l.send(data)
     }
   }
@@ -529,6 +550,7 @@ export class Lobby {
     }else if(l.driver){
       if(!s.sim)this.roster(s)
       else{
+        if(s.probe&&l.report?.length)s.departed.push({name:l.driver.name,rows:l.report})
         s.sim.list[l.index].bot=true
         this.notice(l.driver.name+' left. Autopilot engaged.')
       }

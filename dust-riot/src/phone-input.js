@@ -18,12 +18,13 @@ function lean(beta,gamma,angle){
  return Math.asin(bound(x*Math.cos(angle*radians)-y*Math.sin(angle*radians)))/radians
 }
 
-export function phoneInput({stick,knob,onChange=()=>{},win=globalThis}){
+export function phoneInput({stick,knob,onChange=()=>{},onInput,win=globalThis}){
  let mode='stick',fallback='stick',status='',pending=false
  let pointer=null,stickX=0,tilt=0,smoothed=0,baseline=null,latest=null,lastRotation=null
  let generation=0,watchdog,listening=false
  const publish=message=>{status=message;onChange(mode,status)}
  const release=()=>{
+  if(pointer!==null)onInput?.()
   pointer=null;stickX=0;knob.style.translate=''
  }
  function drag(event){
@@ -32,6 +33,7 @@ export function phoneInput({stick,knob,onChange=()=>{},win=globalThis}){
   if(!(width>0)){release();return}
   const travel=width*.275
   const displacement=bound((event.clientX-left-width*.5)/travel)
+  onInput?.()
   stickX=axis(displacement,.09)
   knob.style.translate=(displacement*travel).toFixed(2)+'px 0px'
  }
@@ -82,6 +84,7 @@ export function phoneInput({stick,knob,onChange=()=>{},win=globalThis}){
   if(lastRotation!==angle){reset();lastRotation=angle}
   latest=lean(beta,gamma,angle)
   if(baseline===null)baseline=latest
+  onInput?.()
   tilt=axis((latest-baseline)/25,.08)
   if(pending){
    // Some devices send events only when their orientation changes.

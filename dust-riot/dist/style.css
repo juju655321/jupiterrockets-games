@@ -485,3 +485,12 @@ body:has(#fieldControls.touch:not([hidden])) #toast{bottom:auto;top:39%;padding:
  #touchRace .phoneHelm{grid-template-columns:var(--wheel)}
  #touchRace .phoneRam{position:absolute;bottom:calc(100% + 7px);height:50px;width:100%;grid-template-columns:1fr 1fr;grid-template-rows:1fr}
 }
+
+/* Opt-in steering check. No hit target over the road or the race controls. */
+#testStrip{position:absolute;z-index:3;top:calc(var(--safeT) + 49px);left:50%;transform:translateX(-50%);pointer-events:none;font:600 clamp(11px,2.9vmin,14px) system-ui;white-space:nowrap;background:#07141deb;border-radius:3px;color:#88f4ff;padding:3px 7px;font-variant-numeric:tabular-nums}
+body:not(.phoneUI) #testStrip{top:17%}
+@media(max-width:510px){#testStrip{top:calc(var(--safeT) + 78px)}}
+#timings pre,.checkGuide{white-space:pre-wrap;background:#0a212d;color:#b8f5ff;border-left:3px solid #50ddff;padding:10px 12px;font:14px/1.45 system-ui;font-variant-numeric:tabular-nums}
+#timings pre{user-select:text;-webkit-user-select:text;margin:0}
+#timings h4{margin-top:18px}
+#timings p{font-size:13px}

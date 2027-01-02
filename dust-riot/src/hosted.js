@@ -84,7 +84,10 @@ export function hosted(lobby,s,request=fetch){
    if(denied&&l.denied!==denied){l.denied=denied;lobby.notice('42 unavailable · Check armor and cooldown')}
   }
  }
- const delay=()=>s.sim?(s.sim.list.every(p=>p.bot||p.done||p.out)?880:130):650
+ // Keep headroom above the 84 ms server limit. Back off on arrival
+ // jitter and gradually return to the fast cadence after successful posts.
+ let cadence=105
+ const delay=()=>s.sim?(s.sim.list.every(p=>p.bot||p.done||p.out)?880:cadence):650
  function fail(message){
   if(s.sim){lobby.close();lobby.quit(message)}
   else lobby.open(message,s.host?'':s.code)
@@ -102,6 +105,7 @@ export function hosted(lobby,s,request=fetch){
   try{
    const peers=await post({create:s.host&&!registered,data})
    if(closed)return
+   cadence=Math.max(105,cadence-1)
    lastOK=performance.now()
    if(!registered){
     registered=true
@@ -113,7 +117,7 @@ export function hosted(lobby,s,request=fetch){
    }
   }catch(err){
    if(closed)return
-   retry=true;if(err.reason==='rate')errDelay=105
+   retry=true;if(err.reason==='rate'){cadence=Math.min(180,cadence+20);errDelay=cadence}
    if(Object.hasOwn(errors,err.reason))return fail(errors[err.reason])
    if(performance.now()-lastOK>12000)return fail('HTTPS room unavailable. Please try another room.')
   }finally{clearTimeout(deadline)}

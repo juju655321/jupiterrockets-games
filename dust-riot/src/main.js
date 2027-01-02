@@ -16,6 +16,7 @@ import {drawHud,time} from './hud.js'
 import {Motor} from './audio.js'
 import {fallback} from './fallback.js'
 import {rivalView} from './rival.js'
+import {reportText} from './race-check.js'
 import {Lobby} from './lobby.js'
 const $=id=>document.getElementById(id),bind=(id,f)=>$(id).onclick=f
 const icons={
@@ -173,7 +174,9 @@ function inspect(n){
 bind('inspect',()=>inspect(model))
 const pad=new Controller()
 const shop42=botGarage()
-const phone=phoneControls($,pad,notice)
+const checking=new URLSearchParams(location.search).get('check')==='1'
+let inputAt=null,nextReadout=0
+const phone=phoneControls($,pad,notice,checking?()=>{inputAt??=performance.now()}:undefined)
 const field=serviceControls($,pad,motor,notice,shop42,phone)
 function steeringSettings(){
  if((finished&&sim)||orbit)return
@@ -306,7 +309,7 @@ function mixer(back){
 }
 bind('music',()=>mixer())
 bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Use your browser’s full-screen shortcut.')}})
-const lobby=new Lobby({kit42:()=>shop42.config(),show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,series:()=>series,notice})
+const lobby=new Lobby({check:checking,kit42:()=>shop42.config(),show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,series:()=>series,notice})
 const rivalCam=rivalView($,lobby,phone.active)
 function watchFriend(){
  if(online&&sim&&!finished&&!pop.open&&!clean)rivalCam.switchView(sim,sim.list[idx])
@@ -364,11 +367,34 @@ bind('shot',()=>{
   notice('Photo · '+size)
  },'image/jpeg',.97)
 })
+function timingPanel(){
+ const s=lobby.session
+ if(!online||!s?.probe)return
+ const panel=document.createElement('section')
+ panel.id='timings'
+ panel.innerHTML='<h4>Steering test</h4><pre></pre><button class="big">Copy results</button><p>Host echo is the time from sending controls to using the host’s response in the race. Values show the median and 95th percentile in milliseconds, with the sample count in parentheses. Input measures the wait from a stick or motion event to the game reading it. Frame measures time between frames. Neither includes screen latency.</p>'
+ const pre=panel.querySelector('pre'),copy=panel.querySelector('button')
+ function update(){
+  if(!panel.isConnected||lobby.session!==s)return
+  const report=reportText(s,i=>lobby.routeFor(i))
+  if(pre.textContent!==report&&copy.textContent!=='Copy the selected text')pre.textContent=report
+  setTimeout(update,1000)
+ }
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText('Dust Riot · Steering test\n'+pre.textContent);copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy results',1800)}
+  catch{const range=document.createRange();range.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);copy.textContent='Copy the selected text'}
+ }
+ const anchor=$('resume')||$('content').querySelector('h3')
+ anchor.after(panel)
+ update()
+}
 function garage(){
  rivalCam.reset()
  field.hide();hide();sim=null;motor.stop();music.pause();mask=0;online=false;lobby.close();$('play').hidden=true;$('garage').hidden=false
 }
 function launch(state,i=0,network=false,kit=null){
+ $('testStrip').hidden=true
+ inputAt=null;nextReadout=0
  rivalCam.reset()
  field.hide();hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=onlineTap=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
  if(network)chooseSeries(state.series??0,false)
@@ -425,6 +451,7 @@ function pause(){
  if(sim.test){const trial=sim.trial;garage();if(trial)suspension();return}
  field.clear();paused=!online;if(paused){field.hide();motor.stop();music.pause()}
  show('<h3><em></em>'+(online?'Race menu':'Paused')+'</h3>'+(online?'<p>The race continues while this menu is open.</p>':'')+'<button class="big primary" id="resume">Resume</button><button class="big" id="mix">Soundtrack</button><button class="big" id="help">Controls</button>'+(online||!world.quality?'':'<button class="big" id="freeze">Photo mode · P</button>')+(online?'':'<button class="big" id="restart">Restart race</button>')+'<button class="big" id="quit">Leave race</button>',unpause)
+ timingPanel()
  if($('freeze'))bind('freeze',()=>photo())
  bind('resume',unpause);bind('mix',()=>mixer(pause));bind('help',()=>help(pause));bind('quit',garage)
  if(!online)bind('restart',rematch)
@@ -466,6 +493,7 @@ function results(p){
  const title=sim.royale?(p.out?(p.cut?'Missed the cut':'Wrecked'):'Royale winner'):p.out?'Eliminated':!complete?'Last survivor':place===1?'Victory':'Stage complete'
  show('<h3><em></em>'+title+'</h3><h4>Place '+place+' / '+sim.list.length+'  ·  '+cars[p.model].name+'</h4><div class="line">Time <span>'+time(p.out||p.done)+'</span></div><div class="line">Distance <span>'+(p.s/1000).toFixed(2)+' km</span></div><div class="line">Lives left <span>'+p.lives+'</span></div><div class="line">Knockouts <span>'+p.kos+'</span></div>'+report+(best?'<div class="line">Overall best <span>'+time(best)+'</span></div>':'')+(online?'<p>'+(lobby.session?.host?'When all players finish, start another round in this room. Leaving closes it.':'Stay for a rematch or leave for the garage.')+'</p><button id="match" hidden class="big primary">Rematch</button><div id="ranks"></div>':'<button id="restart" class="big primary">Race again</button><button id="swap" class="big">Try '+cars[(model+1)%cars.length].name+'</button>')+'<button class="big" id="quit">Garage</button>',garage)
  bind('quit',garage)
+ timingPanel()
  if(online)bind('match',()=>lobby.replay())
  if(!online){
   bind('restart',rematch)
@@ -544,6 +572,7 @@ function checkLink(){
  if(hash==='#controller')check.open()
  const invite=hash.match(/^#room=([a-z0-9]{6})$/i)
  if(invite)lobby.open('',invite[1].toUpperCase())
+ else if(checking&&!hash)lobby.open()
 }
 addEventListener('hashchange',checkLink)
 if(document.body.hasAttribute('data-controller'))check.open();else checkLink()
@@ -636,6 +665,23 @@ function frame(now){
  if(!sim||paused||finished&&!online)return
  let dt=clamp((now-last)*.001,0,.1)*(slow?.35:1);last=now
  const [controls,analog]=pop.open||document.hidden?[0,null]:phone.combine(mask|onlineTap|field.mask(),dt)
+ if(checking&&online&&lobby.session?.probe){
+  const s=lobby.session,probe=s.probe,strip=$('testStrip')
+  strip.hidden=pop.open||document.hidden||finished||clean
+  if(pop.open||document.hidden||finished)probe.suspend()
+  else{
+   const mode=phone.active()?phone.mode:pad.g?'pad':'keys'
+   probe.record(mode,analog?.steer||0,inputAt)
+   if(now>=nextReadout){
+    nextReadout=now+400
+    const row=probe.report().find(r=>r[0]===mode)
+    const badge=row?.[1]?row[2]+' ms echo':'Waiting for echo'
+    const hint=['tilt','stick'].includes(mode)?' · '+mode+((row?.[6]||0)===7?' ✓':''):''
+    strip.textContent=(row?.[4]||'–')+' FPS · '+(s.host?'Host · Pause for results':badge+hint)
+   }
+  }
+  inputAt=null
+ }
  onlineTap=0
  if(online)lobby.tick(sim,controls,dt,analog)
  else{

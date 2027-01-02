@@ -12,7 +12,7 @@ const art={
  buttons:'<rect x="1" y="9" width="13" height="14" rx="3"/><rect x="18" y="9" width="13" height="14" rx="3"/><path d="M9 13l-3 3 3 3m14-6 3 3-3 3"/>'
 }
 const limits=n=>Math.max(-1,Math.min(1,n))
-export function phoneControls($,pad,notice){
+export function phoneControls($,pad,notice,onInput){
  const tray=$('touchRace'),tool=$('steerTool'),needle=$('tiltNeedle')
  const enabled=new URLSearchParams(location.search).get('touch')==='1'||matchMedia('(pointer: coarse)').matches||
   (navigator.maxTouchPoints>0&&matchMedia('(any-pointer: coarse) and (max-width: 1200px)').matches)
@@ -41,7 +41,7 @@ export function phoneControls($,pad,notice){
   $('calibration').hidden=mode!=='tilt'
   $('response').hidden=mode==='buttons'
  }
- const input=phoneInput({stick:$('phoneStick'),knob:$('phoneKnob'),onChange:refresh})
+ const input=phoneInput({stick:$('phoneStick'),knob:$('phoneKnob'),onChange:refresh,onInput})
  if(enabled)input.setMode(modeBefore)
  $('centerTilt').onclick=()=>input.center()
  function sample(dt){
@@ -80,5 +80,5 @@ export function phoneControls($,pad,notice){
   const brake=Number(!!(keys&2))
   return [keys,{steer:sample(dt),gas:1-brake,brake}]
  }
- return {active,enabled,options,meter,combine,reset(){if(input.mode!=='tilt')input.reset()}}
+ return {active,enabled,get mode(){return input.mode},options,meter,combine,reset(){if(input.mode!=='tilt')input.reset()}}
 }
