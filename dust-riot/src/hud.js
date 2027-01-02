@@ -25,6 +25,7 @@ function touchBounds(canvas,w,h,small=false){
  metrics={canvas,w,h,small,l:helm.left,r:pause.right,t:pause.top,b:helm.bottom,top:repair.top,space:(repair.left+helm.right)/2,gap:repair.left-helm.right}
  return metrics
 }
+const coastal=['Breaker Beach','Rust Pier','Razor Point','Black Cliffs','Foam Run','Last Light']
 export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=false,compact=true){
  const mount=weapon(p.model),level=tier(p),infinite=level===3
  const gun=mount==='rocket'?'ROCKET':mount==='heavy'?'HEAVY':'TWIN'
@@ -93,8 +94,8 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
   const royale=sim.royale,remaining=royale?standings.filter(a=>!a.out).length:sim.list.length
   const last=royale&&remaining>1?standings[remaining-1]:null
   const danger=last===p&&sim.t>0&&!p.out
-  const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F,C,'#ff912c','#d89cff','#d6e5ef',F]
-  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE',mount==='rocket'?'FAST ROCKET RELOAD':infinite?'MG 3  •  UNLIMITED':'MG 2  •  RAPID FIRE','HARD LANDING','COLLISION','CLEAN LANDING  •  NITRO','BOMB READY','EMP READY','SMOKE READY','BLAST DAMAGE']
+  const powerColors=['',F,F,F,C,'#68ff9c','#72acff','#ff8b42',F,F,C,'#ff912c','#d89cff','#d6e5ef',F,F]
+  const powerNames=['','TIRE PILE','ENGINE WRECK','FUEL DRUM','NITRO  +  FULL TANK','ARMOR REPAIRED','SHIELD ONLINE',mount==='rocket'?'FAST ROCKET RELOAD':infinite?'MG 3  •  UNLIMITED':'MG 2  •  RAPID FIRE','HARD LANDING','COLLISION','CLEAN LANDING  •  NITRO','BOMB READY','EMP READY','SMOKE READY','BLAST DAMAGE','FIRE DAMAGE']
   const navColors={bomb:'#ffa53b',emp:'#da9aff',smoke:'#d9efff',nitro:C,repair:'#68ff9c',shield:'#72acff',fury:'#ff8b42'}
   function roadbook(x,y,lateral){
    const zoom=Math.min(.55,49/Math.max(1,Math.abs(lateral)))
@@ -150,12 +151,12 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    label(royale?remaining+' LEFT':p.lives+' LIVES',l+10,t+33,12,B)
    rect(cx-mid/2,t,mid,44)
    rect(cx-mid/2,t+41,mid*clamp(progress,0,1),3,ink)
-   label(royale?(last?'LAST DROPS IN '+cut+' M':'ROYALE OVER'):zones[zone(p.s)].toUpperCase(),cx,t+13,15,B,'center','Head',mid-10)
+   label(royale?(last?'LAST DROPS IN '+cut+' M':'ROYALE OVER'):(sim.beach?coastal:zones)[zone(p.s)].toUpperCase(),cx,t+13,15,B,'center','Head',mid-10)
    let detail=royale?(danger?'LAST PLACE  /  PASS NOW':'ONE LIFE'):time(sim.t)+'    '+(p.s/1000).toFixed(2)+' KM'
    if(royale&&sim.lastCut&&sim.t-sim.lastCut.t<2.6)detail=sim.lastCut.name.toUpperCase()+' OUT'
    label(detail,cx,t+30,12,danger?gold:B,'center','Head',mid-10)
    const lateral=p.x-path(p.s),off=Math.abs(lateral)-width(p.s)
-   const crest=ridges.find(([s])=>s>p.s),note=notes.find(n=>n.s>p.s+4)
+   const crest=!sim.beach&&ridges.find(([s])=>s>p.s),note=notes.find(n=>n.s>p.s+4)
    const jump=crest&&crest[0]-p.s<Math.max(150,p.v*3)&&p.air<.1
    const turn=note&&note.s-p.s<210
    const guide=off>0?'TRAIL '+(lateral>0?'LEFT':'RIGHT')+' '+Math.ceil(off)+' M':
@@ -205,7 +206,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    label(last?'LAST DROPS IN':'ROYALE OVER',panel+15,46,19,B)
    if(last)label(toCut+' M',panel+305,46,24,urgent||danger?ink:B,'right')
    const cut=sim.lastCut
-   let status=zones[zone(p.s)].toUpperCase()+'   /   '+(p.s/1000).toFixed(2)+' KM',color=B
+   let status=(sim.beach?coastal:zones)[zone(p.s)].toUpperCase()+'   /   '+(p.s/1000).toFixed(2)+' KM',color=B
    if(sim.t<=0)status='ONE LIFE   /   LAST DRIVER WINS'
    else if(danger){
     rect(panel,67,320,31,'#a5291a')
@@ -219,7 +220,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    }
    label(status,W/2,83,16,color,'center')
   }else{
-   label(zones[zone(p.s)].toUpperCase(),W/2,39,25,B,'center')
+   label((sim.beach?coastal:zones)[zone(p.s)].toUpperCase(),W/2,39,25,B,'center')
    const len=340;rect(W/2-len/2,59,len,6,D);rect(W/2-len/2,59,len*p.s/LENGTH,6,A)
    for(let i=0;i<=6;i++)rect(W/2-len/2+i*len/6,56,2,12,B)
    label((p.s/1000).toFixed(2)+'  /  12 KM',W/2,85,15,B,'center','Body')
@@ -250,7 +251,7 @@ export function drawHud(canvas,world,sim,p,slow,camera,online,gear,pad,touch=fal
    label(name,47,y+16,18,col);label(n.toFixed(1)+' s',230,y+16,17,B,'right')
   }
   const lateral=p.x-path(p.s),off=Math.abs(lateral)-width(p.s)
-  const crest=ridges.find(([s])=>s>p.s)
+  const crest=!sim.beach&&ridges.find(([s])=>s>p.s)
   if(off<=0&&crest&&crest[0]-p.s<Math.max(150,p.v*3)&&p.air<.1){
    rect(32,140,201,34,D);label('JUMP',49,157,17,'#ffd761')
    label(Math.ceil((crest[0]-p.s)/5)*5+' M',215,157,20,B,'right')

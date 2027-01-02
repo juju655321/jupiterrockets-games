@@ -40,7 +40,7 @@ const until=async check=>{
 for(const [series,royale] of [[1,false],[2,true]]){
  const group=[]
  function connect(host){
-  const room=new Lobby({model:()=>+host,series:()=>series,show(){},launch(){},notice(){}})
+  const room=new Lobby({beach:()=>host&&royale,model:()=>+host,series:()=>series,show(){},launch(){},notice(){}})
   group.push(room)
   room.display=()=>{}
   room.network=()=>assert.fail('attempted WebRTC')
@@ -62,6 +62,8 @@ for(const [series,royale] of [[1,false],[2,true]]){
   await until(()=>guest.session.sim)
   const a=host.session.sim,b=guest.session.sim
   assert.equal(a.series,b.series)
+  assert.equal(a.beach,royale);assert.equal(b.beach,a.beach)
+  if(royale)a.throws.push({id:0,s:347,x:2,at:0,hit:0})
   assert.equal(b.list.length,royale?10:2)
   assert.equal(b.list[0].hp,64)
   assert.equal(a.list[1].hp,64)
@@ -69,6 +71,7 @@ for(const [series,royale] of [[1,false],[2,true]]){
   for(let n=0;n<4;n++)host.tick(a,0,.84)
   await until(()=>guest.session.frames.at(-1).t>0)
   guest.tick(b,0,.016)
+  if(royale)assert.deepEqual(b.throws,[{id:0,s:347,x:2,at:0}])
   assert.ok(a.t-b.t<=.19,'guest held on to stale damage frames')
   if(!royale){
    guest.tick(b,16,.02)

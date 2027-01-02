@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {tideGLSL} from './tide.js'
 import {path,width,slope,flat,height,LENGTH,clamp} from './physics.js'
 const {min,max,abs,sin,cos,PI}=Math
 const smooth=x=>(x=clamp(x,0,1),x*x*(3-2*x))
@@ -70,7 +71,7 @@ function driftSlopes(atlas){
  return slopes
 }
 
-function sandMaterial(t){
+function sandMaterial(t,coast){
  const mat=new T.MeshStandardMaterial({roughness:.97,vertexColors:true})
  // Sample the photo as data. Its local contrast drives grain and relief,
  // independently of the colour grading between the basin and the salt flats.
@@ -82,7 +83,11 @@ function sandMaterial(t){
   shader.uniforms.sandPhoto={value:sand}
   shader.uniforms.driftSlopes={value:slopes}
   shader.uniforms.photoReady=ready
+  shader.uniforms.coast=coast
   shader.vertexShader=`
+   ${tideGLSL}
+   uniform vec2 coast;
+   varying float vToSurf;
    attribute vec4 grooves;
    attribute float skid;
    varying vec4 vDrift,vGrooves;
@@ -92,12 +97,15 @@ function sandMaterial(t){
    vDrift=vec4(position.x,-position.z,uv);
    vGrooves=grooves;
    vSkid=skid;
+   vToSurf=coast.x>.5?swash(-position.z,coast.y)-uv.x:100.;
   `)
   shader.fragmentShader=`
    varying vec4 vDrift,vGrooves;
    varying float vSkid;
    uniform sampler2D driftAtlas,sandPhoto,driftSlopes;
    uniform float photoReady;
+   uniform vec2 coast;
+   varying float vToSurf;
    // Each pair contributes a cut, an upturned edge and a signed distance
    // from the nearest tyre centre. Width varies with churn and speed.
    vec3 sandTrack(float d,float width,float wear,float widthAA){
@@ -188,11 +196,22 @@ function sandMaterial(t){
    float dust=smoothstep(.17,.82,coarse.b+.59*loose);
    vec3 mineralTint=mix(vec3(.94,.889,.799),vec3(1.011,1.051,1.085),dust);
    diffuseColor.rgb*=compacted*mineralTint*clamp(albedo,.17,1.68);
+   // Compact damp sand stains the high-tide line. A much narrower
+   // reflecting film tracks the current swash all the way around corners.
+   float strand=coast.x*smoothstep(-6.,1.,q+2.2*loose+3.2*cloud+.45*rough);
+   float film=1.-smoothstep(.12,3.9,vToSurf+1.13*loose+.41*rough);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.91,1.14,1.46),coast.x);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.53,.535,.56),strand)*(1.-.24*film);
    // Heights in metres. Layer broad corrugations, ridges and wind-carved
    // crests, retaining fine sand and gravel relief only under the camera.
    float relief=.043*banks+.036*road*(.52*threads+.22*broken)-.046*cut+.022*lip+.006*tread;
    relief+=.006*rough+.008*(rip.b-.5);
    relief*=1.-smoothstep(44.,105.,viewDist);
+   relief*=1.-.48*strand-.45*film;
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=mix(roughnessFactor,.49+.18*rough,strand);
+   roughnessFactor=mix(roughnessFactor,.152+.07*rough,film);
   `).replace('#include <normal_fragment_maps>',`
    #include <normal_fragment_maps>
    // Surface gradient from the projected tangents, in view space. Works
@@ -205,7 +224,15 @@ function sandMaterial(t){
    float sunward=dot(normal,mat3(viewMatrix)*vec3(.692,.478,-.544));
    float slopeFade=(.31+.69*smoothstep(.02,.39,sunward))*(1.-smoothstep(21.,67.,viewDist));
    vec3 slopeView=mat3(viewMatrix)*vec3(driftSlope.x,0.,-driftSlope.y)*slopeFade;
-   normal=normalize(normal-(slopeView-dot(normal,slopeView)*normal));
+   normal=normalize(normal-(slopeView-dot(normal,slopeView)*normal)*(1.-.49*strand-.42*film));
+   if(strand>0.){
+    vec3 ray=normalize(vViewPosition);
+    float grazing=pow(1.-clamp(dot(normal,ray),0.,1.),4.);
+    vec3 skyRay=reflect(-ray,normal);
+    float sparkle=pow(max(0.,dot(skyRay,mat3(viewMatrix)*vec3(.692,.478,-.544))),126.);
+    totalEmissiveRadiance+=vec3(.34,.57,.78)*grazing*(.06*strand+.47*film)
+                      +vec3(1.,.83,.57)*sparkle*(.045*strand+.74*film);
+   }
   `)
  }
  return mat
@@ -213,7 +240,7 @@ function sandMaterial(t){
 
 // Pack the roadside into a single static mesh per section, including all
 // stones, grasses, cliff strata, flexible markers and steelwork.
-function builder(){
+export function builder(){
  const pos=[],colors=[],idx=[],cache=new Map()
  function pt(x,y,z,c,gain=1){
   const i=pos.length/3
@@ -251,19 +278,24 @@ for(let j=1;j<=6;j++)offsets.push(218.4+j*3.6)
 for(let j=1;j<=12;j++)offsets.push(240+8*2**j)
 offsets.unshift(...offsets.slice(1).reverse().map(v=>-v))
 
-function* landMesh(begin,span,mat){
- const size=offsets.length,rows=span/2
+// Deep sea is covered by the water shelf. Trim the expensive hidden half
+// of the mesh and sink it under wave troughs beyond the drivable shallows.
+const beachOffsets=offsets.filter(q=>q<48)
+function* landMesh(begin,span,mat,beach){
+ const columns=beach?beachOffsets:offsets
+ const size=columns.length,rows=span/2
  let g=new T.BufferGeometry(),points=size*(rows+1),pos=new Float32Array(points*3),uv=new Float32Array(points*2),
      grooves=new Float32Array(points*4),skid=new Float32Array(points),
      rgb=new Float32Array(points*3),idx=new Uint16Array(rows*(size-1)*6),index=0
  for(let i=0;i<=rows;i++){
   if(i%10===0)yield
-  const s=begin+i*2,mid=path(s),w=width(s),salt=flat(s),lines=racingLines(s)
+  const s=begin+i*2,mid=path(s),w=width(s),salt=beach?0:flat(s),lines=racingLines(s)
   const gateS=s<500?46:1000*Math.round(s/1000)
   const nearGate=abs(s-gateS)<2.5&&gateS<=LENGTH
   for(let j=0;j<size;j++){
-   const q=offsets[j],d=abs(q),x=mid+q
+   const q=columns[j],d=abs(q),x=mid+q
    let y=height(x,s)
+   if(beach&&q>16)y-=2.3*smooth((q-16)/13)
    // Broad, shallow grooves are geometric, leaving the fine shoulder and
    // tread to the normal shader. Keep the visual sink under two centimetres.
    if(d<w){
@@ -345,18 +377,20 @@ function* landMesh(begin,span,mat){
 
 // Local haze matches the plateaus to the distant mountain panorama. Keep
 // upper escarpments in cooler air than the foot of the dust-filled valley.
-function sandstone(t){
+function sandstone(t,coast){
  const rock=new T.MeshLambertMaterial({vertexColors:true})
  rock.onBeforeCompile=shader=>{
   shader.uniforms.scree={value:t}
+  shader.uniforms.coast=coast
   shader.vertexShader='varying vec3 vButte;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vButte=position;
-   float horizon=smoothstep(370.,512.,distance(cameraPosition.xz,(modelMatrix*vec4(position,1.)).xz));
-   transformed.y-=(position.y+48.)*horizon;
   `)
-  shader.fragmentShader='varying vec3 vButte;uniform sampler2D scree;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader='varying vec3 vButte;uniform vec2 coast;uniform sampler2D scree;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
+   float horizonFade=smoothstep(520.,760.,length(vViewPosition));
+   float stipple=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+   if(horizonFade>stipple)discard;
    float rFace=vButte.x*.57+vButte.z*.83;
    // Cross-bedded sandstone. Horizontal beds split by deep vertical faults.
    float rDistFine=length(vViewPosition);
@@ -387,13 +421,14 @@ function sandstone(t){
    float rDist=length(vViewPosition);
    float rHaze=clamp(.075+.87*smoothstep(85.,530.,rDist)+.19*(1.-smoothstep(6.,46.,vButte.y)),.085,.96);
    vec3 hazeColor=mix(vec3(.72,.469,.306),vec3(.516,.375,.308),smoothstep(9.,43.,vButte.y));
-   gl_FragColor.rgb=mix(gl_FragColor.rgb,hazeColor,rHaze);
+   hazeColor=mix(hazeColor,mix(vec3(.81,.85,.846),vec3(.58,.694,.766),smoothstep(8.,138.,vButte.y)),coast.x);
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,hazeColor,rHaze*(1.-.17*coast.x));
   `)
  }
  return rock
 }
 
-function cliff(b,r,x,z,h,radius){
+function cliff(b,r,x,z,h,radius,peak=false){
  // Linked strata with erosion channels and scree slopes at the base.
  const count=34,phase=r()*6,outline=[],taper=.32+.54*r(),stretch=.83+.68*r(),cut=r()*.42
  for(let k=0;k<count;k++){
@@ -415,7 +450,12 @@ function cliff(b,r,x,z,h,radius){
    const [a,c,rim,light]=outline[k]
    const r0=w*(1+max(0,u)*(taper-.66))*(.96+.08*cutNoise())*radius
    const base=h*(u+max(0,u)**2*rim)+.34*(chip()-.5)
-   next.push(b.pt(x+a*r0,base,z+c*r0,tint,light*(.84+chip()*.32)))
+   if(peak){
+    const v=max(0,u),mass=r0*(1.-.91*v*v)
+    const stone=[0x584c44,0x726352,0x756754,0x726250,0x635545,0x887769][i%6]
+    // keep the outline irregular where the ridges catch the sun
+    next.push(b.pt(x+a*mass-v*h*.08,base,z+c*mass+v*h*.12,stone,light*(.84+chip()*.32)))
+   }else next.push(b.pt(x+a*r0,base,z+c*r0,tint,light*(.84+chip()*.32)))
   }
   if(i)for(let k=0;k<count;k++){
    const n=(k+1)%count
@@ -423,7 +463,7 @@ function cliff(b,r,x,z,h,radius){
   }
   prev=next
  }
- const cap=b.pt(x,h*(.998-cut*.2),z,0xc78053)
+ const cap=peak?b.pt(x-h*.08,h,z+h*.12,0x877461):b.pt(x,h*(.998-cut*.2),z,0xc78053)
  for(let k=0;k<count;k++)b.tri(prev[k],cap,prev[(k+1)%count])
 }
 
@@ -586,23 +626,20 @@ function roadsideMaterial(atlas){
  return mat
 }
 
-function* roadside(begin,span,material,boards,rock){
- const buttes=builder(),r=rng(38708+begin);let rocky=false
- const b=builder(),random=rng(begin+9476),wash=rng(8517+begin),items=[]
- const salt=flat(begin),canyon=begin<2000||begin>5900&&begin<8100
- const scrap=rng(11689+begin*23)
- if(begin>=0&&begin<LENGTH&&salt<.65){
-  if(begin===0){
-   brokenRail(b,19,1,scrap)
-   brokenRail(b,74,-1,scrap)
-  }else if(scrap()<(canyon?.67:.32))brokenRail(b,begin+7+scrap()*67,scrap()>.5?1:-1,scrap)
- }
- for(let d of [-1,1]){
-  for(let i=0;i<span;i+=12){
-   const s=begin+i
-   if(s>=0&&s<=LENGTH&&abs(s-46)>4&&abs(s-1000*Math.round(s/1000))>3)marker(b,s,d)
-  }
-  yield
+// Distant scenery stays resident across several ground-cache changes.
+// The wide mountain bases are on the inland side only, beyond the hills.
+function skyline(begin,span,rock,beach){
+ const buttes=builder(),r=rng(38708+begin)
+ const salt=beach?0:flat(begin),canyon=begin<2000||begin>5900&&begin<8100
+ let rocky=false
+ if(beach){
+  const s=begin+span*r(),xx=path(s)-205-77*r()
+  const h=84+81*r()+43*sin(s/211)
+  cliff(buttes,r,xx,-s,h,69+r()*33,true)
+  cliff(buttes,r,xx+61,-s-43,43+r()*45,36+r()*19,true)
+  if(r()<.74)cliff(buttes,r,path(s)-117-r()*24,-s+26,23+r()*38,19+r()*14)
+  rocky=true
+ }else for(const d of [-1,1]){
   if(salt<.5&&r()<(canyon?.81:.24)){
    const s=begin+r()*span
    const xx=path(s)+d*(canyon?164+r()*51:184+r()*65)
@@ -616,6 +653,30 @@ function* roadside(begin,span,material,boards,rock){
     rocky=true
    }
   }
+ }
+ if(!rocky)return null
+ const mesh=buttes.finish(rock)
+ mesh.castShadow=mesh.receiveShadow=false
+ mesh.name='Skyline '+begin
+ return mesh
+}
+
+function* roadside(begin,span,material,boards,beach){
+ const b=builder(),random=rng(begin+9476),wash=rng(8517+begin),items=[]
+ const salt=beach?0:flat(begin),canyon=begin<2000||begin>5900&&begin<8100
+ const scrap=rng(11689+begin*23)
+ if(begin>=0&&begin<LENGTH&&salt<.65){
+  if(begin===0){
+   if(!beach)brokenRail(b,19,1,scrap)
+   brokenRail(b,74,-1,scrap)
+  }else if(scrap()<(canyon?.67:.32))brokenRail(b,begin+7+scrap()*67,!beach&&scrap()>.5?1:-1,scrap)
+ }
+ for(let d of beach?[-1]:[-1,1]){
+  for(let i=0;i<span;i+=12){
+   const s=begin+i
+   if(s>=0&&s<=LENGTH&&abs(s-46)>4&&abs(s-1000*Math.round(s/1000))>3)marker(b,s,d)
+  }
+  yield
   for(let i=0;i<48;i++){
    if(i%16===0)yield
    let s=begin+random()*span,q=width(s)+.78+random()**2*19
@@ -642,7 +703,7 @@ function* roadside(begin,span,material,boards,rock){
  if(salt<.7)for(let i=0;i<28;i++){
   if(i===14)yield
   const center=begin+wash()*span
-  const q=(wash()>.5?-1:1)*(width(center)-1.73+wash()*5.26)
+  const q=(beach||wash()>.5?-1:1)*(width(center)-1.73+wash()*5.26)
   const size=.047+wash()**2*.102
   const n=5+wash()*12
   for(let j=0;j<n;j++){
@@ -654,48 +715,64 @@ function* roadside(begin,span,material,boards,rock){
  }
  for(let s=Math.ceil(begin/1000)*1000;s<begin+span;s+=1000)if(s>=0&&s<=LENGTH)items.push(gate(b,s===0?46:s,boards))
  yield
- if(rocky){
-  const crags=buttes.finish(rock);crags.castShadow=crags.receiveShadow=false
-  items.push(crags);yield
- }
  items.push(b.finish(material));return items
 }
 
 export function ground(scene){
- const atlas=noiseTex(),sand=sandMaterial(atlas),rock=sandstone(atlas)
+ const coast={value:new T.Vector2()}
+ const atlas=noiseTex(),sand=sandMaterial(atlas,coast),rock=sandstone(atlas,coast)
  const objects=roadsideMaterial(atlas)
- const span=120,active=new Map(),boards=new Map()
+ const span=120,active=new Map(),boards=new Map(),distant=new Map()
  const pending=new Map()
- // Prefetch the next section over several frames. A teleport/restart may
- // need an immediate replacement, but normal driving never has to wait.
- function* create(i){
+ let lastBeach=false
+ function* create(i,beach){
   const begin=i*span
-  const land=yield* landMesh(begin,span,sand)
-  const props=yield* roadside(begin,span,objects,boards,rock)
+  const land=yield* landMesh(begin,span,sand,beach)
+  const props=yield* roadside(begin,span,objects,boards,beach)
   return [land,...props]
  }
- return (s,x=path(s))=>{
-  const center=Math.floor(s/span)
-  for(const [i,pieces] of active)if(i<center-1||i>center+5){
-   for(const mesh of pieces){scene.remove(mesh);mesh.geometry.dispose()}
+ function remove(mesh){if(mesh){scene.remove(mesh);mesh.geometry.dispose()}}
+ return (s,x=path(s),beach=false,time=0)=>{
+  const center=Math.floor(s/span),switching=lastBeach!==beach
+  lastBeach=beach
+  coast.value.set(beach?1:0,time)
+  for(const [i,pieces] of active)if(switching||i<center-1||i>center+6){
+   for(const mesh of pieces)remove(mesh)
    active.delete(i)
   }
-  for(const i of pending.keys())if(i<center-1||i>center+5)pending.delete(i)
-  for(let i=center-1;i<=center+5;i++)if(!active.has(i)){
-   if(!pending.has(i))pending.set(i,create(i))
-   const work=pending.get(i)
-   let part=work.next()
-   if(i<=center+2)while(!part.done)part=work.next()
-   if(part.done){
-    active.set(i,part.value);scene.add(...part.value);pending.delete(i)
-   }
-   if(i>center+2)break
+  for(const i of pending.keys())if(switching||i<center-1||i>center+6)pending.delete(i)
+  for(const [i,mesh] of distant)if(switching||i<center-2||i>center+9){
+   remove(mesh)
+   distant.delete(i)
   }
-  // The mesas are distant scenery like the sky panorama. Keep them in
-  // the distance on wide detours instead of driving into an empty shell.
+  // Keep the camouflaged outer band resident before its nearest points
+  // can become visible. Wide detours move the skyline beyond the racer.
   const q=x-path(s),offset=Math.sign(q)*max(0,abs(q)-20)*smooth((abs(q)-20)/20)
-  for(const pieces of active.values())for(const mesh of pieces){
-   if(mesh.material===rock)mesh.position.x=offset
+  for(let i=center-2;i<=center+9;i++){
+   if(!distant.has(i)){
+    const mesh=skyline(i*span,span,rock,beach)
+    distant.set(i,mesh)
+    if(mesh)scene.add(mesh)
+   }
+   const mesh=distant.get(i)
+   if(mesh)mesh.position.x=offset
+  }
+  // Guarantee the near field, then spend a small work budget building
+  // +4 through +6 in priority order. Never present a partial mesh.
+  let yields=0,deadline
+  for(let i=center-1;i<=center+6;i++)if(!active.has(i)){
+   if(!pending.has(i))pending.set(i,create(i,beach))
+   const work=pending.get(i)
+   let part
+   do{
+    if(i>center+3){
+     if(!yields)deadline=performance.now()+2
+     if(yields>=2&&performance.now()>=deadline)return
+     yields++
+    }
+    part=work.next()
+   }while(!part.done)
+   active.set(i,part.value);scene.add(...part.value);pending.delete(i)
   }
  }
 }

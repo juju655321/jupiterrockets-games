@@ -204,7 +204,9 @@ export function fires(scene){
  const drums=steel(uniforms),fire=plume(uniforms),light=spill(uniforms)
  for(const m of [drums,fire,light]){m.frustumCulled=false;scene.add(m)}
  const camps=[]
+ let lastBeach,previous=-Infinity
  function group(s,d,count){
+  if(lastBeach&&d>0)return
   for(let i=0;i<count;i++){
    const z=s+(i===2?-.82:i===1?.91:0)
    const x=path(z)+d*(width(z)+.5+(i===1?.37:i===2?.72:0))
@@ -215,6 +217,9 @@ export function fires(scene){
    camps.push({x,y,s:z,seed,drum,spill})
   }
  }
+ return (sim,p,dt)=>{
+ if(lastBeach!==!!sim.beach){
+ lastBeach=!!sim.beach;previous=-Infinity;camps.length=0
  for(const s of [6,28,43,57.5,102,125,173])group(s,-1,s===6||s===102?3:2)
  for(const s of [14.25,32,42,80,124,185])group(s,1,s===14.25?3:2)
  for(let s=298;s<LENGTH;s+=Math.round(145+55*Math.sin(s*8))){
@@ -222,8 +227,7 @@ export function fires(scene){
  }
  for(let s=1000;s<=LENGTH;s+=1000)for(let d of [-1,1])group(s-4,d,2)
  camps.sort((a,b)=>a.s-b.s)
- let previous=-Infinity
- return (sim,p,dt)=>{
+ }
   if(dt>0)uniforms.clock.value+=dt
   if(Math.abs(p.s-previous)<8)return
   previous=p.s

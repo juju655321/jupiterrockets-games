@@ -1,3 +1,8 @@
+import {camps} from './camps.js'
+import {ambush} from './ambush.js'
+import {ocean} from './ocean.js'
+import {spray} from './spray.js'
+import {swash} from './tide.js'
 import {frameBudget} from './frame-budget.js'
 import {combat} from './combat.js'
 import {fires} from "./fires.js"
@@ -7,7 +12,7 @@ import {vehicle} from './vehicle.js'
 import {vents} from './vents.js'
 import {remoteBot} from './remote-bot.js'
 import {raceBot} from './racebot.js'
-import {height,flat,clamp} from './physics.js'
+import {path,height,flat,clamp} from './physics.js'
 const {PI,sin,cos,abs,random,max,min}=Math,V=T.Vector3
 function texture(n,draw){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=n;draw(canvas.getContext('2d'),n)
@@ -30,9 +35,9 @@ function sky(scene){
   env.colorSpace=T.SRGBColorSpace;scene.environmentIntensity=.24;scene.environment=env
  })
  photo.colorSpace=T.SRGBColorSpace;photo.wrapS=T.MirroredRepeatWrapping
- const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{photo:{value:photo}},
+ const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{photo:{value:photo},beach:{value:0}},
  vertexShader:`varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec3 direction;uniform sampler2D photo;
+ fragmentShader:`varying vec3 direction;uniform sampler2D photo;uniform float beach;
  void main(){
   vec3 d=normalize(direction);
   float az=atan(d.x,-d.z);
@@ -40,6 +45,8 @@ function sky(scene){
   vec3 sky=texture2D(photo,uv).rgb;
   sky=mix(sky,vec3(.052,.135,.215),smoothstep(.79,1.4,uv.y));
   sky=mix(vec3(.98,.61,.34),sky,smoothstep(-.085,.016,d.y));
+  sky=mix(sky,mix(vec3(.68,.79,.82),vec3(.32,.56,.79),smoothstep(.0,.21,d.y)),
+    beach*(1.-smoothstep(.07,.245,d.y)));
   float rad=length(d-normalize(vec3(42.,29.,-33.)));
   sky+=vec3(1.,.77,.45)*(.077/(rad+.037)+.85*(1.-smoothstep(.012,.015,rad)));
   gl_FragColor=vec4(sky,1.);
@@ -119,6 +126,7 @@ function lens(renderer){
 import {trail} from "./roost.js"
 export function world(node,renderer,workshop=null){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.14,1500),skybox=sky(scene),terrain=ground(scene),items=salvage(scene),sand=trail(scene),burn=fires(scene)
+ const crowd=camps(scene),lob=ambush(scene),waves=ocean(scene),splash=spray(scene)
  scene.fog=new T.FogExp2(0xffd6a5,.00345)
  let sun=new T.DirectionalLight(0xffe8c7,3.2);scene.add(sun,sun.target,new T.HemisphereLight(0xe7f3ff,0xe1a878,1.25))
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
@@ -177,7 +185,12 @@ export function world(node,renderer,workshop=null){
   const bound=min(3840/w,2160/h,(renderer.capabilities.maxTextureSize||4096)/max(w,h))
   let res=ultraMode||orbit?.capture?bound:min(max(1,devicePixelRatio),bound,handheld?Math.sqrt(1300000/(w*h)):Infinity)*scale
   if(renderer.domElement.width!==Math.floor(w*res)||renderer.domElement.height!==Math.floor(h*res)){renderer.setDrawingBufferSize(w,h,res)}
-  terrain(p.s,p.x);if(!workshop)items(sim,p,dt);burn(sim,p,dt)
+  const beach=!!sim.beach
+  skybox.material.uniforms.beach.value=+beach
+  scene.fog.color.setHex(beach?0xd4e6eb:0xffd6a5)
+  terrain(p.s,p.x,beach,sim.t)
+  if(!workshop){items(sim,p,dt);crowd(p.s,beach,sim);lob(sim,p,dt)}
+  waves(p.s,sim.t,beach);splash(sim,p,dt,beach);burn(sim,p,dt)
   const y=p.y,s=p.s,x=p.x
   sun.position.set(x+42,y+29,-s-33);sun.target.position.set(x,y,-s)
   action.step(sim,p,fleet,dt)
@@ -215,7 +228,7 @@ export function world(node,renderer,workshop=null){
     patch.updateMatrix()
     patches.setMatrixAt(patches.count++,patch.matrix)
    }
-   if(abs(a.s-s)<130&&abs(a.x-x)<130)sand.emit(a,dt,abs(a.s-s)<24,v.tires,a===p)
+   if(abs(a.s-s)<130&&abs(a.x-x)<130&&(!beach||a.x-path(a.s)<swash(a.s,sim.t)))sand.emit(a,dt,abs(a.s-s)<24,v.tires,a===p)
   }
   patches.instanceMatrix.needsUpdate=true
   sand.update(dt,h*res*.89)

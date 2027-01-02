@@ -10,7 +10,7 @@ import {kits,setup} from './suspension.js'
 import {makeCheck} from './padcheck.js'
 import {Controller,actions} from './controller.js'
 import {splits,stagePB} from './splits.js'
-import {grids,step,start,rank,clamp,height,royale} from './physics.js'
+import {setStage,grids,step,start,rank,clamp,height,royale} from './physics.js'
 import {createWorld} from './world.js'
 import {drawHud,time} from './hud.js'
 import {Motor} from './audio.js'
@@ -81,6 +81,17 @@ function audioToggle(){
 audioToggle()
 bind('sound',()=>{muted=!muted;audioToggle()})
 const garages=grids.map((grid,group)=>grid.map((_,i)=>setup(carKey(group,i),factoryCoils[group][i])))
+let beach=false
+function selectCourse(isBeach,persist=true){
+ beach=isBeach
+ $('beach').setAttribute('aria-pressed',String(beach))
+ $('dunes').setAttribute('aria-pressed',String(!beach))
+ if(persist)try{localStorage.setItem('dr-stage',beach?'beach':'sand')}catch{}
+}
+try{beach=localStorage.getItem('dr-stage')==='beach'}catch{}
+selectCourse(beach,false)
+bind('beach',()=>selectCourse(true));bind('dunes',()=>selectCourse(false))
+const recordSlot=n=>(beach?'beach-':'')+slot(n)
 let series=1
 try{
  const last=localStorage.getItem('dr-class')
@@ -166,7 +177,7 @@ pop.oncancel=e=>{e.preventDefault();if(pad.pending)pad.pending=null;else close()
 pop.onclick=e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}
 function inspect(n){
  n=(n+5)%5
- const m=cars[n],pb=stagePB(slot(n))
+ const m=cars[n],pb=stagePB(recordSlot(n))
  show('<h3><em></em>'+m.name+'</h3><div id="detail"><i class="pic" style="--pos:'+(series?25*n:offsets[n])+'%"></i></div><h4>'+finishes[series][n]+'</h4><div class="line">'+m.role+' · '+weaponName(n)+'<span>'+Math.round(m.top*2.23694)+' MPH</span></div>'+(career[n].best<=10?'<div class="line">Solo royale · Best #'+career[n].best+'<span>'+career[n].wins+' wins</span></div>':'')+(pb?'<div class="line">Solo best · 12 km<span>'+time(pb)+'</span></div>':'')+'<div class="browse"><button id="prev" aria-label="Previous buggy">‹</button><button id="take" class="primary">Select '+m.name+'</button><button id="next" aria-label="Next buggy">›</button></div><button class="big" id="look">View in 3D</button>')
  bind('look',()=>{select(n);solo(true);if(world.quality)photo(true);else notice('3D inspection needs WebGL 2 · Showing Sand Test')})
  bind('prev',()=>inspect(n-1));bind('next',()=>inspect(n+1));bind('take',()=>{select(n);hide()})
@@ -276,6 +287,8 @@ function help(back,tab='controls'){
  <h4>Nitrous</h4><p>Hold Shift or the bottom face button while accelerating. A clean jump on the racing line restores up to 12% of your tank. Blue crates refill it and trigger four seconds of boost.</p>
  <h4>Suspension · U in the garage</h4><p>Pick a shock color for each buggy. Start on stock shocks. Unlock Sport after 3 km and Long travel after 12 km. Your distance counts when you finish or get eliminated.</p>
  <h4>Beat your best</h4><p>Each buggy has its own solo records on this device. At each kilometre, see how far ahead of or behind your best time you are. Only a full 12 km finish counts for your stage record.</p>
+ <h4>Course select</h4><p>Tap either course in the garage or switch with L or L2. The room host picks the course. On Breaker Beach, aim for dark wet sand. Dry sand costs speed and waves drag you sideways as grip drops. The sand test stays on Empty Quarter.</p>
+ <h4>Roadside ambush</h4><p>Watch the red flags. A rider may lob a firebomb at a lane. Dodge the glowing circle and avoid the flames for three seconds. Shields block the hit.</p>
  <h4>Pick a line</h4><p>Follow the yellow chevrons to launch off crests. Approach straight and fast to clear debris. Dodge tires, engines and drums when you can’t clear them. Cut through the dunes to dodge a wreck or shorten a bend. Deep sand costs speed. Follow the off-track arrow to rejoin anywhere. Press R or your Recover button only if you want a tow back onto the trail.</p>
  <h4>Supply crates</h4><p>Drive through a crate to use it immediately. Each driver gets a separate chance to collect each supply.</p>
  ${[['#37eaff','Nitro','Full tank + 4 s auto boost'],['#73fb9f','Repair','Restore up to 50 armor'],['#69aaff','Shield','Block damage for 8 s'],['#ff8337','Fury','Upgrade MG or speed up launcher reload']].map(([color,n,e])=>'<div class="line"><strong style="color:'+color+'">'+n+'</strong><span>'+e+'</span></div>').join('')}
@@ -315,7 +328,7 @@ function mixer(back){
 }
 bind('music',()=>mixer())
 bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Use your browser’s full-screen shortcut.')}})
-const lobby=new Lobby({check:checking,kit42:()=>shop42.config(),show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,series:()=>series,notice})
+const lobby=new Lobby({beach:()=>beach,check:checking,kit42:()=>shop42.config(),show:html=>show(html,()=>lobby.close()),launch:(state,i)=>launch(state,i,true),quit:msg=>{garage();if(msg)notice(msg)},model:()=>model,series:()=>series,notice})
 const rivalCam=rivalView($,lobby,phone.active)
 function watchFriend(){
  if(online&&sim&&!finished&&!pop.open&&!clean)rivalCam.switchView(sim,sim.list[idx])
@@ -402,7 +415,8 @@ function launch(state,i=0,network=false,kit=null){
  inputAt=null
  rivalCam.reset()
  field.hide();hide();document.activeElement?.blur();sim=state;idx=i;online=network;mask=onlineTap=0;paused=finished=slow=false;camera=state.test?2:0;acc=0
- if(network)chooseSeries(state.series??0,false)
+ if(network){chooseSeries(state.series??0,false);selectCourse(!!sim.beach,false)}
+ else setStage(sim,beach&&!sim.test)
  sim.series=series
  if(!network&&!sim.test)initFleet(sim,[shop42.config()],0,sim.damagedStart)
  const player=sim.list[idx]
@@ -412,7 +426,7 @@ function launch(state,i=0,network=false,kit=null){
  clean=$('hud').hidden=$('pause').hidden=false
  $('garage').hidden=true;$('play').hidden=false
  if(!world){if(new URLSearchParams(location.search).get('lite')!=='1')try{world=createWorld($('viewport'))}catch{}if(!world)world=fallback($('viewport'))}
- if(!network&&!sim.test&&!sim.royale)sim.splits=splits(slot(sim.list[idx].model))
+ if(!network&&!sim.test&&!sim.royale)sim.splits=splits(recordSlot(sim.list[idx].model))
  world.reset(sim,idx,quality);if(quality&&!world.quality)notice('4K unavailable · Basic graphics active');motor.resume();music.currentTime=0;playMusic();last=performance.now()
 }
 function solo(test=false,kit=null){launch(start([{name:'You',model}],test),0,false,kit)}
@@ -475,11 +489,11 @@ function pause(){
 bind('pause',pause)
 function results(p){
  field.hide();finished=true;motor.stop();music.pause()
- const key='dust-riot-survival-time'+(series?'-'+series:''),complete=!sim.royale&&p.done&&p.s>=12000
+ const key='dust-riot-survival-time'+(sim.beach?'-beach':'')+(series?'-'+series:''),complete=!sim.royale&&p.done&&p.s>=12000
  const run=sim.splits,mark=run?.latest
  let report=''
  if(run&&mark){
-  const pb=stagePB(slot(p.model))
+  const pb=stagePB(recordSlot(p.model))
   const delta=mark.delta
   const desc=delta===null?'First time':Math.abs(delta)<.005?'Matched best':Math.abs(delta).toFixed(2)+' s '+(delta<0?'faster':'behind')
   report='<div class="line">'+mark.km+' km · '+cars[p.model].name+'<span>'+desc+'</span></div>'
@@ -530,6 +544,7 @@ addEventListener('keydown',e=>{
  if(!sim){
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){select(model+(e.code==='ArrowLeft'?-1:1));document.activeElement?.blur()}
   else if((e.code==='KeyQ'||e.code==='KeyE')&&!e.repeat)chooseSeries((series+(e.code==='KeyQ'?3:1))%4)
+  else if(e.code==='KeyL'&&!e.repeat)selectCourse(!beach)
   else if(e.code==='KeyV' &&!e.repeat)battle()
   else if(e.code==='KeyY'&&!e.repeat)brief42()
   else if(e.code==='KeyG'&&!e.repeat)location.href='repair?crew=1'
@@ -639,6 +654,7 @@ function padFrame(){
   return
  }
  if(!sim){
+  if(e.brake){selectCourse(!beach);return}
   if(e.item){brief42();return}
   if(e.crew){location.href='repair?crew=1';return}
   if(e.reset){check.open();return}

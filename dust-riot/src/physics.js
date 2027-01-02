@@ -1,3 +1,5 @@
+import {beachGrip} from './tide.js'
+import {roads} from './roadside.js'
 import {axis,turn} from './steering.js'
 import {weapon,capacity,discharge,collectFury,gunDamage,tier,ROCKET_TIME} from './weapons.js'
 import {syncArmor,serviceAt} from './service.js'
@@ -122,8 +124,22 @@ export function altitude(s){
 // One height field for tires, roost, shadows and the rendered dunes. The
 // shoulder rolls into the wind-carved ridges, then into open desert beyond
 // the valley. The outer blend ends flat, without a wall or invisible fence.
+let coast=false
+// One active height field is shared between the course, wheels and camera.
+export function setStage(sim,beach){
+ coast=sim.beach=!!beach
+ sim.throws=[];sim.launched=0
+ for(const a of sim.list)a.y=height(a.x,a.s)
+ return sim
+}
 export function height(x,s){
  const q=x-path(s),d=abs(q)
+ if(coast){
+  if(q>=0)return -min(.99,q*.055)
+  const foothills=smooth((d-18)/66)
+  return min(42,d)*.055+smooth(d/12)*(.07*sin(s*.29+x*.43)+.05*sin(s*.087-x*.63))+
+   foothills*(14+5*sin(x*.103+s*.037)+7*cos(s*.057-x*.046)+1.8*sin(x*.53+s*.07))
+ }
  if(d>=240)return 0
  const f=1-flat(s)
  let sand=0
@@ -152,10 +168,11 @@ export function racer(i,driver={},test=false){
  return {i,name:driver.name||names[i],model,bot:!driver.name,x,s,y:height(x,s),v:test?40:0,vx:0,vy:0,yaw:0,steer:0,pitch:0,roll:0,air:0,land:0,charge:100,boost:0,cursor:0,lives:3,out:0,nitro:0,fury:0,event:0,flash:0,hp:100,hit:0,shield:0,gunLock:0,slot:0,ttl:0,jam:0,use:0,used:0,useT:-20,det:0,ox:0,oy:0,os:0,tx:0,ty:0,ts:0,fogT:-20,fx:0,fs:0,round:0,ammo:capacity({model}),mgLevel:1,rocketT:-20,rx:0,ry:0,rs:0,ex:0,ey:0,es:0,exploded:0,target:-1,wreck:0,launchV:0,launchX:0,shot:0,ram:0,dir:0,beam:0,dx:0,dy:0,kos:0,done:0,reboot:0,reset:0}
 }
 export function start(players=[],test=false){
+ coast=false
  const count=test?1:clamp(players.length,2,10)
  let list=Array.from({length:count},(_,i)=>racer(i,players[i],test))
  if(count===2&&list[1].bot&&list[0].model===1)list[1].model=0
- return {t:test?0:-3.2,test,list,spent:[]}
+ return setStage({t:test?0:-3.2,test,list,spent:[]},false)
 }
 // Fill unoccupied grid slots with AI. An optional seed reproduces AI choices
 // for testing. Gameplay after launch uses no external random state.
@@ -429,6 +446,7 @@ function recover(a,s){
 // Input mask: throttle, brake, handbrake, boost, left ram, right ram, fire, left, right, recovery
 export const softness=a=>smooth((abs(a.x-path(a.s))-width(a.s)+.8)/6)
 export function step(sim,input,dt,analog=[]){
+ coast=!!sim.beach
  sim.t+=dt;if(sim.t<0)return
  const list=sim.list
  if(sim.royale){
@@ -457,7 +475,8 @@ export function step(sim,input,dt,analog=[]){
   const q=a.x-path(s),edge=width(s),outside=abs(q)-edge,soft=smooth((outside+.8)/6)
   // Carry speed over a short cut. Sustained running in deep sand costs
   // more, but leaves enough traction and torque to climb back out.
-  const sink=.22*soft+.53*smooth((outside-4)/22)
+  const sea=coast?beachGrip(q,s,sim.t):null
+  const sink=.22*soft+.53*smooth((outside-4)/22)+(sea?.drag??0)
   const pad=(!sim.test&&!a.bot&&!a.reboot)?analog[a.i]:null
   const gas=pad?clamp(pad.gas||0,0,1):Number(!!(k&1))
   const brake=pad?clamp(pad.brake||0,0,1):Number(!!(k&2))
@@ -469,7 +488,7 @@ export function step(sim,input,dt,analog=[]){
   if(k&112)attack(a,sim,k)
   if(a.out)continue
   const ground=height(a.x,s),contact=a.y-ground<.045&&a.air<.065
-  const grip=m.grip*(drift?.46:1)*(contact?1:.075)*(1-(.27-kit.grip)*soft)
+  const grip=m.grip*(sea?.grip??1)*(drift?.46:1)*(contact?1:.075)*(1-(.27-kit.grip)*soft)
   // Keyboard input operates the rack. Letting go unwinds the front wheels
   // but preserves the driver's chosen heading, including on a bend.
   let steer=axis(k,pad)
@@ -482,7 +501,7 @@ export function step(sim,input,dt,analog=[]){
   turn(a,steer,dt,drift,soft,contact,a.bot||sim.test)
   const sx=sin(a.yaw),cs=cos(a.yaw)
   const grade=clamp((height(a.x+sx,s+cs)-height(a.x-sx,s-cs))*.5,-.88,.88)
-  const force=gas*m.acc*(a.jam?.28:1)+(boost?15+4*(1-clamp(a.v/45,0,1)):0)-brake*29-(drift?8:0)-grade*9.81
+  const force=gas*m.acc*(sea?1+.16*sea.wet:1)*(a.jam?.28:1)+(boost?15+4*(1-clamp(a.v/45,0,1)):0)-brake*29-(drift?8:0)-grade*9.81
   a.v=clamp(a.v+dt*((contact?force:0)-m.acc*(a.v/m.top)**2-(gas?0:1.6)-(contact?sink*a.v*(1-kit.loss):0)-abs(a.steer)*a.v*.05),0,78)
   a.vx+=(a.v*sx-a.vx)*min(1,dt*grip)
   const vz=a.v*cs
@@ -525,6 +544,7 @@ export function step(sim,input,dt,analog=[]){
    back.s-=dt*2;back.vx+=(back.x>ahead.x?1:-1)*dt*18
   }
  }
+ if(!sim.test&&sim.throws)ambushes(sim)
  if(sim.royale)checkpoint(sim)
  if(!sim.test&&list.length>1){
   let remaining=null,count=0
@@ -533,3 +553,32 @@ export function step(sim,input,dt,analog=[]){
  }
 }
 export const rank=list=>list.slice().sort((a,b)=>a.out||b.out?(a.out&&b.out?b.out-a.out:a.out?1:-1):a.done||b.done?(a.done&&b.done?a.done-b.done:a.done?-1:1):b.s-a.s)
+
+// Only the host launches hazards. Aim once at a lane, then let everyone dodge.
+// Spectators get one bottle per marked camp, even across recoveries.
+function ambushes(sim){
+ const sites=roads[+!!sim.beach].ambushes
+ for(let id=0;id<sites.length;id++){
+  if(sim.launched&(1<<id))continue
+  const s=sites[id].s+3
+  let target
+  for(const a of sim.list){
+   const gap=s-a.s
+   if(!a.done&&!a.out&&!a.reboot&&gap>0&&gap<=clamp(a.v*1.72,28,100)&&(!target||a.s>target.s))target=a
+  }
+  if(!target)continue
+  sim.launched|=1<<id
+  const x=path(s)+clamp(target.x-path(target.s),-6,sim.beach?.25:6)
+  sim.throws.push({id,s,x,at:sim.t,hit:0})
+ }
+ for(let i=sim.throws.length-1;i>=0;i--){
+  const e=sim.throws[i],age=sim.t-e.at
+  if(age>=4.35){sim.throws.splice(i,1);continue}
+  if(age<1.35)continue
+  for(const a of sim.list){
+   if(e.hit&(1<<a.i)||a.out||a.done||(a.s-e.s)**2+(a.x-e.x)**2>2.6**2||a.y-height(a.x,a.s)>.95)continue
+   e.hit|=1<<a.i
+   damage(sim,null,a,15,(a.x>e.x?1:-1)*.47,15)
+  }
+ }
+}

@@ -1,3 +1,7 @@
+import {liteSurf} from './lite-surf.js'
+import {swash,waterY} from './tide.js'
+import {roads} from './roadside.js'
+import {throwPath} from './attack-path.js'
 import {frameBudget} from './frame-budget.js'
 import {weapon,tier,ROCKET_TIME} from './weapons.js'
 import {factoryCoils} from './series.js'
@@ -24,6 +28,9 @@ export function fallback(node,armed=true){
   c.drawImage(rigs,480*(series-1),280*(a.model+(side?5:0)),480,280,-2.4*k,-2.65*k,4.8*k,2.8*k)
  }
  const cv=document.createElement('canvas'),c=cv.getContext('2d',{alpha:false})
+ const surf=liteSurf(c),roadArt=new Image()
+ roadArt.src='road-art.png'
+ let beach=false,clock=0
  node.replaceChildren(cv)
  let W,H,F,camX,camS,camY,horizon,turn=0,side=false,hero,sideScale,sideFloor
  const rect=(fill,x,y,w,h)=>{c.fillStyle=fill;c.fillRect(x,y,w,h)}
@@ -86,7 +93,29 @@ export function fallback(node,armed=true){
   lightGrain=c.createPattern(lite,'repeat')
  }
  grain.src='sand.webp'
+ function coast(){
+  rect(grad(-H*.1,horizon+H*.015,'#216da4','#6ab6d9','#cde8e7','#ffeac5'),0,0,W,H)
+  const sunX=W*.73-F*turn*.26,sunY=horizon-.23*H
+  const halo=c.createRadialGradient(sunX,sunY,0,sunX,sunY,H*.29)
+  halo.addColorStop(0,'#ffffed');halo.addColorStop(.13,'#fff5c882');halo.addColorStop(1,'#ffeed000')
+  rect(halo,0,0,W,H);oval('#fffde7',sunX,sunY,.034*H)
+  rect(grad(horizon,horizon+.06*H,'#a1c9cf','#6ba1b1','#176687'),0,horizon,W,H)
+  for(let j=0;j<3;j++){
+   const end=W*(.61-j*.072)-F*turn*.57
+   c.beginPath();c.moveTo(0,horizon)
+   for(let x=0;x<end+8;x+=8){
+    const r=(x-end)/H
+    const z=r*11+hero.s*(.0008+j*.0005)+j*2.8
+    const h=(.155-.03*j+.046*sin(z)+.021*sin(z*2.75)+.008*cos(z*8)+.004*sin(z*15))*clamp(-r*1.8,0,1)
+    c.lineTo(x,horizon-H*h)
+   }
+   c.lineTo(end,horizon+H*.025);c.lineTo(0,horizon+H*.036)
+   c.fillStyle=['#9daeb4','#827f87','#926c5b'][j];c.fill()
+  }
+  rect(grad(horizon-.1*H,horizon+.025*H,'#ffdfb500','#ffe5ba56'),0,horizon-.1*H,W,.125*H)
+ }
  function sky(){
+  if(beach&&!side)return coast()
   rect(grad(-H*.07,horizon+H*.02,'#194d74','#4989b1','#d6baa1','#ecc48c'),0,0,W,H)
   if(panorama.naturalWidth){
    const w=max(W*1.62,H*2.9),h=w*panorama.naturalHeight/panorama.naturalWidth
@@ -117,7 +146,7 @@ export function fallback(node,armed=true){
  }
  function flags(s){
   let x=path(s),w=width(s)
-  for(let d of [-1,1]){
+  for(let d of beach?[-1]:[-1,1]){
    let xx=x+d*w,[u,v,k]=point(xx,height(xx,s),s)
    if(u<-k||u>W+k)continue
    rect(black,u-.072*k,v-1.8*k,.144*k,1.8*k)
@@ -147,11 +176,13 @@ export function fallback(node,armed=true){
   let middle=path(s),w=width(s),a=[]
   // Keep the software terrain under the driver beyond the marked trail.
   // Preserve the indices used for grooves and the centre strip.
+  const water=beach?waterY(s,clock):-Infinity
+  const sample=xx=>point(xx,max(water,height(xx,s)),s)
   const detour=abs(hero.x-middle)
   for(const n of aft){
    const dx=abs(n)<=16?n*w/16:n+Math.sign(n)*(w-16)
    const xx=middle+(abs(n)===450?Math.sign(n)*max(450,detour+460):dx)
-   a.push(point(xx,height(xx,s),s))
+   a.push(sample(xx))
   }
   if(detourView){
    const edge=a[22],start=a[0]
@@ -160,7 +191,7 @@ export function fallback(node,armed=true){
     const r=[a[11+side*5]]
     for(let d=14;d<=246;d+=8){
      const xx=middle+side*d
-     r.push(point(xx,height(xx,s),s))
+     r.push(sample(xx))
     }
     r.push(side<0?start:edge)
     bands.push(r)
@@ -173,7 +204,7 @@ export function fallback(node,armed=true){
   let [x,y,k]=a[index],[xx,yy,l]=b[index]
   shape(col,x+k*off,y,x+k*(off+span),y,xx+l*(off+span),yy+.65,xx+l*off,yy+.65)
  }
- function groundBand(s,a,b){
+ function groundBand(s,a,b,far){
   let salt=flat(s),mid=path(s),grade=height(mid,s+1)-height(mid,s)
   let fog=clamp((s-hero.s)/270,0,.79)
   for(const strip of a.bands?[-1,0,1]:[-1]){
@@ -185,7 +216,12 @@ export function fallback(node,armed=true){
     const lateral=r===x?0:(t-y)/(r-x)
     let light=clamp(grade*-.54+lateral*.31+(road?-.135:.003)+.032*sin(j*.83+s*.034)+.03*hash(s),-.3,.17)
     let col='rgb('+floor(236+light*121+salt*3)+','+floor(166+light*144+salt*51+fog*24)+','+floor(93+light*106+salt*84+fog*40)+')'
-    shape(col,x-.75,y-.35,r+.75,t-.35,rr+.75,tt+1,xx-.75,yy+1)
+    if(beach){
+    const wet=clamp((j-6)/5,0,1)
+    const l=light*70+fog*15
+    col='rgb('+floor(242-57*wet+l)+','+floor(203-35*wet+l)+','+floor(148+3*wet+l)+')'
+   }
+   shape(col,x-.75,y-.35,r+.75,t-.35,rr+.75,tt+1,xx-.75,yy+1)
    }
   }
   if(detail&&s-hero.s<28&&a[11][1]<H&&b[11][1]>0){
@@ -213,8 +249,11 @@ export function fallback(node,armed=true){
     rect(i%2?'#793c2833':'#ffe1a659',x+d*f,y,.11*f+.1,.022*f+.35)
    }
   }
+  if(beach)surf.band(s,far)
+  const fade=clamp((280-s+hero.s)/92,0,1)
+  c.globalAlpha=fade
   if(s%5===0){
-   let d=hash(s+3)>.5?1:-1,x=mid+d*(width(s)+1+hash(s+2)*18)
+   let d=!beach&&hash(s+3)>.5?1:-1,x=mid+d*(width(s)+1+hash(s+2)*18)
    let [u,v,k]=point(x,height(x,s),s),r=k*(.22+hash(s)*1.25)
    if(u>-r&&u<W+r){
     oval('#9f542a8c',u-r*.5,v,r*1.29,r*.18)
@@ -224,6 +263,7 @@ export function fallback(node,armed=true){
   }
   if(s%16===0)flags(s)
   if(s===46||s>0&&s<=LENGTH&&s%1000===0)gate(s)
+  c.globalAlpha=1
  }
  const seen=[],bursts=[]
  let spent=0
@@ -759,6 +799,7 @@ export function fallback(node,armed=true){
   for(let i=0;i<count;i++){
    let d=random()>.5?1:-1,grit=near&&random()<.69,v=(hit?8.8:4.2*str)*random()
    let x=a.x+d*1.23,s=a.s-1.38+random()*.39
+   if(beach&&x-path(s)>swash(s,clock))continue
    clouds.push({x,s,y:height(x,s)+.15,vx:a.vx*.37+d*(1+v),vy:v*(grit?1:.38),vs:side?a.v*(hit?.54:.34)-random()*5:-random()*3,t:0,r:grit?.014+random()*.045:.72+random()*.66,grit})
   }
  }
@@ -841,6 +882,104 @@ export function fallback(node,armed=true){
    for(let h of [3.8,3]){line(black,k*.24,u-.54*k,v-(h-.52)*k,u,v-h*k);line(black,k*.24,u,v-h*k,u+.54*k,v-(h-.52)*k)}
   }
  }
+ function firebomb(sim,e){
+  if(sim.t<e.at||sim.t-e.at>4.35||e.s<hero.s-10||e.s>hero.s+160)return
+  const q=throwPath(sim,e),t=q.age-1.35
+  const target=point(q.tx,q.ty,-q.tz)
+  if(target){
+   const [x,y,k]=target,r=2.6*k
+   if(x+r>=0&&x-r<=W&&y< H+2*k&&y>=0){
+    c.save();c.translate(x,y)
+    if(t<0){
+     const h=max(3,.25*r)
+     oval('#ff2d144d',0,0,r,h)
+     c.lineWidth=max(2,.07*k);c.strokeStyle='#ff3d15';c.stroke()
+     oval('#ffe15d22',0,0,r*(1-q.u),h*(1-q.u))
+     c.strokeStyle='#ffed96';c.stroke()
+     const size=max(k,10)*(1+.12*sin(sim.t*22))
+     shape('#fd3917',0,-2.6*size,-size,-.8*size,size,-.8*size)
+     label('!',0,-1.02*size,1.3*size,ivory)
+    }else{
+     const heat=clamp((3-t)*2,0,1)
+     c.globalAlpha=heat
+     oval('#e92e0e93',0,0,r,.24*r)
+     oval('#ffb30e9b',0,0,.8*r,.19*r)
+     const light=c.createRadialGradient(0,-.2*r,0,0,-.2*r,1.35*r)
+     light.addColorStop(0,'#ffdc47ed');light.addColorStop(.54,'#ff590698');light.addColorStop(1,'#ff440000')
+     rect(light,-1.35*r,-1.55*r,2.7*r,2.7*r)
+     for(let i=0;i<22;i++){
+      const phase=sim.t*(1.39+hash(i))+i*.33,life=phase-floor(phase)
+      const dx=(i/21-.5)*1.78*r,dy=.12*r*sin(i*8.91)
+      const rad=r*(1-life)*(.21+.07*hash(i))
+      const h=(.24+.68*sin(life*PI)+max(0,.31-t))*r
+      const drift=sin(i*6.7+sim.t*14)*.16*r
+      const tongue=(color,a,b)=>{
+       c.beginPath();c.moveTo(dx-a,dy)
+       c.quadraticCurveTo(dx-1.1*a,dy-.44*b,dx+drift,dy-b)
+       c.quadraticCurveTo(dx-.2*drift+1.72*a,dy-.35*b,dx+a,dy)
+       c.fillStyle=color;c.fill()
+      }
+      tongue('#ff570aca',rad,h)
+      tongue('#ffce28e8',rad*.77,h*.65)
+      tongue('#fff4cc',rad*.55,h*.36)
+      oval('#ffe762',dx+drift,dy-h-life*r*.5,max(.6,.014*r))
+     }
+    }
+    c.restore()
+   }
+  }
+  if(t>=0)return
+  const tip=point(q.x,q.y,-q.z)
+  if(!tip)return
+  const [x,y,k]=tip
+  const size=max(16,k)
+  for(let j=5;j>=1;j--){
+   if(q.age<j*.032)continue
+   const old=throwPath(sim,{...e,at:e.at+j*.032})
+   const tail=point(old.x,old.y,-old.z)
+   if(tail)oval('#ff782487',tail[0],tail[1],size*(6-j)*.046)
+  }
+  c.save();c.translate(x,y);c.scale(size,size)
+  oval('#ff531950',0,0,.58);oval('#ffb52b',0,0,.33)
+  c.rotate(q.age*15)
+  rect(black,-.135,-.18,.27,.44);rect(black,-.06,-.34,.12,.18)
+  rect('#fefae7',-.106,-.067,.212,.18)
+  oval('#ff5212',0,-.39,.16,.27);oval('#fff9bf',0,-.4,.098,.18)
+  c.restore()
+ }
+ function roadPiece(o,sim){
+  const x=path(o.s)+o.d*(width(o.s)+o.q)
+  const pt=point(x,height(x,o.s),o.s)
+  if(!pt)return
+  const [u,v,k]=pt
+  if(u<-k*3||u>W+k*3||v<0||v>H+k*5)return
+  c.save();c.translate(u,v);c.scale(-o.d*k,k)
+  if(o.type===3){
+   const color=o.hostile?'#f6421b':'#edb536'
+   rect(black,-.061,-4.88,.122,5)
+   shape(color,-.02,-4.84,-1.15,-4.49,-.88,-3.39,-1.17,-2.09,-.02,-2.35)
+   line(black,.13,-.79,-3.29,-.5,-3.86,-.24,-3.29)
+   if(o.hostile)label('!',-.5,-2.67,.77,black)
+   for(let i=0;i<3;i++){
+    oval(black,0,-.24*i-.15,.54,.15)
+    rect(iron,-.47,-.24*i-.24,.92,.055)
+   }
+  }else if(roadArt.naturalWidth){
+   const size=224/(o.type?43:60)
+   oval('#45241b88',-.25,.018,o.type?1.7:.63,o.type?.21:.093)
+   c.drawImage(roadArt,224*(o.seed%8),224*o.type,224,224,-.5*size,-.76*size,size,size)
+   if(o.hostile){
+    const event=sim.throws?.find(e=>e.s===o.s+3)
+    const t=event?clock-event.at:0
+    if(t>0&&t<.68){
+     const swing=Math.sin((t/.68)**.65*PI)*1.6
+     line(black,.17,.18,-1.48,.18+.69*sin(swing),-1.48-.69*cos(swing))
+     oval(iron,.18+.69*sin(swing),-1.48-.69*cos(swing),.11,.1)
+    }
+   }
+  }
+  c.restore()
+ }
  function chase(sim,p,mode){
   let dist=mode===3?18:mode===1?13.8:mode===4?7.8:10.25,up=mode===3?2.68:mode===1?6.18:mode===4?3.13:4.15
   F=mode===3?min(W*1.66,H*2.18):min(W*.89,H*.93)*(1-p.v*.00155-p.boost*.041)
@@ -849,10 +988,15 @@ export function fallback(node,armed=true){
   camY=max(p.y+up-tilt*dist,height(camX,camS)+1.6)
   horizon=H*(mode===3?.75:.787)-(camY-p.y)*F/dist
   sky()
+  if(beach)surf.prepare(sim,p,point,W,H)
   const objs=sim.list.filter(a=>!a.out&&!a.reboot&&a.s>camS+2.4&&a.s<hero.s+278&&(!a.done||a===p)).sort((a,b)=>a.s-b.s)
   if(!sim.test){
+   for(const o of roads[+beach].pieces){
+    if(o.s>p.s+275)break
+    if(o.s>camS+1)objs.push(o)
+   }
    for(let i=p.cursor;i<objects.length&&objects[i].s-p.s<210;i++)if(!sim.spent.includes(i))objs.push(objects[i])
-   for(const [r,,half] of ridges){
+   if(!beach)for(const [r,,half] of ridges){
     let s=r-half*.57
     if(s>p.s-5&&s<p.s+212)objs.push({kind:'jump',s})
    }
@@ -864,18 +1008,22 @@ export function fallback(node,armed=true){
    let dist=s-p.s
    let every=dist>130?8:dist>60?4:dist>24?2:1
    if(scale<.6&&dist>32)every*=2
-   if(s%every&&s!==46)continue
-   let b=row(s);groundBand(s,a,b);a=b
+   if(s%every&&s!==46&&s%1000&&s%16)continue
+   let b=row(s);groundBand(s,a,b,far);a=b;far=s
    while(objs.length&&objs[objs.length-1].s>=s){
     const o=objs.pop()
-    if(o.kind==='jump')launchSigns(o)
+    const range=o.kind?210:275
+    c.globalAlpha=clamp((range-o.s+p.s)/72,0,1)
+    if(typeof o.type==='number')roadPiece(o,sim)
+    else if(o.kind==='jump')launchSigns(o)
     else if(o.kind)cargo(o)
     else buggy(o,serviceOf(sim,o))
+    c.globalAlpha=1
    }
   }
  }
  function draw(sim,p,dt,mode){
-  series=sim.series||0
+  series=sim.series||0;beach=!!sim.beach;clock=sim.t
   W=innerWidth;H=innerHeight
   scale=budget.sample(dt)
   let dpr=min(devicePixelRatio,1.6,2048/W)*scale
@@ -890,6 +1038,8 @@ export function fallback(node,armed=true){
   else chase(sim,p,mode)
   for(let a of sim.list)if(!a.out&&!a.reboot&&(!side||a===p)&&abs(a.s-p.s)<125)emit(a,dt)
   particles(dt)
+  if(beach&&!side)surf.spray(sim,p,dt)
+  if(sim.throws)for(const event of sim.throws)firebomb(sim,event)
   if(armed)effects(sim,dt)
   let shade=c.createRadialGradient(W*.5,H*.48,H*.25,W*.5,H*.48,Math.hypot(W,H)*.55)
   shade.addColorStop(0,'#06101d00');shade.addColorStop(1,'#07101c55')

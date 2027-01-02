@@ -306,7 +306,7 @@ export function salvage(scene){
      put(badges.danger,x,y+1.98+far*.78,z,face,size,size)
     }
    }
-   for(const [r,,halfWidth] of ridges){
+   if(!sim.beach)for(const [r,,halfWidth] of ridges){
     const s=r-halfWidth*.57
     if(s<p.s-12||s>p.s+212)continue
     for(const d of [-1,1]){
